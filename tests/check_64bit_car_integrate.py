@@ -45,7 +45,7 @@ int main() {
     static_assert(offsetof(Car,collisionRadius)==offsetof(Car,pSceneRoot)+15*sizeof(void *),"native pointer span");
     static_assert(offsetof(Car,bodyAxisVectors)==0x360,"pointer-free body-axis span");
     static_assert(sizeof(((Car *)0)->bodyAxisVectors)==36,"three vector rows");
-    static_assert(offsetof(Car,field_0xc20)-offsetof(Car,collisionRadius)==0xc20-0x758,"pointer-free tail");
+    static_assert(offsetof(Car,snapToGround)-offsetof(Car,collisionRadius)==0xc20-0x758,"pointer-free tail");
     BYTE heap[65536];
     assert(fread(heap,1,sizeof(heap),stdin)==sizeof(heap));
     assert(fread(&g_physicsTimeStep,4,1,stdin)==1);
@@ -72,7 +72,7 @@ int main() {
     memcpy(expected.bodyAxisVectors,car.bodyAxisVectors,sizeof(car.bodyAxisVectors));
     expected.velocity=car.velocity;expected.velocityNext=car.velocityNext;
     expected.angularVelocity=car.angularVelocity;expected.speed=car.speed;
-    expected.field_0xb60=car.field_0xb60;
+    expected.standingStill=car.standingStill;
     if(alias)expected.physicsMatrix=car.physicsMatrix;
     assert(!memcmp(&car,&expected,sizeof(car)));
     memcpy(heap+0x1000,&car,0x71c);

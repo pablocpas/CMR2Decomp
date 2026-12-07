@@ -6281,12 +6281,12 @@ void RallyData_UpdateViewFrameAndDebugOverlay(CallbackStateMachine *param1, int 
                 else
                     Scene_CollectNearbyLightZones(pCar->pSceneRoot, pCar->collisionRadius,
                                  &pCar->sector);
-                Scene_EmitNodeShadowGeometry(pCar->pBodyNode, pCar->field_0xa70,
+                Scene_EmitNodeShadowGeometry(pCar->pBodyNode, pCar->lightLevel,
                              StageObject_GetCarRecordState(pCar->index));
-                Scene_EmitNodeShadowGeometry(pCar->pSceneRoot, pCar->field_0xa70,
+                Scene_EmitNodeShadowGeometry(pCar->pSceneRoot, pCar->lightLevel,
                              StageObject_GetCarRecordState(pCar->index));
                 if (pCar->pAlternateBodyNode != NULL)
-                    Scene_EmitNodeShadowGeometry(pCar->pAlternateBodyNode, pCar->field_0xa70,
+                    Scene_EmitNodeShadowGeometry(pCar->pAlternateBodyNode, pCar->lightLevel,
                                  StageObject_GetCarRecordState(pCar->index));
                 pOrderEnd--;
             } while (--n != 0);

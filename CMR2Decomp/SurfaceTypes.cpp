@@ -1048,7 +1048,7 @@ void Surface_UpdatePlayerEngineSounds(int *pState, int player, int listener)
                 break;
             }
         }
-        if (CGameInfo::IsActiveCheatEnabled(5) && pCar->field_0xa84 > 0)
+        if (CGameInfo::IsActiveCheatEnabled(5) && pCar->cheatHandbrakeSlide > 0)
             backfire = 1;
         if (pState[3] == 0) {
             hi = 3000;
@@ -1299,7 +1299,7 @@ void SurfaceSound_UpdatePlayerLoops(int player, int listener)
         if (Sound_IsPlaying(g_radioOutsideSoundHandle[player]) == 0)
             g_radioOutsideSoundHandle[player] = Sound_PlaySampleWithParameters((unsigned short)(g_carSoundFirstSampleId[player] + 0xe), 0x10000, 0x2b11, 0, 1, 0);
     }
-    pitch = FixMul(FixMul(pCar->field_0x7ac, pCar->field_0x798), 0x19640000) >> 16;
+    pitch = FixMul(FixMul(pCar->engineSoundSpeed, pCar->inverseEngineSpeedLimit), 0x19640000) >> 16;
     clampedPitch = pitch;
     if (clampedPitch < 2000)
         clampedPitch = 2000;

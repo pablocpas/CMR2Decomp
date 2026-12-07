@@ -45,7 +45,7 @@ int main() {
     static_assert(sizeof(void *)==8,"native pointers");
     static_assert(sizeof(DeformVertex)==32 && sizeof(CarLightPoint)==40 && sizeof(MeshVertexF)==48,"pointer-free source records");
     static_assert(sizeof(CarLightTextureState)-offsetof(CarLightTextureState,levels)==64,"pointer-free channel suffix");
-    static_assert(offsetof(Car,field_0xc20)-offsetof(Car,collisionRadius)==0xc20-0x758,"pointer-free car tail");
+    static_assert(offsetof(Car,snapToGround)-offsetof(Car,collisionRadius)==0xc20-0x758,"pointer-free car tail");
     BYTE heap[65536],records[584],timers[32];uint32_t present;int enabled;
     assert(fread(heap,1,sizeof(heap),stdin)==sizeof(heap));
     assert(fread(records,1,sizeof(records),stdin)==sizeof(records));
@@ -92,7 +92,7 @@ int main() {
         bool touched=i<profile.count && (present&(1u<<i));
         if(touched) {
             beforeGlows[i].enabled=glows[i].enabled;
-            if(!car.field_0xb70) {
+            if(!car.hiddenFromAllCameras) {
                 if(enabled){beforeGlows[i].pos=glows[i].pos;beforeGlows[i].dir=glows[i].dir;}
                 beforeGlows[i].planePoint=glows[i].planePoint;beforeGlows[i].planeNormal=glows[i].planeNormal;
                 beforeGlows[i].intensity=glows[i].intensity;beforeGlows[i].layerIntensity=glows[i].layerIntensity;++calls;

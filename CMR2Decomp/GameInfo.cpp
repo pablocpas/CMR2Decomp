@@ -66,12 +66,12 @@ unsigned int CGameInfo::m_fixedMenuKeys;
 unsigned int CGameInfo::m_inputPaused = 1;
 void* CGameInfo::m_frontendSessionBuffer = NULL;
 BOOL CGameInfo::m_unk0x00817678 = FALSE;
-char CGameInfo::m_unk0x005a00b8[0x104];
+char CGameInfo::m_sessionNameBuffer[0x104];
 char CGameInfo::m_unk0x005a02c0[0x104];
 char CGameInfo::m_sessionNames[20][0x104];
-BOOL CGameInfo::m_unk0x005a0060;
-HRESULT CGameInfo::m_unk0x005a1814;
-BYTE CGameInfo::m_unk0x005a01bc;
+BOOL CGameInfo::m_sessionStateFlag;
+HRESULT CGameInfo::m_sessionEnumResult;
+BYTE CGameInfo::m_enumeratedSessionCount;
 DPSESSIONDESC2 CGameInfo::m_enumeratedSessions[20];
 
 // FUNCTION: CMR2 0x004057f0
@@ -1300,12 +1300,12 @@ bool CGameInfo::ReleaseFrontendSessionBuffer(void) {
 
 // FUNCTION: CMR2 0x004a0c60
 void CGameInfo::ResetNetworkSessionState(void) {
-    g_networkSession.lpszSessionNameA = (LPSTR)m_unk0x005a00b8;
+    g_networkSession.lpszSessionNameA = (LPSTR)m_sessionNameBuffer;
     g_networkSession.lpszPasswordA = (LPSTR)m_unk0x005a02c0;
-    m_unk0x005a0060 = FALSE;
+    m_sessionStateFlag = FALSE;
     memset(m_enumeratedSessions, 0, sizeof(m_enumeratedSessions));
-    m_unk0x005a1814 = FALSE;
-    m_unk0x005a01bc = false;
+    m_sessionEnumResult = FALSE;
+    m_enumeratedSessionCount = false;
 }
 
 // FUNCTION: CMR2 0x00405bd0
@@ -3544,7 +3544,7 @@ BYTE g_optionOverlayPulseColour[4];
 // DirectPlay application GUID, copied dword by dword into
 // g_networkSession.guidApplication and the enumerated SESSION descriptors.
 // GLOBAL: CMR2 0x00511cd8
-int g_unk0x00511cd8[4] = {
+int g_networkApplicationGuid[4] = {
     0x1bff2d87, 0x11d24cb7, 0x60004cb1, 0xe0014e08,
 };
 
@@ -3557,15 +3557,15 @@ void Session_AddToList(DPSESSIONDESC2 *pDesc)
 {
     unsigned int n;
 
-    if (CGameInfo::m_unk0x005a01bc >= 20)
+    if (CGameInfo::m_enumeratedSessionCount >= 20)
         return;
     if (strcmp(CMain::m_logFileBlankLine, pDesc->lpszSessionNameA) == 0)
         return;
-    n = CGameInfo::m_unk0x005a01bc;
+    n = CGameInfo::m_enumeratedSessionCount;
     CGameInfo::m_enumeratedSessions[n] = *pDesc;
     strcpy(CGameInfo::m_sessionNames[n], pDesc->lpszSessionNameA);
     CGameInfo::m_enumeratedSessions[n].lpszSessionNameA = CGameInfo::m_sessionNames[n];
-    CGameInfo::m_unk0x005a01bc++;
+    CGameInfo::m_enumeratedSessionCount++;
 }
 
 // DirectPlay EnumSessions callback: stops on time-out, otherwise lists the session.
@@ -3587,16 +3587,16 @@ int CGameInfo::EnumerateNetworkSessions(void)
 {
     IDirectPlay4A *pDP;
 
-    if (m_unk0x005a1814 != 0)
+    if (m_sessionEnumResult != 0)
         return 0;
     ResetNetworkSessionState();
     memset(&g_networkSession, 0, sizeof(g_networkSession));
-    ((int *)&g_networkSession.guidApplication)[0] = g_unk0x00511cd8[0];
-    g_networkSession.lpszSessionNameA = (LPSTR)&m_unk0x005a00b8;
+    ((int *)&g_networkSession.guidApplication)[0] = g_networkApplicationGuid[0];
+    g_networkSession.lpszSessionNameA = (LPSTR)&m_sessionNameBuffer;
     g_networkSession.dwSize = sizeof(g_networkSession);
-    ((int *)&g_networkSession.guidApplication)[1] = g_unk0x00511cd8[1];
-    ((int *)&g_networkSession.guidApplication)[2] = g_unk0x00511cd8[2];
-    ((int *)&g_networkSession.guidApplication)[3] = g_unk0x00511cd8[3];
+    ((int *)&g_networkSession.guidApplication)[1] = g_networkApplicationGuid[1];
+    ((int *)&g_networkSession.guidApplication)[2] = g_networkApplicationGuid[2];
+    ((int *)&g_networkSession.guidApplication)[3] = g_networkApplicationGuid[3];
     pDP = CGame::GetDirectPlay();
     if (pDP == NULL)
         return 0;
@@ -3627,17 +3627,17 @@ int CGameInfo::EnumerateNetworkSessionsWithUserData(char *pPassword)
 {
     IDirectPlay4A *pDP;
 
-    if (m_unk0x005a1814 != 0)
+    if (m_sessionEnumResult != 0)
         return 0;
     ResetNetworkSessionState();
     memset(&g_networkSession, 0, sizeof(g_networkSession));
     g_networkSession.lpszPasswordA = pPassword;
-    ((int *)&g_networkSession.guidApplication)[0] = g_unk0x00511cd8[0];
-    g_networkSession.lpszSessionNameA = (LPSTR)&m_unk0x005a00b8;
+    ((int *)&g_networkSession.guidApplication)[0] = g_networkApplicationGuid[0];
+    g_networkSession.lpszSessionNameA = (LPSTR)&m_sessionNameBuffer;
     g_networkSession.dwSize = sizeof(g_networkSession);
-    ((int *)&g_networkSession.guidApplication)[1] = g_unk0x00511cd8[1];
-    ((int *)&g_networkSession.guidApplication)[2] = g_unk0x00511cd8[2];
-    ((int *)&g_networkSession.guidApplication)[3] = g_unk0x00511cd8[3];
+    ((int *)&g_networkSession.guidApplication)[1] = g_networkApplicationGuid[1];
+    ((int *)&g_networkSession.guidApplication)[2] = g_networkApplicationGuid[2];
+    ((int *)&g_networkSession.guidApplication)[3] = g_networkApplicationGuid[3];
     pDP = CGame::GetDirectPlay();
     if (pDP == NULL)
         return 0;

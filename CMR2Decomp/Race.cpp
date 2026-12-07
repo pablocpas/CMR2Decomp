@@ -659,7 +659,7 @@ char g_strReplayVariantHigh[4] = "hi";
 // Race_LoadSelectedStage appends .xhi/.tre/.tsc/.cod to. Defined in GameMenus.cpp
 // at 0x00538130; this extern used to carry the 0x00519468 annotation (the "hi"
 // string), which was wrong. Cross-file, so the name is unchanged.
-extern BYTE g_unk0x00538130[0x40];
+extern BYTE g_championshipTransitionState[0x40];
 // Full path of the stage's .bfl track file, loaded by Race_LoadSelectedStage.
 // GLOBAL: CMR2 0x00538548
 char g_stageTrackFilePath[MAX_PATH];
@@ -689,7 +689,7 @@ void Race_BuildSelectionPaths(void)
             strcpy(name, g_strChallengeUkCode);
         sprintf(g_stageCountryPath, g_strChallengeCountryPathFormat, CInstallInfo::GetTracksDir());
         sprintf(g_stageBasePath, g_strChallengeStagePathFormat, g_stageCountryPath, idx + 1, buf);
-        sprintf((char *)g_unk0x00538130, g_strChallengeStageNameFormat, g_stageCountryPath, name);
+        sprintf((char *)g_championshipTransitionState, g_strChallengeStageNameFormat, g_stageCountryPath, name);
         sprintf(g_demoRunPath, g_strChallengeDemoRunFormat, CInstallInfo::GetGameHDPath(),
                 g_countryCodes[table[idx]]);
         if (CGameInfo::GetGraphicsOptionBits27To28() == 0)
@@ -706,7 +706,7 @@ void Race_BuildSelectionPaths(void)
             g_countryNames[(BYTE)RallyDataCountryIndex()]);
     sprintf(g_stageBasePath, g_strStageBasePathFormat, g_stageCountryPath,
             g_countryCodes[(BYTE)RallyDataCountryIndex()], (BYTE)RallyDataStageIndex() + 1, buf);
-    sprintf((char *)g_unk0x00538130, g_strStageNameFormat, g_stageCountryPath,
+    sprintf((char *)g_championshipTransitionState, g_strStageNameFormat, g_stageCountryPath,
             g_countryCodes[(BYTE)RallyDataCountryIndex()], (BYTE)RallyDataStageIndex() + 1);
     sprintf(g_demoRunPath, g_strStageDemoRunFormat, CInstallInfo::GetGameHDPath(),
             g_countryCodes[(BYTE)RallyDataCountryIndex()], (BYTE)RallyDataStageIndex() + 1);

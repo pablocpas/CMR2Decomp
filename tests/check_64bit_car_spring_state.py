@@ -55,7 +55,7 @@ int main(int argc,char **argv) {
     else {assert(!strcmp(argv[1],"integrate"));CarPhysics_IntegrateWheelSuspension();}
     assert(g_pCurrentCar==&car);
     assert(!memcmp((BYTE *)&car+0x71c,(BYTE *)&before+0x71c,offsetof(Car,collisionRadius)-0x71c));
-    size_t tail=offsetof(Car,field_0xc20)+sizeof(int);
+    size_t tail=offsetof(Car,snapToGround)+sizeof(int);
     assert(!memcmp((BYTE *)&car+tail,(BYTE *)&before+tail,sizeof(Car)-tail));
     memcpy(heap+0x1000,&car,0x71c);
     memcpy(heap+0x1000+0x758,&car.collisionRadius,0xc24-0x758);

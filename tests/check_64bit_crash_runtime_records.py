@@ -27,19 +27,19 @@ NetSessionDesc g_networkSession;
 ReplayStream *g_activeReplayStream;
 BYTE *g_playerReplayStreams[8];void **g_replaySlots[16];Car car;
 class CGameInfo {public:
- static NetSessionDesc m_enumeratedSessions[20];static char m_unk0x005a00b8[264],m_unk0x005a02c0[264];
- static BOOL m_unk0x005a0060;static HRESULT m_unk0x005a1814;static BYTE m_unk0x005a01bc;
+ static NetSessionDesc m_enumeratedSessions[20];static char m_sessionNameBuffer[264],m_sessionPasswordBuffer[264];
+ static BOOL m_sessionStateFlag;static HRESULT m_sessionEnumResult;static BYTE m_enumeratedSessionCount;
  static void ResetNetworkSessionState();static int EnumerateNetworkSessionsWithUserData(char *pPassword);
 };
-NetSessionDesc CGameInfo::m_enumeratedSessions[20];char CGameInfo::m_unk0x005a00b8[264],CGameInfo::m_unk0x005a02c0[264];
-BOOL CGameInfo::m_unk0x005a0060;HRESULT CGameInfo::m_unk0x005a1814;BYTE CGameInfo::m_unk0x005a01bc;
+NetSessionDesc CGameInfo::m_enumeratedSessions[20];char CGameInfo::m_sessionNameBuffer[264],CGameInfo::m_sessionPasswordBuffer[264];
+BOOL CGameInfo::m_sessionStateFlag;HRESULT CGameInfo::m_sessionEnumResult;BYTE CGameInfo::m_enumeratedSessionCount;
 class CGame {public:static void *GetDirectPlay(){return (void *)1;}};
-int g_unk0x00511cd8[4]={1,2,3,4},enumCalls;char *expectedPassword;
+int g_networkApplicationGuid[4]={1,2,3,4},enumCalls;char *expectedPassword;
 BOOL Session_EnumCallback(const NetSessionDesc *,void *){return TRUE;}
 HRESULT Net_EnumSessions(const NetGuid *application,DWORD timeout,NetSessionCallback callback,void *context){
- assert(!memcmp(application,g_unk0x00511cd8,16)&&timeout==1000&&callback==Session_EnumCallback&&!context);
+ assert(!memcmp(application,g_networkApplicationGuid,16)&&timeout==1000&&callback==Session_EnumCallback&&!context);
  assert(g_networkSession.dwSize==sizeof(NetSessionDesc)&&g_networkSession.lpszPasswordA==expectedPassword);
- assert(g_networkSession.lpszSessionNameA==CGameInfo::m_unk0x005a00b8);enumCalls++;return NET_OK;
+ assert(g_networkSession.lpszSessionNameA==CGameInfo::m_sessionNameBuffer);enumCalls++;return NET_OK;
 }
 int reads,pushes,alphas,colours,encoded;ReplaySample *expectedSample;
 BOOL Network_ReadJoinedSessionDescription(){reads++;return TRUE;}
@@ -66,9 +66,9 @@ int main(){
  Session_SetMaxPlayers(8);assert(g_networkSession.dwMaxPlayers==8);Session_SetOpen(0);assert(g_networkSession.dwFlags&32);Session_SetOpen(1);assert(!(g_networkSession.dwFlags&32));
  assert(reads==pushes+25&&g_networkSession.lpszSessionNameA==name&&g_networkSession.lpszPasswordA==password);
  expectedPassword=password;memset(CGameInfo::m_enumeratedSessions,0xa5,sizeof(CGameInfo::m_enumeratedSessions));
- CGameInfo::m_unk0x005a1814=0;assert(CGameInfo::EnumerateNetworkSessionsWithUserData(password)==1&&enumCalls==1);
+ CGameInfo::m_sessionEnumResult=0;assert(CGameInfo::EnumerateNetworkSessionsWithUserData(password)==1&&enumCalls==1);
  BYTE empty[sizeof(CGameInfo::m_enumeratedSessions)]={};assert(!memcmp(empty,CGameInfo::m_enumeratedSessions,sizeof(empty)));
- auto descriptor=g_networkSession;CGameInfo::m_unk0x005a1814=1;
+ auto descriptor=g_networkSession;CGameInfo::m_sessionEnumResult=1;
  assert(CGameInfo::EnumerateNetworkSessionsWithUserData(NULL)==0&&enumCalls==1&&!memcmp(&descriptor,&g_networkSession,sizeof(descriptor)));
  auto *mesh=(Mesh *)calloc(1,sizeof(Mesh));auto *tri=(MeshTriangle *)calloc(1,sizeof(MeshTriangle));mesh->pTriangles=tri;mesh->flags=0x80;
  SceneNode node={};node.pObject=mesh;node.type=0;StageTiming_SetNodeMeshAlpha(&node,100,1);

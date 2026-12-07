@@ -44,7 +44,7 @@ int main(int argc,char **argv) {
     memset(&car,0xa5,sizeof(car));
     static_assert(offsetof(Car,pSceneRoot)==0x720,"aligned native pointer block");
     static_assert(offsetof(Car,collisionRadius)==offsetof(Car,pSceneRoot)+15*sizeof(void *),"fifteen pointers");
-    static_assert(offsetof(Car,field_0xc20)-offsetof(Car,collisionRadius)==0xc20-0x758,"fixed trailing fields");
+    static_assert(offsetof(Car,snapToGround)-offsetof(Car,collisionRadius)==0xc20-0x758,"fixed trailing fields");
     memcpy(&car,heap+0x1000,0x71c);memcpy(&car.collisionRadius,heap+0x1000+0x758,0xc24-0x758);
     car.pSceneRoot=car.pBodyNode=car.pAlternateBodyNode=&node;
     for(int i=0;i<4;i++)car.pExtraNodes[i]=car.pWheelNodes[i]=&node;

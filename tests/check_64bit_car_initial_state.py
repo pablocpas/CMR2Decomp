@@ -64,7 +64,7 @@ int main(int argc,char **argv) {
     static_assert(sizeof(void *)==8,"native pointers");
     static_assert(offsetof(Car,pSceneRoot)==0x720,"first native pointer alignment");
     static_assert(offsetof(Car,collisionRadius)==offsetof(Car,pSceneRoot)+15*sizeof(void *),"fifteen runtime pointers");
-    static_assert(offsetof(Car,field_0xc20)-offsetof(Car,collisionRadius)==0xc20-0x758,"pointer-free trailing fields");
+    static_assert(offsetof(Car,snapToGround)-offsetof(Car,collisionRadius)==0xc20-0x758,"pointer-free trailing fields");
     BYTE heap[65536];
     assert(fread(heap,1,sizeof(heap),stdin)==sizeof(heap));
     Car car;SceneNode node={};FixMatrix world,bodyMatrix;

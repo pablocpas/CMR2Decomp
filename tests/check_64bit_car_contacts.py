@@ -93,17 +93,17 @@ int main() {
     car(a); car(b); a.velocity.z=65536;
     a.useUpperCollisionCorners=b.useUpperCollisionCorners=1;
     Collision_ResolveCarContactImpulse(&a,&b);
-    assert(a.field_0x5c4.z==-32768 && b.field_0x5c4.z==32768);
+    assert(a.velocityDelta.z==-32768 && b.velocityDelta.z==32768);
     assert(a.velocity.z==65536 && b.velocity.z==0);
-    car(a); a.velocity.z=65536; a.field_0xb64=1; a.useUpperCollisionCorners=1;
+    car(a); a.velocity.z=65536; a.skipGroundContact=1; a.useUpperCollisionCorners=1;
     int flags=0x1000; std::memcpy(owner.field_0x10,&flags,sizeof(flags));
     assert(Collision_ResolveStaticObstacleContact(&a,&entry,nullptr,9)==1);
-    assert(a.field_0x5c4.z==-655 && a.field_0xb35[10]==1);
+    assert(a.velocityDelta.z==-655 && a.field_0xb35[10]==1);
     short contact; std::memcpy(&contact,a.field_0xad6+10,sizeof(contact)); assert(contact==9);
     car(a); boxA.axisA.x=65536; boxA.axisB.z=65536;
     boxA.pVertex=&centreA; boxA.pArray=verticesA;
     assert(Collision_CarVsBox(&a,&boxA,32768)==1);
-    assert(a.field_0x5dc.x==32768 && a.field_0x5dc.y==0 && a.field_0x5dc.z==0);
+    assert(a.impactOffsetLocal.x==32768 && a.impactOffsetLocal.y==0 && a.impactOffsetLocal.z==0);
     car(a); car(b); boxB.axisA.x=65536; boxB.axisB.z=65536;
     boxB.pVertex=&centreB; boxB.pArray=verticesB;
     centreA.x=3*65536; centreB.x=5*65536; b.position.x=2*65536;
@@ -112,8 +112,8 @@ int main() {
     g_pContactBoxB=&boxB;
     g_boxAContactCornerCount=g_boxBContactCornerCount=1;
     assert(Collision_SeparateCarBoxes(&a,&b)==1);
-    assert(a.field_0x5dc.x==65536 && b.field_0x5dc.x==-65536);
-    assert(a.field_0x5dc.y==0 && b.field_0x5dc.y==0);
+    assert(a.impactOffsetLocal.x==65536 && b.impactOffsetLocal.x==-65536);
+    assert(a.impactOffsetLocal.y==0 && b.impactOffsetLocal.y==0);
     return 0;
 }
 '''

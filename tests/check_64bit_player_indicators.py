@@ -60,10 +60,10 @@ int main(int argc,char **argv){
  machine.records=records;records[player].packedState=state;for(int i=0;i<8;i++)g_carButtonMasks[i]=1<<i;
  Car before=car;auto oldSource=source;StageObject_UpdatePlayerControlIndicators(player,3);
  // Permit exactly the fields written by the original control dispatch.
- memcpy(before.flag0x1d0,car.flag0x1d0,4);before.field_0x1d4[0]=car.field_0x1d4[0];before.handbrake=car.handbrake;
+ memcpy(before.flag0x1d0,car.flag0x1d0,4);before.autoGearShiftRequest[0]=car.autoGearShiftRequest[0];before.handbrake=car.handbrake;
  before.steeringInputMode=car.steeringInputMode;before.analogThrottle=car.analogThrottle;before.analogBrake=car.analogBrake;
  assert(!memcmp(&car,&before,sizeof(car)) && !memcmp(&source,&oldSource,sizeof(source)));
- memcpy(image+0x1000+0x1d0,car.flag0x1d0,4);image[0x1000+0x1d4]=car.field_0x1d4[0];memcpy(image+0x1000+0x1d8,&car.handbrake,4);
+ memcpy(image+0x1000+0x1d0,car.flag0x1d0,4);image[0x1000+0x1d4]=car.autoGearShiftRequest[0];memcpy(image+0x1000+0x1d8,&car.handbrake,4);
  memcpy(image+0x1000+0xb88,&car.steeringInputMode,4);memcpy(image+0x1000+0xb8c,&car.analogThrottle,4);memcpy(image+0x1000+0xb90,&car.analogBrake,4);memcpy(image+0x3000,&device,sizeof(device));
  assert(fwrite(image,1,sizeof(image),stdout)==sizeof(image));assert(fwrite(trace.data(),1,trace.size(),stdout)==trace.size());
 }

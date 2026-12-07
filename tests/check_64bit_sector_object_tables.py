@@ -188,7 +188,7 @@ int main(int argc,char **argv){
  // other bytes while running the actual traversal with controlled response leaves.
  for(int overlap: {0,1})for(int response: {0,1})for(int movingOnly: {0,1}){
   cars[0]=oldCars[0];auto &c=cars[0];c.sector=0;c.neighbours.s[0]=1;c.neighbours.s[1]=2;c.neighbours.s[2]=-1;
-  c.collisionRadius=65536;c.field_0xc18=movingOnly;c.field_0xc20=0;c.index=0;
+  c.collisionRadius=65536;c.remoteControlled=movingOnly;c.snapToGround=0;c.index=0;
   memset(c.objectContactState,0xa5,sizeof(c.objectContactState));c.previousContactCount=7;c.pendingContactCount=3;
   Car expected=c;contacts=views=dampingCalls=0;overlapResult=overlap;contactResult=response;
   Collision_TestCarAgainstSectorObjects(&c);
@@ -201,10 +201,10 @@ int main(int argc,char **argv){
  auto mul=[](int a,int b){return (int)((int64_t)a*b>>16);};
  for(int trial=0;trial<3000;trial++){
   auto &c=cars[0];c=oldCars[0];c.pWorld=&c.physicsMatrix;c.speed=trial%7==0?-32768:trial%3==0?131072:trial*23;
-  for(int i=0;i<8;i++){c.corners[i]={(i%2?-1:1)*(trial*13+i*171),123,-(trial*17+i*131)};c.field_0x564[i]={31,47,59};c.field_0x8fc[i]=trial%5?trial*7:0;c.objectContactState[i]=(trial+i)%3;}
+  for(int i=0;i<8;i++){c.corners[i]={(i%2?-1:1)*(trial*13+i*171),123,-(trial*17+i*131)};c.cornerResetAxis[i]={31,47,59};c.field_0x8fc[i]=trial%5?trial*7:0;c.objectContactState[i]=(trial+i)%3;}
   Car expected=c;int v=mul(c.speed>65536?65536:c.speed,0x6666);
   for(int i=0;i<4;i++){int d=abs(abs(c.corners[i].x)-abs(c.corners[i].z));int u=mul((d%0x401)<<6,v);
-   if(!expected.objectContactState[i] || u>=expected.field_0x8fc[i]){expected.field_0x8fc[i]=u;expected.objectContactState[i]=1;expected.field_0x564[i]={0,65536,0};}}
+   if(!expected.objectContactState[i] || u>=expected.field_0x8fc[i]){expected.field_0x8fc[i]=u;expected.objectContactState[i]=1;expected.cornerResetAxis[i]={0,65536,0};}}
   expected.velocity={mul(c.velocity.x,0xf851),mul(c.velocity.y,0xf851),mul(c.velocity.z,0xf851)};
   CarPhysics_UpdateWheelSlipAndVelocityDamping(&c);assert(g_collisionCar==&c && !memcmp(&c,&expected,sizeof(c)));
  }

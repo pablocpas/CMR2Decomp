@@ -61,7 +61,7 @@ int main(){
  for(unsigned seed=0;seed<32;seed++){
   int data[2]={(int)seed*257-5001,(int)seed<<16};Particle expectedParticle;ParticleType type={};
   for(unsigned kind=0;kind<3;kind++){
-   memset(pool,0xa7,sizeof(pool));memcpy(&expectedParticle,pool,sizeof(expectedParticle));randomValue=(seed*19937)&32767;randomCalls=0;owner.index=(char)seed;owner.field_0xa70=data[0];
+   memset(pool,0xa7,sizeof(pool));memcpy(&expectedParticle,pool,sizeof(expectedParticle));randomValue=(seed*19937)&32767;randomCalls=0;owner.index=(char)seed;owner.lightLevel=data[0];
    if(kind==0){expectedParticle.field0x64=(short)data[0];CarEffects_InitParticleOwnerData(pool,&type,data);}
    else if(kind==1){expectedParticle.field0x64=(short)((seed<<8)+randomValue%10);expectedParticle.size=data[0];GlassShard_Init(pool,&type,&owner);}
    else{expectedParticle.field0x64=(short)((randomValue%30<<8)+seed);expectedParticle.size=data[0];Debris_Init(pool,&type,data);}

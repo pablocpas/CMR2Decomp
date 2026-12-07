@@ -84,14 +84,14 @@ MAIN=r'''
 int main(int argc,char **argv){
  assert(argc==5 && sizeof(void *)==8);int kind=atoi(argv[1]);caseId=atoi(argv[2]);nodeCount=atoi(argv[3]);missing=atoi(argv[4]);
  static_assert(sizeof(RallyRouteNode)==44 && offsetof(RallyRouteNode,callId)==25,"pointer-free disk nodes");
- static_assert(offsetof(Car,field_0xbf8)!=0xbf8,"native Car fields move");
+ static_assert(offsetof(Car,resetRequested)!=0xbf8,"native Car fields move");
  for(int i=0;i<4096;i++)g_sqrtTable[i]=(unsigned short)(sqrt(8+16*i)*256);
  read(image,sizeof(image));
  INPUT_GLOBALS
  g_routeNodes=(RallyRouteNode *)(image+0x3000);assert((uintptr_t)g_routeNodes>UINT32_MAX && (uintptr_t)&car>UINT32_MAX);
  best=caseId%8;overlaps=caseId%3;selection=(caseId%2<<24)|((caseId/2)%2<<25)|((caseId/4)%2<<26)|((caseId/8)%2<<28);
  car.index=image[0x1000+0xb1a];memcpy(&car.rearWheelDir,image+0x1000+0x3f0,12);memcpy(&car.position,image+0x1000+0x2d0,12);memcpy(&car.right,image+0x1000+0x360,12);
- car.field_0xbf8=word(0x1000+0xbf8);car.field_0xa7c=word(0x1000+0xa7c);car.field_0xa80=word(0x1000+0xa80);
+ car.resetRequested=word(0x1000+0xbf8);car.outOfBoundsResetTimer=word(0x1000+0xa7c);car.noGroundTime=word(0x1000+0xa80);
  states[0].packedState=caseId%4?8:9;states[1].packedState=8;machine.records=states;
  BYTE oldNodes[16*44];memcpy(oldNodes,image+0x3000,nodeCount*44);
  if(kind==0)RallyData_LoadSelectedRouteNodes();
@@ -102,7 +102,7 @@ int main(int argc,char **argv){
  assert(!memcmp(oldNodes,image+0x3000,nodeCount*44));
  OUTPUT_GLOBALS
  uint32_t canonicalPointer=g_routeNodes?0x10003000:0;bytes(&canonicalPointer,4);
- int fields[]={car.field_0xbf8,car.field_0xa7c,car.field_0xa80};bytes(fields,sizeof(fields));
+ int fields[]={car.resetRequested,car.outOfBoundsResetTimer,car.noGroundTime};bytes(fields,sizeof(fields));
  if(kind==4){bytes(image+0x8000,12);bytes(image+0x8100,12);}
  assert(fwrite(output.data(),1,output.size(),stdout)==output.size());
 }

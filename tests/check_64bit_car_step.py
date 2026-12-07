@@ -98,8 +98,8 @@ int main(int argc,char **argv) {
     for(int i=0;i<8;i++) {
         BYTE *runtime=(BYTE *)&cars[i],*saved=(BYTE *)&before[i];
         assert(!memcmp(runtime+0x71c,saved+0x71c,offsetof(Car,collisionRadius)-0x71c));
-        assert(!memcmp(runtime+offsetof(Car,field_0xc20)+4,saved+offsetof(Car,field_0xc20)+4,
-                       sizeof(Car)-offsetof(Car,field_0xc20)-4));
+        assert(!memcmp(runtime+offsetof(Car,snapToGround)+4,saved+offsetof(Car,snapToGround)+4,
+                       sizeof(Car)-offsetof(Car,snapToGround)-4));
         assert(!memcmp(&parts[i],&beforeParts[i],offsetof(CarPartSet,centres)));
         size_t partTail=offsetof(CarPartSet,brokenLightFlickerPhase)+sizeof(int);
         assert(!memcmp((BYTE *)&parts[i]+partTail,(BYTE *)&beforeParts[i]+partTail,sizeof(CarPartSet)-partTail));
