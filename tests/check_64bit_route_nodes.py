@@ -42,7 +42,7 @@ struct CFrontend {static char m_stringDest[260];};char CFrontend::m_stringDest[2
 struct GenericFile{};
 struct CGenericFileLoader {static void *FindFile(GenericFile *p,char *name,int a,DWORD *size,int b){assert(p==(GenericFile *)(image+0x7100) && !a && !b && !strcmp(name,"route.cat"));*size=missing?0:nodeCount*44+7;return missing?nullptr:image+0x3000;}};
 struct CGame{static int RegisterCallback(void *,int n){assert(!n);return 0;}};
-char *GameMenu_GetChampionshipTransitionState(){return (char *)image+0x7000;}
+char *GameMenu_GetStageFileStem(){return (char *)image+0x7000;}
 void *StageTiming_GetStageFile3(){return image+0x7100;}
 void StageTiming_NoOpResourceRelease(){}
 void RallyData_ResetPlayerRouteProbes(){}

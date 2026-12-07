@@ -13851,7 +13851,7 @@ BYTE *StageTiming_RelocateCarRecordRoutePoints(BYTE *p, BYTE **unused, int count
 BYTE Car_GetDrawnFlag(int index);
 void Car_ResetWheelLoadsAfterShift(Car *pCar);
 void StageObject_UpdatePlayerControlIndicators(int player, int device);
-BYTE *GameMenu_GetChampionshipTransitionState(void);
+BYTE *GameMenu_GetStageFileStem(void);
 BYTE *StageTiming_GetStageArchiveState(void);
 unsigned int RallyData_GetFlag22(void);
 
@@ -14124,17 +14124,17 @@ BYTE *AI_LoadStageRouteTables(void)
 
     pData = StageTiming_GetStageArchiveState();
     size = 0;
-    sprintf(CFrontend::m_stringDest, g_strAi0Format, GameMenu_GetChampionshipTransitionState());
+    sprintf(CFrontend::m_stringDest, g_strAi0Format, GameMenu_GetStageFileStem());
     files[0] = (BYTE *)CGenericFileLoader::FindFile((GenericFile *)StageTiming_GetStageFile3(), CFrontend::m_stringDest,
                                                     0, &size, 0);
     sizes[0] = size;
     size = 0;
-    sprintf(CFrontend::m_stringDest, g_strAi1Format, GameMenu_GetChampionshipTransitionState());
+    sprintf(CFrontend::m_stringDest, g_strAi1Format, GameMenu_GetStageFileStem());
     files[1] = (BYTE *)CGenericFileLoader::FindFile((GenericFile *)StageTiming_GetStageFile3(), CFrontend::m_stringDest,
                                                     0, &size, 0);
     sizes[1] = size;
     size = 0;
-    sprintf(CFrontend::m_stringDest, g_strAi2Format, GameMenu_GetChampionshipTransitionState());
+    sprintf(CFrontend::m_stringDest, g_strAi2Format, GameMenu_GetStageFileStem());
     files[2] = (BYTE *)CGenericFileLoader::FindFile((GenericFile *)StageTiming_GetStageFile3(), CFrontend::m_stringDest,
                                                     0, &size, 0);
     sizes[2] = size;

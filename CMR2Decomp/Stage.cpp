@@ -44,7 +44,7 @@ int Stage_GetSplitPositionFixed(int index)
 }
 
 // GLOBAL: CMR2 0x00542d38
-int g_unk0x00542d38[8];
+int g_gridStartRoutePositions[8];
 
 #include "Car.h"
 void RallyData_SetCarRaceRecordPosition(Car *pCar, int value);
@@ -94,7 +94,7 @@ void Stage_RestoreCarsToRoutePositions(void)
 
     for (i = 0; i < g_stageArchiveTables.driverCount; i++) {
         Car *pCar = Car_Get(i);
-        RallyData_SetCarRaceRecordPosition(pCar, g_unk0x00542d38[i] >> 16);
+        RallyData_SetCarRaceRecordPosition(pCar, g_gridStartRoutePositions[i] >> 16);
     }
 }
 

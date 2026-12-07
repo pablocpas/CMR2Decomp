@@ -63,7 +63,7 @@ int Car_IsStateC10Set(int n){event(2);arg(n);return caseId%2;}
 void Sprite_Queue(SpriteRect *src,SpriteRect *dst,Texture *t,int layer,short angle,int *centre,SpriteRect *uv,BYTE *colour,int flags){
  assert(t==&texture && (uintptr_t)t>UINT32_MAX && layer==2 && !angle && !centre && !uv);event(19);bytes(trace,src,8);bytes(trace,dst,8);bytes(trace,colour,4);arg(flags);
 }
-char *GameMenu_GetChampionshipTransitionState(){event(12);return (char *)image+0x7000;}
+char *GameMenu_GetStageFileStem(){event(12);return (char *)image+0x7000;}
 void *StageTiming_GetStageFile3(){event(13);return image+0x7100;}
 int Race_ReleaseCoDriverCallData();
 struct CGame {static int RegisterCallback(int(*callback)(),int v){assert(callback==Race_ReleaseCoDriverCallData && !v);event(14);return 0;}};

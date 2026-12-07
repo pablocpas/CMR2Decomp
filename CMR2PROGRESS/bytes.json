@@ -13608,13 +13608,13 @@
     "symbol_name": "GameMenus_FormatModeName"
   },
   "0x41f900": {
-    "n": "GameMenu_GetChampionshipTransitionState",
+    "n": "GameMenu_GetStageFileStem",
     "s": 1.0,
     "x": true,
     "fz": 1.0,
     "unknown": [],
     "f": "GameMenus.cpp",
-    "symbol_name": "GameMenu_GetChampionshipTransitionState"
+    "symbol_name": "GameMenu_GetStageFileStem"
   },
   "0x44a120": {
     "n": "GameMenu_ClearPauseOverlayLatch",

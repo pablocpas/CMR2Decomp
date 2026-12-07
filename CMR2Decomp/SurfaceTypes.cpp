@@ -571,7 +571,7 @@ int g_skidDipStartTime[2];
 // GLOBAL: CMR2 0x0058dd90
 int g_frontTurboSoundHandle[2];
 // GLOBAL: CMR2 0x0058dd98
-int g_unk0x0058dd98[2];
+int g_detonationSoundMuted[2];
 // Sound handle of the player's rear slow engine loop (car archive sample +1,
 // rs-<car>.wav), pitched with g_engineSoundCurve, -1 while none plays.
 // GLOBAL: CMR2 0x0058ddac
@@ -655,7 +655,7 @@ void SurfaceSound_ResetPlayerParameters(void)
         g_radioInsideSoundHandle[i] = -1;
         g_radioOutsideSoundHandle[i] = -1;
         g_backfireSoundStarted[i] = 0;
-        g_unk0x0058dd98[i] = 0;
+        g_detonationSoundMuted[i] = 0;
         g_surfaceSoundState[i] = 0;
         g_oneShotSoundActive[i] = 0;
     }
@@ -834,7 +834,7 @@ int g_gearWhineLoopStart[14] = {
 // GLOBAL: CMR2 0x0058dd60
 unsigned int g_oneShotSoundLastTime[2];
 // GLOBAL: CMR2 0x0058dda0
-unsigned int g_unk0x0058dda0[2];
+unsigned int g_highSpeedPopStartTime[2];
 // Ticks (10 ms, CMain::GetFrameDelta) the random one-shot surface sound waits
 // before its next start: rand()%10 + 5 normally, 10..19 after a high-revs pop,
 // or taken from the engine pitch.
@@ -1001,13 +1001,13 @@ void Surface_UpdatePlayerEngineSounds(int *pState, int player, int listener)
                 Surface_StopSecondOneShotSound(player);
                 g_backfireSoundStarted[player] = 0;
             }
-            if (g_unk0x0058dd98[player] != 0) {
-                g_unk0x0058dd98[player] = 0;
+            if (g_detonationSoundMuted[player] != 0) {
+                g_detonationSoundMuted[player] = 0;
                 g_oneShotSoundLastTime[player] = now;
                 g_oneShotSoundInterval[player] = rand() % 10 + 5;
             } else if (pState[1] < 4000) {
                 int v;
-                g_unk0x0058dd98[player] = 1;
+                g_detonationSoundMuted[player] = 1;
                 g_oneShotSoundLastTime[player] = now;
                 if (pState[1] <= 3000)
                     v = 10;
@@ -1064,9 +1064,9 @@ void Surface_UpdatePlayerEngineSounds(int *pState, int player, int listener)
             if (pState[4] == 0 && pState[1] > hi) {
                 g_highSpeedPopActive[player] = 1;
                 g_oneShotSoundLastTime[player] = now;
-                g_unk0x0058dda0[player] = now;
+                g_highSpeedPopStartTime[player] = now;
                 g_oneShotSoundInterval[player] = rand() % 10 + 10;
-                g_unk0x0058dd98[player] = 0;
+                g_detonationSoundMuted[player] = 0;
             }
         } else {
             g_highSpeedPopActive[player] = 0;
@@ -1084,7 +1084,7 @@ void Surface_UpdatePlayerEngineSounds(int *pState, int player, int listener)
                     StageTiming_ForceWheelTrailSurface(player, g_oneShotSoundInterval[player] >> 2);
                 }
                 Sound_SetPlayingSlotVolume(g_detonationSoundHandle[player], CAR_VOLUME(0x10000, g_detonationVolumeScale));
-            } else if (g_unk0x0058dd98[player] != 0) {
+            } else if (g_detonationSoundMuted[player] != 0) {
                 if (Sound_IsPlaying(g_detonationSoundHandle[player]))
                     Sound_SetPlayingSlotVolume(g_detonationSoundHandle[player], CAR_VOLUME(0, g_detonationVolumeScale));
                 else

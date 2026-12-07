@@ -678,7 +678,7 @@ addr	size	name	callers	callees	fpu	thunk	external
 0041f788	338	FUN_0041f788	0	6	0	false	false
 0041f8e0	6	Race_GetStagePathBuffer3823C	2	0	0	false	false
 0041f8f0	6	Race_GetStagePathBuffer38340	3	0	0	false	false
-0041f900	6	GameMenu_GetChampionshipTransitionState	10	0	0	false	false
+0041f900	6	GameMenu_GetStageFileStem	10	0	0	false	false
 0041f910	6	Race_GetStagePathBuffer3874C	1	0	0	false	false
 0041f920	6	Race_GetStagePathBuffer38444	3	0	0	false	false
 0041f930	790	Race_LoadSelectedStage	1	43	0	false	false

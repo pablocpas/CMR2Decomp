@@ -1897,13 +1897,13 @@ BYTE *g_cspFileData;
 char g_strCspFormat[] = "%s.csp";
 
 int StageTiming_NoOpResourceRelease(void);
-BYTE *GameMenu_GetChampionshipTransitionState(void);
+BYTE *GameMenu_GetStageFileStem(void);
 
 // Loads the stage's .csp data.
 // FUNCTION: CMR2 0x00456c10
 void StageTiming_LoadCspData(void)
 {
-    sprintf(CFrontend::m_stringDest, g_strCspFormat, GameMenu_GetChampionshipTransitionState());
+    sprintf(CFrontend::m_stringDest, g_strCspFormat, GameMenu_GetStageFileStem());
     g_cspFileData = (BYTE *)CGenericFileLoader::FindFile((GenericFile *)StageTiming_GetStageFile3(),
                                                            CFrontend::m_stringDest, 0, 0, 0);
     if (g_cspFileData != NULL) {
@@ -5717,15 +5717,15 @@ void StageTiming_LoadSelectedTimeProfile(void)
 
     g_timeProfileLoaded = 0;
     g_stageProfileCursor = Replay_GetStreamFrameState();
-    sprintf(CFrontend::m_stringDest, g_strTm0Format, GameMenu_GetChampionshipTransitionState());
+    sprintf(CFrontend::m_stringDest, g_strTm0Format, GameMenu_GetStageFileStem());
     bufs[0] = CGenericFileLoader::FindFile((GenericFile *)StageTiming_GetStageFile3(),
                                            CFrontend::m_stringDest, NULL, (DWORD *)&size, 0);
     sizes[0] = size;
-    sprintf(CFrontend::m_stringDest, g_strTm1Format, GameMenu_GetChampionshipTransitionState());
+    sprintf(CFrontend::m_stringDest, g_strTm1Format, GameMenu_GetStageFileStem());
     bufs[1] = CGenericFileLoader::FindFile((GenericFile *)StageTiming_GetStageFile3(),
                                            CFrontend::m_stringDest, NULL, (DWORD *)&size, 0);
     sizes[1] = size;
-    sprintf(CFrontend::m_stringDest, g_strTm2Format, GameMenu_GetChampionshipTransitionState());
+    sprintf(CFrontend::m_stringDest, g_strTm2Format, GameMenu_GetStageFileStem());
     bufs[2] = CGenericFileLoader::FindFile((GenericFile *)StageTiming_GetStageFile3(),
                                            CFrontend::m_stringDest, NULL, (DWORD *)&size, 0);
     sizes[2] = size;
@@ -6023,7 +6023,7 @@ unsigned int RallyData_GetFlag31(void);
 unsigned char RallyDataStageIndex(void);
 unsigned char RallyData_GetFlag24(void);
 extern int g_startGridSide;
-extern int g_unk0x00542d38[8];
+extern int g_gridStartRoutePositions[8];
 extern int g_fixedGridStartPositions[8][3];
 int StageObject_Atan2Degrees(int y, int x);
 int RallyTiming_GetChampionshipDriverPosition(int index);
@@ -6083,7 +6083,7 @@ void StageTiming_PlaceEventStartingGrid(char keepGridSide)
                 slot = RallyTiming_GetChampionshipDriverPosition(i);
             if ((char)RallyDataState() == 2)
                 slot = n;
-            g_unk0x00542d38[slot] = RallyData_GetRouteAvailabilityState() - 1;
+            g_gridStartRoutePositions[slot] = RallyData_GetRouteAvailabilityState() - 1;
             if (g_stageArchiveTables.driverCount > 2)
                 t = FixMul(0x50000, (int)FTOI(__int64, X87S_MUL((double)slot, CGraphics::m_65536))) -
                     (int)FTOI(__int64, X87S_MUL((double)(g_stageArchiveTables.driverCount * 5), CGraphics::m_65536));
@@ -6121,7 +6121,7 @@ void StageTiming_PlaceEventStartingGrid(char keepGridSide)
                 value = other;
                 break;
             }
-            g_unk0x00542d38[i] = value;
+            g_gridStartRoutePositions[i] = value;
         }
         break;
     case 2:
@@ -6137,7 +6137,7 @@ void StageTiming_PlaceEventStartingGrid(char keepGridSide)
                 slot = 0;
             else
                 slot = NetPlayers_GetPlayerField8(NetPlayers_FindPlayerIndexByID(NetPlayers_GetSortedPlayerID(i)));
-            g_unk0x00542d38[slot] = RallyData_GetRouteAvailabilityState() - 1;
+            g_gridStartRoutePositions[slot] = RallyData_GetRouteAvailabilityState() - 1;
             if (count > 2)
                 t = FixMul(0x50000, (int)FTOI(__int64, X87S_MUL((double)i, CGraphics::m_65536))) -
                     (int)FTOI(__int64, X87S_MUL((double)(count * 5), CGraphics::m_65536));
@@ -6166,10 +6166,10 @@ void StageTiming_PlaceEventStartingGrid(char keepGridSide)
                 slot = NetPlayers_GetPlayerField8(slot);
             }
             if (i % 2 == 0) {
-                g_unk0x00542d38[slot] = 0;
+                g_gridStartRoutePositions[slot] = 0;
                 g_playerStartLane[slot] = 0;
             } else {
-                g_unk0x00542d38[slot] = g_splitPositions[1];
+                g_gridStartRoutePositions[slot] = g_splitPositions[1];
                 g_playerStartLane[slot] = 1;
             }
         }

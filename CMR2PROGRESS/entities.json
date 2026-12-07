@@ -2721,7 +2721,7 @@
   ],
   "0x41f900": [
     4727568,
-    "GameMenu_GetChampionshipTransitionState"
+    "GameMenu_GetStageFileStem"
   ],
   "0x41f910": [
     4844400,
@@ -20648,8 +20648,8 @@
     "g_newRecordSaved"
   ],
   "0x538130": [
-    5635200,
-    "g_championshipTransitionState"
+    5635960,
+    "g_stageFileStem"
   ],
   "0x538234": [
     6043996,
@@ -21508,7 +21508,7 @@
     "g_menu0x0053f1e8"
   ],
   "0x53f3c8": [
-    5635544,
+    5635480,
     "g_menu0x0053f3c8"
   ],
   "0x53f5a8": [
@@ -21620,7 +21620,7 @@
     "g_stagePositionSeconds"
   ],
   "0x5418d4": [
-    5635284,
+    5635220,
     "g_unk0x005418d4"
   ],
   "0x5418d8": [
@@ -21660,7 +21660,7 @@
     "g_stageRecordTime"
   ],
   "0x541cdc": [
-    5635268,
+    5635204,
     "g_stageResultTimes"
   ],
   "0x541cec": [
@@ -21676,11 +21676,11 @@
     "g_resultsHeaderFadeValue"
   ],
   "0x541cf8": [
-    5635288,
+    5635224,
     "g_chatLine"
   ],
   "0x541df8": [
-    5635264,
+    5635200,
     "g_chatLineLength"
   ],
   "0x541dfc": [
@@ -21820,7 +21820,7 @@
     "g_timingSplitCount"
   ],
   "0x542c7c": [
-    7934388,
+    7934420,
     "g_splitPositions"
   ],
   "0x542cac": [
@@ -21828,11 +21828,11 @@
     "g_stageSplitCount"
   ],
   "0x542cad": [
-    7934532,
+    7934564,
     "g_loopedCheckpointMode"
   ],
   "0x542cae": [
-    7934540,
+    7934572,
     "g_stageLooped"
   ],
   "0x542cb0": [
@@ -21840,20 +21840,20 @@
     "g_primaryStartDriver"
   ],
   "0x542cb4": [
-    7934544,
+    7934576,
     "g_playerStartLane"
   ],
   "0x542cd4": [
-    7934536,
+    7934568,
     "g_startGridSide"
   ],
   "0x542cd8": [
-    7934436,
+    7934468,
     "g_fixedGridStartPositions"
   ],
   "0x542d38": [
-    7934576,
-    "g_unk0x00542d38"
+    7934388,
+    "g_gridStartRoutePositions"
   ],
   "0x542d58": [
     8252220,
@@ -22800,7 +22800,7 @@
     "g_skidSoundHandle"
   ],
   "0x58dd88": [
-    8257148,
+    8257140,
     "g_skidDipStartTime"
   ],
   "0x58dd90": [
@@ -22808,12 +22808,12 @@
     "g_frontTurboSoundHandle"
   ],
   "0x58dd98": [
-    8257072,
-    "g_unk0x0058dd98"
+    8257156,
+    "g_detonationSoundMuted"
   ],
   "0x58dda0": [
-    8257140,
-    "g_unk0x0058dda0"
+    8257072,
+    "g_highSpeedPopStartTime"
   ],
   "0x58dda8": [
     8220076,
@@ -22828,7 +22828,7 @@
     "g_carSoundFirstSampleId"
   ],
   "0x58ddc0": [
-    8257156,
+    8257148,
     "g_detonationSoundHandle"
   ],
   "0x58ddc8": [
@@ -25668,8 +25668,8 @@
     "g_rallyInfoLabelsText"
   ],
   "0x818430": [
-    5483064,
-    "g_unk0x00818430"
+    5483072,
+    "g_breadcrumbItemText"
   ],
   "0x818530": [
     5482584,
@@ -25724,7 +25724,7 @@
     "g_profileNameEntryFlag"
   ],
   "0x8189a8": [
-    5483320,
+    5483064,
     "g_frontendDrawRect"
   ],
   "0x8189b0": [

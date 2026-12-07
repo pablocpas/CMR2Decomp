@@ -237,7 +237,7 @@ FinRecord *g_finData;
 // GLOBAL: CMR2 0x0051fc38
 char g_strFinFormat[] = "%sfin.dat";
 
-BYTE *GameMenu_GetChampionshipTransitionState(void);
+BYTE *GameMenu_GetStageFileStem(void);
 
 // Loads the stage's fin.dat table (0x30-byte records).
 // FUNCTION: CMR2 0x00490c30
@@ -246,7 +246,7 @@ void TrackCollision_LoadFinishRecords(void)
     DWORD size = 0;
 
     g_unk0x005918d8 = 0;
-    sprintf(CFrontend::m_stringDest, g_strFinFormat, GameMenu_GetChampionshipTransitionState());
+    sprintf(CFrontend::m_stringDest, g_strFinFormat, GameMenu_GetStageFileStem());
     g_finData = (FinRecord *)CGenericFileLoader::FindFile((GenericFile *)StageTiming_GetStageFile3(),
                                                      CFrontend::m_stringDest, 0, &size, 0);
     g_finCount = size / 0x30;

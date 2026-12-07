@@ -8575,7 +8575,7 @@ void RallyData_EnterSelectedOptionPanel(void)
     rect[3] = (short)((int)rect[3] * (int)g_pGraphics->resY / 0x1e0);
     RallyData_DrawClippedHudRectangleEdges(rect, &g_splitTimeGradients[4], 0);
 }
-BYTE *GameMenu_GetChampionshipTransitionState(void);
+BYTE *GameMenu_GetStageFileStem(void);
 
 // File name of the route node file of the selected rally ("<rally>.cat").
 // GLOBAL: CMR2 0x00519704
@@ -8606,7 +8606,7 @@ void RallyData_LoadSelectedRouteNodes(void)
     BYTE *pEntry;
 
     count = 0;
-    sprintf(CFrontend::m_stringDest, g_strRouteFileFormat, GameMenu_GetChampionshipTransitionState());
+    sprintf(CFrontend::m_stringDest, g_strRouteFileFormat, GameMenu_GetStageFileStem());
     pFile = (BYTE *)CGenericFileLoader::FindFile(
         (GenericFile *)StageTiming_GetStageFile3(), CFrontend::m_stringDest, 0, &count, 0);
     g_routeIsClosedLoop = 0;
