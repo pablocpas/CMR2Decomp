@@ -17,9 +17,9 @@ struct CarCornerGrip {
     int grip2B;         // 0x0c
     int drag;           // 0x10
     int field_0x14;     // 0x14
-    int field_0x18;     // 0x18
-    int field_0x1c;     // 0x1c
-    int field_0x20;     // 0x20
+    int spinPeakDecay;  // 0x18 decay of the wheel-spin peak hold (Car_FilterWheelSpin)
+    int wobbleOffsetScale; // 0x1c scale of the wheel wobble offset built at wheelWobbleTimer == 0
+    int wobbleTimeScale;   // 0x20 scale of the wheel wobble duration
 };
 
 // Surface effect of one wheel (12 bytes).
@@ -272,7 +272,9 @@ struct Car {
                                           // (latched above 100), then the 200-step recovery timer
     BYTE verticalPitchSteps;              // 0xb26 same for the forward axis: nose or tail down
     BYTE onItsSideSteps;                  // 0xb27 same for the right axis: car on its side
-    BYTE field_0xb28;                 // 0xb28
+    // Wheels whose corner is within 0xcccc of its ground height, 0..4;
+    // Car_ShareWeightOnWheels counts them and divides the mass by the count.
+    BYTE wheelsOnGround;              // 0xb28
     BYTE surfaceDragLevel;             // 0xb29 group of nine surface drag values
     BYTE groundNormalAligned;                 // 0xb2a 1 when the previous step aligned the up axis
                                               // to the ground normal, so this step snaps

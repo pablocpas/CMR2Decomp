@@ -487,8 +487,10 @@ IDirectInput7A* CInput::m_lpDirectInput7;
 // GLOBAL: CMR2 0x00520874
 char CInput::m_strKeyboard[12] = "Keyboard";
 
+// nextDevice/joystickCount/keyboardCount cursors of SetupKeyboard and
+// SetupJoystick, reset by RebuildAvailableInputDevices.
 // GLOBAL: CMR2 0x0059f8cc
-DeviceCounts CInput::m_deviceCounts; // device count or something
+DeviceCounts CInput::m_deviceCounts;
 
 // GLOBAL: CMR2 0x0059ce48
 InputDeviceState CInput::m_deviceState;
@@ -561,39 +563,39 @@ BOOL CInput::DInputCreate(void) {
 LPDIRECTINPUTDEVICEA CInput::DInputCreateDevice(REFGUID guid, LPCDIDATAFORMAT pDataFormat) {
     LPDIRECTINPUTDEVICEA pDevice;
     LPDIRECTINPUTDEVICE7A pOtherDevice = NULL;
-    HRESULT h1, h2, h3, h4;
+    HRESULT createResult, queryResult, dataFormatResult, coopLevelResult;
     ULONG refCount;
     
-    h1 = m_lpDirectInput7->CreateDevice(guid, &pDevice, NULL);
-    if (SUCCEEDED(h1)) {
-        h2 = pDevice->QueryInterface(IID_IDirectInputDevice7A, (LPVOID*)&pOtherDevice);
+    createResult = m_lpDirectInput7->CreateDevice(guid, &pDevice, NULL);
+    if (SUCCEEDED(createResult)) {
+        queryResult = pDevice->QueryInterface(IID_IDirectInputDevice7A, (LPVOID*)&pOtherDevice);
         if (pDevice != NULL) {
             refCount = pDevice->Release();
             if (refCount == 0)
                 pDevice = NULL;
         }
       
-        if (SUCCEEDED(h2)) {
-            h3 = pOtherDevice->SetDataFormat(pDataFormat);
-            if (FAILED(h3)) {
+        if (SUCCEEDED(queryResult)) {
+            dataFormatResult = pOtherDevice->SetDataFormat(pDataFormat);
+            if (FAILED(dataFormatResult)) {
                 if (pOtherDevice != NULL) pOtherDevice->Release();
                 return NULL;
             }
             
             if (IsEqualGUID(guid, GUID_SysKeyboard)) {
-                h4 = pOtherDevice->SetCooperativeLevel(CMain::m_hWndList[CMain::m_hWndIx], DISCL_BACKGROUND | DISCL_NONEXCLUSIVE);  // 10
+                coopLevelResult = pOtherDevice->SetCooperativeLevel(CMain::m_hWndList[CMain::m_hWndIx], DISCL_BACKGROUND | DISCL_NONEXCLUSIVE);  // 10
             } else if (IsEqualGUID(guid, GUID_SysMouse)) {
                 if (g_pGraphics->isFullscreen) {
-                    h4 = pOtherDevice->SetCooperativeLevel(CMain::m_hWndList[CMain::m_hWndIx], DISCL_EXCLUSIVE | DISCL_FOREGROUND);  // 5
+                    coopLevelResult = pOtherDevice->SetCooperativeLevel(CMain::m_hWndList[CMain::m_hWndIx], DISCL_EXCLUSIVE | DISCL_FOREGROUND);  // 5
                 } else {
-                    h4 = pOtherDevice->SetCooperativeLevel(CMain::m_hWndList[CMain::m_hWndIx], DISCL_NONEXCLUSIVE | DISCL_FOREGROUND);  // 6
+                    coopLevelResult = pOtherDevice->SetCooperativeLevel(CMain::m_hWndList[CMain::m_hWndIx], DISCL_NONEXCLUSIVE | DISCL_FOREGROUND);  // 6
                 }
             } else {
-                h4 = pOtherDevice->SetCooperativeLevel(CMain::m_hWndList[CMain::m_hWndIx], 9);
+                coopLevelResult = pOtherDevice->SetCooperativeLevel(CMain::m_hWndList[CMain::m_hWndIx], 9);
             }
             
             // if we got a cooplevel success, return it
-            if (FAILED(h4)) {
+            if (FAILED(coopLevelResult)) {
                 if (pOtherDevice != NULL) pOtherDevice->Release();
                 return NULL;
             }
@@ -715,8 +717,8 @@ BOOL CInput::SetupKeyboard(void) {
         }
 
         m_availableDevices[deviceIndex].keyboard.backKey = 0x0;
-        m_availableDevices[deviceIndex].keyboard.field_0x474 = 0x3b;
-        m_availableDevices[deviceIndex].keyboard.field_0x475 = 0x3c;
+        m_availableDevices[deviceIndex].keyboard.menuF1Key = 0x3b;
+        m_availableDevices[deviceIndex].keyboard.menuF2Key = 0x3c;
         m_availableDevices[deviceIndex].keyboard.field_0x476 = 0x3e;
         m_availableDevices[deviceIndex].keyboard.field_0x477 = 0x0;
         m_availableDevices[deviceIndex].keyboard.escapeKey = 0x1;
@@ -914,9 +916,9 @@ BOOL CInput::SetupJoystick(LPCDIDEVICEINSTANCEA lpddi, LPVOID pvRef) {
                 i = 0;
 
                 if (pDeviceInfo->buttonCount > 0) {
-                    int * pUnk0x1c = &pDeviceInfo->buttonMasks;
+                    int *pButtonMask = &pDeviceInfo->buttonMasks;
                     do {
-                        *pUnk0x1c++ = 1u << i;
+                        *pButtonMask++ = 1u << i;
                         i++;
                     } while (i < pDeviceInfo->buttonCount);
                 }
@@ -1146,28 +1148,28 @@ void CInput::LoadControllerInfo(void) {
 // FUNCTION: CMR2 0x0040be90
 void CInput::ApplyControllerButtonBindings(unsigned short controllerSlot) {
     int controllerIndex;
-    unsigned int raw;
-    unsigned short uVar2;
+    unsigned int rawDeviceIndex;
+    unsigned short deviceIndex;
     ControllerData * pController;
 
-    raw = *(unsigned int *)&controllerSlot;
-    uVar2 = controllerSlot;
-    controllerIndex = m_playerControllers[uVar2];
+    rawDeviceIndex = *(unsigned int *)&controllerSlot;
+    deviceIndex = controllerSlot;
+    controllerIndex = m_playerControllers[deviceIndex];
     pController = &m_controllerInfo[controllerIndex];
 
     if (controllerIndex > 1) {
-        AssignUnmappedControllerActions(raw, pController);
+        AssignUnmappedControllerActions(rawDeviceIndex, pController);
     }
 
-    SetDeviceKeyBinding(uVar2, 1, pController->keys[0]);
-    SetDeviceKeyBinding(uVar2, 2, pController->keys[1]);
-    SetDeviceKeyBinding(uVar2, 4, pController->keys[2]);
-    SetDeviceKeyBinding(uVar2, 8, pController->keys[3]);
-    SetDeviceKeyBinding(uVar2, 0x10, pController->keys[4]);
-    SetDeviceKeyBinding(uVar2, 0x20, pController->keys[5]);
-    SetDeviceKeyBinding(uVar2, 0x40, pController->keys[6]);
-    SetDeviceKeyBinding(uVar2, 0x80, pController->keys[7]);
-    SetDeviceKeyBinding(uVar2, 0x100, pController->keys[8]);
+    SetDeviceKeyBinding(deviceIndex, 1, pController->keys[0]);
+    SetDeviceKeyBinding(deviceIndex, 2, pController->keys[1]);
+    SetDeviceKeyBinding(deviceIndex, 4, pController->keys[2]);
+    SetDeviceKeyBinding(deviceIndex, 8, pController->keys[3]);
+    SetDeviceKeyBinding(deviceIndex, 0x10, pController->keys[4]);
+    SetDeviceKeyBinding(deviceIndex, 0x20, pController->keys[5]);
+    SetDeviceKeyBinding(deviceIndex, 0x40, pController->keys[6]);
+    SetDeviceKeyBinding(deviceIndex, 0x80, pController->keys[7]);
+    SetDeviceKeyBinding(deviceIndex, 0x100, pController->keys[8]);
 }
 
 // FUNCTION: CMR2 0x0040c440
@@ -1260,11 +1262,11 @@ void CInput::SetDeviceKeyBinding(int deviceIndex, unsigned int actionMask, unsig
             break;
         
         case 0x1000:
-            device->keyboard.field_0x474 = key;
+            device->keyboard.menuF1Key = key;
             break;
 
         case 0x2000:
-            device->keyboard.field_0x475 = key;
+            device->keyboard.menuF2Key = key;
             break;
         
         case 0x4000:
@@ -1377,13 +1379,13 @@ int CInput::GetButtonIndexFromMask(unsigned int mask)
 }
 
 // FUNCTION: CMR2 0x0049ff80
-void CInput::SetMenuSounds(DWORD p1, DWORD p2, DWORD p3, DWORD p4, DWORD p5)
+void CInput::SetMenuSounds(DWORD moveSound, DWORD selectSound, DWORD backSound, DWORD errorSound, DWORD changeSound)
 {
-    m_menuMoveSound = p1;
-    m_menuSelectSound = p2;
-    m_menuBackSound = p3;
-    m_menuErrorSound = p4;
-    m_menuChangeSound = p5;
+    m_menuMoveSound = moveSound;
+    m_menuSelectSound = selectSound;
+    m_menuBackSound = backSound;
+    m_menuErrorSound = errorSound;
+    m_menuChangeSound = changeSound;
 }
 
 // FUNCTION: CMR2 0x0049ffc0
@@ -1544,9 +1546,9 @@ void CInput::ReadKeyboardDevice(DeviceInfo *pDevice)
             pDevice->held |= 0x400;
         if (m_keyboardState[pDevice->keyboard.field_0x473] & 0x80)
             pDevice->held |= 0x800;
-        if (m_keyboardState[pDevice->keyboard.field_0x474] & 0x80)
+        if (m_keyboardState[pDevice->keyboard.menuF1Key] & 0x80)
             pDevice->held |= 0x1000;
-        if (m_keyboardState[pDevice->keyboard.field_0x475] & 0x80)
+        if (m_keyboardState[pDevice->keyboard.menuF2Key] & 0x80)
             pDevice->held |= 0x2000;
         if (m_keyboardState[pDevice->keyboard.field_0x476] & 0x80)
             pDevice->held |= 0x4000;
@@ -1715,18 +1717,18 @@ int CInput::CreateForceFeedbackEffect(int effectType, DWORD duration, LONG coeff
     GUID guid;
     DWORD dwAxes[2];
     LONG lDirection[2];
-    int slot;
-    int i;
+    int effectSlot;
+    int effectIndex;
 
-    i = 0;
+    effectIndex = 0;
     pDevice = &m_forceFeedbackDevices[deviceIndex];
     if (pDevice->active == 0)
         return -1;
 
-    while (pDevice->effects[i] != NULL) {
-        if (i == 10)
+    while (pDevice->effects[effectIndex] != NULL) {
+        if (effectIndex == 10)
             return -1;
-        i++;
+        effectIndex++;
     }
 
     switch (effectType) {
@@ -1744,38 +1746,38 @@ int CInput::CreateForceFeedbackEffect(int effectType, DWORD duration, LONG coeff
         break;
     }
 
-    slot = deviceIndex * 10 + i;
+    effectSlot = deviceIndex * 10 + effectIndex;
     dwAxes[0] = DIJOFS_X;
     lDirection[0] = 0;
     lDirection[1] = 0;
 
-    m_forceFeedbackConditions[slot].lOffset = offset;
-    m_forceFeedbackConditions[slot].lPositiveCoefficient = coefficient;
-    m_forceFeedbackConditions[slot].lNegativeCoefficient = coefficient;
-    m_forceFeedbackConditions[slot].dwPositiveSaturation = 10000;
-    m_forceFeedbackConditions[slot].dwNegativeSaturation = 10000;
-    m_forceFeedbackConditions[slot].lDeadBand = 0;
+    m_forceFeedbackConditions[effectSlot].lOffset = offset;
+    m_forceFeedbackConditions[effectSlot].lPositiveCoefficient = coefficient;
+    m_forceFeedbackConditions[effectSlot].lNegativeCoefficient = coefficient;
+    m_forceFeedbackConditions[effectSlot].dwPositiveSaturation = 10000;
+    m_forceFeedbackConditions[effectSlot].dwNegativeSaturation = 10000;
+    m_forceFeedbackConditions[effectSlot].lDeadBand = 0;
 
-    m_forceFeedbackEffects[slot].dwSize = sizeof(DIEFFECT);
-    m_forceFeedbackEffects[slot].dwFlags = DIEFF_CARTESIAN | DIEFF_OBJECTOFFSETS;
-    m_forceFeedbackEffects[slot].dwDuration = duration;
-    m_forceFeedbackEffects[slot].dwSamplePeriod = 10000;
-    m_forceFeedbackEffects[slot].dwGain = 10000;
+    m_forceFeedbackEffects[effectSlot].dwSize = sizeof(DIEFFECT);
+    m_forceFeedbackEffects[effectSlot].dwFlags = DIEFF_CARTESIAN | DIEFF_OBJECTOFFSETS;
+    m_forceFeedbackEffects[effectSlot].dwDuration = duration;
+    m_forceFeedbackEffects[effectSlot].dwSamplePeriod = 10000;
+    m_forceFeedbackEffects[effectSlot].dwGain = 10000;
     if (triggerButton == -1)
         triggerButton = DIEB_NOTRIGGER;
     else
         triggerButton = DIJOFS_BUTTON(triggerButton);
-    m_forceFeedbackEffects[slot].dwTriggerButton = triggerButton;
-    m_forceFeedbackEffects[slot].dwTriggerRepeatInterval = 0;
-    m_forceFeedbackEffects[slot].cAxes = 1;
-    m_forceFeedbackEffects[slot].rgdwAxes = dwAxes;
-    m_forceFeedbackEffects[slot].rglDirection = lDirection;
-    m_forceFeedbackEffects[slot].lpEnvelope = NULL;
-    m_forceFeedbackEffects[slot].cbTypeSpecificParams = sizeof(DICONDITION);
-    m_forceFeedbackEffects[slot].lpvTypeSpecificParams = &m_forceFeedbackConditions[slot];
+    m_forceFeedbackEffects[effectSlot].dwTriggerButton = triggerButton;
+    m_forceFeedbackEffects[effectSlot].dwTriggerRepeatInterval = 0;
+    m_forceFeedbackEffects[effectSlot].cAxes = 1;
+    m_forceFeedbackEffects[effectSlot].rgdwAxes = dwAxes;
+    m_forceFeedbackEffects[effectSlot].rglDirection = lDirection;
+    m_forceFeedbackEffects[effectSlot].lpEnvelope = NULL;
+    m_forceFeedbackEffects[effectSlot].cbTypeSpecificParams = sizeof(DICONDITION);
+    m_forceFeedbackEffects[effectSlot].lpvTypeSpecificParams = &m_forceFeedbackConditions[effectSlot];
 
-    pDevice->device->CreateEffect(guid, &m_forceFeedbackEffects[slot], &pDevice->effects[i], NULL);
-    return i;
+    pDevice->device->CreateEffect(guid, &m_forceFeedbackEffects[effectSlot], &pDevice->effects[effectIndex], NULL);
+    return effectIndex;
 }
 
 // FUNCTION: CMR2 0x004ab590
@@ -1891,20 +1893,20 @@ HRESULT CInput::SetEffectGainAndDirection(int effectIndex, DWORD gain, LONG dire
 int CInput::CreateConstantForceEffect(DWORD duration, LONG direction, LONG magnitude, DWORD attackTime, DWORD attackLevel, DWORD fadeTime, DWORD fadeLevel, int triggerButton, int deviceIndex)
 {
     ForceFeedbackDevice *pDevice;
-    int i;
+    int effectIndex;
     LONG lDirection[2];
     DWORD dwAxes[2];
     DICONSTANTFORCE constantForce;
 
-    i = 0;
+    effectIndex = 0;
     pDevice = &m_forceFeedbackDevices[deviceIndex];
     if (pDevice->active == 0)
         return -1;
 
-    while (pDevice->effects[i] != NULL) {
-        if (i == 10)
+    while (pDevice->effects[effectIndex] != NULL) {
+        if (effectIndex == 10)
             return -1;
-        i++;
+        effectIndex++;
     }
 
     constantForce.lMagnitude = magnitude;
@@ -1934,8 +1936,8 @@ int CInput::CreateConstantForceEffect(DWORD duration, LONG direction, LONG magni
     effect.cbTypeSpecificParams = sizeof(DICONSTANTFORCE);
     effect.lpvTypeSpecificParams = &constantForce;
 
-    IsForceFeedbackCallSuccessful(pDevice->device->CreateEffect(GUID_ConstantForce, &effect, &pDevice->effects[i], NULL));
-    return i;
+    IsForceFeedbackCallSuccessful(pDevice->device->CreateEffect(GUID_ConstantForce, &effect, &pDevice->effects[effectIndex], NULL));
+    return effectIndex;
 }
 
 // FUNCTION: CMR2 0x004ab2b0
@@ -1943,7 +1945,7 @@ HRESULT CInput::SetConditionCoefficient(int effectIndex, LONG coefficient, int d
 {
     ForceFeedbackDevice *pDevice;
     DWORD flags;
-    int slot;
+    int effectSlot;
 
     pDevice = &m_forceFeedbackDevices[deviceIndex];
     flags = DIEP_TYPESPECIFICPARAMS;
@@ -1951,16 +1953,16 @@ HRESULT CInput::SetConditionCoefficient(int effectIndex, LONG coefficient, int d
         flags = DIEP_TYPESPECIFICPARAMS | DIEP_NODOWNLOAD;
 
     if (pDevice->active != 0 && pDevice->effects[effectIndex] != NULL) {
-        slot = deviceIndex * 10 + effectIndex;
-        m_forceFeedbackConditions[slot].lOffset = 0;
-        m_forceFeedbackConditions[slot].lPositiveCoefficient = coefficient;
-        m_forceFeedbackConditions[slot].lNegativeCoefficient = coefficient;
-        m_forceFeedbackConditions[slot].dwPositiveSaturation = 10000;
-        m_forceFeedbackConditions[slot].dwNegativeSaturation = 10000;
-        m_forceFeedbackConditions[slot].lDeadBand = 0;
-        m_forceFeedbackEffects[slot].cbTypeSpecificParams = sizeof(DICONDITION);
-        m_forceFeedbackEffects[slot].lpvTypeSpecificParams = &m_forceFeedbackConditions[slot];
-        return pDevice->effects[effectIndex]->SetParameters(&m_forceFeedbackEffects[slot], flags);
+        effectSlot = deviceIndex * 10 + effectIndex;
+        m_forceFeedbackConditions[effectSlot].lOffset = 0;
+        m_forceFeedbackConditions[effectSlot].lPositiveCoefficient = coefficient;
+        m_forceFeedbackConditions[effectSlot].lNegativeCoefficient = coefficient;
+        m_forceFeedbackConditions[effectSlot].dwPositiveSaturation = 10000;
+        m_forceFeedbackConditions[effectSlot].dwNegativeSaturation = 10000;
+        m_forceFeedbackConditions[effectSlot].lDeadBand = 0;
+        m_forceFeedbackEffects[effectSlot].cbTypeSpecificParams = sizeof(DICONDITION);
+        m_forceFeedbackEffects[effectSlot].lpvTypeSpecificParams = &m_forceFeedbackConditions[effectSlot];
+        return pDevice->effects[effectIndex]->SetParameters(&m_forceFeedbackEffects[effectSlot], flags);
     }
     return E_INVALIDARG;
 }

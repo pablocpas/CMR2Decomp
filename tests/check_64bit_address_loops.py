@@ -41,7 +41,7 @@ struct SceneNode{SceneNode *pNext,*pFirstChild;};struct Car{SceneNode *pSceneRoo
 struct Menu;struct SoundSlot;struct CarFlexibleLineState;
 CarPartStateTables g_carPartStateTables;ReplayLevelState g_replayLevelState;
 RallyStageTables g_rallyStageTables;RallyOverallTables g_rallyOverallTables;NetPlayer g_netPlayers[8];
-struct ReplayStream;ReplayStream *g_replayStreams[8];int g_unk0x00588d3c;int g_carPairValuePending[16];
+struct ReplayStream;ReplayStream *g_replayStreams[8];int g_replayBufferCount;int g_carPairValuePending[16];
 CarFlexibleLineState **g_carLineStates;int g_carPartTableCarCount,g_soundMasterVolume;
 struct CSound{static SoundSlot *m_soundSlots[32];};SoundSlot *CSound::m_soundSlots[32];
 alignas(16) BYTE payload[32][32];std::vector<void*> freed,volumes;
@@ -64,8 +64,8 @@ int main(){
  for(unsigned mask:{0u,1u,0x55u,0x80u,0xaau,0xffu})for(int count:{-1,0,1,8}){
   BYTE dataBefore[sizeof(payload)];memset(payload,0xc3,sizeof(payload));memcpy(dataBefore,payload,sizeof(payload));std::vector<void*> want;
   for(unsigned i=0;i<8;i++){g_replayStreams[i]=(mask&(1u<<i))?(ReplayStream*)payload[i]:nullptr;if(g_replayStreams[i])want.push_back(payload[i]);}
-  memset(&g_replayLevelState,0x93,sizeof(g_replayLevelState));ReplayLevelState expected=g_replayLevelState;expected.bufferCount=0;g_unk0x00588d3c=5;freed.clear();
-  assert(Replay_ReleaseStageBuffers()==1 && freed==want && !g_unk0x00588d3c && !memcmp(&expected,&g_replayLevelState,sizeof(expected)));for(auto p:g_replayStreams)assert(!p);++cases;
+  memset(&g_replayLevelState,0x93,sizeof(g_replayLevelState));ReplayLevelState expected=g_replayLevelState;expected.bufferCount=0;g_replayBufferCount=5;freed.clear();
+  assert(Replay_ReleaseStageBuffers()==1 && freed==want && !g_replayBufferCount && !memcmp(&expected,&g_replayLevelState,sizeof(expected)));for(auto p:g_replayStreams)assert(!p);++cases;
   for(unsigned linesPresent=0;linesPresent<2;linesPresent++){
    CarFlexibleLineState *lines[8];CarFlexibleLineState *expectedLines[8];want.clear();
    for(unsigned i=0;i<4;i++){g_carPartStateTables.parts[i]=(mask&(1u<<i))?(PartState*)payload[i]:nullptr;g_carPartStateTables.modes[i]=0xa0+i;if(g_carPartStateTables.parts[i])want.push_back(payload[i]);}

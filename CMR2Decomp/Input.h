@@ -24,8 +24,8 @@ struct JoystickInfo {
 };
 
 // Key (DIK_*) of each button bit of a keyboard device: bit 1 << n for the
-// first ten (the actions of ControllerData::actionMasks), then Escape and
-// function keys.
+// first ten (the actions of ControllerData::actionMasks), then Escape and the
+// five extra menu keys of bits 0x800..0x8000.
 struct KeyboardInfo {
     BYTE steerLeftKey;
     BYTE steerRightKey;
@@ -38,9 +38,15 @@ struct KeyboardInfo {
     BYTE driverCycleKey;
     BYTE backKey;
     BYTE escapeKey;
+    // Action bit 0x800; unbound by default (SetupKeyboard clears it).
     BYTE field_0x473;
-    BYTE field_0x474;
-    BYTE field_0x475;
+    // Action bit 0x1000: F1 by default. ReadKeyboardDevice maps DIK_F1 to that
+    // bit too while CGameInfo::m_fixedMenuKeys is set (SetInputAndGamePaused),
+    // so it is one of the menu keys of the fixed keyboard layout.
+    BYTE menuF1Key;
+    // Action bit 0x2000: F2 by default, the other fixed-layout menu key.
+    BYTE menuF2Key;
+    // Action bits 0x4000/0x8000. 0x4000 defaults to DIK_F4, 0x8000 is unbound.
     BYTE field_0x476;
     BYTE field_0x477;
 };
@@ -59,6 +65,9 @@ struct DeviceInfo {
     BYTE pad2[92];
     char deviceInstanceName[MAX_PATH];
     char deviceProductName[MAX_PATH];
+    // Names of the first eight buttons, filled from
+    // GetObjectInfo(DIJOFS_BUTTON(n)) by SetupJoystick; the frontend controls
+    // screen (FrontendMenus.cpp) shows them. pad4 is room for twelve more.
     CHAR field_0x284[8][20];    // names of the first eight buttons (SetupJoystick)
     BYTE pad4[240];
     CHAR povLeftName[20];       // first POV hat's name + m_strL
@@ -82,7 +91,7 @@ struct DeviceCounts {
 struct ForceFeedbackDevice {
     BOOL active;                 // +0x0 the device has force feedback
     LPDIRECTINPUTDEVICE7A device; // +0x4
-    BYTE field_0x8;              // +0x8 (flag cleared at end)
+    BYTE field_0x8;              // +0x8 cleared when the ten effects are released
     BYTE padding1[3];            // +0x9-0xB
     LPDIRECTINPUTEFFECT effects[10];       // +0xC (10 effect pointers)
 };
@@ -92,7 +101,9 @@ struct ForceFeedbackDevice {
 // OptionMenu_DrawResultsRallyInfo in GameInfo.cpp).
 struct ControllerDataUnk0x210 {
     BOOL present;
-    BYTE field_0x4[16];   // range, deadzone, saturation, position
+    // range, deadzone, saturation and position of the bound axis: the 16 bytes
+    // after JoystickBinding::present, copied whole from the device binding.
+    BYTE axisCalibration[16];
 };
 
 struct ControllerData {
@@ -121,16 +132,27 @@ struct ControllerData {
             unsigned short backMask;
         };
     };
+    // 11th action word after the ten action masks (0x128..0x13b); the escape
+    // action is composed as the literal 0x400 in AssignUnmappedControllerActions
+    // and nothing in the decompiled sources reads this word, so it keeps its
+    // offset name.
     unsigned short field_0x13c;
     BYTE keys[9];            // key (DIK_*) of each keyboard binding
     char keyNames[9][20];           // 0x147 text shown for each binding
+    // 0x1fb..0x20f: the 0x15 bytes between the key texts and the axis bindings
+    // (room for one more 20-char text plus padding); unreferenced.
     BYTE field_0x1fb[0x15];
     ControllerDataUnk0x210 axisBindings[10];
     unsigned short axisIndices[10];
     BYTE index;                     // 0x2ec
-    BYTE field_0x2ed[3];
+    BYTE field_0x2ed[3];            // tail padding of the 0x2f0-byte record
 };
 
+// Partial overlay of the *first* record of CInput::m_controllerInfo: its size
+// (0x11a0) is exactly the six 0x2f0-byte ControllerData records, field_0x0/0x4
+// land on the first record's textureForce/effectsForce and field_0x13e..0x146
+// on its keys[0..8]. Nothing in the decompiled sources references this struct,
+// so its members keep their offset names.
 struct ControllerInfo {
     int field_0x0;
     int field_0x4;
@@ -287,50 +309,50 @@ public:
     static unsigned short m_playerControllers[8];
 
     static BOOL DInputCreate(void);
-    static LPDIRECTINPUTDEVICEA DInputCreateDevice(REFGUID param1, LPCDIDATAFORMAT pDataFormat);
+    static LPDIRECTINPUTDEVICEA DInputCreateDevice(REFGUID guid, LPCDIDATAFORMAT pDataFormat);
     static BOOL DInputRelease(void);
     static int CountAttachedInputDevices();
     static BOOL CountJoystickEnumerationCallback(LPCDIDEVICEINSTANCEA lpddi, LPVOID pvRef);
     static BOOL SetupKeyboard(void);
     static void SetupMouse(void);
-    static void SetMouseCoopLevel(BOOL param1);
+    static void SetMouseCoopLevel(BOOL bExclusive);
     static BOOL GetAttachedJoysticks(void);
     static BOOL SetupJoystick(LPCDIDEVICEINSTANCEA lpddi, LPVOID pvRef);
     static void SetupJoystickDeviceInfo(DeviceInfo *deviceStruct);
-    static void SetJoystickAxisRange(int param1, int param2, DWORD range);
+    static void SetJoystickAxisRange(int deviceID, int axisID, DWORD range);
     static void SetJoystickAxisDeadzone(int deviceID, int axisID, DWORD deadzone);
     static void SetJoystickAxisSaturation(int deviceID, int axisID, DWORD saturation);
     static BOOL InitializeForceFeedbackDevice(int deviceID, LPDIRECTINPUTDEVICE7 pDevice);
     static bool IsForceFeedbackCallSuccessful(HRESULT hr);
-    static void SetForceFeedbackAutocenter(DWORD param1, int deviceID);
+    static void SetForceFeedbackAutocenter(DWORD autocenter, int deviceID);
     static void ResetForceFeedbackEffects(void);
     static BOOL ResetForceFeedbackEffectsAlt(void);
     static void DInputReleaseDevices(void);
     static void LoadControllerInfo(void);
-    static void ApplyControllerButtonBindings(unsigned short param1);
+    static void ApplyControllerButtonBindings(unsigned short controllerSlot);
     static void AssignUnmappedControllerActions(unsigned int deviceIndex, ControllerData *pController);
-    static void SetDeviceKeyBinding(int param1, unsigned int param2, unsigned int param3);
+    static void SetDeviceKeyBinding(int deviceIndex, unsigned int actionMask, unsigned int key);
     static DeviceInfo *GetAvailableDeviceRecord(int index);
-    static BYTE FindFirstClearBindingBit(unsigned int param1);
+    static BYTE FindFirstClearBindingBit(unsigned int usedMasks);
     static void RebuildAvailableInputDevices(void);
     static int GetFirstPressedKey(void);
     static BOOL IsShiftPressed(void);
     static void ClearFirstJoystickControlBindings(void);
-    static void QueueInputCharacter(int param1);
-    static void QueueVirtualKeyPress(unsigned int param1);
+    static void QueueInputCharacter(int character);
+    static void QueueVirtualKeyPress(unsigned int scanCode);
     static void UpdateInputFrameDelta(void);
     static void UpdateAllAvailableDevices(void);
-    static void SetControllerQuickForceUpdate(unsigned short param1, DWORD param2);
+    static void SetControllerQuickForceUpdate(unsigned short controllerSlot, DWORD quickUpdate);
     static void ReadKeyboardState(void);
     static int GetButtonIndexFromMask(unsigned int mask);
-    static void SetMenuSounds(DWORD p1, DWORD p2, DWORD p3, DWORD p4, DWORD p5);
-    static void SetMenuSoundVolume(DWORD param1);
-    static DWORD GetControllerAnalogPedals(unsigned int param1);
-    static DWORD GetControllerThrottleOnPositive(unsigned int param1);
-    static DWORD GetControllerSmoothSteering(unsigned short param1);
-    static unsigned int GetEnabledControllerAxisBinding(unsigned int param1, int param2);
+    static void SetMenuSounds(DWORD moveSound, DWORD selectSound, DWORD backSound, DWORD errorSound, DWORD changeSound);
+    static void SetMenuSoundVolume(DWORD volume);
+    static DWORD GetControllerAnalogPedals(unsigned int controllerSlot);
+    static DWORD GetControllerThrottleOnPositive(unsigned int controllerSlot);
+    static DWORD GetControllerSmoothSteering(unsigned short controllerSlot);
+    static unsigned int GetEnabledControllerAxisBinding(unsigned int controllerSlot, int axisIndex);
     static BOOL IsControllerActionBound(int action, ControllerData *pController);
-    static void SetQuickForceUpdate(DWORD param1, int index);
+    static void SetQuickForceUpdate(DWORD quickUpdate, int index);
     static void StartForceFeedbackEffect(int effectIndex, int deviceIndex);
     static char *FormatString(LPCSTR format, ...);
     static void ReadMouse(DeviceInfo *pDevice);

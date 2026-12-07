@@ -144,11 +144,15 @@ extern Menu *g_pHeaderMenu;
 extern short g_menuRect[4];
 extern char g_nameSpaceFormat[];
 
-// Fade value of the stage end menus.
+// Fade colour of the stage end menus.
 // GLOBAL: CMR2 0x00519ec8
 int g_stageEndMenuFade = 0xacb49c;
+// Fade colour of the restart action of the stage results menu: the param5
+// (fade colour, NetRace_StartPlayerFade's param7) of NetRace_FadeOutPlayerScreen
+// for the non-rally game modes, where the single-player modes pass
+// g_stageEndMenuFade. Zero in the image (black).
 // GLOBAL: CMR2 0x00541cd4
-int g_unk0x00541cd4;
+int g_stageResultsRestartFadeColour;
 
 // Promotes every car of the race table one level (end of stage).
 #define PROMOTE_CARS()                                                                  \
@@ -220,8 +224,12 @@ void GameMenu_FinishLeaveChampionshipFade(BYTE index)
     InRaceMenu_Close();
 }
 
+// Fade colour of the restart action of the in-race network menu: like
+// g_stageResultsRestartFadeColour it replaces g_netMenuFadeColour for the
+// non-rally game modes (param5 of NetRace_FadeOutPlayerScreen). Zero in the
+// image (black).
 // GLOBAL: CMR2 0x0052af54
-int g_unk0x0052af54;
+int g_inRaceRestartFadeColour;
 
 void NetPlayers_ClearReadyFlags(void);
 void NetRace_SendClose(void);
@@ -237,7 +245,7 @@ void GameMenu_RequestStageRestart(Menu *pMenu, int param)
             CGameInfo::GetConfiguredGameMode() == 0)
             NetRace_FadeOutPlayerScreen(i, i != 0 ? NULL : (FadeCallback)GameMenu_FinishNetworkCloseFade, 1, 0, g_netMenuFadeColour, 1);
         else
-            NetRace_FadeOutPlayerScreen(i, i != 0 ? NULL : (FadeCallback)GameMenu_FinishNetworkCloseFade, 1, 0, g_unk0x0052af54, 1);
+            NetRace_FadeOutPlayerScreen(i, i != 0 ? NULL : (FadeCallback)GameMenu_FinishNetworkCloseFade, 1, 0, g_inRaceRestartFadeColour, 1);
     }
     if (CGameInfo::GetGameModeOptionBit19() && Network_GetSessionStateFlag() && CGameInfo::GetConfiguredGameMode() != 10) {
         NetPlayers_ClearReadyFlags();
@@ -456,7 +464,7 @@ void GameMenu_RequestResultsRestart(Menu *pMenu, int param)
         if (CGameInfo::GetConfiguredGameMode() == 8 || CGameInfo::GetConfiguredGameMode() == 1 || CGameInfo::GetConfiguredGameMode() == 0)
             NetRace_FadeOutPlayerScreen(i, i != 0 ? NULL : GameMenu_FinishRestartFade, 1, 0, g_stageEndMenuFade, 1);
         else
-            NetRace_FadeOutPlayerScreen(i, i != 0 ? NULL : GameMenu_FinishRestartFade, 1, 0, g_unk0x00541cd4, 1);
+            NetRace_FadeOutPlayerScreen(i, i != 0 ? NULL : GameMenu_FinishRestartFade, 1, 0, g_stageResultsRestartFadeColour, 1);
     }
     if (CGameInfo::GetGameModeOptionBit19() && Network_GetSessionStateFlag() && CGameInfo::GetConfiguredGameMode() != 10 &&
         CGameInfo::GetConfiguredGameMode() != 12) {
@@ -467,7 +475,7 @@ void GameMenu_RequestResultsRestart(Menu *pMenu, int param)
 
 // Menu action "continue".
 // FUNCTION: CMR2 0x0044a000
-void GameMenu_RequestResultsContinue(Menu *pMenu, int param1)
+void GameMenu_RequestResultsContinue(Menu *pMenu, int param)
 {
     BYTE i;
 
@@ -3051,17 +3059,17 @@ void Frontend_SetEventRallyStageTime(int index, int arg, int value);
 void Frontend_SetEventRallyResult(int index, int value, unsigned int option, unsigned int field);
 void Frontend_SetEventPlayerResult(int index, unsigned int value, unsigned int field);
 void Frontend_SetEventArcadeResult(int index, unsigned int value, unsigned int field, int extra);
-int Frontend_AccumulateMinimumRallyStageTime(int param_1, int param_2);
-int Frontend_CopyImprovedStageRecordAndSplits(int param_1, int param_2, char *pName);
+int Frontend_AccumulateMinimumRallyStageTime(int player, int driver);
+int Frontend_CopyImprovedStageRecordAndSplits(int player, int driver, char *pName);
 int FrontendRecords_InsertStageDeviceRecord(int param1, int index, char *pName);
 int FrontendRecords_InsertStageCategoryRecord(int param1, int index, char *pName);
 char FrontendRecords_InsertArcadeDeviceRecord(int param1, int index, char *pName);
 unsigned char GameInfo_GetFrontendSessionFlag(void);
-void GameMenu_BuildStageResultsMenu(char param1, Menu *pParent);
+void GameMenu_BuildStageResultsMenu(char showContinueItem, Menu *pParent);
 CategoryBestResults *RallyData_GetDriverBestResults(int index);
 extern int g_stageEndBannerFadeValue;
 void GameMenu_SortStageResults(void);
-void GameMenu_BuildTimeTrialResultsMenu(char param1, Menu *pParent);
+void GameMenu_BuildTimeTrialResultsMenu(char showContinueItem, Menu *pParent);
 void Knockout_RecordCurrentMatchResults(void);
 extern Menu *g_pSavedHeaderMenu;
 
@@ -3514,10 +3522,10 @@ void GameMenu_SetupStageResults(int fromNetworkResults)
 // Builds the stage results menu: continue (or next stage), the replay and
 // save entries, then quit.
 // FUNCTION: CMR2 0x0044af70
-void GameMenu_BuildStageResultsMenu(char param1, Menu *pParent)
+void GameMenu_BuildStageResultsMenu(char showContinueItem, Menu *pParent)
 {
     Menu_Init(&g_menu0x00541400, 0, 0, 0, pParent, NULL, 1, 0, 1);
-    if (param1 != 0) {
+    if (showContinueItem != 0) {
         if (CGameInfo::IsConfiguredMultiplayer() &&
             StageUI_GetRaceEndEventCount() != (unsigned int)(CGameInfo::GetConfiguredPlayerCount() - 1)) {
             Menu_AddItemType4(&g_menu0x00541400, 0, 0x21, (MenuItemAction)GameMenu_RequestResultsContinue, 0x3ea);
@@ -3542,12 +3550,12 @@ void GameMenu_BuildStageResultsMenu(char param1, Menu *pParent)
 
 // Same for the time trial / network results menu.
 // FUNCTION: CMR2 0x0044b0d0
-void GameMenu_BuildTimeTrialResultsMenu(char param1, Menu *pParent)
+void GameMenu_BuildTimeTrialResultsMenu(char showContinueItem, Menu *pParent)
 {
     g_resultsChatLastCursor = -1;
     Menu_Init(&g_menu0x005416e0, 0, 0, 0, pParent, NULL, 1, 0, 1);
     Menu_AddItemType4(&g_menu0x005416e0, 0, -1, 0, 0x3eb);
-    if (param1 != 0) {
+    if (showContinueItem != 0) {
         if (Network_GetSessionStateFlag()) {
             Menu_AddItemType4(&g_menu0x005416e0, 0, 0x1f, (MenuItemAction)GameMenu_RequestResultsContinue, -1);
             Menu_AddItemType2(&g_menu0x005416e0, 0, -1, &g_menu0x005402f8, 0, 1000);

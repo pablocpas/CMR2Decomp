@@ -152,7 +152,9 @@ void Car_ShatterWindow(FixVector *pQuad, FixVector *pDir, int window, Car *pCar)
     FixVector vel;
     FixVector *pRow;
     FixVector *pP;
-    int param[2];
+    // Particle owner data: [0] the car's scene light level (Car::field_0xa70),
+    // [1] 1 << 16 for the two rear side windows.
+    int ownerData[2];
     int recip;
     int len;
     int facing;
@@ -162,7 +164,7 @@ void Car_ShatterWindow(FixVector *pQuad, FixVector *pDir, int window, Car *pCar)
     int i;
     int j;
 
-    param[0] = pCar->field_0xa70;
+    ownerData[0] = pCar->field_0xa70;
     pP = pQuad;
     for (i = 4; i != 0; i--) {
         FixMatrix_RotateVector(&t, pP, pCar->pWorld);
@@ -264,8 +266,8 @@ void Car_ShatterWindow(FixVector *pQuad, FixVector *pDir, int window, Car *pCar)
             vel.x += t.x;
             vel.y += t.y;
             vel.z += t.z;
-            param[1] = (window == 7 || window == 6 ? 1 : 0) << 16;
-            Particle_Spawn(0x1c, &pos, &vel, -0x40000, &pCar->pSceneRoot->current, NULL, 0, param,
+            ownerData[1] = (window == 7 || window == 6 ? 1 : 0) << 16;
+            Particle_Spawn(0x1c, &pos, &vel, -0x40000, &pCar->pSceneRoot->current, NULL, 0, ownerData,
                            pCar->pBodyNode->viewMask);
             pP++;
         }
@@ -1261,9 +1263,9 @@ void CarEffects_UpdateSpiralParticle(Particle *pParticle, ParticleType *pType, S
 
 // Spawn callback: stores the effect data passed by the spawner.
 // FUNCTION: CMR2 0x0045de80
-void CarEffects_InitParticleOwnerData(Particle *pParticle, ParticleType *pType, void *param)
+void CarEffects_InitParticleOwnerData(Particle *pParticle, ParticleType *pType, void *pOwnerData)
 {
-    int value = *(int *)param;
+    int value = *(int *)pOwnerData;
 
     pParticle->field0x64 = value;
 }

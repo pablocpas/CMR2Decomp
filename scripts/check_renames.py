@@ -70,7 +70,7 @@ def main():
     if args.tsv:
         files = list(dict.fromkeys(args.tsv))
     else:
-        files = [p for pattern in ('02[4-9]-*.tsv', '03[0-9]-*.tsv')
+        files = [p for pattern in ('02[4-9]-*.tsv', '03[0-9]-*.tsv', '04[0-9]-*.tsv')
                  for p in sorted((ROOT / 'scripts/renames').glob(pattern))]
     if not files:
         ap.error('no evidence TSV files found')
@@ -95,7 +95,7 @@ def main():
                 continue
             row = dict(zip(COLUMNS, parts))
             old, new = row['old_name'], row['new_name']
-            if 'PROPOSAL' in row['comment'].upper() or 'PROPOSAL' in row['evidence'].upper():
+            if 'PROPOSAL' in row['comment'].upper() or row['evidence'].strip().upper().startswith('PROPOSAL'):
                 proposals += 1
                 continue
             rows += 1

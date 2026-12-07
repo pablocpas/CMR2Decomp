@@ -176,7 +176,7 @@ void Sprite_DrawLayer(int layer)
     for (n = 0; n < count; n++) {
         CGraphics::ApplyTextureStageChange(0, pSprite[n].pTexture);
         CGraphics::m_pTextureManager->pD3D->DrawPrimitive(D3DPT_TRIANGLESTRIP, D3DFVF_TLVERTEX, &pVert[n * 4], 4, 0);
-        CGame::m_unk0x0059ce20 += 2;
+        CGame::m_drawnOverlayTriangleCount += 2;
     }
     CGraphics::m_pTextureManager->pD3D->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_LINEAR);
     CGraphics::m_pTextureManager->pD3D->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
@@ -569,7 +569,7 @@ void Tri2D_DrawLayer(int layer)
             CGraphics::ApplyTextureStageChange(0, 0);
             CGraphics::m_pTextureManager->pD3D->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, g_tri2DLayer2,
                                                               g_tri2DCount2 * 3, 0);
-            CGame::m_unk0x0059ce20 += g_tri2DCount2;
+            CGame::m_drawnOverlayTriangleCount += g_tri2DCount2;
             g_tri2DCount2 = 0;
         }
         break;
@@ -578,7 +578,7 @@ void Tri2D_DrawLayer(int layer)
             CGraphics::ApplyTextureStageChange(0, 0);
             CGraphics::m_pTextureManager->pD3D->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, g_tri2DLayer3,
                                                               g_tri2DCount3 * 3, 0);
-            CGame::m_unk0x0059ce20 += g_tri2DCount3;
+            CGame::m_drawnOverlayTriangleCount += g_tri2DCount3;
             g_tri2DCount3 = 0;
         }
         break;
@@ -587,7 +587,7 @@ void Tri2D_DrawLayer(int layer)
             CGraphics::ApplyTextureStageChange(0, 0);
             CGraphics::m_pTextureManager->pD3D->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, g_tri2DLayer4,
                                                               g_tri2DCount4 * 3, 0);
-            CGame::m_unk0x0059ce20 += g_tri2DCount4;
+            CGame::m_drawnOverlayTriangleCount += g_tri2DCount4;
             g_tri2DCount4 = 0;
         }
         break;
@@ -596,7 +596,7 @@ void Tri2D_DrawLayer(int layer)
             CGraphics::ApplyTextureStageChange(0, 0);
             CGraphics::m_pTextureManager->pD3D->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, g_tri2DLayer1,
                                                               g_tri2DCount1 * 3, 0);
-            CGame::m_unk0x0059ce20 += g_tri2DCount1;
+            CGame::m_drawnOverlayTriangleCount += g_tri2DCount1;
             g_tri2DCount1 = 0;
         }
         break;
@@ -757,7 +757,7 @@ void Quad2D_DrawLayer(unsigned int layer)
         }
         *(Quad2DVertices *)(pData + n * 0x30) = pQuad->verts;
         n += 3;
-        CGame::m_unk0x0059ce20++;
+        CGame::m_drawnOverlayTriangleCount++;
         pQuad++;
     }
     CGraphics::m_pTextureManager->pVertexBuffer1->Unlock();

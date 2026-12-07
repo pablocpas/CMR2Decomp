@@ -37,7 +37,7 @@ BYTE g_coDriverFirstSample[32];
 int g_stageCheckpointCount,g_splitPositionCount,g_unk0x00542c78,g_splitPositions[12];char g_stageLooped,g_stageSplitCount;
 Car car,*g_pCurrentCar;CallbackStateRecord states[2];CallbackStateMachine machine;
 BYTE image[65536];int caseId,nodeCount,missing,best,overlaps;unsigned int selection;
-char g_str0x00519704[8]="%s.cat";
+char g_strRouteFileFormat[8]="%s.cat";
 struct CFrontend {static char m_stringDest[260];};char CFrontend::m_stringDest[260];
 struct GenericFile{};
 struct CGenericFileLoader {static void *FindFile(GenericFile *p,char *name,int a,DWORD *size,int b){assert(p==(GenericFile *)(image+0x7100) && !a && !b && !strcmp(name,"route.cat"));*size=missing?0:nodeCount*44+7;return missing?nullptr:image+0x3000;}};

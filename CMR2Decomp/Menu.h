@@ -66,7 +66,7 @@ struct Menu {
 };
 
 void Menu_PlaySound(int id);
-void Menu_Init(Menu *pMenu, char *text, short param3, int param4, Menu *pParent, MenuItemCallbacks *pItemCallbacks, BYTE flag4, BYTE defaultCursor, BYTE layout);
+void Menu_Init(Menu *pMenu, char *text, short titleTextId, int unused, Menu *pParent, MenuItemCallbacks *pItemCallbacks, BYTE flag4, BYTE defaultCursor, BYTE layout);
 void Menu_ClearNextItem(Menu *pMenu);
 void Menu_AddItemType3(Menu *pMenu, char *text, short id, BYTE min, BYTE max, BYTE flag2, int unused, MenuItemAction action, short value);
 void Menu_AddItemType6(Menu *pMenu, char *text, short id, BYTE min, BYTE max, BYTE flag2, int unused, MenuItemAction action, short value);

@@ -1108,26 +1108,26 @@ class CGraphics {
 public:
     static bool InitializeDirectX(void);
     static void SetDefaults(void);
-    static void RecreateGraphicsDeviceAndResources(unsigned int screenWidth, unsigned int screenHeight, unsigned int colourDepth, unsigned int param4, unsigned int param5);
+    static void RecreateGraphicsDeviceAndResources(unsigned int screenWidth, unsigned int screenHeight, unsigned int colourDepth, unsigned int displayDriverIndex, unsigned int renderDeviceIndex);
     static void ReleaseCachedTextureSurfaces(void);
     static BYTE EvictManagedTextureResources(void);
     static BOOL ReleaseDirect3D(void);
     static void ReleaseVertexBuffers(void);
     static int ReleaseSurfaces(void);
-    static void SetSelectedDisplayDriverIndex(int param1);
-    static void SetSelectedRenderDeviceIndex(int param1);
+    static void SetSelectedDisplayDriverIndex(int displayDriverIndex);
+    static void SetSelectedRenderDeviceIndex(int renderDeviceIndex);
     static BOOL CreateSelectedDisplayAndRenderDevice(int screenWidth, int screenHeight, int colourDepth);
-    static BOOL EnumerateAndProbeDisplayDevices(DDDeviceEnumBuffer* param1, HWND hWnd);
+    static BOOL EnumerateAndProbeDisplayDevices(DDDeviceEnumBuffer* pDeviceBuffer, HWND hWnd);
     static BOOL EnumerateDisplayDeviceGUIDCallback(GUID* lpGUID, LPSTR lpDriverDescription, LPSTR lpDriverName,  LPVOID lpContext, HMONITOR hMonitor);
     static BOOL ProbeDisplayDriverCapabilities(DDEnumDeviceBufferEntry *device,IDirectDraw7 *pDD);
     static void EnumerateRenderDeviceCapabilities(DDEnumDeviceBufferEntry *device,IDirectDraw7 *pDD);
     static HRESULT CollectRenderDeviceCapabilitiesCallback(LPSTR lpDeviceDescription, LPSTR lpDeviceName, LPD3DDEVICEDESC7 lpD3DDeviceDesc, LPVOID lpUserArg);
-    static DWORD GetTextureFormatCap1(int param1);
+    static DWORD GetTextureFormatCap1(int displayDriverIndex);
     static INT32 GetSelectedDisplayDriverIndex(void);
-    static DWORD GetTextureFormatCap80000(int param_1);
+    static DWORD GetTextureFormatCap80000(int displayDriverIndex);
     static BOOL EnumerateDisplayDriverDescriptions(GUID* lpGUID, LPSTR lpDriverDescription, LPSTR lpDriverName,  LPVOID lpContext, HMONITOR hMonitor);
     static HRESULT EnumerateCompatibleDisplayModes(DDSURFACEDESC2* lpDDSurfaceDesc2, void* lpContext);
-    static int DeviceCanRender16Bit(int param1);
+    static int DeviceCanRender16Bit(int displayDriverIndex);
     static DWORD QueryAvailableVideoMemoryForCaps(DWORD caps);
     static BOOL IsDisplayModeEnumerated(int width, int height, int colourDepth);
     static void SelectMatchingDisplayMode(int width, int height, int colourDepth);
@@ -1139,10 +1139,10 @@ public:
     static unsigned int GetPixelAlpha(DDSURFACEDESC2 *pDesc, int x, int y);
     static BOOL FreeTextureBuffers(void);
     static unsigned int GetTextureMemoryKilobytes(void);
-    static void SetPrimaryColourByte(BYTE param1);
-    static void SetPrimaryColourBias(BYTE param1);
-    static void SetSecondaryColourByte(BYTE param1);
-    static void SetSecondaryColourBias(BYTE param1);
+    static void SetPrimaryColourByte(BYTE value);
+    static void SetPrimaryColourBias(BYTE value);
+    static void SetSecondaryColourByte(BYTE value);
+    static void SetSecondaryColourBias(BYTE value);
     static HRESULT CALLBACK CopyZBufferPixelFormat(DDPIXELFORMAT *pSrc, LPVOID lpContext);
     static int GetDisplayDriverCount(void);
     static void GetDisplayDeviceNames(int index, LPSTR description, LPSTR name);
@@ -1150,9 +1150,9 @@ public:
     static int GetSelectedDisplayDeviceIx(void);
     static DWORD GetDisplayCount(void);
     static void GetDisplayMode(int index, DWORD *pWidth, DWORD *pHeight, DWORD *pColourDepth);
-    static DWORD GetTextureFormatCap200(int param1);
-    static void SetPrimaryColourScale(BYTE param1);
-    static void SetSecondaryColourScale(BYTE param1);
+    static DWORD GetTextureFormatCap200(int displayDriverIndex);
+    static void SetPrimaryColourScale(BYTE value);
+    static void SetSecondaryColourScale(BYTE value);
     static TGAImageInfo *ParseTGAHeader(BYTE *pHeader);
     static void RestoreSurfaces(void);
     static void SetMipMapCount(DDSURFACEDESC2 *pDesc);
@@ -1171,11 +1171,11 @@ public:
     static int GetSharedVertexMemoryKilobytes(void);
     static HRESULT CALLBACK EnumTextureFormatsCallback(DDPIXELFORMAT *pddpf, LPVOID lpContext);
     static void SelectTextureFormats(void);
-    static BOOL CreateDirect3DDevice(int param1, int param2, int param3);
+    static BOOL CreateDirect3DDevice(int unused1, int unused2, int unused3);
     static BOOL GetRasterCapabilityField84(void);
     static void AllocateSharedVertexBuffers(void);
     static void CacheRenderDeviceCapabilities(void);
-    static void ConfigureDefaultRenderStates(BOOL param1, int param2);
+    static void ConfigureDefaultRenderStates(BOOL unused1, int unused2);
 
     static void SetProjection(int fovX, int fovY, int farPlane, int nearPlane);
     static void GenerateBumpMap(Texture *pSrc, Texture *pDst);
@@ -1189,8 +1189,11 @@ public:
     static BYTE *SampleTGAPixel(unsigned int x, unsigned int y, TGAImageInfo *pInfo, unsigned int flags);
     static Texture *LoadTGABumpMap(BYTE *pTGA, Texture *pTexture);
 
+    // Non-zero keeps the DDS format of the BODF car textures loaded next; at
+    // zero they get the uncompressed alpha format instead of DXT. Set before a
+    // car model load by Graphics_SetTextureStageState (StageTiming.cpp).
     // GLOBAL: CMR2 0x00520b14
-    static int m_unk0x00520b14;
+    static int m_keepBodfTextureFormat;
     // GLOBAL: CMR2 0x00520b68
     static char m_strSuffixBU[4];
     // GLOBAL: CMR2 0x00520b6c
@@ -1254,9 +1257,11 @@ public:
     // GLOBAL: CMR2 0x00520b9c
     static char m_strSetDesktopTo16Bit[48];
     // GLOBAL: CMR2 0x0072d56c
-    static int m_unk0x0072d56c;
+    static int CGraphics::m_sectorGridBuilt;
+    // TRUE once CreateDirect3DDevice has created the device; the analysed code
+    // never reads it.
     // GLOBAL: CMR2 0x00660bfc
-    static BOOL m_unk0x00660bfc;
+    static BOOL m_deviceCreated;
 
     // GLOBAL: CMR2 0x00660698
     static TextureFormat m_texFormat16;
@@ -1306,7 +1311,7 @@ private:
 
     // Mesh_Rebuild locks/unlocks a shared vertex buffer.
     friend void Mesh_Rebuild(Mesh *pMesh);
-    friend int Graphics_CopyIntoFreeTextureSlot(void *pSource, int param2);
+    friend int Graphics_CopyIntoFreeTextureSlot(void *pSource, int unused);
     friend void Graphics_CreateSharedWriteOnlyVertexBuffer(void);
     friend RenderTexture *Graphics_AllocateCubeMapTextureSlot(void);
 
@@ -1326,7 +1331,7 @@ private:
     // GLOBAL: CMR2 0x0065fa38
     static Texture *m_cachedTexture;     // texture set on the last changed stage
 
-    static void SetCachedSourceDestinationBlend(int param1, int param2);
+    static void SetCachedSourceDestinationBlend(int srcBlend, int destBlend);
     static void ConfigureTextureStageBlendMode(int stage, Texture *pTexture);
     static void ApplyTextureStageChange(int stage, Texture *pTexture);
     // SceneNode_CreateRoot stores the root node in the texture manager.
@@ -1547,7 +1552,7 @@ struct BillboardDef {
     int bottom;                 // 0x14
     int right;                  // 0x18
     BYTE r, g, b, a;            // 0x1c
-    short field_0x20;           // 0x20 rotation (12-bit angle)
+    short rotation;             // 0x20 rotation about the view axis (12-bit angle)
     BYTE shade;                 // 0x22 0 = fully lit ... 256 = scene dark colour
     BYTE flags;                 // 0x23 1 mirrored, 2 lit by the scene light
     int field_0x24;

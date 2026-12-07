@@ -859,7 +859,7 @@ void ChaseCamera_BuildMatrix(CameraRecord *pObj, FixMatrix *pRef);
 // Starts a chase camera (types 4, 5, 6 as modes 0, 4, 3): applies the chase
 // camera settings of the followed car's driver (driver 0 past the drivers of
 // this event) to the view, then builds the matrix.
-// match 29.79%: implementada; MSVC6 mantiene param_1 en ESI (y no en EDI) y el marco es de
+// match 29.79%: implementada; MSVC6 mantiene index en ESI (y no en EDI) y el marco es de
 // 12 bytes en vez de 16, asi que todos los desplazamientos de pila difieren; la logica y el
 // orden de llamadas coinciden.
 // FUNCTION: CMR2 0x00447530

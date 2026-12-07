@@ -27,7 +27,7 @@
 #include "RecordBits.h"
 #include "StageInfo.h"
 
-extern int g_unk0x00819744;
+extern int g_assignedProfileCount;
 
 #define PATH_X() ((int)(g_pGraphics->resX * 24) / 640)
 #define PATH_Y() ((int)(g_pGraphics->resY * 38) / 480)
@@ -97,12 +97,12 @@ int g_savedGameListTop;
 // loads SavedGames_GetRecord(g_savedGameListSelection). Proposed name:
 // g_savedGameListCount (cross-file: GameInfo.cpp declares it extern).
 // GLOBAL: CMR2 0x0082aa40
-int g_unk0x0082aa40;
+int g_savedGameListCount;
 // Rows of the 13-row saved-game list that hold an entry: 13, or the save count
 // when that is smaller. Proposed name: g_savedGameListVisibleRows (cross-file:
 // GameInfo.cpp declares it extern).
 // GLOBAL: CMR2 0x0082ac48
-int g_unk0x0082ac48;
+int g_savedGameListVisibleRows;
 // GLOBAL: CMR2 0x00525288
 int g_selectedNetworkSession = -1;
 // Session count the browser last rebuilt its cursor for (-1 = unknown): the
@@ -1054,9 +1054,11 @@ char g_str0x00524ee8[24] = "LeeM : Wheeeeeeeeeeeeee";
 // GLOBAL: CMR2 0x00524f00
 char g_str0x00524f00[16] = "JamieL: Bananas";
 
-// Parameter block of FrontendDraw_RallyEntryList: two flag bytes, the entry count, the
-// selected entry and the string pointer array at +0x14.
-struct Unk0x4e2b40 {
+// Parameter block of FrontendDraw_RallyEntryList (a local list of rows): two
+// flag bytes, the entry count, the selected entry and the string pointer array
+// at +0x14. Only count, selected and strings are real; the rest pads the
+// layout to the offsets the draw call expects.
+struct RallyEntryList {
     BYTE field_0x0[6];
     BYTE field_0x6;
     BYTE field_0x7;
@@ -1078,7 +1080,7 @@ struct Unk0x4e2b40 {
 // FUNCTION: CMR2 0x004e2b40
 void FrontendMenu_DrawNetworkWaitingRoom(Menu *pMenu)
 {
-    Unk0x4e2b40 list;
+    RallyEntryList list;
     short rowHeight;
 
     list.strings[0] = g_str0x00524e34;
@@ -1714,7 +1716,7 @@ Menu *FrontendMenu_GetActiveMenu(void)
     return g_pActiveMenu;
 }
 
-extern BYTE g_unk0x00818ce4;
+extern BYTE g_localPlayerIsHost;
 DPID Network_GetLocalPlayerID(void);
 BYTE RallyData_GetDriverRecordSelectionValue(BYTE index);
 BYTE RallyData_GetDriverAutomaticGearbox(BYTE param1);
@@ -1731,7 +1733,7 @@ void FrontendNetwork_SendPlayerDescription(void)
     info.id = Network_GetLocalPlayerID();
     info.bits.car = RallyData_GetDriverRecordSelectionValue(0);
     info.bits.bit5 = RallyData_GetDriverAutomaticGearbox(0);
-    info.bits.bit6 = g_unk0x00818ce4;
+    info.bits.bit6 = g_localPlayerIsHost;
     info.bits.active = 1;
     info.bits.ready = 0;
     info.bits.finished = 0;
@@ -1892,7 +1894,7 @@ void FrontendNetwork_HandleJoinerMessage(DPID *pFrom, unsigned int *pData)
             strcpy(g_sessionName, (char *)Network_GetSessionNamePointer());
         if (Network_GetSessionPasswordPointer() != NULL)
             strcpy(g_sessionPassword, (char *)Network_GetSessionPasswordPointer());
-        g_unk0x00818ce4 = 1;
+        g_localPlayerIsHost = 1;
         FrontendNetwork_SendPlayerDescription();
         switch (CGameInfo::GetConfiguredGameMode()) {
         case 8:
@@ -2183,7 +2185,7 @@ void FrontendNetwork_JoinSelectedSession(Menu *pMenu, int param)
     if (g_networkBrowserListActive != 0) {
         if (g_networkSessionListReady != 0 && g_networkSelectionGuidValid != 0 && g_selectedNetworkSession >= 0
             && (int)g_selectedNetworkSession < (int)Network_GetEnumeratedSessionCount()) {
-            g_unk0x00818ce4 = 0;
+            g_localPlayerIsHost = 0;
             NetPlayers_ResetAllTables();
             NetworkChat_ClearLog();
             g_networkBrowserListActive = 0;
@@ -2234,7 +2236,7 @@ int Network_HostNamedSession(char *pSessionName, char *pPassword, DWORD user1, D
 void FrontendNetwork_CreateSelectedSession(Menu *pMenu, int param)
 {
     g_networkBrowserListActive = 0;
-    g_unk0x00818ce4 = 1;
+    g_localPlayerIsHost = 1;
     NetPlayers_ResetAllTables();
     NetworkChat_ClearLog();
     GameInfo_SetConfiguredGameMode(GameInfo_GetLastNetworkGameMode());
@@ -2403,7 +2405,7 @@ void FrontendMenu_EnterNetworkSessionSetup(Menu *pMenu, int unused)
         Menu_GetItem(pMenu, 2)->max = 1;
     else
         Menu_GetItem(pMenu, 2)->max = 0;
-    if (g_unk0x00818ce4 != 0) {
+    if (g_localPlayerIsHost != 0) {
         Menu_GetItem(pMenu, 3)->max = 0;
         Menu_GetItem(pMenu, 1)->min = index;
         return;
@@ -2956,7 +2958,7 @@ void FrontendNetwork_JoinNamedSession(Menu *pMenu, int param)
 {
     BYTE invalidPassword;
 
-    g_unk0x00818ce4 = 0;
+    g_localPlayerIsHost = 0;
     NetPlayers_ResetAllTables();
     NetworkChat_ClearLog();
     g_networkBrowserListActive = 0;
@@ -3108,10 +3110,10 @@ void FrontendScroller_SetSelection(int value)
 // FUNCTION: CMR2 0x004ef4c0
 void FrontendMenu_EnterSingleRallySelection(Menu *pMenu, int param)
 {
-    g_unk0x0082aa40 = SavedGames_GetCount();
+    g_savedGameListCount = SavedGames_GetCount();
     g_savedGameListSelection = 0;
     g_savedGameListTop = 0;
-    g_unk0x0082ac48 = 0;
+    g_savedGameListVisibleRows = 0;
 }
 
 // Scroll of a 13-row list: g_savedGameListSelection is the selected row,
@@ -3121,15 +3123,15 @@ void FrontendMenu_UpdateSingleRallySelection(Menu *pMenu)
 {
     DeviceInfo *pDevice;
 
-    g_unk0x0082aa40 = SavedGames_GetCount();
+    g_savedGameListCount = SavedGames_GetCount();
     Menu_SetFlags(pMenu, 0, 0, 1, 1);
     pDevice = CInput::GetAvailableDeviceRecord(0);
-    if (g_unk0x0082aa40 > 0) {
+    if (g_savedGameListCount > 0) {
         if (g_savedGameListSelection == -1)
             g_savedGameListSelection = 0;
         else if ((pDevice->pressed & 4) && g_savedGameListSelection > 0)
             g_savedGameListSelection--;
-        else if ((pDevice->pressed & 8) && g_savedGameListSelection < g_unk0x0082aa40 - 1)
+        else if ((pDevice->pressed & 8) && g_savedGameListSelection < g_savedGameListCount - 1)
             g_savedGameListSelection++;
     } else {
         g_savedGameListSelection = -1;
@@ -3142,9 +3144,9 @@ void FrontendMenu_UpdateSingleRallySelection(Menu *pMenu)
     }
     if (g_savedGameListSelection >= g_savedGameListTop + 13)
         g_savedGameListTop++;
-    g_unk0x0082ac48 = 13;
-    if (g_unk0x0082aa40 <= 13)
-        g_unk0x0082ac48 = g_unk0x0082aa40;
+    g_savedGameListVisibleRows = 13;
+    if (g_savedGameListCount <= 13)
+        g_savedGameListVisibleRows = g_savedGameListCount;
 }
 
 void Frontend_SetDebugOverlayChannels(BYTE param1, BYTE param2, BYTE param3);
@@ -3534,10 +3536,10 @@ done:
 void Profile_ResetRecordCategory(int index);
 void FrontendProfile_SetCurrentPlayer(int value);
 Menu *FrontendProfile_GetCompletionMenu(void);
-BYTE RallyData_FindCheatNameIndex(int param_1, BYTE *param_2);
-char RallyData_SaveEditedCategoryProfile(int param_1);
-BYTE Profile_LoadAndLinkSavedRecord(int param_1, int param_2);
-void FrontendProfile_SetDateOfBirth(int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4);
+BYTE RallyData_FindCheatNameIndex(int recordIndex, BYTE *pRecordFlag);
+char RallyData_SaveEditedCategoryProfile(int recordIndex);
+BYTE Profile_LoadAndLinkSavedRecord(int recordIndex, int fileSlot);
+void FrontendProfile_SetDateOfBirth(int recordIndex, unsigned int day, unsigned int month, unsigned int year);
 BYTE RallyData_IsDriverRecordUsable(BYTE param1);
 
 
@@ -3573,7 +3575,7 @@ void FrontendProfile_PickRenameCharacterOrCheat(Menu *pMenu, int param)
             else
                 Menu_PlaySoundId(3);
             if (RallyData_IsDriverRecordUsable((BYTE)FrontendProfile_GetCurrentPlayer())) {
-                g_unk0x00819744--;
+                g_assignedProfileCount--;
                 RallyData_SetPlayerProfileInUse(FrontendProfile_GetCurrentPlayer(), 0);
             }
             Profile_ResetCategoryData(FrontendProfile_GetCurrentPlayer());
@@ -4558,7 +4560,7 @@ void FrontendCar_ApplyPreviewSelection(Menu *pMenu, int param)
 {
     char ok;
 
-    if (g_unk0x0082aa40 > 0) {
+    if (g_savedGameListCount > 0) {
         ok = FrontendProfile_ApplyDriverProfileBlock(SavedGames_GetRecord(g_savedGameListSelection));
         if (ok != 0)
             Frontend_SetDebugOverlayChannels(0, 1, 0);
@@ -6258,16 +6260,16 @@ void FrontendChampionship_RestoreStageTimes(void)
 // given championship entry points at.
 // match 79%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004eb200
-bool FrontendProfile_DoesDriverMatchEntry(int param_1, BYTE *param_2)
+bool FrontendProfile_DoesDriverMatchEntry(int recordIndex, BYTE *pName)
 {
     unsigned int category;
     DriverProfile *pProfile;
 
-    RallyData_ValidateIndex(param_1);
-    category = g_saveSlots[param_1].category;
+    RallyData_ValidateIndex(recordIndex);
+    category = g_saveSlots[recordIndex].category;
     pProfile = &g_saveProfiles[category];
-    CGenericFileLoader::StrLowerPolish((char *)param_2);
-    if (strcmp((char *)param_2, pProfile->name) == 0)
+    CGenericFileLoader::StrLowerPolish((char *)pName);
+    if (strcmp((char *)pName, pProfile->name) == 0)
         return 1;
     return 0;
 }
@@ -6298,19 +6300,21 @@ bool FrontendProfile_IsAlreadyInChampionship(int index)
     return 0;
 }
 
-// Sets the colour word of the category record that the driver's entry points
-// at. param_2 is the 5-bit shade index, param_3 the 4-bit hue.
+// Stores the date of birth of the category record that the driver's entry
+// points at: day in the 5 bits at 16, month in the 4 bits at 8, the year
+// replaces the low byte of the identifier flags. FrontendProfile_ApplyDateEntry
+// passes items 2 / 1 / 0 of the date screen, so the order is day, month, year.
 // FUNCTION: CMR2 0x004ebe10
-void FrontendProfile_SetDateOfBirth(int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4)
+void FrontendProfile_SetDateOfBirth(int recordIndex, unsigned int day, unsigned int month, unsigned int year)
 {
     unsigned int category;
     unsigned int colour;
 
-    RallyData_ValidateIndex(param_1);
-    category = g_saveSlots[param_1].category;
-    colour = ((((param_2 & 0x1f) << 8) | (param_3 & 0xf)) << 8) |
+    RallyData_ValidateIndex(recordIndex);
+    category = g_saveSlots[recordIndex].category;
+    colour = ((((day & 0x1f) << 8) | (month & 0xf)) << 8) |
              (g_saveProfiles[category].identifier.flags & 0xffe0f0ff);
-    g_saveProfiles[category].identifier.flags = ((colour ^ param_4) & 0xff) ^ colour;
+    g_saveProfiles[category].identifier.flags = ((colour ^ year) & 0xff) ^ colour;
 }
 
 // Next player: gives the player a profile and goes to the name entry (or
@@ -6320,7 +6324,7 @@ void FrontendProfile_SetupNextPlayer(Menu *pMenu, int param)
 {
     Menu *pNext;
 
-    g_unk0x00819744++;
+    g_assignedProfileCount++;
     FrontendProfile_SetCurrentPlayer((CGameInfo::GetConfiguredPlayerCount() & 0xff) - (g_profilePlayersRemaining & 0xff));
     if (CGameInfo::GetConfiguredGameMode() != 4) {
         switch (CGameInfo::GetConfiguredGameMode()) {
@@ -6665,7 +6669,7 @@ void FrontendMenu_EnterMultiplayerProfile(Menu *pMenu, char back)
     if (back != 0) {
         if (RallyData_IsDriverRecordUsable(CGameInfo::GetConfiguredPlayerCount() + (-1 - g_profilePlayersRemaining)) || g_newProfileUndoPending != 0) {
             if (RallyData_IsDriverRecordUsable(CGameInfo::GetConfiguredPlayerCount() + (-1 - g_profilePlayersRemaining))) {
-                g_unk0x00819744--;
+                g_assignedProfileCount--;
                 RallyData_SetPlayerProfileInUse(CGameInfo::GetConfiguredPlayerCount() + (-1 - g_profilePlayersRemaining), 0);
             }
             Profile_ResetCategoryData((CGameInfo::GetConfiguredPlayerCount() & 0xff) - (g_profilePlayersRemaining & 0xff) - 1);
@@ -6745,16 +6749,16 @@ void FrontendProfile_SelectSavedPlayerProfile(Menu *pMenu, int param)
 // Callback that steps the player list back one player while setting up a
 // championship.
 // FUNCTION: CMR2 0x004f0da0
-void FrontendMenu_LeaveProfileNameEntry(int param_1, char param_2)
+void FrontendMenu_LeaveProfileNameEntry(int param_1, char back)
 {
     Frontend_SetOverlayMode(0);
     Menu_SetActionLatch(0);
-    if (param_2 != 0) {
+    if (back != 0) {
         FrontendProfile_SetNameEntryFlag(0);
         if (CGameInfo::GetConfiguredGameMode() == 4) {
             if (FrontendRecords_GetProfileMode() == 0) {
-                g_unk0x00819744--;
-                if (g_unk0x00819744 > 0) {
+                g_assignedProfileCount--;
+                if (g_assignedProfileCount > 0) {
                     g_profilePlayersRemaining++;
                     FrontendProfile_SetCurrentPlayer((CGameInfo::GetConfiguredPlayerCount() & 0xff) - (g_profilePlayersRemaining & 0xff) - 1);
                     sprintf(CFrontend::m_stringDest, CFrontend::GetTextString(0xdc),
@@ -8058,7 +8062,7 @@ unsigned int FrontendProfile_ApplyDriverProfileBlock(const SavedGameImage *pBloc
     return 1;
 }
 
-void FrontendProfile_BuildGuestIdentifier(unsigned int param_1, unsigned int param_2, BYTE param_3, char *param_4);
+void FrontendProfile_BuildGuestIdentifier(unsigned int profileId, unsigned int number, BYTE checksumSeed, char *pOut);
 
 // Three 12-byte keyboard-style tables scrambled by FrontendProfile_ScrambleIdentifier.
 // GLOBAL: CMR2 0x00526ea4
@@ -8078,7 +8082,7 @@ char g_profileScrambleKey1[12] = "\\`!QAZ@WSX";
 // order of the byte sums and the register/stack split (the original keeps the
 // loop pointer in EDI descending to &g_profileScrambleTables[6]).
 // FUNCTION: CMR2 0x004fb8d0
-void FrontendProfile_ScrambleIdentifier(unsigned int param_1, unsigned int *pNumber, char *pByte, char *pOut)
+void FrontendProfile_ScrambleIdentifier(unsigned int profileId, unsigned int *pNumber, char *pByte, char *pOut)
 {
     BYTE bytes[4];
     char *p;
@@ -8098,17 +8102,17 @@ void FrontendProfile_ScrambleIdentifier(unsigned int param_1, unsigned int *pNum
         p--;
     // ptrdiff_t preserves the signed Win32 comparison and native address width.
     } while ((ptrdiff_t)p > (ptrdiff_t)(g_profileScrambleTables + 6));
-    FrontendProfile_BuildGuestIdentifier(param_1, (bytes[3] << 24) + (bytes[2] << 16) + (bytes[1] << 8) + bytes[0],
+    FrontendProfile_BuildGuestIdentifier(profileId, (bytes[3] << 24) + (bytes[2] << 16) + (bytes[1] << 8) + bytes[0],
                  g_profileScrambleTables[4] + g_profileScrambleKey0[4] + g_profileScrambleKey1[4] + g_profileScrambleTables[6] +
                      g_profileScrambleKey0[6] + g_profileScrambleKey1[6] + seed,
                  pOut);
 }
 
-// Builds a profile-less identifier string: the decimal digits of param_2
-// followed by five checksum digits derived from the byte sum of param_2 and
-// param_3.
+// Builds a profile-less identifier string: the decimal digits of number
+// followed by five checksum digits derived from the byte sum of number and
+// checksumSeed.
 // FUNCTION: CMR2 0x004fb9c0
-void FrontendProfile_BuildGuestIdentifier(unsigned int param_1, unsigned int param_2, BYTE param_3, char *param_4)
+void FrontendProfile_BuildGuestIdentifier(unsigned int profileId, unsigned int number, BYTE checksumSeed, char *pOut)
 {
     unsigned short checksum;
     BYTE sum;
@@ -8116,23 +8120,23 @@ void FrontendProfile_BuildGuestIdentifier(unsigned int param_1, unsigned int par
     int n;
 
     i = 0;
-    sum = (BYTE)(param_2 >> 0x18) + (BYTE)(param_2 >> 0x10) + (BYTE)(param_2 >> 8) + (BYTE)param_2 + param_3 + 2;
-    if ((int)param_1 > 0) {
-        param_2 ^= param_1;
-        param_3 ^= (BYTE)param_1;
+    sum = (BYTE)(number >> 0x18) + (BYTE)(number >> 0x10) + (BYTE)(number >> 8) + (BYTE)number + checksumSeed + 2;
+    if ((int)profileId > 0) {
+        number ^= profileId;
+        checksumSeed ^= (BYTE)profileId;
     }
-    while (param_2 > 0) {
-        param_4[i] = (char)(param_2 % 10) + '0';
+    while (number > 0) {
+        pOut[i] = (char)(number % 10) + '0';
         i++;
-        param_2 /= 10;
+        number /= 10;
     }
-    checksum = (unsigned short)(param_3 * 0x100 + sum);
+    checksum = (unsigned short)(checksumSeed * 0x100 + sum);
     for (n = 5; n != 0; n--) {
-        param_4[i] = (char)(checksum % 10) + '0';
+        pOut[i] = (char)(checksum % 10) + '0';
         i++;
         checksum /= 10;
     }
-    param_4[i] = 0;
+    pOut[i] = 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -8241,7 +8245,7 @@ int g_setupRouteTextIds[4];
 // builds the same labels. Proposed name: g_stageNumberTexts (cross-file:
 // FrontendNetworkRally.cpp declares it extern).
 // GLOBAL: CMR2 0x00818d84
-char g_unk0x00818d84[0x24];
+char g_stageNumberTexts[0x24];
 // GLOBAL: CMR2 0x00819028
 int g_lobbyChatLineLength;
 
@@ -8285,8 +8289,8 @@ void FrontendMenu_DrawSingleRallySelection(Menu *pMenu)
     FrontendDraw_PlayTime();
     FrontendDraw_Breadcrumb((int)(g_pGraphics->resX * 0x18) / 0x280,
                             (int)(g_pGraphics->resY * 0x26) / 0x1e0, pText, 3);
-    if (g_unk0x0082ac48 > 0) {
-        for (index = 0; index < g_unk0x0082ac48; index++) {
+    if (g_savedGameListVisibleRows > 0) {
+        for (index = 0; index < g_savedGameListVisibleRows; index++) {
             sprintf(CFrontend::m_stringDest, CFrontend::GetTextString(0x210),
                     SavedGames_GetDifficulty(g_savedGameListTop + index),
                     CFrontend::GetTextString(SavedGames_GetDateLowBits(g_savedGameListTop + index) + 0x27),
@@ -8355,14 +8359,14 @@ void FrontendMenu_UpdateNetworkCarSetup(Menu *pMenu)
     }
     i = 0;
     if (count > 0) {
-        pDest = g_unk0x00818d84;
+        pDest = g_stageNumberTexts;
         do {
             i++;
             sprintf(pDest, g_stageNumberFormat, i);
             pDest += 3;
         } while (i < count);
     }
-    sprintf(&g_unk0x00818d84[i * 3], g_strFlagSS);
+    sprintf(&g_stageNumberTexts[i * 3], g_strFlagSS);
     if (!(CGameInfo::IsRecordFlagSet(0xd) == 0)) {
         count = (max % 2 != 0) + 10;
     } else {
@@ -8412,11 +8416,12 @@ void FrontendMenu_UpdateNetworkCarSetup(Menu *pMenu)
     FrontendNetwork_DrainMessageQueue();
 }
 
-// Draws one row of the championship standings: the entry name placed at
-// (param_1 + param_2), faded by the distance; returns whether the row lands
-// inside the screen.
+// Draws one row of the championship standings: the profile at
+// (selectedProfile + rowOffset) wrapped into the profile count, placed
+// rowOffset widths from the centre and faded by the distance; returns whether
+// the row lands inside the screen.
 // FUNCTION: CMR2 0x004d6870
-BYTE FrontendDraw_ChampionshipEntryRow(int param_1, int param_2)
+BYTE FrontendDraw_ChampionshipEntryRow(int selectedProfile, int rowOffset)
 {
     BYTE colourText[4];
     BYTE colourShadow[4];
@@ -8432,30 +8437,30 @@ BYTE FrontendDraw_ChampionshipEntryRow(int param_1, int param_2)
     colourShadow[0] = g_colourShadowText0x00524978[0];
     colourShadow[1] = g_colourShadowText0x00524978[1];
     colourShadow[2] = g_colourShadowText0x00524978[2];
-    offset = abs(param_2);
+    offset = abs(rowOffset);
     alpha = colourText[3] - offset * 0x32;
     colourText[3] = alpha < 0 ? 0 : alpha;
     colourShadow[3] = (BYTE)offset * 0x32;
     alpha = colourShadow[3];
     colourShadow[3] = alpha < 0 ? 0 : alpha;
-    index = (param_1 + param_2) % Profile_GetFileCount();
+    index = (selectedProfile + rowOffset) % Profile_GetFileCount();
     if (index < 0)
         index += Profile_GetFileCount();
     sprintf(CFrontend::m_stringDest, CRegKey::m_regKeyPathFormatValue, (char *)Profile_GetFileIdentifier(index));
     if (FrontendProfile_IsAlreadyInChampionship(index)) {
         Font_DrawText(2, CFrontend::m_stringDest,
-                      g_pGraphics->resX / 2 + g_profileCarouselSlideOffset + ((int)(g_pGraphics->resX * 0x50) / 0x280) * param_2,
+                      g_pGraphics->resX / 2 + g_profileCarouselSlideOffset + ((int)(g_pGraphics->resX * 0x50) / 0x280) * rowOffset,
                       (int)(g_pGraphics->resY * 0x118) / 0x1e0, (int *)colourShadow, 0x12);
-    } else if (param_2 == 0) {
+    } else if (rowOffset == 0) {
         Font_DrawText(2, CFrontend::m_stringDest, g_pGraphics->resX / 2 + g_profileCarouselSlideOffset,
                       (int)(g_pGraphics->resY * 0x118) / 0x1e0, (int *)g_colourWhite0x00524968, 0x12);
     } else {
         Font_DrawText(2, CFrontend::m_stringDest,
-                      g_pGraphics->resX / 2 + g_profileCarouselSlideOffset + ((int)(g_pGraphics->resX * 0x50) / 0x280) * param_2,
+                      g_pGraphics->resX / 2 + g_profileCarouselSlideOffset + ((int)(g_pGraphics->resX * 0x50) / 0x280) * rowOffset,
                       (int)(g_pGraphics->resY * 0x118) / 0x1e0, (int *)colourText, 0x12);
     }
     count = (int)g_pGraphics->resX;
-    index = ((count * 0x50) / 0x280) * param_2 + count / 2;
+    index = ((count * 0x50) / 0x280) * rowOffset + count / 2;
     if (0 < index && index < (count * 0x280) / 0x280)
         return 1;
     return 0;
@@ -8617,16 +8622,16 @@ void FrontendMenu_UpdateNetworkSessionSetup(Menu *pMenu)
             i++;
         } while (i < 7);
     } else {
-        if (g_unk0x00818ce4 != 0) {
+        if (g_localPlayerIsHost != 0) {
             if (Menu_GetItem(pMenu, 3)->max == 1) {
-                g_unk0x00818ce4 = 0;
+                g_localPlayerIsHost = 0;
                 FrontendNetwork_SendPlayerDescription();
             }
-            if (g_unk0x00818ce4 != 0)
+            if (g_localPlayerIsHost != 0)
                 goto LAB_004edb02;
         }
         if (Menu_GetItem(pMenu, 3)->max == 0) {
-            g_unk0x00818ce4 = 1;
+            g_localPlayerIsHost = 1;
             FrontendNetwork_SendPlayerDescription();
         }
     }
@@ -9478,7 +9483,7 @@ void FrontendMenu_DrawNetworkCarSetup(Menu *pMenu)
             switch (pItem->value) {
             case 1:
                 sprintf(CFrontend::m_stringDest, g_strLabelText, CFrontend::GetTextString(0x31),
-                        &g_unk0x00818d84[Menu_GetItem(pMenu, 1)->max * 3]);
+                        &g_stageNumberTexts[Menu_GetItem(pMenu, 1)->max * 3]);
                 Font_DrawText(1, CFrontend::m_stringDest, x,
                               (int)(g_pGraphics->resY * 0x18) / 0x1e0 + g_frontendDrawRect[1], pColour, 0x11);
                 break;
@@ -10245,9 +10250,9 @@ void FrontendMenu_DrawNetworkLeaderboard(Menu *pMenu)
     FrontendDraw_Carousel(FrontendMenu_GetMain(), 0, 0);
 }
 
-extern unsigned int RallyData_GetChampionshipMedal(int param_1, int param_2);
-extern unsigned int RallyData_GetRallyMedal(int param_1, int param_2, int param_3);
-extern unsigned int RallyData_GetArcadeMedal(int param_1, int param_2, int param_3);
+extern unsigned int RallyData_GetChampionshipMedal(int index, int difficulty);
+extern unsigned int RallyData_GetRallyMedal(int index, int country, int difficulty);
+extern unsigned int RallyData_GetArcadeMedal(int index, int arcade, int difficulty);
 
 // Draws the multiplayer entry screen: breadcrumb and play time, the three
 // driver columns with their flags, the three car rows and the bottom row of
@@ -10487,7 +10492,7 @@ void FrontendMenu_EnableRallyStageRows(Menu *pMenu, int param)
     Menu_SetNextAction(FrontendMenu_GetRallyStageSelection());
 }
 
-// Palette index (g_screenPaletteIds) -> livery index of m_unk0x00818530.
+// Palette index (g_screenPaletteIds) -> livery index of m_pCarLiveryTextures.
 // GLOBAL: CMR2 0x005249cc
 int g_paletteLiveryIndex[23] = {
     1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 0, 2, 0,
@@ -10584,7 +10589,7 @@ void FrontendMenu_DrawCarSetup(Menu *pMenu)
         height = 0x1ce;
     else
         height = 0xe8;
-    pTexture = CFrontend::m_unk0x0081884c[g_screenPaletteIds[pMenu->cursor]];
+    pTexture = CFrontend::m_pCarPreviewFrontTextures[g_screenPaletteIds[pMenu->cursor]];
     if (pTexture != NULL) {
         src = *(SpriteRect *)&pTexture->field_0x11c;
         dst = *(SpriteRect *)&pTexture->field_0x11c;
@@ -10596,7 +10601,7 @@ void FrontendMenu_DrawCarSetup(Menu *pMenu)
         dst.y -= height;
         Sprite_Queue(&src, &dst, pTexture, 1, 0, 0, NULL, g_colourWhite0x00524968, 8);
     }
-    pTexture = CFrontend::m_unk0x008182cc[g_screenPaletteIds[pMenu->cursor]];
+    pTexture = CFrontend::m_pCarPreviewBackTextures[g_screenPaletteIds[pMenu->cursor]];
     if (pTexture != NULL) {
         src = *(SpriteRect *)&pTexture->field_0x11c;
         dst = *(SpriteRect *)&pTexture->field_0x11c;
@@ -10608,7 +10613,7 @@ void FrontendMenu_DrawCarSetup(Menu *pMenu)
         dst.y -= height;
         Sprite_Queue(&src, &dst, pTexture, 1, 0, 0, NULL, g_colourWhite0x00524968, 8);
     }
-    pTexture = CFrontend::m_unk0x00818530[g_paletteLiveryIndex[g_screenPaletteIds[pMenu->cursor]]];
+    pTexture = CFrontend::m_pCarLiveryTextures[g_paletteLiveryIndex[g_screenPaletteIds[pMenu->cursor]]];
     if (pTexture != NULL) {
         g_frontendDrawRect[0] = (int)(g_pGraphics->resX * 0x22c) / 0x280;
         g_frontendDrawRect[1] = (int)(g_pGraphics->resY * 0xab) / 0x1e0;
@@ -10663,7 +10668,7 @@ void FrontendMenu_DrawPaletteSelection(Menu *pMenu)
         height = 0x1ce;
     else
         height = 0xe8;
-    pTexture = CFrontend::m_unk0x0081884c[g_screenPaletteIds[pMenu->cursor]];
+    pTexture = CFrontend::m_pCarPreviewFrontTextures[g_screenPaletteIds[pMenu->cursor]];
     if (pTexture != NULL) {
         src = *(SpriteRect *)&pTexture->field_0x11c;
         dst = *(SpriteRect *)&pTexture->field_0x11c;
@@ -10675,7 +10680,7 @@ void FrontendMenu_DrawPaletteSelection(Menu *pMenu)
         dst.y -= height;
         Sprite_Queue(&src, &dst, pTexture, 1, 0, 0, NULL, g_colourWhite0x00524968, 8);
     }
-    pTexture = CFrontend::m_unk0x008182cc[g_screenPaletteIds[pMenu->cursor]];
+    pTexture = CFrontend::m_pCarPreviewBackTextures[g_screenPaletteIds[pMenu->cursor]];
     if (pTexture != NULL) {
         src = *(SpriteRect *)&pTexture->field_0x11c;
         dst = *(SpriteRect *)&pTexture->field_0x11c;
@@ -10687,7 +10692,7 @@ void FrontendMenu_DrawPaletteSelection(Menu *pMenu)
         dst.y -= height;
         Sprite_Queue(&src, &dst, pTexture, 1, 0, 0, NULL, g_colourWhite0x00524968, 8);
     }
-    pTexture = CFrontend::m_unk0x00818530[g_paletteLiveryIndex[g_screenPaletteIds[pMenu->cursor]]];
+    pTexture = CFrontend::m_pCarLiveryTextures[g_paletteLiveryIndex[g_screenPaletteIds[pMenu->cursor]]];
     if (pTexture != NULL) {
         g_frontendDrawRect[0] = (int)(g_pGraphics->resX * 0x22c) / 0x280;
         g_frontendDrawRect[1] = (int)(g_pGraphics->resY * 0xab) / 0x1e0;
@@ -11628,7 +11633,7 @@ void FrontendMenu_DrawNetworkRallySetup(Menu *pMenu)
             switch (pItem->value) {
             case 1:
                 sprintf(CFrontend::m_stringDest, g_strLabelText, CFrontend::GetTextString(0x31),
-                        &g_unk0x00818d84[Menu_GetItem(pMenu, 1)->max * 3]);
+                        &g_stageNumberTexts[Menu_GetItem(pMenu, 1)->max * 3]);
                 Font_DrawText(1, CFrontend::m_stringDest, x,
                               (int)(g_pGraphics->resY * 0x18) / 0x1e0 + g_frontendDrawRect[1], (int *)pColour, 0x11);
                 break;
@@ -11986,7 +11991,7 @@ void FrontendMenu_DrawNetworkSessionSetup(Menu *pMenu)
     if (Network_GetSessionStateFlag() != 0) {
         Font_DrawText(1, CFrontend::m_stringDest, g_pGraphics->resX - (g_pGraphics->resX * 20) / 640, (g_pGraphics->resY * 100) / 480, (int *)g_colourWhite0x00524968, 0xc);
     } else {
-        if (g_unk0x00818ce4 != 0)
+        if (g_localPlayerIsHost != 0)
             Font_DrawText(1, CFrontend::m_stringDest, g_pGraphics->resX - (g_pGraphics->resX * 20) / 640, (g_pGraphics->resY * 100) / 480, (int *)g_colourWhite0x00524968, 0xc);
         else
             Font_DrawText(1, CFrontend::m_stringDest, g_pGraphics->resX - (g_pGraphics->resX * 20) / 640, (g_pGraphics->resY * 100) / 480, (int *)g_colourText0x0052496c, 0xc);
@@ -12083,7 +12088,7 @@ void FrontendMenu_DrawNetworkSessionSetup(Menu *pMenu)
                 break;
             }
             // the yes/no pair: the current choice is drawn in white
-            if (g_unk0x00818ce4 != 0) {
+            if (g_localPlayerIsHost != 0) {
                 pYes = g_colourWhite0x00524968;
                 pNo = g_colourText0x0052496c;
             } else {

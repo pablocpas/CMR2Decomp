@@ -625,68 +625,72 @@ unsigned char RallyData_GetSelectionFlag28(void);
 unsigned int NetPlayers_IsPlayerPresent(int index);
 
 // Builds the per-split interpolation factors between the first and last split
-// time of the stage.
+// time of the stage: for each split, the fraction of the split before the
+// spread's start position (startWeight), after its end position (endWeight),
+// the remaining middleWeight, and the accumulated progress[]. Splits that lie
+// entirely before the start contribute their whole length to the covered
+// length, so progress is the running active route fraction.
 // FUNCTION: CMR2 0x00456330
 void StageTiming_BuildSplitInterpolationFactors(StageTimingSpread *pSpread)
 {
-    int local_20;
-    int local_24;
-    int iVar1;
-    int iVar2;
-    int iVar3;
-    int iVar4;
-    int iVar5;
-    int iVar6;
-    int iVar7;
-    unsigned int local_14;
-    unsigned int local_c;
-    unsigned int local_8;
-    unsigned int uVar7;
-    int *piVar8;
+    int startSplit;             // split that contains startPositionFixed
+    int endSplit;               // split that contains endPositionFixed
+    int splitCount;
+    int spreadStart;            // startPositionFixed
+    int endValue;               // end position of a split, then its computed end fraction
+    int splitStart;             // start position of the current split
+    int splitIndex;             // split walk, then endPositionFixed
+    int split;
+    int spreadLength;           // endPositionFixed - startPositionFixed
+    unsigned int coveredLength; // active route length covered so far
+    unsigned int startShare;    // part of the split before the start position
+    unsigned int endShare;      // part of the split after the end position
+    unsigned int segmentLength; // endValue - splitStart
+    int *pWeights;              // pSpread->progress + split
 
-    iVar1 = GetStageSplitCount();
-    for (iVar5 = 1; iVar5 <= iVar1; iVar5++) {
-        if (pSpread->startPositionFixed >= Stage_GetSplitPositionFixed(iVar5 - 1) && pSpread->startPositionFixed < Stage_GetSplitPositionFixed(iVar5))
-            local_20 = iVar5;
-        if (pSpread->endPositionFixed > Stage_GetSplitPositionFixed(iVar5 - 1) && pSpread->endPositionFixed <= Stage_GetSplitPositionFixed(iVar5))
-            local_24 = iVar5;
+    splitCount = GetStageSplitCount();
+    for (splitIndex = 1; splitIndex <= splitCount; splitIndex++) {
+        if (pSpread->startPositionFixed >= Stage_GetSplitPositionFixed(splitIndex - 1) && pSpread->startPositionFixed < Stage_GetSplitPositionFixed(splitIndex))
+            startSplit = splitIndex;
+        if (pSpread->endPositionFixed > Stage_GetSplitPositionFixed(splitIndex - 1) && pSpread->endPositionFixed <= Stage_GetSplitPositionFixed(splitIndex))
+            endSplit = splitIndex;
     }
-    iVar5 = pSpread->endPositionFixed;
-    iVar2 = pSpread->startPositionFixed;
-    iVar7 = iVar5 - iVar2;
-    local_14 = 0;
-    pSpread->sampleWords[0] = 0;
-    iVar6 = 1;
-    if (iVar1 >= 1) {
-        piVar8 = pSpread->sampleWords + 0xb;
+    splitIndex = pSpread->endPositionFixed;
+    spreadStart = pSpread->startPositionFixed;
+    spreadLength = splitIndex - spreadStart;
+    coveredLength = 0;
+    pSpread->progress[0] = 0;
+    split = 1;
+    if (splitCount >= 1) {
+        pWeights = pSpread->sampleWords + 0xb;
         do {
-            iVar3 = Stage_GetSplitPositionFixed(iVar6);
-            iVar4 = Stage_GetSplitPositionFixed(iVar6 - 1);
-            uVar7 = iVar3 - iVar4;
-            if (iVar6 < local_20)
-                local_c = uVar7;
-            if (iVar6 == local_20)
-                local_c = pSpread->startPositionFixed - Stage_GetSplitPositionFixed(iVar6 - 1);
-            if (iVar6 > local_20)
-                local_c = 0;
-            if (iVar6 < local_24)
-                local_8 = 0;
-            if (iVar6 == local_24)
-                local_8 = Stage_GetSplitPositionFixed(iVar6) - pSpread->endPositionFixed;
-            if (iVar6 > local_24)
-                local_8 = uVar7;
-            *piVar8 = FixDiv(local_c, uVar7);
-            iVar3 = FixDiv(local_8, uVar7);
-            *(volatile int *)(piVar8 + 0x14) = iVar3;
-            piVar8[10] = (0x10000 - *piVar8) - iVar3;
-            local_14 = local_14 + ((uVar7 - local_8) - local_c);
-            if (iVar7 == 0)
-                piVar8[-10] = 0;
+            endValue = Stage_GetSplitPositionFixed(split);
+            splitStart = Stage_GetSplitPositionFixed(split - 1);
+            segmentLength = endValue - splitStart;
+            if (split < startSplit)
+                startShare = segmentLength;
+            if (split == startSplit)
+                startShare = pSpread->startPositionFixed - Stage_GetSplitPositionFixed(split - 1);
+            if (split > startSplit)
+                startShare = 0;
+            if (split < endSplit)
+                endShare = 0;
+            if (split == endSplit)
+                endShare = Stage_GetSplitPositionFixed(split) - pSpread->endPositionFixed;
+            if (split > endSplit)
+                endShare = segmentLength;
+            *pWeights = FixDiv(startShare, segmentLength);
+            endValue = FixDiv(endShare, segmentLength);
+            *(volatile int *)(pWeights + 0x14) = endValue;
+            pWeights[10] = (0x10000 - *pWeights) - endValue;
+            coveredLength = coveredLength + ((segmentLength - endShare) - startShare);
+            if (spreadLength == 0)
+                pWeights[-10] = 0;
             else
-                piVar8[-10] = FixDiv(local_14, iVar7);
-            iVar6 = iVar6 + 1;
-            piVar8 = piVar8 + 1;
-        } while (iVar6 <= iVar1);
+                pWeights[-10] = FixDiv(coveredLength, spreadLength);
+            split = split + 1;
+            pWeights = pWeights + 1;
+        } while (split <= splitCount);
     }
 }
 
@@ -741,7 +745,7 @@ void StageTiming_SetNodeTreeVertexGrey(SceneNode *pNode, BYTE colour)
 ReplayStream *g_replayStreams[8];
 extern ReplayStream *g_loadedReplayStreams[8];
 // GLOBAL: CMR2 0x00588d3c
-int g_unk0x00588d3c;
+int g_replayBufferCount;
 
 
 // Releases the eight stage buffers.
@@ -759,7 +763,7 @@ BOOL Replay_ReleaseStageBuffers(void)
         p++;
     // 0x588ea0 in the original (g_loadedReplayStreams, the next global).
     } while ((INT_PTR)p < (INT_PTR)(g_replayStreams + 8));
-    g_unk0x00588d3c = 0;
+    g_replayBufferCount = 0;
     g_replayLevelState.bufferCount = 0;
     return TRUE;
 }
@@ -1776,14 +1780,17 @@ void StageTiming_IndexSerializedStageTables(BYTE *pData)
     CGame::RegisterCallback(StageTiming_NoOpLightRelease, NULL);
 }
 
+// Pending dash-refresh latch: StageTiming_ConsumeDashRefreshLatch (called by
+// the race update) clears it and reports that the dash must be redrawn. The
+// writer is not part of the recovered code.
 // GLOBAL: CMR2 0x0053cdbc
-int g_unk0x0053cdbc;
+int g_dashRefreshPending;
 
 // FUNCTION: CMR2 0x00445a40
 int StageTiming_ConsumeDashRefreshLatch(void)
 {
-    if (g_unk0x0053cdbc != 0) {
-        g_unk0x0053cdbc = 0;
+    if (g_dashRefreshPending != 0) {
+        g_dashRefreshPending = 0;
         return 1;
     }
     return 0;
@@ -1829,8 +1836,11 @@ int Stage_GetPrimaryStartDriver(void);
 // configured game mode's own value in mode 4, else the player index.
 // GLOBAL: CMR2 0x00542600
 int g_startSelectionIndex;
+// Car model index loaded for each car by StageTiming_LoadSelectedCarModel
+// (Car_GetDirectoryPath(model)); StageTiming_GetStartSlotIndex returns it as
+// the driver-select row in the rally modes 5..7.
 // GLOBAL: CMR2 0x0054260c
-int g_unk0x0054260c[9];
+int g_carModelIndex[9];
 
 // FUNCTION: CMR2 0x00456b00
 void StageTiming_SetStartSelectionIndex(int value)
@@ -1876,7 +1886,7 @@ float StageTiming_GetSelectedStartTableFloat(void)
 // FUNCTION: CMR2 0x00456c00
 int StageTiming_GetStartSlotIndex(int index)
 {
-    return g_unk0x0054260c[index];
+    return g_carModelIndex[index];
 }
 
 // The stage's .csp file as loaded: g_carStartData points at its start and the
@@ -2712,9 +2722,9 @@ int StageTiming_IsClockOverlayActive(void)
 }
 
 // GLOBAL: CMR2 0x00537f30
-int g_unk0x00537f30;
+int g_netFinishWaitStart;
 // GLOBAL: CMR2 0x00538120
-BYTE g_unk0x00538120;
+BYTE g_netFinishWaitArmed;
 
 extern char g_str0x0051a904[];
 int GameInfo_GetSessionField397C(void);
@@ -2760,8 +2770,8 @@ void StageTiming_DrawClockAndCountdown(void)
     }
     if ((CGameInfo::GetConfiguredGameMode() == '\b' || CGameInfo::GetConfiguredGameMode() == '\t' ||
          CGameInfo::GetConfiguredGameMode() == '\v') &&
-        g_unk0x00538120 != 0) {
-        delta = CMain::GetFrameDelta() - g_unk0x00537f30;
+        g_netFinishWaitArmed != 0) {
+        delta = CMain::GetFrameDelta() - g_netFinishWaitStart;
         value = GameInfo_GetSessionField398C() * 100;
         if (delta >= value)
             value = 0;
@@ -3279,13 +3289,15 @@ int g_timingPartHitThresholds[8] = { 0x3333, 0x3333, 0x3333, 0x3333, 0x1999, 0x1
 // GLOBAL: CMR2 0x0051bfcc
 int g_timingPartDamageThresholds[8] = { 0x1999, 0x1999, 0x1999, 0x1999, 0x1999, 0x1999, 0x1999, 0x1999 };
 
-void StageObject_SetModelSubmeshVisibility(Car *pCar, int param_2, char param_3);
+void StageObject_SetModelSubmeshVisibility(Car *pCar, int damageState, char part);
 void Race_PlayBreakingGlassSound(unsigned int view, int kind, int listener);
 void Car_QueueWindowBreak(CarPartSet *pParts, Car *pCar, unsigned int part);
 
 // Flags window/body breaks for the eight parts of a car's timing record.
+// `suppressEffects` skips the window-break queueing and the glass sound, which
+// the damage-record restore path (StageObjects.cpp) wants.
 // FUNCTION: CMR2 0x004692f0
-void StageTiming_FlagCarPartBreaks(Car *pCar, int param_2)
+void StageTiming_FlagCarPartBreaks(Car *pCar, int suppressEffects)
 {
     CarPartSet *pRecord;
     BYTE i;
@@ -3304,7 +3316,7 @@ void StageTiming_FlagCarPartBreaks(Car *pCar, int param_2)
                     StageObject_SetModelSubmeshVisibility(pCar, 2, i);
                     pRecord->partBroken[i] = 1;
                     pRecord->partDamaged[i] = 1;
-                    if (param_2 == 0) {
+                    if (suppressEffects == 0) {
                         Car_QueueWindowBreak(pRecord, pCar, part);
                         carIndex = pCar->index;
                         state = RallyDataState();
@@ -3329,7 +3341,7 @@ void StageTiming_FlagCarPartBreaks(Car *pCar, int param_2)
                 else if (pRecord->damageValues[i + 26] > g_timingPartDamageThresholds[i] && pRecord->partDamaged[i] == 0 && pRecord->partBroken[i] == 0) {
                     StageObject_SetModelSubmeshVisibility(pCar, 1, i);
                     pRecord->partDamaged[i] = 1;
-                    if (param_2 == 0) {
+                    if (suppressEffects == 0) {
                         carIndex = pCar->index;
                         state = RallyDataState();
                         if (carIndex < (int)(state & 0xff)) {
@@ -4380,7 +4392,7 @@ void StageTiming_CreateWhiteStageLight(void)
 
 extern int g_carDamageModelEnabled[8];
 
-void StageObject_SetModelSubmeshVisibility(Car *pCar, int param_2, char param_3);
+void StageObject_SetModelSubmeshVisibility(Car *pCar, int damageState, char part);
 void Mesh_Rebuild(Mesh *pMesh);
 void RallyData_ValidateIndex(INT_PTR index);
 void CarLight_SetChannelMasks(int index, char set0, char set1, BYTE mask);
@@ -5041,7 +5053,7 @@ void ForceFeedback_ComputeRoadNoise(void)
         g_pForceFeedbackSlot->roadNoise = (int)FTOI(__int64, X87S_MUL(X87S_MUL(X87S_LOAD(rand()), g_oneOverRandMax), g_minus65536));
     else
         g_pForceFeedbackSlot->roadNoise = (int)FTOI(__int64, X87S_MUL(X87S_MUL(X87S_LOAD(rand()), g_oneOverRandMax), CGraphics::m_65536));
-    k = g_pForceFeedbackCar->cornerGrip[1].field_0x1c + g_pForceFeedbackCar->cornerGrip[0].field_0x1c;
+    k = g_pForceFeedbackCar->cornerGrip[1].wobbleOffsetScale + g_pForceFeedbackCar->cornerGrip[0].wobbleOffsetScale;
     speed = FixMul(g_pForceFeedbackCar->speed, 0x10000);
     if (speed > 0x10000)
         speed = 0x10000;
@@ -5870,7 +5882,7 @@ void StageObject_DeriveLoadedScaleVector(FixVector *pOut);
 // Integrates wind projected onto the camera heading into the sun yaw,
 // wrapping at a full turn and keeping the previous interpolation key.
 // FUNCTION: CMR2 0x0045f5d0
-void StageTiming_IntegrateTerrainBodyPitch(ViewLightingRamp *pData, int param_2)
+void StageTiming_IntegrateTerrainBodyPitch(ViewLightingRamp *pData, int view)
 {
     FixVector vec;
     FixVector direction;
@@ -5880,7 +5892,7 @@ void StageTiming_IntegrateTerrainBodyPitch(ViewLightingRamp *pData, int param_2)
     int angle;
 
     p->previousSunYaw = p->sunYaw;
-    View_GetHeading((short *)&orientation, param_2);
+    View_GetHeading((short *)&orientation, view);
     direction.y = 0;
     direction.x = -g_sinTable[orientation & 0xfff];
     direction.z = g_sinTable[(orientation + 0x400) & 0xfff];
@@ -5965,9 +5977,10 @@ void StageTiming_BuildAndSortDriverTimeTuning(StageTimingSpread *pSpread)
 int NetPlayers_GetPlayerIDCount(void);
 
 // Resets the timing records of the drivers taking part in the race according
-// to the current mode (rally, split-screen or network).
+// to the current mode (rally, split-screen or network); `fromRecord` is passed
+// on to StageTiming_ResetPlayerLapRecord.
 // FUNCTION: CMR2 0x00458100
-void StageTiming_ResetParticipatingDriverRecords(int param_1)
+void StageTiming_ResetParticipatingDriverRecords(int fromRecord)
 {
     int i;
     int count;
@@ -5981,23 +5994,23 @@ void StageTiming_ResetParticipatingDriverRecords(int param_1)
             for (i = 0; i < count; i++) {
                 switch (g_playerStartLane[i]) {
                 case 0:
-                    StageTiming_ResetPlayerLapRecord(i, 0, -1, param_1);
+                    StageTiming_ResetPlayerLapRecord(i, 0, -1, fromRecord);
                     break;
                 case 1:
-                    StageTiming_ResetPlayerLapRecord(i, 2, 0, param_1);
+                    StageTiming_ResetPlayerLapRecord(i, 2, 0, fromRecord);
                     break;
                 }
             }
         } else {
-            StageTiming_ResetPlayerLapRecord(g_primaryStartDriver, 0, -1, param_1);
-            StageTiming_ResetPlayerLapRecord(1 - g_primaryStartDriver, 2, 0, param_1);
+            StageTiming_ResetPlayerLapRecord(g_primaryStartDriver, 0, -1, fromRecord);
+            StageTiming_ResetPlayerLapRecord(1 - g_primaryStartDriver, 2, 0, fromRecord);
         }
         return;
     }
     i = 0;
     if ((BYTE)Race_GetBaseCarCount() > 0) {
         do {
-            StageTiming_ResetPlayerLapRecord(i, 0, 0, param_1);
+            StageTiming_ResetPlayerLapRecord(i, 0, 0, fromRecord);
             i++;
         } while (i < (int)(BYTE)Race_GetBaseCarCount());
     }
@@ -6019,9 +6032,10 @@ DWORD Network_GetLocalPlayerID(void);
 
 // Places every car on the starting grid of the current event: stores its
 // route position and derives its start x/z from the grid origin, the grid
-// heading and the car's slot.
+// heading and the car's slot. `keepGridSide` reuses the side chosen by the
+// previous call instead of drawing the two-car start side at random.
 // FUNCTION: CMR2 0x004584d0
-void StageTiming_PlaceEventStartingGrid(char param_1)
+void StageTiming_PlaceEventStartingGrid(char keepGridSide)
 {
     int state = 0;
     int value = 0;
@@ -6090,7 +6104,7 @@ void StageTiming_PlaceEventStartingGrid(char param_1)
         break;
     case 1:
         other = g_splitPositions[1];
-        if (param_1 != 0) {
+        if (keepGridSide != 0) {
             slot = g_startGridSide;
         } else {
             srand(CMain::GetFrameTime());
@@ -6244,23 +6258,23 @@ void CarEffects_UpdateParticleAtCarPosition(Particle *pParticle, ParticleType *p
 // FUNCTION: CMR2 0x0045a170
 void StageTiming_InitEffectParticleTypes(void)
 {
-    int iVar1;
-    int uVar2;
+    int iVar1;              // graphics option 0/1/2, later WheelSpray_Init's result
+    int particleCapacity;   // from the graphics quality option 0/1/2
     int unset; // never assigned: the original reads this stack slot as is
 
   if (CGameInfo::GetGraphicsOptionBits25To26() == 1)
-    uVar2 = 100;
+    particleCapacity = 100;
   else
-    uVar2 = unset;
+    particleCapacity = unset;
   iVar1 = CGameInfo::GetGraphicsOptionBits25To26();
   if (iVar1 == 0) {
-    uVar2 = 400;
+    particleCapacity = 400;
   }
   iVar1 = CGameInfo::GetGraphicsOptionBits25To26();
   if (iVar1 == 2) {
-    uVar2 = 0;
+    particleCapacity = 0;
   }
-  Particle_SetPoolCapacity(uVar2);
+  Particle_SetPoolCapacity(particleCapacity);
   ParticleEdit_Select(0);
   ParticleEdit_SetTextureParams(g_exhaust03Texture,0xffff0000,0x10000,0x10000,0xffff0000);
   ParticleEdit_SetMotion(0xc80000,6,0x10000,0,0,0,0);
@@ -6483,7 +6497,7 @@ void StageTiming_InitEffectParticleTypes(void)
   return;
 }
 
-void Car_Spawn(Car *param_1, SceneNode *param_2, int param_3, FixVector *param_4, int param_5, int param_6);
+void Car_Spawn(Car *pCar, SceneNode *pNode, int type, FixVector *pPosition, int index, int bindModel);
 void Car_ResetBodyBasis(Car *param_1);
 void StageTiming_IntegratePartSpringMotion(void);
 
@@ -6834,14 +6848,14 @@ void CarPart_IntegrateDetachedMotion(void);
 // Places the two view nodes of a car at the shared angle/position buffers and
 // rebuilds that car's body state, network-snapshotting it when required.
 // FUNCTION: CMR2 0x00457e50
-void StageTiming_PlaceCarViewNodesAndBody(SceneNode *pNodeA, SceneNode *pNodeB, int carIndex, int param_4,
-                  FixAngles *pAngles, FixVector *pPosition, int param_7)
+void StageTiming_PlaceCarViewNodesAndBody(SceneNode *pNodeA, SceneNode *pNodeB, int carIndex, int type,
+                  FixAngles *pAngles, FixVector *pPosition, int bindModel)
 {
     SceneNode_SetRotation(pNodeA, pAngles);
     SceneNode_SetRotation(pNodeB, pAngles);
     SceneNode_SetPosition(pNodeA, pPosition);
     SceneNode_SetPosition(pNodeB, pPosition);
-    Car_Spawn(Car_Get(carIndex), pNodeA, param_4, pPosition, carIndex, param_7);
+    Car_Spawn(Car_Get(carIndex), pNodeA, type, pPosition, carIndex, bindModel);
     Car_ResetBodyBasis(Car_Get(carIndex));
     if (CGameInfo::GetGameModeOptionBit19() != 0)
         StageTiming_SnapshotCarNetworkPose(Car_Get(carIndex));
@@ -7012,9 +7026,9 @@ int Track_GetGroundHeight(FixVector *pPoint, FixVector *pNormal, short *pTri, un
 #define CAR_0x590d74 ((BYTE *)g_partCar)
 
 // FUNCTION: CMR2 0x00484f40
-void CarPart_ResolveLocalPointGroundContact(unsigned int param_1)
+void CarPart_ResolveLocalPointGroundContact(unsigned int lineIndex)
 {
-    unsigned int index = param_1 & 0xff;
+    unsigned int index = lineIndex & 0xff;
     int idx = g_partCar->index;
     CarFlexibleLineState *pPoint = g_carLineStates[idx] + index;
     CarFlexibleLineDescriptor *pLocal = g_carLineDescriptors[idx] + index;
@@ -7262,10 +7276,13 @@ int g_deformStrengthScale[3] = { 0x10000, 0x10000, 0x10000 };
 // normal into the car's deformation frame (mode 0/1/2 choose the projection)
 // and refreshes the deformation radius, falloff and scale.
 // The strength compared against the per-mode threshold is the raw length; only
-// the scaled value is clamped to 1.0.
+// the scaled value is clamped to 1.0. `deformMode` indexes the per-mode
+// threshold/scale tables, `radius` is the collision sphere/dent radius, and
+// `rebuildOnly` (the damage-record restore path) recomputes the dent radii
+// without allocating a new deform record or playing the impact.
 // FUNCTION: CMR2 0x00466ef0
-void CarDamage_ApplyCollisionDeformImpulse(Car *pCar, int *param_2, FixVector *param_3, int param_4,
-                  unsigned char param_5, int param_6)
+void CarDamage_ApplyCollisionDeformImpulse(Car *pCar, int *pImpactPoint, FixVector *pImpactNormal, int radius,
+                  unsigned char deformMode, int rebuildOnly)
 {
     int vecA[3];
     int V[3];
@@ -7275,7 +7292,7 @@ void CarDamage_ApplyCollisionDeformImpulse(Car *pCar, int *param_2, FixVector *p
     int dot;
     int i;
 
-    if (param_6 == 0) {
+    if (rebuildOnly == 0) {
         len = FixVecLength(&pCar->field_0x5c4);
         if (len > 0x10000)
             len = 0x10000;
@@ -7298,14 +7315,14 @@ void CarDamage_ApplyCollisionDeformImpulse(Car *pCar, int *param_2, FixVector *p
     carIdx = pCar->index;
     if (g_carPartSets[carIdx].count != 0 &&
         g_carDamageModelEnabled[carIdx] != 0) {
-        if (param_6 == 0) {
+        if (rebuildOnly == 0) {
             g_stageDeformStrength = FixVecLength(&pCar->field_0x5c4);
-            if (g_stageDeformStrength <= g_deformStrengthThreshold[param_5 & 0xff])
+            if (g_stageDeformStrength <= g_deformStrengthThreshold[deformMode & 0xff])
                 return;
-            g_stageDeformStrength = FixMul(g_stageDeformStrength, g_deformStrengthScale[param_5 & 0xff]);
+            g_stageDeformStrength = FixMul(g_stageDeformStrength, g_deformStrengthScale[deformMode & 0xff]);
             if (g_stageDeformStrength > 0x10000)
                 g_stageDeformStrength = 0x10000;
-            *(BYTE *)&g_stageDeformMode = param_5;
+            *(BYTE *)&g_stageDeformMode = deformMode;
             g_stageDeformImpact.x = pCar->pWorld->right.y;
             g_stageDeformImpact.y = pCar->pWorld->up.y;
             g_stageDeformImpact.z = pCar->pWorld->forward.y;
@@ -7314,14 +7331,14 @@ void CarDamage_ApplyCollisionDeformImpulse(Car *pCar, int *param_2, FixVector *p
         g_stageDeformCar = pCar;
         switch (g_stageDeformMode & 0xff) {
         case 0:
-            if (param_6 == 0) {
-                FixMatrix_InverseRotateVector(&g_stageDeformNormal, param_3,
+            if (rebuildOnly == 0) {
+                FixMatrix_InverseRotateVector(&g_stageDeformNormal, pImpactNormal,
                                               pCar->pWorld);
-                V[0] = param_2[0] - pCar->position.x;
-                V[1] = param_2[1] - pCar->position.y;
-                V[2] = param_2[2] - pCar->position.z;
-                dot = FixVecDot((FixVector *)V, param_3);
-                FixVecScale((FixVector *)V, param_3, dot);
+                V[0] = pImpactPoint[0] - pCar->position.x;
+                V[1] = pImpactPoint[1] - pCar->position.y;
+                V[2] = pImpactPoint[2] - pCar->position.z;
+                dot = FixVecDot((FixVector *)V, pImpactNormal);
+                FixVecScale((FixVector *)V, pImpactNormal, dot);
                 FixMatrix_InverseRotateVector(&g_stageDeformOffset, (FixVector *)V,
                                               pCar->pWorld);
                 CarDamage_AllocateImpactDeformRecord();
@@ -7333,22 +7350,22 @@ void CarDamage_ApplyCollisionDeformImpulse(Car *pCar, int *param_2, FixVector *p
             StageDeform_ApplyRadialDent();
             break;
         case 1:
-            if (param_4 < 0x4000)
-                param_4 = 0x4000;
-            if (param_6 == 0) {
-                g_stageDeformSpeed = param_4;
-                V[0] = param_2[0] - pCar->position.x;
-                V[1] = param_2[1] - pCar->position.y;
-                V[2] = param_2[2] - pCar->position.z;
+            if (radius < 0x4000)
+                radius = 0x4000;
+            if (rebuildOnly == 0) {
+                g_stageDeformSpeed = radius;
+                V[0] = pImpactPoint[0] - pCar->position.x;
+                V[1] = pImpactPoint[1] - pCar->position.y;
+                V[2] = pImpactPoint[2] - pCar->position.z;
                 FixMatrix_InverseRotateVector(&g_stageDeformOffset, (FixVector *)V,
                                               pCar->pWorld);
-                FixMatrix_InverseRotateVector(&g_stageDeformNormal, param_3,
+                FixMatrix_InverseRotateVector(&g_stageDeformNormal, pImpactNormal,
                                               pCar->pWorld);
                 CarDamage_AllocateImpactDeformRecord();
             }
             dot = FixMul(g_stageDeformStrength, 0x8000);
-            if (dot > param_4)
-                dot = param_4;
+            if (dot > radius)
+                dot = radius;
             g_stageDeformRadius = dot;
             g_stageDeformFalloff = dot;
             g_stageDeformScale = dot;
@@ -7356,10 +7373,10 @@ void CarDamage_ApplyCollisionDeformImpulse(Car *pCar, int *param_2, FixVector *p
             StageDeform_ApplyPlanarDent();
             break;
         default:
-            if (param_6 == 0) {
-                vecA[0] = pCar->position.x - param_2[0];
+            if (rebuildOnly == 0) {
+                vecA[0] = pCar->position.x - pImpactPoint[0];
                 vecA[1] = 0;
-                vecA[2] = pCar->position.z - param_2[2];
+                vecA[2] = pCar->position.z - pImpactPoint[2];
                 len = FixVecLength((FixVector *)vecA);
                 if (len == 0) {
                     vecA[0] = 0;
@@ -7368,9 +7385,9 @@ void CarDamage_ApplyCollisionDeformImpulse(Car *pCar, int *param_2, FixVector *p
                 } else {
                     FixVecScaleRecip((FixVector *)vecA, (FixVector *)vecA, len);
                 }
-                V[0] = param_2[0] - pCar->position.x;
-                V[1] = param_2[1] - pCar->position.y;
-                V[2] = param_2[2] - pCar->position.z;
+                V[0] = pImpactPoint[0] - pCar->position.x;
+                V[1] = pImpactPoint[1] - pCar->position.y;
+                V[2] = pImpactPoint[2] - pCar->position.z;
                 FixMatrix_InverseRotateVector(&g_stageDeformOffset, (FixVector *)V,
                                               pCar->pWorld);
                 FixMatrix_InverseRotateVector(&g_stageDeformNormal, (FixVector *)vecA,
@@ -7388,7 +7405,7 @@ void CarDamage_ApplyCollisionDeformImpulse(Car *pCar, int *param_2, FixVector *p
             StageDeform_ApplyPlanarDent();
             break;
         }
-        if (param_6 == 0) {
+        if (rebuildOnly == 0) {
             StageObject_ApplyWeightedContactDamage(pCar, saved);
             StageObject_RebuildDamagePartValues(pCar);
             StageTiming_FlagCarPartBreaks(pCar, 0);
@@ -7409,11 +7426,13 @@ extern CameraRecord g_viewStates[2];
 StageWeatherParticle g_weatherParticles[400];
 
 // Steps one view's precipitation box, resamples its 5x5 terrain cache
-// and wraps rain/snow particles, advancing snow phases and particle counts.
+// and wraps rain/snow particles, advancing snow phases. `advanceParticleCount`
+// lets the particle count drift towards its target (per-frame update; the
+// state-entry call from StageObject_AdvanceAnimatedRecordState passes 0).
 // match 70%: logic checked against the original; only stack slots and the
 // zero register differ.
 // FUNCTION: CMR2 0x0045f9d0
-void StageObject_IntegrateViewDeformationGrid(int param_1, ViewWeatherState *rec, int param_3)
+void StageObject_IntegrateViewDeformationGrid(int advanceParticleCount, ViewWeatherState *rec, int view)
 {
     int wheelScale = 0;
     int gx = 0;
@@ -7442,9 +7461,9 @@ void StageObject_IntegrateViewDeformationGrid(int param_1, ViewWeatherState *rec
 
     StageTiming_UpdateEventDisplacement(rec);
     StageTiming_MarkSpecialStageNodeDirty(rec);
-    FixMatrix_GetPosition(&pos, &g_viewNodes[param_3]->current);
-    FixMatrix_GetForward(&fwd, &g_viewNodes[param_3]->current);
-    pHeight = Car_Get(View_GetActiveCameraFlags((BYTE)param_3))->cornerHeight;
+    FixMatrix_GetPosition(&pos, &g_viewNodes[view]->current);
+    FixMatrix_GetForward(&fwd, &g_viewNodes[view]->current);
+    pHeight = Car_Get(View_GetActiveCameraFlags((BYTE)view))->cornerHeight;
     minY = 0;
     for (i = 0; i < 4; i++)
         minY += *pHeight++;
@@ -7479,7 +7498,7 @@ void StageObject_IntegrateViewDeformationGrid(int param_1, ViewWeatherState *rec
     rec->previousCentre.y = pos.y;
     rec->relativeVelocity.z = rec->velocity.z - dv.z;
     rec->previousCentre.z = pos.z;
-    t = FixMul(FixDiv(g_viewStates[param_3].zoom, 0xa000) - 0x10000, 0x4ccc);
+    t = FixMul(FixDiv(g_viewStates[view].zoom, 0xa000) - 0x10000, 0x4ccc);
     FixVecScale(&gn, &fwd, t);
     pos.x += gn.x;
     pos.y += gn.y;
@@ -7581,7 +7600,7 @@ void StageObject_IntegrateViewDeformationGrid(int param_1, ViewWeatherState *rec
                 pNode->snowPhaseDegrees -= 0x1680000;
         }
     }
-    if (param_1 != 0 && rec->targetParticleCount != rec->particleCount) {
+    if (advanceParticleCount != 0 && rec->targetParticleCount != rec->particleCount) {
         if (rec->particleCount < rec->targetParticleCount) {
             rec->particleCount += FixMul(rec->particleCountChangeRate, g_stageObjectTimeStep);
             if (rec->particleCount > rec->targetParticleCount)
@@ -7641,7 +7660,7 @@ extern double g_fixedDegreesToAngle12;
 // of the output record: normalises the six neighbouring node indices, measures
 // the car's heading against the node directions, converts the speed into a
 // distance and fills the requested fields of the record (selected by the bit
-// mask of param_2).
+// mask of `mask`).
 // match 30%: misma secuencia de operaciones, constantes y llamadas (85% de
 // opcodes identicos) pero MSVC6 reparte los locales en un marco de 0x178 bytes
 // (nosotros 0x5c) y elige otros registros para el vector de nodo y los
@@ -7945,7 +7964,7 @@ void StageObject_SetFrameRate(int value);
 void Car_ResetPlaybackSpeed(void);
 unsigned int NetPlayers_IsPlayerPresent(int index);
 void NetPlayers_SetPlayerField8(int index, int value);
-void StageTiming_PlaceEventStartingGrid(char param_1);
+void StageTiming_PlaceEventStartingGrid(char keepGridSide);
 void NetPlayers_ClearPlayerFlag23(void);
 unsigned char StageTiming_LoadSelectedCarModel(int car);
 void RallyData_FindNearestCarRouteNode(Car *pCar);
@@ -8340,7 +8359,7 @@ classes:
     pRecord = &g_carScenes[car];
     pRecord->detailCode = letter;
     teamByte = (BYTE)team;
-    g_unk0x0054260c[car] = model;
+    g_carModelIndex[car] = model;
     letterInt = letter;
     sprintf(CFrontend::m_stringDest, g_strCarModelFormat, Car_GetDirectoryPath(model), letterInt, lod);
     sprintf(CFrontend::m_stringDest, g_strPathConcat, CFrontend::m_stringDest, g_strCarC3dExt);
@@ -8480,7 +8499,7 @@ void StageObject_ClearPartTuningState(void);
 void CarPart_ResetAttachedNodes(Car *pCar);
 void StageTiming_RegisterSlotMeshNode(SceneNode *pNode, CarPartSet *pSlot);
 void StageObject_AssignMatchingCarClassSlots(Car *pCar, SceneNode *pObject, BYTE flag);
-void CarDamage_RebuildPartBounds(int param_1, SceneNode *param_2, CarPartSet *param_3);
+void CarDamage_RebuildPartBounds(int car, SceneNode *pNode, CarPartSet *pParts);
 void StageObject_ResetCarObjectState(Car *pCar);
 
 // Sets up the damage parts of the cars in `pOrder` (last first): collects the
@@ -8638,8 +8657,8 @@ int StageObject_FindClosestMeshVertex(void);
 void StageObject_RandomizeStageTriangleTextures(void);
 void StageObject_ScaleViewValueByRoute(ViewWeatherState *pObject, int view);
 void StageObject_UpdateThirdRouteRamp(ViewLightingRamp *pRecord, int view);
-void StageTiming_IntegrateTerrainBodyPitch(ViewLightingRamp *pData, int param_2);
-void StageObject_IntegrateViewDeformationGrid(int param_1, ViewWeatherState *param_2, int param_3);
+void StageTiming_IntegrateTerrainBodyPitch(ViewLightingRamp *pData, int view);
+void StageObject_IntegrateViewDeformationGrid(int advanceParticleCount, ViewWeatherState *rec, int view);
 void StageObject_AdvanceAnimatedRecordState(ViewWeatherState *p, int unused);
 
 // Wind: eases the strength towards its target, then after a random pause
@@ -8750,8 +8769,8 @@ void NetPlayers_UpdateBestLapTime(unsigned int time);
 void NetPlayers_RecordLocalStageTime(unsigned int time, int stage);
 void Frontend_SetEventArcadeStageTime(int index, int value);
 BYTE Frontend_MergeBestArcadeStageTime(int index);
-int FrontendRecords_CopyArcadeSplitMirror(int param_1, int param_2);
-int Frontend_AccumulateMinimumArcadeStageTime(int param_1, int param_2);
+int FrontendRecords_CopyArcadeSplitMirror(int car, int slot);
+int Frontend_AccumulateMinimumArcadeStageTime(int car, int slot);
 int StageTiming_GetCarTimingByte81(int car);
 unsigned int RallyData_GetSetupHighNibble(void);
 
@@ -8974,7 +8993,7 @@ void StageTiming_PerturbComputerSplitDeltas(int *pDeltas)
     }
 }
 
-void StageTiming_BuildSplitInterpolationFactors(StageTimingSpread *param_1);
+void StageTiming_BuildSplitInterpolationFactors(StageTimingSpread *pSpread);
 void StageTiming_InterpolateCarFixedSampleRows(StageTimingSpread *pCar, int *pOut);
 void StageTiming_AccumulateSplitDeltas(int *pDeltas);
 void RallyTiming_SortOrder(int *piTimes, char *pcOrder, int iDirection, int iCount, char bInitialise);

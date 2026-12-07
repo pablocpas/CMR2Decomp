@@ -20,8 +20,10 @@ int g_sectorCullEnabled;
 int g_sectorCullDisabled;
 int g_sectorOriginX;
 int g_sectorOriginZ;
-int g_unk0x006ed5e8;
-int g_unk0x006ed5ec;
+// GLOBAL: CMR2 0x006ed5e8
+int g_sectorGridMinX;
+// GLOBAL: CMR2 0x006ed5ec
+int g_sectorGridMaxZ;
 
 // FUNCTION: CMR2 0x004b9360
 void Sector_GetGridDimensions(int *columns, int *rows)
@@ -52,7 +54,7 @@ struct MeshFileHeader {
 // Meshes registered by the mesh file loader, indexed by total mesh size.
 // GLOBAL: CMR2 0x0066f124
 void *g_meshesBySize[8192];
-extern int g_unk0x0067f228;
+extern int g_stageObjectMeshCount;
 extern StageObject *g_stageObjects[6000];
 
 void Graphics_AccumulateCounterOrInitialize(int *p, int value);
@@ -228,10 +230,10 @@ void *Sector_RelocateStageMeshFile(BYTE *pData, SceneNode *parent, GenericFile *
                 Graphics_AccumulateCounterOrInitialize((int *)(p - 0x8c),
                              (int)(pMeshArray + pHeader->meshCount * 0x120));
                 Graphics_AccumulateCounterOrInitialize((int *)p, (int)pStageObjects);
-                g_stageObjects[g_unk0x0067f228 + i] = (StageObject *)(p - 0x98);
+                g_stageObjects[g_stageObjectMeshCount + i] = (StageObject *)(p - 0x98);
             }
         }
-        g_unk0x0067f228 += pHeader->objectMeshCount;
+        g_stageObjectMeshCount += pHeader->objectMeshCount;
     }
     if (pHeader->sectorCount > 0) {
         for (i = 0, p = pSectors; i < pHeader->sectorCount; i++, p += 0x88) {
@@ -305,7 +307,7 @@ BYTE Sector_FreeMeshPartLists(void)
             }
         }
     }
-    CGraphics::m_unk0x0072d56c = 0;
+    CGraphics::m_sectorGridBuilt = 0;
     memset(g_sectors, 0, 0x1000 * sizeof(Sector *));
     g_sectorCount = 0;
     g_sectorCullEnabled = 0;
@@ -739,7 +741,7 @@ void Sector_CullGridAroundViewNode(SceneNode *pNode, void *pRect)
 
 void Sector_RebuildNodeLists(void);
 void Sector_ComputeBounds(void);
-extern int g_unk0x0067f228;
+extern int g_stageObjectMeshCount;
 extern int g_finCount;
 extern FinRecord *g_finData;
 
@@ -761,7 +763,7 @@ void Sector_RebuildStageGrid(void)
     int halfSize;
     Sector **ppSector;
 
-    CGraphics::m_unk0x0072d56c = 1;
+    CGraphics::m_sectorGridBuilt = 1;
     g_sectorSize = abs(g_sectors[1]->x - g_sectors[0]->x);
     g_sectorHalfSize = FixMul(g_sectorSize, 0x8000);
     g_sectorScale = FixDiv(0x10000, g_sectorSize);
@@ -785,8 +787,8 @@ void Sector_RebuildStageGrid(void)
         } while (--n != 0);
     }
     halfSize = g_sectorSize / 2;
-    g_unk0x006ed5e8 = minX - halfSize;
-    g_unk0x006ed5ec = halfSize + maxZ;
+    g_sectorGridMinX = minX - halfSize;
+    g_sectorGridMaxZ = halfSize + maxZ;
     g_sectorsPerRow = 1;
     if (g_sectors[0]->z == g_sectors[1]->z) {
         Sector *pA;
@@ -801,11 +803,11 @@ void Sector_RebuildStageGrid(void)
         }
     }
     g_sectorRows = (unsigned int)g_sectorCount / (unsigned int)g_sectorsPerRow;
-    for (i = 0; i < (unsigned int)g_unk0x0067f228; i++) {
+    for (i = 0; i < (unsigned int)g_stageObjectMeshCount; i++) {
         short index = (short)Sector_FromPosition((FixVector *)g_stageObjects[i]);
         g_stageObjects[i]->pNext = g_sectors[index]->pObjects;
         g_sectors[index]->pObjects = g_stageObjects[i];
-        g_sectors[index]->field_0x18++;
+        g_sectors[index]->objectCount++;
     }
     Sector_RebuildNodeLists();
     if (g_finData != NULL) {

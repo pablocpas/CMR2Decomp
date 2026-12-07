@@ -123,8 +123,11 @@ int NetRace_GetLastSentStageIndex(void)
     return g_netLastSentStageIndex;
 }
 
+// Colour of the fade that closes the stage on packet 14 when the session is not
+// a mode-8 network race; the other paths pass g_networkFadeColour (0xacb49c).
+// Zero in the original data, so that close fades to black.
 // GLOBAL: CMR2 0x00539ed4
-int g_unk0x00539ed4;
+int g_netCloseFadeColour;
 
 void NetPlayers_SetRemoteCarClass(DWORD *pId, unsigned int carClass);
 void NetPlayers_MarkPlayerReadyByID(DWORD *pId);
@@ -143,7 +146,7 @@ void GameMenu_FinishNetworkCloseFade(BYTE index);
 void GameMenu_FinishNetworkRestartFade(BYTE index);
 void GameMenu_FinishNetworkResultsQuitFade(BYTE index);
 void NetRace_FadeOutPlayerScreen(BYTE index, FadeCallback pfnDone, int param3, int param4, int param5, char force);
-extern int g_unk0x00537f34[2];
+extern int g_playerEventTime[2];
 extern int g_networkFadeColour;
 
 // Split (type 8) or stage (type 9) time of a player in the in-race stream.
@@ -196,7 +199,7 @@ void NetRace_DispatchRacePacket(DWORD *pId, BYTE *pPacket)
             Race_SetFlag37FFA();
             NetRace_FadeOutPlayerScreen(0, GameMenu_FinishNetworkCloseFade, 1, 0, g_networkFadeColour, 1);
         } else {
-            NetRace_FadeOutPlayerScreen(0, GameMenu_FinishNetworkCloseFade, 1, 0, g_unk0x00539ed4, 1);
+            NetRace_FadeOutPlayerScreen(0, GameMenu_FinishNetworkCloseFade, 1, 0, g_netCloseFadeColour, 1);
         }
         NetPlayers_ClearReadyFlags();
         return;
@@ -212,7 +215,7 @@ void NetRace_DispatchRacePacket(DWORD *pId, BYTE *pPacket)
         NetPlayers_SetRemoteCarClass(pId, pPacket[1]);
         return;
     case 0x10:
-        g_unk0x00537f34[0] = CMain::GetFrameDelta();
+        g_playerEventTime[0] = CMain::GetFrameDelta();
         NetRace_FadeOutPlayerScreen(0, GameMenu_FinishNetworkResultsQuitFade, 1, 0, g_networkFadeColour, 1);
         return;
     case 0x11:
@@ -223,7 +226,7 @@ void NetRace_DispatchRacePacket(DWORD *pId, BYTE *pPacket)
 }
 
 int Network_PollReceivedMessageBuffer(DWORD *param1, void **param2);
-void NetRace_HandleDeviceNotification(DWORD *pFrom, int *param_2);
+void NetRace_HandleDeviceNotification(DWORD *pFrom, int *pMessage);
 void NetRace_DispatchRacePacket(DWORD *pId, BYTE *pPacket);
 
 // Drains the pending network messages of a race: system messages (from id 0)
@@ -1034,20 +1037,21 @@ void Network_RemoveSessionPlayerByID(DWORD *pId);
 void NetPlayers_RemovePlayerByID(int *pId);
 
 // Network-device notification: id 5 refreshes the player list of the entry,
-// id 0x101 re-initialises the in-race menu and the HUD.
+// id 0x101 re-initialises the in-race menu and the HUD. pMessage points at the
+// notification buffer: a dword id followed by the player id it refers to.
 // FUNCTION: CMR2 0x00427680
-void NetRace_HandleDeviceNotification(DWORD *pFrom, int *param_2)
+void NetRace_HandleDeviceNotification(DWORD *pFrom, int *pMessage)
 {
-    if (*param_2 != 5) {
-        if (*param_2 == 0x101) {
+    if (*pMessage != 5) {
+        if (*pMessage == 0x101) {
             Network_SetSessionStateFlag(1);
             InRaceMenu_RebuildMainPage(1);
             GameMenu_SetupStageResults(1);
         }
         return;
     }
-    Network_RemoveSessionPlayerByID((DWORD *)(param_2 + 2));
-    NetPlayers_RemovePlayerByID(param_2 + 2);
+    Network_RemoveSessionPlayerByID((DWORD *)(pMessage + 2));
+    NetPlayers_RemovePlayerByID(pMessage + 2);
 }
 
 void Car_GetViewPositionDelta(FixVector *pOut, unsigned int view);

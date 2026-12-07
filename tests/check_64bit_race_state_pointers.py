@@ -51,8 +51,8 @@ int g_optionMenuFadeInPending;unsigned int g_optionMenuStateStartDelta;
 static int entrants,mode,menu,available,queries,clock_value,promotions;
 static unsigned int championship;static BYTE selection;
 ptrdiff_t g_unk0x00537f0c[6];
-BYTE g_unk0x00537fd4,g_networkSessionClosed,g_raceQuitRequest;
-int g_unk0x00538100,g_stageRestartRequest,g_inRaceMenuResumeRequest,g_inRaceMenuQuitRequest,g_raceResourcesFreed;
+BYTE g_netReadyPacketSent,g_networkSessionClosed,g_raceQuitRequest;
+int g_networkTimeoutFadeIssued,g_stageRestartRequest,g_inRaceMenuResumeRequest,g_inRaceMenuQuitRequest,g_raceResourcesFreed;
 void NetRace_SetRaceControlFlag(BYTE){}void NetPlayers_ResetStatisticsSequences(){}
 void NetPlayers_RebuildStageResults(int,int,int){}void Menu_SetInputStateFlag(int){}
 void Knockout_ClearRoundActiveFlag(){}int RallyDataStageIndex(){return 0;}int RallyDataCountryIndex(){return 0;}

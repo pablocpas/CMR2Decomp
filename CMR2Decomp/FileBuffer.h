@@ -9,7 +9,7 @@ class CFileBuffer
 public:
     static void *AllocateLockedBuffer(size_t size);
     static void *ReallocateLockedBuffer(void *buffer, size_t iSize);
-    static void *GetGenericFileBuffer(char *fileName, BOOL param2);
+    static void *GetGenericFileBuffer(char *fileName, BOOL isLocalFile);
     static void FreeGenericFileBuffer(void *buffer);
 
     // Mode string passed to gzopen ("rb"); never changed.

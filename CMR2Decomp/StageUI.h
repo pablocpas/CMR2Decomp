@@ -100,6 +100,6 @@ extern RaceCarSoundState g_carSoundStates[8];                     // 0x5377a8
 
 // Engine sample used while no stage sound group is running.
 extern int g_wheelSlipVolume[8][4];                              // 0x537d48
-extern int g_unk0x00537dc8;                                       // 0x537dc8
+extern int g_surfaceSoundOutSample;                                       // 0x537dc8
 
 #endif

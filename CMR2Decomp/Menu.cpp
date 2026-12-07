@@ -38,10 +38,10 @@ unsigned int g_menuLastInput;
 char g_menuGoBackCalled;
 
 // FUNCTION: CMR2 0x0049ffd0
-void Menu_Init(Menu *pMenu, char *text, short param3, int param4, Menu *pParent, MenuItemCallbacks *pItemCallbacks, BYTE flag4, BYTE defaultCursor, BYTE layout)
+void Menu_Init(Menu *pMenu, char *text, short titleTextId, int unused, Menu *pParent, MenuItemCallbacks *pItemCallbacks, BYTE flag4, BYTE defaultCursor, BYTE layout)
 {
     pMenu->text = text;
-    pMenu->field_0x4 = param3;
+    pMenu->field_0x4 = titleTextId;
     pMenu->pParent = pParent == (Menu *)-1 ? NULL : pParent;
     pMenu->itemCount = 0;
     pMenu->cursor = defaultCursor;

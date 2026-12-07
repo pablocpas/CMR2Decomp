@@ -78,26 +78,26 @@ struct GameInfo
     unsigned int chaseCameraLag;      // 0x90
     WORD chaseCameraPitch;            // 0x94
     BYTE field_0x96_padding[2];
-    short field_0x98;
-    short field_0x9a;
+    short field_0x98;                 // low half of the 32-bit car id read/written by GameInfo_GetField98/SetGameInfoField98
+    short field_0x9a;                 // high half of that car id
     union { unsigned int field_0x9c; RallyUnlockProgress rallyUnlockProgress; };
-    unsigned int field_0xa0;
-    GameInfo0xa4 field_0xa4;
-    GameInfo0xa4 field_0x1368;
-    GameInfo0xa4 field_0x262c;
-    unsigned int field_0x38f0;
-    unsigned int field_0x38f4;
-    char field_0x38f8[88];
-    char field_0x3950[21];
-    char field_0x3965[21];
+    unsigned int field_0xa0;          // 5-bit unlock word per rally group, tested by ApplyStageOptionUnlockFlags
+    GameInfo0xa4 frontendRecords;     // best-time record tables the frontend screens display
+    GameInfo0xa4 field_0x1368;        // per-player record table returned by GetPlayerRecordTable(1)
+    GameInfo0xa4 field_0x262c;        // per-player record table returned by GetPlayerRecordTable(0)
+    unsigned int recordFlags;         // per-bit game progress flags (CGameInfo::Is/ToggleRecordFlag)
+    unsigned int totalPlayTime;       // frame deltas accumulated over races (unlocks the options past 180000)
+    char stageOptionStates[88];       // [country * 11 + stage] stage option/lock flags; 3 after ResetStageOptionStates
+    char sessionName[21];             // session name of the hosted/joined network game (CGameInfo::Get/SetSessionName)
+    char sessionPassword[21];         // session password (CGameInfo::Get/SetSessionPassword)
     short field_0x397a;
-    int field_0x397c;
-    BYTE field_0x3980;
+    int timeLimitMinutes;             // network race time limit in minutes (frames = value * 6000)
+    BYTE lastNetworkGameMode;         // last game mode >= 8 selected (GameInfo_GetLastNetworkGameMode)
     BYTE field_0x3981_padding[3];
-    int field_0x3984;
-    int field_0x3988;
-    int field_0x398c;
-    int field_0x3990;
+    int networkRallyId;               // rally id of the network rally setup (g_networkRallySelectIds entry)
+    int networkStageIndex;            // 1-based stage selected in the network rally setup
+    int finishDelaySeconds;           // network results delay in seconds (frames = value * 100)
+    int maxNetworkPlayers;            // player count of the hosted session (Session_SetMaxPlayers)
     BYTE field_0x3994_padding[5]; // seems wrong that this 5 bytes, but we're a byte short without it
 };
 

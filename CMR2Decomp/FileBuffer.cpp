@@ -156,13 +156,13 @@ void *CFileBuffer::GetGenericFileBuffer(char *fileName, BOOL isLocalFile)
 }
 
 // FUNCTION: CMR2 0x004aade0
-void CFileBuffer::FreeGenericFileBuffer(void *param1)
+void CFileBuffer::FreeGenericFileBuffer(void *buffer)
 {
     HANDLE handle;
 
-    handle = GlobalHandle(param1);
+    handle = GlobalHandle(buffer);
     GlobalUnlock(handle);
-    handle = GlobalHandle(param1);
+    handle = GlobalHandle(buffer);
     GlobalFree(handle);
 }
 
@@ -170,7 +170,7 @@ void CFileBuffer::FreeGenericFileBuffer(void *param1)
 int g_profileFileCount;
 // One value per player, cleared by RallyData_ResetSavedPlayerRecords
 // GLOBAL: CMR2 0x00531654
-int g_unk0x00531654[4];
+int g_profileLastUsedFrame[4];
 // GLOBAL: CMR2 0x00531764
 DriverProfileIdentifier *g_pProfileIdentifiers;
 // CMR2 0x00818cd0: generic file load flag, cleared together with the load counter
@@ -274,7 +274,7 @@ void RallyData_ValidateIndex(INT_PTR index);
 void Profile_AssignAvailableCategory(int index, int profile);
 void Profile_ResetCategoryData(int index);
 
-// Loads the .pps profile named by slot `param_2` and, when its name and id
+// Loads the .pps profile named by slot `fileSlot` and, when its name and id
 // dword match one of the four stored player records, copies the record over
 // that profile and links the record to it; otherwise the record is moved to
 // the free category 0xf. Returns 1, or 0 when the file cannot be loaded.
@@ -423,15 +423,15 @@ void Profile_AssignAvailableCategory(int index, int profile)
     if (allSame) {
         best = 0;
         for (i = 0; i < count; i++) {
-            if (best <= now - g_unk0x00531654[free[i]]) {
-                best = now - g_unk0x00531654[free[i]];
+            if (best <= now - g_profileLastUsedFrame[free[i]]) {
+                best = now - g_profileLastUsedFrame[free[i]];
                 chosen = free[i];
             }
         }
     }
 assign:
     *pRecord = (*pRecord & 0xffc3ffff) | (chosen & 0xf) << 0x12;
-    g_unk0x00531654[*pRecord >> 0x12 & 0xf] = CMain::GetFrameDelta();
+    g_profileLastUsedFrame[*pRecord >> 0x12 & 0xf] = CMain::GetFrameDelta();
 }
 
 // Clears the profile of record `index`'s category back to a new profile.

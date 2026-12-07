@@ -36,7 +36,7 @@ int *g_sectorEntryRaised,*g_movingObjectTypes;Mesh **g_movingObjectMeshes;
 SectorObjectEntry *g_movingSectorEntries,*g_staticSectorEntries,**g_sectorListEntriesA,**g_sectorListEntriesB;
 SectorObjectBounds *g_sectorObjectBounds;ObjectPointBounds *g_objectPointBounds;
 short *g_sectorListIndexA,*g_sectorListIndexB;unsigned short *g_sectorListCountA,*g_sectorListCountB;
-unsigned int g_unk0x0058ca6c;int g_staticSectorEntryCount,g_stageObjectMeshCountAfterModels,g_stageObjectMeshCountBeforeModels,g_sectorCount=3,g_fixMatrixMultiplyCount;
+unsigned int g_movingSectorEntryCount;int g_staticSectorEntryCount,g_stageObjectMeshCountAfterModels,g_stageObjectMeshCountBeforeModels,g_sectorCount=3,g_fixMatrixMultiplyCount;
 int g_collisionSphereRadius,g_collisionRecordHeight;FixVector g_collisionSphereCentre;
 unsigned short g_sqrtTable[4096];int g_sinTable[4096];int g_physicsTimeStep=65536;
 double g_minus65536=-65536.0;
@@ -95,11 +95,11 @@ void put(uint32_t v){auto *p=(BYTE *)&v;output.insert(output.end(),p,p+4);}
 void bytes(const void *p,size_t n){if(!n)return;assert(p);auto *b=(const BYTE *)p;output.insert(output.end(),b,b+n);}
 int word(size_t at){int n;memcpy(&n,image+at,4);return n;}
 void canonical(int count){
- put(g_staticSectorEntryCount);put(g_unk0x0058ca6c);put(g_movingObjects.meshCount);put(g_movingObjects.count);
+ put(g_staticSectorEntryCount);put(g_movingSectorEntryCount);put(g_movingObjects.meshCount);put(g_movingObjects.count);
  for(int moving=0;moving<2;moving++){
   auto *indexes=moving?g_sectorListIndexB:g_sectorListIndexA;auto *counts=moving?g_sectorListCountB:g_sectorListCountA;
   auto **spans=moving?g_sectorListEntriesB:g_sectorListEntriesA;auto *table=moving?g_movingSectorEntries:g_staticSectorEntries;
-  int total=moving?g_unk0x0058ca6c:g_staticSectorEntryCount;
+  int total=moving?g_movingSectorEntryCount:g_staticSectorEntryCount;
   for(int sector=0;sector<3;sector++){int i=indexes[sector];put(i);put(i<0?0:counts[i]);put(i<0?0:spans[i]-table);}
   for(int i=0;i<total;i++){auto &e=table[i];assert((uintptr_t)e.pObject>UINT32_MAX && (uintptr_t)e.pBounds>UINT32_MAX);
    put(e.pObject-placements);put(e.pBounds-g_sectorObjectBounds);put(e.pBounds->radius);put(e.pBounds->pProjection!=nullptr);
@@ -107,8 +107,8 @@ void canonical(int count){
   }
  }
  for(int i=0;i<count;i++){bytes(&placements[i].position,12);bytes(&placements[i].flags,5);}
- bytes(g_sectorEntryCarFlags,g_unk0x0058ca6c);bytes(g_sectorEntryRaised,g_unk0x0058ca6c*4);
- if(g_unk0x0058ca6c)bytes(g_movingObjectMeshIndex,g_unk0x0058ca6c);
+ bytes(g_sectorEntryCarFlags,g_movingSectorEntryCount);bytes(g_sectorEntryRaised,g_movingSectorEntryCount*4);
+ if(g_movingSectorEntryCount)bytes(g_movingObjectMeshIndex,g_movingSectorEntryCount);
  for(int i=0;i<g_movingObjects.meshCount;i++){put(g_movingObjectMeshes[i]-meshes);put(g_movingObjectTypes[i]);}
  for(int i=0;i<40;i++){
   auto &s=g_movingObjects.entries[i];auto &n=nodes[i];assert(s.pObject==&n);
@@ -154,12 +154,12 @@ int main(int argc,char **argv){
  if(listsA){alloc(listsA*sizeof(SectorObjectEntry *));alloc(listsA*2);}
  if(listsB){alloc(listsB*sizeof(SectorObjectEntry *));alloc(listsB*2);}
  if(g_staticSectorEntryCount)alloc(g_staticSectorEntryCount*sizeof(SectorObjectEntry));
- if(g_unk0x0058ca6c){alloc(g_unk0x0058ca6c*sizeof(SectorObjectEntry));alloc(g_unk0x0058ca6c);alloc(g_unk0x0058ca6c*4);}
- if(count)alloc(count*sizeof(ObjectPointBounds));alloc(g_unk0x0058ca6c*sizeof(Mesh *));
- if(g_unk0x0058ca6c)alloc(g_unk0x0058ca6c);if(g_movingObjects.meshCount)alloc(g_movingObjects.meshCount*4);
+ if(g_movingSectorEntryCount){alloc(g_movingSectorEntryCount*sizeof(SectorObjectEntry));alloc(g_movingSectorEntryCount);alloc(g_movingSectorEntryCount*4);}
+ if(count)alloc(count*sizeof(ObjectPointBounds));alloc(g_movingSectorEntryCount*sizeof(Mesh *));
+ if(g_movingSectorEntryCount)alloc(g_movingSectorEntryCount);if(g_movingObjects.meshCount)alloc(g_movingObjects.meshCount*4);
  assert(cursor==allocated.size());
  for(unsigned sector: {0u,1u,2u,3u,0xffffffffu}){unsigned count;Sector_GetListA(sector,&count);Sector_GetListB(sector,&count);}
- int n=g_unk0x0058ca6c;FixVector position={};
+ int n=g_movingSectorEntryCount;FixVector position={};
  for(int i=0;i<n;i++){auto *e=&g_movingSectorEntries[i];RallyData_SetElementFlagBit(&e,i%2,0);RallyData_IsElementFlagSet(&e,i%2);
   RallyData_CopyRaisedElementVector((int *)&position,&e);RallyData_MarkElementReachedByCar(e,i%2);
  }

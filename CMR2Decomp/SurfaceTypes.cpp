@@ -290,10 +290,10 @@ store_grip2B:
             }
         }
 
-        CarSurfaceGripOutput(pOut)->field_0x18 = v2b8;
+        CarSurfaceGripOutput(pOut)->spinPeakDecay = v2b8;
         CarSurfaceGripOutput(pOut)->field_0x14 = v738;
-        CarSurfaceGripOutput(pOut)->field_0x20 = v5b8;
-        CarSurfaceGripOutput(pOut)->field_0x1c = v4f8;
+        CarSurfaceGripOutput(pOut)->wobbleTimeScale = v5b8;
+        CarSurfaceGripOutput(pOut)->wobbleOffsetScale = v4f8;
         CarSurfaceGripOutput(pOut)->drag = v678;
         i--;
         pSurf--;
@@ -1587,18 +1587,18 @@ void Surface_BlendWheelContactParameters(Car *pWheel, int unused)
         pMix -= 2;
         CarSurfacePairedGripOutput(pOut)->drag = g_surface0x51e678[id];
         CarSurfacePairedGripOutput(pOut)->field_0x14 = g_surface0x51e738[id];
-        CarSurfacePairedGripOutput(pOut)->field_0x18 = g_surface0x51e2b8[id];
-        CarSurfacePairedGripOutput(pOut)->field_0x1c = g_surface0x51e4f8[id];
-        CarSurfacePairedGripOutput(pOut)->field_0x20 = g_surface0x51e5b8[id];
+        CarSurfacePairedGripOutput(pOut)->spinPeakDecay = g_surface0x51e2b8[id];
+        CarSurfacePairedGripOutput(pOut)->wobbleOffsetScale = g_surface0x51e4f8[id];
+        CarSurfacePairedGripOutput(pOut)->wobbleTimeScale = g_surface0x51e5b8[id];
         CarSurfacePairedGripOutput(pOut)[-1].grip2A = CarSurfacePairedGripOutput(pOut)->grip2A;
         CarSurfacePairedGripOutput(pOut)[-1].grip2B = CarSurfacePairedGripOutput(pOut)->grip2B;
         CarSurfacePairedGripOutput(pOut)[-1].gripA = CarSurfacePairedGripOutput(pOut)->gripA;
         CarSurfacePairedGripOutput(pOut)[-1].gripB = CarSurfacePairedGripOutput(pOut)->gripB;
         CarSurfacePairedGripOutput(pOut)[-1].drag = CarSurfacePairedGripOutput(pOut)->drag;
         CarSurfacePairedGripOutput(pOut)[-1].field_0x14 = CarSurfacePairedGripOutput(pOut)->field_0x14;
-        CarSurfacePairedGripOutput(pOut)[-1].field_0x18 = CarSurfacePairedGripOutput(pOut)->field_0x18;
-        CarSurfacePairedGripOutput(pOut)[-1].field_0x1c = CarSurfacePairedGripOutput(pOut)->field_0x1c;
-        CarSurfacePairedGripOutput(pOut)[-1].field_0x20 = CarSurfacePairedGripOutput(pOut)->field_0x20;
+        CarSurfacePairedGripOutput(pOut)[-1].spinPeakDecay = CarSurfacePairedGripOutput(pOut)->spinPeakDecay;
+        CarSurfacePairedGripOutput(pOut)[-1].wobbleOffsetScale = CarSurfacePairedGripOutput(pOut)->wobbleOffsetScale;
+        CarSurfacePairedGripOutput(pOut)[-1].wobbleTimeScale = CarSurfacePairedGripOutput(pOut)->wobbleTimeScale;
         pOut -= 2 * sizeof(CarCornerGrip) / sizeof(*pOut);
         pId -= 2;
     } while (--i);

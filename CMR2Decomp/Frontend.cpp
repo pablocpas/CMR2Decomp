@@ -82,9 +82,9 @@ Texture* CFrontend::m_pSmMatrixTexture;
 Texture* CFrontend::m_pSetupRepBanners[8];
 Texture* CFrontend::m_pTinyFlags[8];
 
-Texture* CFrontend::m_unk0x00817ebc;
-Texture* CFrontend::m_unk0x00817fd0;
-Texture* CFrontend::m_unk0x00817fd4[4];
+Texture* CFrontend::m_pBinkLogoTexture;
+Texture* CFrontend::m_pSplashLogoTexture;
+Texture* CFrontend::m_pCopyrightTextures[4];
 
 char CFrontend::m_strUK[3] = "UK";
 char CFrontend::m_strIta[4] = "Ita";
@@ -147,7 +147,7 @@ char CFrontend::m_strFrontendTexturesCarsLivery[40] = "%s\\frontend\\Textures\\c
 char CFrontend::m_strFrontendTexturesCarsB01[36] = "%s\\frontend\\Textures\\cars\\%sB01.tga";
 char CFrontend::m_strFrontendTexturesCarsF01[36] = "%s\\frontend\\Textures\\cars\\%sF01.tga";
 
-GenericFile CFrontend::m_unk0x00818260;
+GenericFile CFrontend::m_countryFrontendArchive;
 GenericFile CFrontend::m_languageFiles[5];
 GenericFile CFrontend::m_commonFile;
 char CFrontend::m_strCommonBfl[14] = "%s\\Common.bfl";
@@ -159,10 +159,10 @@ char CFrontend::m_strItalianTextBfl[20] = "%s%sItalianText.bfl";
 char CFrontend::m_strPolishTextBfl[19] = "%s%sPolishText.bfl";
 char CFrontend::m_strEngUSATextBfl[19] = "%s%sEngUSAText.bfl";
 
-Texture* CFrontend::m_unk0x00818530[3];
-char* CFrontend::m_unk0x0081853c;
-Texture* CFrontend::m_unk0x008182cc[22];
-Texture* CFrontend::m_unk0x0081884c[22];
+Texture* CFrontend::m_pCarLiveryTextures[3];
+char* CFrontend::m_carClassLabelText;
+Texture* CFrontend::m_pCarPreviewBackTextures[22];
+Texture* CFrontend::m_pCarPreviewFrontTextures[22];
 
 // FUNCTION: CMR2 0x004b7520
 DWORD CFrontend::GetDeviceCapabilityFieldA8(void)
@@ -201,13 +201,13 @@ void CFrontend::LoadFrontendResourceArchives(void)
     }
 
     CGenericFileLoader::LoadIntoFileRecord(&CGenericFileLoader::m_genericFile, m_stringDest);
-    if (m_unk0x00818260.buffer != NULL)
+    if (m_countryFrontendArchive.buffer != NULL)
     {
-        CFileBuffer::FreeGenericFileBuffer(m_unk0x00818260.buffer);
-        m_unk0x00818260.buffer = NULL;
+        CFileBuffer::FreeGenericFileBuffer(m_countryFrontendArchive.buffer);
+        m_countryFrontendArchive.buffer = NULL;
     }
-    m_unk0x00818260.didFileLoad = 0;
-    m_unk0x00818260.fileSize = 0;
+    m_countryFrontendArchive.didFileLoad = 0;
+    m_countryFrontendArchive.fileSize = 0;
 
     // almost certainly not how this was written but this gets us better instruction matching
     // this is basically (if regionID is 3, then use poland)
@@ -242,7 +242,7 @@ void CFrontend::LoadFrontendResourceArchives(void)
             sprintf(m_stringDest, m_feRes640CountrySpecific, CInstallInfo::GetCountrySpecificDir(), CGameInfo::GetGameRegionDirectory(), regionKey);
     }
 
-    CGenericFileLoader::LoadIntoFileRecord(&m_unk0x00818260, m_stringDest);
+    CGenericFileLoader::LoadIntoFileRecord(&m_countryFrontendArchive, m_stringDest);
 }
 
 // Whether the Direct3D device can hold a texture of the given width/height.
@@ -310,31 +310,31 @@ void CFrontend::LoadFrontendCarPreviewTextures(void) {
         if (carName[0] != '\0') {
             // Load front texture (F01)
             sprintf(CFrontend::m_stringDest, CFrontend::m_strFrontendTexturesCarsF01, CInstallInfo::GetGameCDPath(), carName);
-            m_unk0x0081884c[ix] = CTexture::FindLoadTexture(CGenericFileLoader::GetGenericFile(), CFrontend::m_stringDest, 0, 0, 0, 0);
+            m_pCarPreviewFrontTextures[ix] = CTexture::FindLoadTexture(CGenericFileLoader::GetGenericFile(), CFrontend::m_stringDest, 0, 0, 0, 0);
             
             // Load back texture (B01)
             sprintf(CFrontend::m_stringDest,CFrontend::m_strFrontendTexturesCarsB01, CInstallInfo::GetGameCDPath(), carName);
-            m_unk0x008182cc[ix] = CTexture::FindLoadTexture(CGenericFileLoader::GetGenericFile(), CFrontend::m_stringDest, 0, 0, 0, 0);
+            m_pCarPreviewBackTextures[ix] = CTexture::FindLoadTexture(CGenericFileLoader::GetGenericFile(), CFrontend::m_stringDest, 0, 0, 0, 0);
         } else {
             // Handle blank entries with switch/case based on index
             switch(index) {
                 case 0:  // index 0, 1
                 case 1:
-                    m_unk0x0081884c[ix] = m_unk0x0081884c[1];
-                    m_unk0x008182cc[ix] = m_unk0x008182cc[1];
+                    m_pCarPreviewFrontTextures[ix] = m_pCarPreviewFrontTextures[1];
+                    m_pCarPreviewBackTextures[ix] = m_pCarPreviewBackTextures[1];
                     break;
                     
                 case 3:   // index 3, 4, 5
                 case 4:
                 case 5:
-                    m_unk0x0081884c[ix] = m_unk0x0081884c[4];
-                    m_unk0x008182cc[ix] = m_unk0x008182cc[4];
+                    m_pCarPreviewFrontTextures[ix] = m_pCarPreviewFrontTextures[4];
+                    m_pCarPreviewBackTextures[ix] = m_pCarPreviewBackTextures[4];
                     break;
                     
                 case 11:  // index 11, 12
                 case 12:
-                    m_unk0x0081884c[ix] = m_unk0x0081884c[12];
-                    m_unk0x008182cc[ix] = m_unk0x008182cc[12];
+                    m_pCarPreviewFrontTextures[ix] = m_pCarPreviewFrontTextures[12];
+                    m_pCarPreviewBackTextures[ix] = m_pCarPreviewBackTextures[12];
                     break;
             }
         }
@@ -345,14 +345,14 @@ void CFrontend::LoadFrontendCarPreviewTextures(void) {
     
     // Load livery textures (1-3)
     int liveryIndex = 0;
-    Texture** pTexture = m_unk0x00818530;
+    Texture** pTexture = m_pCarLiveryTextures;
 
     do {
         liveryIndex++;  // Increment first so we use 1, 2, 3
         sprintf(CFrontend::m_stringDest, CFrontend::m_strFrontendTexturesCarsLivery, CInstallInfo::GetGameCDPath(), liveryIndex);
         *pTexture = CTexture::FindLoadTexture(CGenericFileLoader::GetGenericFile(), CFrontend::m_stringDest, 0, 0, 0, 0);
         pTexture++;
-    } while ((INT_PTR)pTexture < (INT_PTR)(m_unk0x00818530 + 3)); // 0x81853c in the original
+    } while ((INT_PTR)pTexture < (INT_PTR)(m_pCarLiveryTextures + 3)); // 0x81853c in the original
 }
 
 // Returns the common frontend archive (Common.bfl).
@@ -365,7 +365,7 @@ GenericFile* CFrontend::GetCommonFrontendArchive(void) {
 // LoadFrontendResourceArchives opens).
 // FUNCTION: CMR2 0x004d21b0
 GenericFile* CFrontend::GetCopyrightFrontendArchive(void) {
-    return &m_unk0x00818260;
+    return &m_countryFrontendArchive;
 }
 
 // Returns the archive of one frontend language.
@@ -411,15 +411,15 @@ bool CFrontend::LoadSplashScreens(bool param1) {
     Scene_SetAmbient((BYTE *)&colour, 0);
 
     sprintf(m_stringDest, m_strFrontEndTexturesCmr2TGA, CInstallInfo::GetGameCDPath());
-    m_unk0x00817fd0 = CTexture::FindLoadTexture(CGenericFileLoader::GetGenericFile(), m_stringDest, 0, 0, 0, 0);
+    CFrontend::m_pSplashLogoTexture = CTexture::FindLoadTexture(CGenericFileLoader::GetGenericFile(), m_stringDest, 0, 0, 0, 0);
 
     for (i = 0; i < screenCount; i++) {
         sprintf(m_stringDest, m_strFrontEndTexturesCopyright, CInstallInfo::GetGameCDPath(), i + 1);
-        m_unk0x00817fd4[i] = CTexture::FindLoadTexture(GetCopyrightFrontendArchive(), m_stringDest, 0, 0, 0, 0);
+        CFrontend::m_pCopyrightTextures[i] = CTexture::FindLoadTexture(GetCopyrightFrontendArchive(), m_stringDest, 0, 0, 0, 0);
     }
 
     sprintf(m_stringDest, m_strFrontEndBinkTGA, CInstallInfo::GetGameCDPath());
-    m_unk0x00817ebc = CTexture::FindLoadTexture(CGenericFileLoader::GetGenericFile(), m_stringDest, 0, 0, 0, 0);
+    CFrontend::m_pBinkLogoTexture = CTexture::FindLoadTexture(CGenericFileLoader::GetGenericFile(), m_stringDest, 0, 0, 0, 0);
 
     return true;
 }
@@ -441,12 +441,12 @@ bool CFrontend::ReleaseLanguageFiles(void)
     }
     CGenericFileLoader::m_genericFile.didFileLoad = FALSE;
     CGenericFileLoader::m_genericFile.fileSize = 0;
-    if (m_unk0x00818260.buffer != NULL) {
-        CFileBuffer::FreeGenericFileBuffer(m_unk0x00818260.buffer);
-        m_unk0x00818260.buffer = NULL;
+    if (m_countryFrontendArchive.buffer != NULL) {
+        CFileBuffer::FreeGenericFileBuffer(m_countryFrontendArchive.buffer);
+        m_countryFrontendArchive.buffer = NULL;
     }
-    m_unk0x00818260.didFileLoad = FALSE;
-    m_unk0x00818260.fileSize = 0;
+    m_countryFrontendArchive.didFileLoad = FALSE;
+    m_countryFrontendArchive.fileSize = 0;
     for (i = 0; i < 5; i++) {
         if (m_languageFiles[i].buffer != NULL) {
             CFileBuffer::FreeGenericFileBuffer(m_languageFiles[i].buffer);
@@ -592,10 +592,15 @@ BYTE CFrontend::GetFrontendIntroFlag(void)
     return g_frontendIntroFlag;
 }
 
+// Second and third of the three car class label texts cached by
+// CacheCarClassTextLabels (GetTextString(0xd1) / (0xd2)); the first is
+// CFrontend::m_carClassLabelText. Nothing reads them in the decompiled code,
+// and the original only has the two stores (verified on the executable), so
+// which class each one names is unknown without the text table.
 // GLOBAL: CMR2 0x00818540
-char *g_unk0x00818540;
+char *g_carClassLabelText2;
 // GLOBAL: CMR2 0x00818544
-char *g_unk0x00818544;
+char *g_carClassLabelText3;
 
 // Colours of the background matrix cells (RGBA), indexed by the cell map.
 // GLOBAL: CMR2 0x00523ef0
@@ -719,9 +724,9 @@ BYTE FrontendRecords_GetProfileMode(void)
 // FUNCTION: CMR2 0x004d2790
 void CFrontend::CacheCarClassTextLabels(void)
 {
-    CFrontend::m_unk0x0081853c = GetTextString(0xd0);
-    g_unk0x00818540 = GetTextString(0xd1);
-    g_unk0x00818544 = GetTextString(0xd2);
+    CFrontend::m_carClassLabelText = GetTextString(0xd0);
+    g_carClassLabelText2 = GetTextString(0xd1);
+    g_carClassLabelText3 = GetTextString(0xd2);
 }
 
 // Releases the text string table.
@@ -794,14 +799,19 @@ char *CFrontend::GetModeSpecificStageText(int offset)
 }
 
 // One entry of the input state block (0x817420), 10 bytes each: four one-shot
-// bytes, the bit mask of the keys held and a counter of the frames each key has
-// been held. The same ten bytes also exist once at 0x817410 (g_unk0x00817410 ..
+// record flags, the bit mask of the keys held and a counter of the frames each
+// key has been held. The same ten bytes also exist once at 0x817410 (g_unk0x00817410 ..
 // g_unk0x00817418), outside the per-player loop, and are cleared and counted with
 // them.
+// The four flags are set to 1 by the "new best record" writers (the
+// Frontend_MergeBest* functions) and then count as input activity: the first
+// two are merged stage-shifted into keyMask / buttonMask by
+// Frontend_MergeMenuKeysIntoPlayerState, the other two are only counted.
 struct InputKeyState {
-    BYTE field_0x0[2];
-    BYTE field_0x2;
-    BYTE field_0x3;
+    BYTE rallyStageRecordFlag;   // 0x0 set by Frontend_MergeBestRallyStageTime
+    BYTE rallyResultRecordFlag;  // 0x1 set by Frontend_MergeBestRallyResult
+    BYTE playerRecordFlag;       // 0x2 set by Frontend_MergeBestPlayerResult
+    BYTE arcadeRecordFlag;       // 0x3 set by Frontend_MergeBestArcadeResult
     short keyMask;      // 0x4 one bit per key (0..10) of the device
     short buttonMask;   // 0x6 one bit per button (0..7) of the device
     short heldFrames;   // 0x8 iterations a bit was set, see Frontend_AccumulateDeviceKeyCounters
@@ -854,10 +864,10 @@ void CFrontend::ResetFrontendPlayerInputState(void)
         pState->heldFrames = 0;
         pState->keyMask = 0;
         pState->buttonMask = 0;
-        pState->field_0x0[0] = 0;
-        pState->field_0x0[1] = 0;
-        pState->field_0x2 = 0;
-        pState->field_0x3 = 0;
+        pState->rallyStageRecordFlag = 0;
+        pState->rallyResultRecordFlag = 0;
+        pState->playerRecordFlag = 0;
+        pState->arcadeRecordFlag = 0;
         pState++;
     }
     g_unk0x00817418 = 0;
@@ -926,11 +936,11 @@ void Frontend_AccumulateDeviceKeyCounters(void)
     }
     for (j = 0; j < g_frontendPlayerCount; j++) {
         pState = (InputKeyState *)(g_playerKeyStates + j * 0xa);
-        if (pState->field_0x2 != 0) {
+        if (pState->playerRecordFlag != 0) {
             pState->heldFrames++;
             RallyData_IncrementCategoryCounter10(j);
         }
-        if (pState->field_0x3 != 0) {
+        if (pState->arcadeRecordFlag != 0) {
             pState->heldFrames++;
             RallyData_IncrementCategoryCounter10(j);
         }
@@ -1056,7 +1066,7 @@ void Frontend_MergeMenuKeysIntoPlayerState(void)
     if ((BYTE)RallyData_GetFlag30()) {
         for (i = 0; i < g_frontendPlayerCount; i++) {
             pState = (InputKeyState *)(g_playerKeyStates + i * 0xa);
-            pState->keyMask |= (short)(pState->field_0x0[0] << RallyDataStageIndex());
+            pState->keyMask |= (short)(pState->rallyStageRecordFlag << RallyDataStageIndex());
         }
         g_unk0x00817414 |= (short)(g_unk0x00817410 << RallyDataStageIndex());
     }
@@ -1071,7 +1081,7 @@ void Frontend_MergeMenuKeysIntoPlayerState(void)
     if (RallyDataStageIndex() == stage) {
         for (i = 0; i < g_frontendPlayerCount; i++) {
             pState = (InputKeyState *)(g_playerKeyStates + i * 0xa);
-            pState->buttonMask |= (short)(pState->field_0x0[1] << RallyDataStageIndex());
+            pState->buttonMask |= (short)(pState->rallyResultRecordFlag << RallyDataStageIndex());
         }
         g_unk0x00817416 |= (short)(g_unk0x00817411 << RallyDataStageIndex());
     }
@@ -1537,14 +1547,16 @@ int FrontendRecords_InsertStageCategoryRecord(int param1, int index, char *pName
     }
 }
 
-// Keeps the lowest arcade-record option value in the running minimum.
+// Keeps the lowest arcade-record option value in the running minimum. `player`
+// is unused (StageTiming.cpp calls both accumulator functions with the same
+// car/slot pair).
 // FUNCTION: CMR2 0x004cfe20
-int Frontend_AccumulateMinimumArcadeStageTime(int param_1, int param_2)
+int Frontend_AccumulateMinimumArcadeStageTime(int player, int driver)
 {
     unsigned int *pDevice;
     unsigned int value;
 
-    pDevice = &RallyData_GetDriverEventResults(param_2)->arcadeStageTime;
+    pDevice = &RallyData_GetDriverEventResults(driver)->arcadeStageTime;
     if (pDevice != NULL) {
         value = *pDevice;
         if (value < (unsigned int)g_lowestSplitValue) {
@@ -1560,7 +1572,7 @@ int Frontend_AccumulateMinimumArcadeStageTime(int param_1, int param_2)
 // same.
 // match 76%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004cfe80
-int FrontendRecords_CopyArcadeSplitMirror(int param_1, int param_2)
+int FrontendRecords_CopyArcadeSplitMirror(int player, int driver)
 {
     GameInfo0xa4 *pInfo;
     GameInfo0xa4SubStruct8 *pRecord;
@@ -1572,11 +1584,11 @@ int FrontendRecords_CopyArcadeSplitMirror(int param_1, int param_2)
     int group;
     int i;
 
-    pOption = RallyData_GetDriverEventResults(param_2);
+    pOption = RallyData_GetDriverEventResults(driver);
     pInfo = CGameInfo::GetGameInfoFieldA4Address();
     stage = g_frontendRecordStage;
     group = g_frontendRecordGroup;
-    StageTiming_GetCheckpointField2(param_1);
+    StageTiming_GetCheckpointField2(player);
     strcpy(placeholder, g_str0x00523bb4);
     pSplits = pInfo->arcadeRecordSplits[stage + group * 3];
     pTime = &pOption->arcadeStageTime;
@@ -1587,16 +1599,16 @@ int FrontendRecords_CopyArcadeSplitMirror(int param_1, int param_2)
         if (value < ((pRecord->value >> 7) & 0xffff)) {
             pRecord->value = (value & 0xffff) << 7 | (pRecord->value & 0xff80007f);
             for (i = 0; i < 6; i++) {
-                unsigned short split = (unsigned short)StageTiming_GetCarSplitMarker(param_1, i);
+                unsigned short split = (unsigned short)StageTiming_GetCarSplitMarker(player, i);
                 pSplits[i] = split;
                 g_loadedSplitTimes[i] = split;
             }
             value = (pRecord->value >> 7) & 0xffff;
             i = Stage_GetSplitPositionCount();
             g_loadedSplitTimes[i] = value;
-            strcpy(pRecord->ident, (char *)RallyData_GetRecord((BYTE)param_2));
-            pRecord->value = (RallyData_GetDriverRecordSelectionValue((BYTE)param_2) & 0x3f) | (pRecord->value & 0xffffffc0);
-            pRecord->value = (RallyData_GetDriverAutomaticGearbox((BYTE)param_2) & 1) << 6 | (pRecord->value & 0xffffffbf);
+            strcpy(pRecord->ident, (char *)RallyData_GetRecord((BYTE)driver));
+            pRecord->value = (RallyData_GetDriverRecordSelectionValue((BYTE)driver) & 0x3f) | (pRecord->value & 0xffffffc0);
+            pRecord->value = (RallyData_GetDriverAutomaticGearbox((BYTE)driver) & 1) << 6 | (pRecord->value & 0xffffffbf);
             return 1;
         }
     }
