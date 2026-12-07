@@ -1233,7 +1233,7 @@ void StageTiming_AllocateViewWeatherRecords(int count)
 }
 
 // FUNCTION: CMR2 0x00465ec0
-void StageTiming_SetNodeMeshAlpha(SceneNode *pNode, int alpha, BYTE checkFlag)
+void StageTiming_SetNodeMeshAlpha(SceneNode *pNode, BYTE alpha, BYTE checkFlag)
 {
     BYTE rgb[4];
     Mesh *pMesh;
@@ -2829,7 +2829,7 @@ int NetPlayers_FindPlayerByField8(int value);
 char *NetPlayers_GetPlayerName(int index);
 int NetRace_GetPlayerStatisticsValue(int index);
 int View_GetActiveCameraMode(BYTE index);
-void StageTiming_SetNodeTreeMeshAlpha(SceneNode *pNode, int alpha, BYTE checkFlag);
+void StageTiming_SetNodeTreeMeshAlpha(SceneNode *pNode, BYTE alpha, BYTE checkFlag);
 void StageTiming_ProjectPointToTenUnitRadius(int *param1, int *param2, int *param3);
 
 // Square of a float expression; the original expands it twice.
@@ -3271,7 +3271,7 @@ void StageTiming_ResetSkyLightVectors(void)
 
 // Applies StageTiming_SetNodeMeshAlpha to a node list and all descendants.
 // FUNCTION: CMR2 0x00465f20
-void StageTiming_SetNodeTreeMeshAlpha(SceneNode *pNode, int alpha, BYTE checkFlag)
+void StageTiming_SetNodeTreeMeshAlpha(SceneNode *pNode, BYTE alpha, BYTE checkFlag)
 {
     for (; pNode != NULL; pNode = pNode->pNext) {
         StageTiming_SetNodeMeshAlpha(pNode, alpha, checkFlag);

@@ -2,9 +2,11 @@
 """Execute .rcs writer/restorer against the original and an independent disk model.
 
 Usage: differential_saved_game.py entities.json [rebuilt.exe]
-File/profile providers are controlled leaves; the complete session bodies,
-including the rebuilt validator, execute under Unicorn. Malformed sessions
-exercise the rebuilt rejection path, which intentionally differs from CMR2.
+File/profile providers are controlled leaves; the complete session bodies
+execute under Unicorn. Malformed sessions are run through both executables and
+must leave the same result and memory: the matching build follows CMR2, which
+does not validate the image. OpenCMR2 owns the extra validation on its load
+path.
 """
 import itertools
 import json
@@ -235,18 +237,23 @@ def main():
         rebuilt.write_result = result
         rebuilt.invoke(0x4f5190, [0xffffffff, HEAP + 0x9900])
         assert rebuilt.u.reg_read(UC_X86_REG_EAX) & 255 == 0, 'write failure reported success'
-    rebuilt.prepare(1, 0, 0, 0)
     good = rebuilt.model()
     for offset, word in [(0x30, 0), (0x30, 5 << 10), (0x7d8, 11 << 5), (0x7d8, 8)]:
         broken = bytearray(good)
         struct.pack_into('<I', broken, offset, word)
-        rebuilt.u.mem_write(HEAP + 0x7000, bytes(broken))
-        state = rebuilt.read(rebuilt.gameinfo, 0x9c + 4)
-        heap = rebuilt.read(HEAP + 0x1000, 0x6000)
-        rebuilt.invoke(0x4fb400, [HEAP + 0x7000])
-        assert rebuilt.u.reg_read(UC_X86_REG_EAX) == 0
-        assert rebuilt.read(rebuilt.gameinfo, 0x9c + 4) == state and rebuilt.read(HEAP + 0x1000, 0x6000) == heap
-    print(cases, 'original/rebuilt saved-session cases: identical disk bytes, profiles, cars, controllers, times, tables, unlocks and guards; invalid player counts/stages rejected')
+        results = []
+        for session in (original, rebuilt):
+            session.prepare(1, 0, 0, 0)
+            session.u.mem_write(HEAP + 0x7000, bytes(broken))
+            state = session.read(session.gameinfo, 0x9c + 4)
+            heap = session.read(HEAP + 0x1000, 0x6000)
+            session.invoke(0x4fb400, [HEAP + 0x7000])
+            results.append((session.u.reg_read(UC_X86_REG_EAX),
+                            session.read(session.gameinfo, 0x9c + 4),
+                            session.read(HEAP + 0x1000, 0x6000),
+                            state, heap))
+        assert results[0] == results[1], ('malformed image handling differs', offset, word)
+    print(cases, 'original/rebuilt saved-session cases: identical disk bytes, profiles, cars, controllers, times, tables, unlocks, guards and malformed-image handling')
     return 0
 
 

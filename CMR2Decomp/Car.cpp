@@ -6653,21 +6653,23 @@ void Car_IntegrateWheelTravel(void)
 void Car_PlaceAtStart(int *pPosition, int *pHeading)
 {
     FixVector v;
+    FixVector *pRight;
     int l;
     int dot;
     int i;
 
 
+    pRight = &g_pCurrentCar->right;
     v.x = pHeading[0];
     v.y = 0;
     v.z = pHeading[2];
     l = FixVecLength(&v);
     if (l == 0) {
-        g_pCurrentCar->right.x = 0;
-        g_pCurrentCar->right.y = 0;
-        g_pCurrentCar->right.z = 0;
+        pRight->x = 0;
+        pRight->y = 0;
+        pRight->z = 0;
     } else {
-        FixVecScaleRecip(&g_pCurrentCar->right, &v, l);
+        FixVecScaleRecip(pRight, &v, l);
     }
     g_pCurrentCar->up.x = 0;
     g_pCurrentCar->up.y = 0x10000;
@@ -6690,9 +6692,10 @@ void Car_PlaceAtStart(int *pPosition, int *pHeading)
     v.x = g_pCurrentCar->right.x - v.x;
     v.y = g_pCurrentCar->right.y - v.y;
     v.z = g_pCurrentCar->right.z - v.z;
-    FIX_NORMALIZE_INTO(g_pCurrentCar->right, v);
-    FixVecCross(&v, &g_pCurrentCar->right, &g_pCurrentCar->up);
-    FIX_NORMALIZE_INTO(g_pCurrentCar->forward, v);
+    FIX_NORMALIZE_INTO((*pRight), v);
+    FixVecCross(&v, pRight, &g_pCurrentCar->up);
+    pRight = &g_pCurrentCar->forward;
+    FIX_NORMALIZE_INTO((*pRight), v);
     g_pCurrentCar->pWorld->right = g_pCurrentCar->right;
     g_pCurrentCar->pWorld->up = g_pCurrentCar->up;
     g_pCurrentCar->pWorld->forward = g_pCurrentCar->forward;
@@ -7542,9 +7545,11 @@ void Car_StepGroundContact(void)
 
     g_pCurrentCar->groundHeightCorrection = 0x1999;
     for (i = 0; i < 4; i++) {
-        int d = g_pCurrentCar->corners[i].y - g_pCurrentCar->cornerHeight[i];
-        if (g_pCurrentCar->cornerFlags[i] == 0 && d < g_pCurrentCar->groundHeightCorrection)
-            g_pCurrentCar->groundHeightCorrection = d > 0 ? d : 0;
+        if (g_pCurrentCar->cornerFlags[i] == 0) {
+            int d = g_pCurrentCar->corners[i].y - g_pCurrentCar->cornerHeight[i];
+            if (d < g_pCurrentCar->groundHeightCorrection)
+                g_pCurrentCar->groundHeightCorrection = d > 0 ? d : 0;
+        }
     }
     g_pCurrentCar->groundHeightCorrection = -g_pCurrentCar->groundHeightCorrection;
 }

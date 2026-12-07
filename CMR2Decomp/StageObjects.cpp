@@ -1399,8 +1399,8 @@ void Replay_ResetSelectionIndices(void)
 // GLOBAL: CMR2 0x0058875c
 Car *g_ghostCar;
 
-void StageTiming_SetNodeMeshAlpha(SceneNode *pNode, int alpha, BYTE checkFlag);
-void StageTiming_SetNodeTreeMeshAlpha(SceneNode *pNode, int alpha, BYTE checkFlag);
+void StageTiming_SetNodeMeshAlpha(SceneNode *pNode, BYTE alpha, BYTE checkFlag);
+void StageTiming_SetNodeTreeMeshAlpha(SceneNode *pNode, BYTE alpha, BYTE checkFlag);
 
 // Makes a car the ghost car: flags it and fades its body nodes in.
 // FUNCTION: CMR2 0x00465fc0
@@ -7171,23 +7171,24 @@ FixVector g_stageLightDirection;
 // FUNCTION: CMR2 0x00463070
 void StageLights_UpdateDirection(void)
 {
-    FixVector d;
     FixVector s;
-    int lift;
-    int unused1;
-    int unused2;
+    FixVector d;
+    // StageObject_GetStageLightValues fills them in this order: the old height
+    // shift, the new one and the shift mode; only the old one lifts the vector.
+    int heightShifts[3];
     int m;
 
     StageObject_GetRotatedStageLightVector(&d);
-    StageObject_GetStageLightValues(&lift, &unused1, &unused2);
-    d.y += lift;
-    if (FIX_ABS(d.x) > FIX_ABS(d.y) && FIX_ABS(d.x) > FIX_ABS(d.z))
-        m = FIX_ABS(d.x);
-    else if (FIX_ABS(d.y) > FIX_ABS(d.x) && FIX_ABS(d.y) > FIX_ABS(d.z))
-        m = FIX_ABS(d.y);
+    StageObject_GetStageLightValues(&heightShifts[0], &heightShifts[1], &heightShifts[2]);
+    s = d;
+    s.y += heightShifts[0];
+    if (FIX_ABS(s.x) > FIX_ABS(s.y) && FIX_ABS(s.x) > FIX_ABS(s.z))
+        m = FIX_ABS(s.x);
+    else if (FIX_ABS(s.y) > FIX_ABS(s.x) && FIX_ABS(s.y) > FIX_ABS(s.z))
+        m = FIX_ABS(s.y);
     else
-        m = FIX_ABS(d.z);
-    FixVecScaleRecip(&s, &d, m);
+        m = FIX_ABS(s.z);
+    FixVecScaleRecip(&s, &s, m);
     FIX_NORMALIZE_INTO(g_stageLightDirection, s);
     CarContact_SetSkidTrailAxis(&g_stageLightDirection);
 }
@@ -15944,7 +15945,8 @@ void CarPart_IntegrateDetachedMotion(void)
         if ((g_partState->flags & 8) != 0) {
             FixVecScale(&g_partState->angularVelocity,
                         &g_partState->angularVelocity, 0xe49b);
-            t = -FixMul(cross.z, g_partState->stiffness.z);
+            t = cross.z;
+            t = -FixMul(t, g_partState->stiffness.z);
             t = FixMul(t, g_physicsTimeStep);
             g_partState->angularVelocity.z += t;
             angles[2] = FTOI(short, X87S_MUL((double)(FixMul(g_partState->angularVelocity.z,
@@ -15963,8 +15965,8 @@ void CarPart_IntegrateDetachedMotion(void)
                             g_partState->angularVelocity.z =
                                 -FixMul(0x9999, g_partState->angularVelocity.z);
                         else {
-                            g_partState->flags &= 0xf7;
                             g_partState->angularVelocity.z = 0;
+                            g_partState->flags &= 0xf7;
                         }
                     }
                 }

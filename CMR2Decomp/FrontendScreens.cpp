@@ -7978,88 +7978,109 @@ int *RallyData_GetDriverSettingPair(int index);
 int *RallyData_GetDriverPrimaryPairRecord(int index);
 int *RallyData_GetDriverPairRecord(int index);
 int *RallyData_GetDriverSecondaryPairRecord(int index);
-void RallyTiming_SetStageTieBreak(int index, char value);
+void RallyTiming_SetStageTieBreak(int index, int value);
 void RallyData_SetStageSelectionAndRefreshFlags(BYTE param1);
 void RallyData_SetSelectionStateByte(char param1);
 void RallyData_SetSetupFlag11(char param1);
 
 // Restores the original session image: player profiles, cars, controllers,
 // driver times and event tables. Unsaved profile bits and the player/AI timing
-// order retain their original behaviour.
+// order retain their original behaviour. The original only rejects a NULL
+// block here (the image was validated when the saved-game list was loaded) and
+// re-fetches each live record through its accessor per field, which is why the
+// accessors appear once per assignment.
 // FUNCTION: CMR2 0x004fb400
-unsigned int FrontendProfile_ApplyDriverProfileBlock(const SavedGameImage *pBlock)
+unsigned char FrontendProfile_ApplyDriverProfileBlock(const SavedGameImage *pBlock)
 {
-    if (!SavedGames_IsValidSessionImage(pBlock, sizeof(SavedGameImage)))
-        return 0;
-    const SavedGameImage &image = *pBlock;
-    GameInfo_SetConfiguredGameMode(image.options.mode);
-    GameInfo_SetConfiguredDifficulty(image.options.difficulty);
-    GameInfo_SetConfiguredPlayerCount(image.options.playerCount);
-    GameInfo_SetConfiguredMultiplayer(image.options.multiplayer);
-    RallyData_ResetSavedPlayerRecords();
-    {
-    for (unsigned i = 0; i < image.options.playerCount; i++) {
-        Profile_AssignAvailableCategory(i, -1);
-        Profile_ResetCategoryData(i);
-        RallyData_SetPlayerProfileInUse((BYTE)i, 0);
-        DriverProfile &profile = *(DriverProfile *)RallyData_GetDriverCategoryProfile(i);
-        // Preserve the unsaved bits of the original profile option word.
-        profile.setup.value0 = image.playerSetup[i].value0;
-        profile.setup.value1 = image.playerSetup[i].value1;
-        profile.setup.value2 = image.playerSetup[i].value2;
-        profile.setup.value3 = image.playerSetup[i].value3;
-        profile.setup.value4 = image.playerSetup[i].value4;
-        profile.identifier = image.playerIdentifiers[i];
-        memcpy(RallyData_GetDriverGroupRecord(i), &image.playerCars[i], sizeof(image.playerCars[i]));
-        memcpy(RallyData_GetPlayerCarSetup(i), &image.playerCarSetups[i], sizeof(image.playerCarSetups[i]));
-        if ((profile.identifier.flags & 0x200000) == 0) {
-            BYTE *buffer = (BYTE *)Profile_ReadLocalFile(Profile_BuildSavePath((char *)&profile.identifier), 0);
-            if (buffer != NULL && CGenericFileLoader::m_fileSize == sizeof(DriverProfile)) {
-                profile = *(DriverProfile *)buffer;
-                profile.identifier = image.playerIdentifiers[i];
-                CFileBuffer::FreeGenericFileBuffer(buffer);
-            } else {
-                CFileBuffer::FreeGenericFileBuffer(buffer);
-                RallyData_SetPlayerProfileInUse((BYTE)i, 0);
+    if (pBlock != NULL) {
+        const SavedGameImage &image = *pBlock;
+        GameInfo_SetConfiguredGameMode(image.options.mode);
+        GameInfo_SetConfiguredDifficulty(image.options.difficulty);
+        GameInfo_SetConfiguredPlayerCount(image.options.playerCount);
+        GameInfo_SetConfiguredMultiplayer(image.options.multiplayer);
+        RallyData_ResetSavedPlayerRecords();
+        {
+        for (int i = 0; i < CGameInfo::GetConfiguredPlayerCount(); i++) {
+            Profile_AssignAvailableCategory(i, -1);
+            Profile_ResetCategoryData(i);
+            RallyData_SetPlayerProfileInUse((BYTE)i, 0);
+            // Preserve the unsaved bits of the original profile option word.
+            // The original writes the five fields in this order (v3, v1, v4,
+            // v2, v0), visible as the 0x300/0x38/0x1c00/0xc0/7 store masks.
+            ((DriverProfile *)RallyData_GetDriverCategoryProfile(i))->setup.value3 = image.playerSetup[i].value3;
+            ((DriverProfile *)RallyData_GetDriverCategoryProfile(i))->setup.value1 = image.playerSetup[i].value1;
+            ((DriverProfile *)RallyData_GetDriverCategoryProfile(i))->setup.value4 = image.playerSetup[i].value4;
+            ((DriverProfile *)RallyData_GetDriverCategoryProfile(i))->setup.value2 = image.playerSetup[i].value2;
+            ((DriverProfile *)RallyData_GetDriverCategoryProfile(i))->setup.value0 = image.playerSetup[i].value0;
+            ((DriverProfile *)RallyData_GetDriverCategoryProfile(i))->identifier = image.playerIdentifiers[i];
+            memcpy(RallyData_GetDriverGroupRecord(i), &image.playerCars[i], sizeof(image.playerCars[i]));
+            memcpy(RallyData_GetPlayerCarSetup(i), &image.playerCarSetups[i], sizeof(image.playerCarSetups[i]));
+            if ((((DriverProfile *)RallyData_GetDriverCategoryProfile(i))->identifier.flags & 0x200000) == 0) {
+                BYTE *buffer = (BYTE *)Profile_ReadLocalFile(Profile_BuildSavePath((char *)&image.playerIdentifiers[i]), 0);
+                if (buffer != NULL) {
+                    *(DriverProfile *)RallyData_GetDriverCategoryProfile(i) = *(DriverProfile *)buffer;
+                    ((DriverProfile *)RallyData_GetDriverCategoryProfile(i))->identifier = image.playerIdentifiers[i];
+                    CFileBuffer::FreeGenericFileBuffer(buffer);
+                } else {
+                    RallyData_SetPlayerProfileInUse((BYTE)i, 0);
+                }
             }
         }
+        }
+        {
+        for (int i = 0; i < 16; i++) {
+            ((SaveSlot *)RallyData_GetDriverEntryRecord(i))->car = image.drivers[i].car;
+            ((SaveSlot *)RallyData_GetDriverEntryRecord(i))->seconds = image.drivers[i].seconds;
+            ((SaveSlot *)RallyData_GetDriverEntryRecord(i))->time = image.drivers[i].time;
+        }
+        }
+        {
+        for (int i = 0; i < CGameInfo::GetConfiguredPlayerCount(); i++) {
+            RallyData_SetDriverAutomaticGearbox((BYTE)i, image.drivers[i].entryFlag);
+            RallyData_SetCategoryAwardBit(i, ((SaveSlot *)RallyData_GetDriverEntryRecord(i))->car);
+        }
+        }
+        {
+        for (int i = 0; i < 16; i++)
+            RallyTiming_SetStageTieBreak(i, image.tieBreak[i]);
+        }
+        memcpy(RallyData_GetDriverSettingPair(0), image.settingPairs, sizeof(image.settingPairs));
+        memcpy(RallyData_GetDriverPrimaryPairRecord(0), image.primaryValues, sizeof(image.primaryValues));
+        memcpy(RallyData_GetDriverSelectionFlagRecord(0), image.selectionFlags, sizeof(image.selectionFlags));
+        memcpy(RallyData_GetDriverPairRecord(0), image.values, sizeof(image.values));
+        memcpy(RallyData_GetDriverSecondaryPairRecord(0), image.secondaryValues, sizeof(image.secondaryValues));
+        RallyData_SetCountrySelectionBits(image.stage.country);
+        RallyData_SetStageSelectionAndRefreshFlags(image.stage.stage);
+        RallyData_SetSelectionStateByte(image.selectionState);
+        FrontendChampionship_RestoreStageTimes();
+        RallyUnlockProgress *pProgress = (RallyUnlockProgress *)CGameInfo::GetGameInfoField9CAddress();
+        // The original reads the country index again for the update instead of
+        // reusing the value it compared against, so each block tests and
+        // assigns through two separate RallyDataCountryIndex() calls.
+        switch (CGameInfo::GetConfiguredDifficulty()) {
+        case 0:
+            if (pProgress->easyRallies < RallyDataCountryIndex() + 1)
+                pProgress->easyRallies = RallyDataCountryIndex() + 1;
+            break;
+        case 1:
+            if (pProgress->easyRallies < RallyDataCountryIndex() + 1)
+                pProgress->easyRallies = RallyDataCountryIndex() + 1;
+            if (pProgress->normalRallies < RallyDataCountryIndex() + 1)
+                pProgress->normalRallies = RallyDataCountryIndex() + 1;
+            break;
+        case 2:
+            if (pProgress->easyRallies < RallyDataCountryIndex() + 1)
+                pProgress->easyRallies = RallyDataCountryIndex() + 1;
+            if (pProgress->normalRallies < RallyDataCountryIndex() + 1)
+                pProgress->normalRallies = RallyDataCountryIndex() + 1;
+            if (pProgress->hardRallies < RallyDataCountryIndex() + 1)
+                pProgress->hardRallies = RallyDataCountryIndex() + 1;
+            break;
+        }
+        RallyData_SetSetupFlag11(0);
+        return 1;
     }
-    }
-    {
-    for (int i = 0; i < 16; i++) {
-        SaveSlot &slot = *(SaveSlot *)RallyData_GetDriverEntryRecord(i);
-        slot.car = image.drivers[i].car;
-        slot.seconds = image.drivers[i].seconds;
-        slot.time = image.drivers[i].time;
-        RallyTiming_SetStageTieBreak(i, image.tieBreak[i]);
-    }
-    }
-    {
-    for (unsigned i = 0; i < image.options.playerCount; i++) {
-        RallyData_SetDriverAutomaticGearbox((BYTE)i, image.drivers[i].entryFlag);
-        const SaveSlot &slot = *(const SaveSlot *)RallyData_GetDriverEntryRecord(i);
-        RallyData_SetCategoryAwardBit(i, slot.car);
-    }
-    }
-    memcpy(RallyData_GetDriverSettingPair(0), image.settingPairs, sizeof(image.settingPairs));
-    memcpy(RallyData_GetDriverPrimaryPairRecord(0), image.primaryValues, sizeof(image.primaryValues));
-    memcpy(RallyData_GetDriverSelectionFlagRecord(0), image.selectionFlags, sizeof(image.selectionFlags));
-    memcpy(RallyData_GetDriverPairRecord(0), image.values, sizeof(image.values));
-    memcpy(RallyData_GetDriverSecondaryPairRecord(0), image.secondaryValues, sizeof(image.secondaryValues));
-    RallyData_SetCountrySelectionBits(image.stage.country);
-    RallyData_SetStageSelectionAndRefreshFlags(image.stage.stage);
-    RallyData_SetSelectionStateByte(image.selectionState);
-    FrontendChampionship_RestoreStageTimes();
-    RallyUnlockProgress &progress = CGameInfo::m_gameInfo.rallyUnlockProgress;
-    const unsigned reached = image.stage.country + 1;
-    if (progress.easyRallies < reached)
-        progress.easyRallies = reached;
-    if (image.options.difficulty >= 1 && progress.normalRallies < reached)
-        progress.normalRallies = reached;
-    if (image.options.difficulty >= 2 && progress.hardRallies < reached)
-        progress.hardRallies = reached;
-    RallyData_SetSetupFlag11(0);
-    return 1;
+    return 0;
 }
 
 void FrontendProfile_BuildGuestIdentifier(unsigned int profileId, unsigned int number, BYTE checksumSeed, char *pOut);
@@ -10835,7 +10856,7 @@ void FrontendMenu_DrawRallySummary(Menu *pMenu)
     StageSurfaceShare *table;
     unsigned int country;
     unsigned int time;
-    BYTE rating[2];
+    BYTE ratingValue[2];
     int column;
     int x;
     int y;
@@ -10878,12 +10899,12 @@ void FrontendMenu_DrawRallySummary(Menu *pMenu)
             FrontendRecords_GetStageName(country, column));
     Font_DrawText(1, CFrontend::m_stringDest, x, y, (int *)g_colourText0x0052496c, 0x21);
     y += (int)(g_pGraphics->resY * 0x10) / 0x1e0;
-    rating[0] = FrontendRecords_GetStageEntry(country, column)->lengthKm;
-    rating[1] = FrontendRecords_GetStageEntry(country, column)->lengthTenths;
-    if (rating[1] == 0)
-        sprintf(CFrontend::m_stringDest, g_str0x00524d2c, CFrontend::GetTextString(0x18c), rating[0]);
+    ratingValue[0] = FrontendRecords_GetStageEntry(country, column)->lengthKm;
+    ratingValue[1] = FrontendRecords_GetStageEntry(country, column)->lengthTenths;
+    if (ratingValue[1] == 0)
+        sprintf(CFrontend::m_stringDest, g_str0x00524d2c, CFrontend::GetTextString(0x18c), ratingValue[0]);
     else
-        sprintf(CFrontend::m_stringDest, g_str0x00524d20, CFrontend::GetTextString(0x18c), rating[0], rating[1]);
+        sprintf(CFrontend::m_stringDest, g_str0x00524d20, CFrontend::GetTextString(0x18c), ratingValue[0], ratingValue[1]);
     strcat(CFrontend::m_stringDest, g_str0x00524d1c);
     Font_DrawText(1, CFrontend::m_stringDest, x, y, (int *)g_colourText0x0052496c, 0x21);
     y += (int)(g_pGraphics->resY * 0x10) / 0x1e0;

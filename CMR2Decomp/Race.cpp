@@ -1130,7 +1130,6 @@ void Race_DrawPlayerCallSlots(unsigned int player, int *pViewRect)
     SpriteRect rectIcon;
     SpriteRect rectSecond;
     SpriteRect rectMain;
-    RaceCallRecord *rec;
     int *pCallFlag;
     BYTE *pState;
     short curve[11];
@@ -1202,31 +1201,33 @@ void Race_DrawPlayerCallSlots(unsigned int player, int *pViewRect)
     iVar = 0;
     base = player * 5;
     do {
-        rec = &g_raceCallRecords[base + iVar];
-        if ((rec->flags & 0x100) == 0) {
+        if ((g_raceCallRecords[base + iVar].flags & 0x100) == 0) {
             if (InRaceMenu_IsPlayerEditingCarSetup(player) == 0)
                 goto next;
             if ((char)CGameInfo::IsInRaceMenuOpen() == 0)
                 goto next;
         }
 
-        found = Race_DecodeCallSlotIcon((rec->flags & 0x100) ? rec->primaryCallId : 0x14, &texA, &rectIcon, &flagA, colB);
+        found = Race_DecodeCallSlotIcon(
+            (g_raceCallRecords[base + iVar].flags & 0x100) ?
+                g_raceCallRecords[base + iVar].primaryCallId : 0x14,
+            &texA, &rectIcon, &flagA, colB);
         hasSecondaryIcon = 0;
-        if (rec->secondaryCallId != 0) {
-            if (Race_DecodeCallSlotIcon(rec->secondaryCallId, &texB, &rectTex, &flagB, colA) != 0) {
+        if (g_raceCallRecords[base + iVar].secondaryCallId != 0) {
+            if (Race_DecodeCallSlotIcon(g_raceCallRecords[base + iVar].secondaryCallId, &texB, &rectTex, &flagB, colA) != 0) {
                 hasSecondaryIcon = 1;
                 second = 1;
             }
         }
 
-        if ((rec->flags & 0x200) == 0) {
+        if ((g_raceCallRecords[base + iVar].flags & 0x200) == 0) {
             if (RallyData_IsHeadToHeadRaceMode() == 0) {
-                if (rec->primaryCallId != 0)
-                    Race_AssignSlotsFromCallRecord(rec->primaryCallId);
-                if (rec->secondaryCallId != 0)
-                    Race_AssignSlotsFromCallRecord(rec->secondaryCallId);
+                if (g_raceCallRecords[base + iVar].primaryCallId != 0)
+                    Race_AssignSlotsFromCallRecord(g_raceCallRecords[base + iVar].primaryCallId);
+                if (g_raceCallRecords[base + iVar].secondaryCallId != 0)
+                    Race_AssignSlotsFromCallRecord(g_raceCallRecords[base + iVar].secondaryCallId);
             }
-            rec->flags |= 0x200;
+            g_raceCallRecords[base + iVar].flags |= 0x200;
         }
 
         if (found == 0 && second == 0)
@@ -1248,7 +1249,7 @@ void Race_DrawPlayerCallSlots(unsigned int player, int *pViewRect)
             goto next;
 
         if (hasSecondaryIcon) {
-            n = 0x32 - (rec->flags & 0xff);
+            n = 0x32 - (g_raceCallRecords[base + iVar].flags & 0xff);
             if (n < 0xa)
                 value = -curve[10 - n];
             else if (n < 0x14)
@@ -1268,7 +1269,7 @@ void Race_DrawPlayerCallSlots(unsigned int player, int *pViewRect)
             else
                 curveB = 0x400;
         } else {
-            n = 0x32 - (rec->flags & 0xff);
+            n = 0x32 - (g_raceCallRecords[base + iVar].flags & 0xff);
             if (n >= 0x28)
                 value = -curve[n - 0x28];
             else if (n > 0xa)
@@ -1277,7 +1278,7 @@ void Race_DrawPlayerCallSlots(unsigned int player, int *pViewRect)
                 value = curve[0xa - n];
         }
 
-        if ((rec->flags & 0x100) == 0)
+        if ((g_raceCallRecords[base + iVar].flags & 0x100) == 0)
             value = 0;
 
         rectSecond.y = (short)(rectSecond.y + (short)yOff);
@@ -3473,18 +3474,13 @@ void Race_HandleStageReplayViewTransitions(CallbackStateMachine *param1, unsigne
     int n;
     int skip = 0;
     int count;
-    BYTE *p;
     BYTE **pp;
     CallbackStateMachine *pPlayers = param1;
 
     count = pPlayers->count;
-    if (count >= 1) {
-        p = (BYTE *)(pPlayers)->records;
-        for (i = 0; i < count; i++) {
-            if (*p != 11)
-                return;
-            p += 8;
-        }
+    for (i = 0; i < count; i++) {
+        if (((BYTE *)pPlayers->records)[i * 8] != 11)
+            return;
     }
     if ((char)param2 != 0)
         return;
@@ -4654,8 +4650,6 @@ void Race_UpdateCarRouteAndWrongWayState(int player)
     FixVector dir;
     Car *pCar;
     unsigned int flags;
-    BYTE callId;
-    BYTE prevCallId;
     RaceCallRecord *pRec;
 
     if (RallyData_GetRouteAvailabilityState() == 0)
@@ -4687,7 +4681,7 @@ void Race_UpdateCarRouteAndWrongWayState(int player)
         g_playerCalloutNode[player] = best;
 
     if (best < cur - 1 &&
-        ((int)((unsigned int)RallyData_GetRouteAvailabilityState() >> 1) <= best ||
+        (best >= (int)((unsigned int)RallyData_GetRouteAvailabilityState() >> 1) ||
          cur <= (int)((unsigned int)RallyData_GetRouteAvailabilityState() >> 1))) {
         RallyRoute_CopyIndexedNodeDirection(best, &dir);
         pCar = Car_Get(player);
@@ -4698,7 +4692,7 @@ void Race_UpdateCarRouteAndWrongWayState(int player)
         }
     }
 
-    if ((int)((unsigned int)RallyData_GetRouteAvailabilityState() >> 1) < best &&
+    if (best > (int)((unsigned int)RallyData_GetRouteAvailabilityState() >> 1) &&
         cur < (int)((unsigned int)RallyData_GetRouteAvailabilityState() >> 1)) {
         g_playerWrongWayNode[player] = best;
         g_playerCalloutNode[player] = best;
@@ -4721,7 +4715,7 @@ void Race_UpdateCarRouteAndWrongWayState(int player)
     if (i <= g_playerCalloutNode[player] + 6) {
         do {
             cnt = (unsigned int)RallyData_GetRouteAvailabilityState();
-            if ((int)cnt <= i || RallyData_GetAvailableRouteNodeRecord(i)->callId != -1)
+            if (i >= (int)cnt || RallyData_GetAvailableRouteNodeRecord(i)->callId != -1)
                 g_pendingCalloutNodeFound = 1;
             i++;
         } while (i <= g_playerCalloutNode[player] + 6);
@@ -4745,21 +4739,19 @@ void Race_UpdateCarRouteAndWrongWayState(int player)
                         n = RallyData_GetAvailableRouteNodeRecord(node);
                         if (n->callId != -1 &&
                             Race_IsFlag24Clear() != 0 && Car_IsStateC10Set(player) == 0) {
-                            int ok = 1;
                             if (prev <= 1) {
-                                callId = (BYTE)RallyData_GetAvailableRouteNodeRecord(node)->callId;
-                                prevCallId = (BYTE)RallyData_GetAvailableRouteNodeRecord(prev)->callId;
+                                Race_QueuePlayerCallout(player,
+                                    (BYTE)RallyData_GetAvailableRouteNodeRecord(node)->callId,
+                                    (BYTE)RallyData_GetAvailableRouteNodeRecord(prev)->callId,
+                                    (BYTE)node);
                             } else {
                                 n = RallyData_GetAvailableRouteNodeRecord(node - 1);
-                                if (n->callId != -1) {
-                                    ok = 0;
-                                } else {
-                                    callId = (BYTE)RallyData_GetAvailableRouteNodeRecord(node)->callId;
-                                    prevCallId = (BYTE)RallyData_GetAvailableRouteNodeRecord(prev)->callId;
-                                }
+                                if (n->callId == -1)
+                                    Race_QueuePlayerCallout(player,
+                                        (BYTE)RallyData_GetAvailableRouteNodeRecord(node)->callId,
+                                        (BYTE)RallyData_GetAvailableRouteNodeRecord(prev)->callId,
+                                        (BYTE)node);
                             }
-                            if (ok)
-                                Race_QueuePlayerCallout(player, callId, prevCallId, (BYTE)node);
                         }
                         node++;
                         prev++;
@@ -4772,7 +4764,7 @@ void Race_UpdateCarRouteAndWrongWayState(int player)
 
     if (best < g_playerWrongWayNode[player])
         g_playerWrongWayNode[player] = best;
-    if (g_playerWrongWayNode[player] + 6 < best)
+    if (best > g_playerWrongWayNode[player] + 6)
         g_playerWrongWayNode[player] = best - 6;
 
     if (Race_IsFlag24Clear() == 0)
@@ -4780,11 +4772,18 @@ void Race_UpdateCarRouteAndWrongWayState(int player)
     flags = g_raceCallRecords[player * 5].flags;
     if ((flags & 0x100) == 0)
         return;
-    if ((BYTE)flags != 0x19) {
-        g_raceCallRecords[player * 5].flags = (flags - 1 ^ flags) & 0xff ^ flags;
-    } else {
-        if (g_pendingCalloutNodeFound != 0)
+    if (g_raceCallRecords[player * 5 + 4].secondaryCallId == 0) {
+        if ((BYTE)flags != 0x19)
             g_raceCallRecords[player * 5].flags = (flags - 1 ^ flags) & 0xff ^ flags;
+        else if (g_pendingCalloutNodeFound != 0)
+            g_raceCallRecords[player * 5].flags = (flags - 1 ^ flags) & 0xff ^ flags;
+    } else {
+        if ((BYTE)flags == 0x19) {
+            if (g_pendingCalloutNodeFound != 0)
+                g_raceCallRecords[player * 5].flags = (flags - 1 ^ flags) & 0xff ^ flags;
+        } else {
+            g_raceCallRecords[player * 5].flags = (flags - 1 ^ flags) & 0xff ^ flags;
+        }
     }
     if ((BYTE)g_raceCallRecords[player * 5].flags == 0) {
         pRec = &g_raceCallRecords[player * 5];

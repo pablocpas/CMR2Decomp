@@ -1080,8 +1080,8 @@ void Scene_RelightSector(int sector)
         (pShadow = g_sceneShadowMeshes[sector]) != NULL) {
         pLevel = pShadow->pLightLevels;
         if (g_lightingEnabled != 0) {
-            pZone = &g_sceneLightZones[g_sceneSectorZone[sector]];
             pVertex = (BYTE *)pShadow->pVertexData;
+            pZone = &g_sceneLightZones[g_sceneSectorZone[sector]];
             pZoneVertex = &pZone->pItems->vertexCount;
             for (k = 0; k < pZone->itemCount; k++) {
                 intensity = pZoneVertex[-2];
@@ -1092,7 +1092,7 @@ void Scene_RelightSector(int sector)
                         pVertex += 0x30;
                     }
                 } else {
-                    for (j = 0; j < *pZoneVertex; j++) {
+                    for (i = 0; i < *pZoneVertex; i++) {
                         Scene_GetShadowColourD3D((DWORD *)(pVertex + 0x18), FixMul(intensity, *pLevel));
                         pLevel++;
                         pVertex += 0x30;
@@ -1836,17 +1836,17 @@ void Scene_ProjectCasterIntoLightZone(LightZoneItem *pItem, ShadowCaster *pCaste
                 float *pf = (float *)pPart;
 
                 projY[0] = projScaleY * pf[6];
-                axis[0] = pf[0];
                 projY[1] = projScaleY * pf[7];
-                axis[1] = pf[1];
                 projY[2] = projScaleY * pf[8];
+                projX[0] = projScaleX * pf[9];
+                projX[1] = projScaleX * pf[10];
+                projX[2] = projScaleX * pf[11];
+                axis[0] = pf[0];
+                axis[1] = pf[1];
                 axis[2] = pf[2];
                 plane[0] = pf[3];
                 plane[1] = pf[4];
                 plane[2] = pf[5];
-                projX[0] = projScaleX * pf[9];
-                projX[1] = projScaleX * pf[10];
-                projX[2] = projScaleX * pf[11];
                 pos[0] = pPart->pNode->worldF[12];
                 pos[1] = pPart->pNode->worldF[13];
                 pos[2] = pPart->pNode->worldF[14];

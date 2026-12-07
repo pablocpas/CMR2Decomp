@@ -1259,6 +1259,7 @@ void SurfaceSound_UpdatePlayerLoops(int player, int listener)
     Car *pCar;
     int pitch;
     int speed;
+    int clampedPitch;
     int state[7];
 
     if (View_GetActiveCameraMode((BYTE)listener) != 1 && View_GetActiveCameraMode((BYTE)listener) != 2 &&
@@ -1299,11 +1300,12 @@ void SurfaceSound_UpdatePlayerLoops(int player, int listener)
             g_radioOutsideSoundHandle[player] = Sound_PlaySampleWithParameters((unsigned short)(g_carSoundFirstSampleId[player] + 0xe), 0x10000, 0x2b11, 0, 1, 0);
     }
     pitch = FixMul(FixMul(pCar->field_0x7ac, pCar->field_0x798), 0x19640000) >> 16;
-    state[1] = pitch;
-    if (state[1] < 2000)
-        state[1] = 2000;
-    else if (state[1] > 0x2134)
-        state[1] = 0x2134;
+    clampedPitch = pitch;
+    if (clampedPitch < 2000)
+        clampedPitch = 2000;
+    else if (clampedPitch > 0x2134)
+        clampedPitch = 0x2134;
+    state[1] = clampedPitch;
     pitch += 2000;
     if (pitch < 2000)
         pitch = 2000;
@@ -1314,10 +1316,10 @@ void SurfaceSound_UpdatePlayerLoops(int player, int listener)
         speed = 0;
     else if (speed > 0x104)
         speed = 0x104;
+    state[4] = (FixDiv(FixMul(pCar->throttleTorque, 0x640000), pCar->maxThrottleTorque) < 0x50000 ? 0 : 0x640000) >> 16;
     state[0] = pitch;
     state[2] = speed;
     state[3] = pCar->gear;
-    state[4] = (FixDiv(FixMul(pCar->throttleTorque, 0x640000), pCar->maxThrottleTorque) < 0x50000 ? 0 : 0x640000) >> 16;
     state[5] = 0;
     state[6] = 0;
     Surface_UpdatePlayerEngineSounds(state, player, listener);

@@ -25,6 +25,18 @@ struct Graphics
     unsigned char field11_0x1a;
     unsigned char field12_0x1b;
     BOOL isFullscreen;
+    // 0x20..0x3b3 are three Texture records (0x130 bytes each) whose pSurface
+    // members the decompiler promoted to the names below, then 4 bytes of
+    // padding before pDD (0x3b4). The first record (0x20) is the primary
+    // surface holder: pPrimarySurface is its pSurface (0x134), field295_0x13c
+    // and field296_0x140 are its field_0x11c/field_0x11e pair and its
+    // width/height pair. The second (0x150) is the back-buffer holder and the
+    // frontend's 2D fill target (Sprite_FillRect receives &field309_0x150):
+    // pBackBufferSurface is its pSurface (0x264), field590_0x26c..field593_0x272
+    // are its field_0x11c/field_0x11e/width/height. The third (0x280) is the
+    // Z-buffer holder: pSurface3 is its pSurface (0x394). No other byte of the
+    // three records is referenced. Spelling the types out here moves code in
+    // unrelated functions through MSVC6's type-id ordering, so they stay bytes.
     unsigned char field14_0x20;
     unsigned char field15_0x21;
     unsigned char field16_0x22;

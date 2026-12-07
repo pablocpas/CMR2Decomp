@@ -245,7 +245,7 @@ int RallyTiming_GetStageTieBreak(int index)
 }
 
 // FUNCTION: CMR2 0x0040cff0
-void RallyTiming_SetStageTieBreak(int index, char value)
+void RallyTiming_SetStageTieBreak(int index, int value)
 {
     g_stageTieBreak[index] = value;
 }

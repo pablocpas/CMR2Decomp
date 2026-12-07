@@ -3132,8 +3132,6 @@ unsigned int SavedGames_GetDateMiddleBits(int index)
 // FUNCTION: CMR2 0x004f4e50
 const SavedGameImage *SavedGames_GetRecord(int index)
 {
-    if (index < 0 || index >= g_savedGameCount)
-        return NULL;
     return &g_pSavedGames[index];
 }
 
@@ -3211,23 +3209,22 @@ void FrontendText_FormatCodeGroups(char *pText)
     pText[out] = 0;
 }
 
-// Read only complete, valid session images. A broken .rcs must not reset
-// the live game to zero players and later pass NULL to the garage text draw.
-static void SavedGames_AddFile(char *name)
+// Appends one session image (<install>\gamesave\*.rcs) to the saved games list:
+// its original 0x7f4-byte disk record plus its file name. The original inlines
+// this body at both call sites of SavedGames_LoadRecords, so keep it inline.
+inline void SavedGames_AddFile(char *name)
 {
     void *pRecord = CFileBuffer::GetGenericFileBuffer(name, TRUE);
     if (pRecord == NULL)
         return;
-    if (SavedGames_IsValidSessionImage(pRecord, CGenericFileLoader::m_fileSize)) {
-        g_pSavedGames = (SavedGameImage *)CFileBuffer::ReallocateLockedBuffer(
-            g_pSavedGames, (g_savedGameCount + 1) * sizeof(SavedGameImage));
-        g_pSavedGames[g_savedGameCount] = *(SavedGameImage *)pRecord;
-        g_savedGameFileNames = (char **)CFileBuffer::ReallocateLockedBuffer(
-            g_savedGameFileNames, (g_savedGameCount + 1) * sizeof(*g_savedGameFileNames));
-        g_savedGameFileNames[g_savedGameCount] = (char *)CFileBuffer::AllocateLockedBuffer(0x100);
-        strcpy(g_savedGameFileNames[g_savedGameCount], name);
-        g_savedGameCount++;
-    }
+    g_pSavedGames = (SavedGameImage *)CFileBuffer::ReallocateLockedBuffer(
+        g_pSavedGames, (g_savedGameCount + 1) * sizeof(SavedGameImage));
+    g_pSavedGames[g_savedGameCount] = *(SavedGameImage *)pRecord;
+    g_savedGameFileNames = (char **)CFileBuffer::ReallocateLockedBuffer(
+        g_savedGameFileNames, (g_savedGameCount + 1) * sizeof(*g_savedGameFileNames));
+    g_savedGameFileNames[g_savedGameCount] = (char *)CFileBuffer::AllocateLockedBuffer(0x100);
+    strcpy(g_savedGameFileNames[g_savedGameCount], name);
+    g_savedGameCount++;
     CFileBuffer::FreeGenericFileBuffer(pRecord);
 }
 
@@ -3247,9 +3244,9 @@ void SavedGames_LoadRecords(void)
     sprintf(saveDir, g_strSaveGameDirFormat, CInstallInfo::GetGameHDPath());
     if (SetCurrentDirectoryA(saveDir) != 0 &&
         (hFind = FindFirstFileA(g_strSaveGamePattern, &find)) != INVALID_HANDLE_VALUE) {
-        do {
+        SavedGames_AddFile(find.cFileName);
+        while (FindNextFileA(hFind, &find) != 0)
             SavedGames_AddFile(find.cFileName);
-        } while (FindNextFileA(hFind, &find) != 0);
         FindClose(hFind);
     }
     SetCurrentDirectoryA(oldDir);
@@ -10493,7 +10490,8 @@ char g_str0x00525c20[] = "%s\\gamesave\\%s";
 BYTE SavedGames_WriteSessionImage(int index, const char *name)
 {
     SavedGameImage &image = g_savedGameImage;
-    memset(&image, 0, sizeof(image));
+    int i;
+
     if (CGameInfo::GetConfiguredPlayerCount() < 1 || CGameInfo::GetConfiguredPlayerCount() > 4)
         return 0;
     RallyData_CopyDriverStageTimesToRecords();
@@ -10503,27 +10501,44 @@ BYTE SavedGames_WriteSessionImage(int index, const char *name)
     image.options.playerCount = CGameInfo::GetConfiguredPlayerCount();
     image.options.multiplayer = CGameInfo::IsConfiguredMultiplayer();
 
-    {
-    for (int i = 0; i < 16; i++) {
-        const SaveSlot &slot = *(const SaveSlot *)RallyData_GetDriverEntryRecord(i);
-        image.drivers[i].car = slot.car;
-        image.drivers[i].seconds = slot.seconds;
-        image.drivers[i].time = slot.time;
-        image.tieBreak[i] = (BYTE)RallyTiming_GetStageTieBreak(i);
-    }
-    }
-    {
-    for (unsigned i = 0; i < image.options.playerCount; i++) {
-        const DriverProfile *profile = (const DriverProfile *)RallyData_GetDriverCategoryProfile(i);
-        if (!profile)
-            return 0;
+    for (i = 0; i < (int)(CGameInfo::GetConfiguredPlayerCount() & 0xff); i++)
         image.drivers[i].entryFlag = RallyData_GetDriverAutomaticGearbox((BYTE)i);
-        image.playerSetup[i] = profile->setup;
-        image.playerSetup[i].reserved = 0;
-        image.playerIdentifiers[i] = profile->identifier;
-        memcpy(&image.playerCars[i], RallyData_GetDriverGroupRecord(i), sizeof(image.playerCars[i]));
-        memcpy(&image.playerCarSetups[i], RallyData_GetPlayerCarSetup(i), sizeof(image.playerCarSetups[i]));
+    for (i = 0; i < 16; i++) {
+        image.drivers[i].car = ((const SaveSlot *)RallyData_GetDriverEntryRecord(i))->car;
+        image.drivers[i].seconds = ((const SaveSlot *)RallyData_GetDriverEntryRecord(i))->seconds;
+        image.drivers[i].time = ((const SaveSlot *)RallyData_GetDriverEntryRecord(i))->time;
     }
+    for (i = 0; i < 16; i++)
+        image.tieBreak[i] = (BYTE)RallyTiming_GetStageTieBreak(i);
+
+    i = 0;
+    if ((BYTE)CGameInfo::GetConfiguredPlayerCount() > 0) {
+        CarSetup *pCarSetups = image.playerCarSetups;
+        SavedGameCarRecord *pCars = image.playerCars;
+        DriverProfileIdentifier *pIdentifier = image.playerIdentifiers;
+        DriverProfileSetup *pSetup = image.playerSetup;
+        do {
+            // The image keeps the reserved bits of the option word: copy the
+            // five option fields one at a time, in the original's order.
+            pSetup->value3 =
+                ((const DriverProfile *)RallyData_GetDriverCategoryProfile(i))->setup.value3;
+            pSetup->value1 =
+                ((const DriverProfile *)RallyData_GetDriverCategoryProfile(i))->setup.value1;
+            pSetup->value4 =
+                ((const DriverProfile *)RallyData_GetDriverCategoryProfile(i))->setup.value4;
+            pSetup->value2 =
+                ((const DriverProfile *)RallyData_GetDriverCategoryProfile(i))->setup.value2;
+            pSetup->value0 =
+                ((const DriverProfile *)RallyData_GetDriverCategoryProfile(i))->setup.value0;
+            *pIdentifier = ((const DriverProfile *)RallyData_GetDriverCategoryProfile(i))->identifier;
+            memcpy(pCars, RallyData_GetDriverGroupRecord(i), sizeof(*pCars));
+            *pCarSetups = *RallyData_GetPlayerCarSetup(i);
+            i++;
+            pSetup++;
+            pIdentifier++;
+            pCars++;
+            pCarSetups++;
+        } while (i < (BYTE)CGameInfo::GetConfiguredPlayerCount());
     }
 
     memcpy(image.settingPairs, RallyData_GetDriverSettingPair(0), sizeof(image.settingPairs));
@@ -10536,18 +10551,15 @@ BYTE SavedGames_WriteSessionImage(int index, const char *name)
     image.selectionState = RallyData_GetSelectionStateByte();
 
     if (name != NULL) {
-        _snprintf(image.name, sizeof(image.name), "%s", name);
-        image.name[sizeof(image.name) - 1] = 0;
+        sprintf(image.name, name);
         SavedGames_MakeUnusedFileName(CFrontend::m_stringDest);
-    } else if (index >= 0 && index < SavedGames_GetCount()) {
+    } else if (index > -1) {
         strcpy(image.name, g_pSavedGames[index].name);
         sprintf(CFrontend::m_stringDest, g_str0x00525c20, CInstallInfo::GetGameHDPath(),
                 (char *)g_savedGameFileNames[index]);
     } else {
         return 0;
     }
-    if (!SavedGames_IsValidSessionImage(&image, sizeof(image)))
-        return 0;
     return CInstallInfo::WriteFileToDisk(CFrontend::m_stringDest, 0, &image, sizeof(image)) == 1;
 }
 
