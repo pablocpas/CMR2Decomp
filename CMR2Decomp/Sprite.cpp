@@ -416,8 +416,11 @@ Line2D g_line2D[200];
 unsigned int g_line2DCount;
 // GLOBAL: CMR2 0x00730fcc
 int g_line2DInitialised;
+// Queued screen lines in g_screenLine2D (the loop bound of ScreenLine2D_Draw,
+// which clears it after layer 1); Line2D_Init resets it, the queueing code
+// that increments it is not in the analysed source.
 // GLOBAL: CMR2 0x0072f2a0
-int g_unk0x0072f2a0;
+int g_screenLine2DCount;
 
 // Screen-space lines, drawn on their layer (see ScreenLine2D_Draw).
 struct ScreenLine2D {
@@ -447,7 +450,7 @@ void Line2D_Init(void)
 {
     if (g_line2DInitialised == 0) {
         g_line2DCount = 0;
-        g_unk0x0072f2a0 = 0;
+        g_screenLine2DCount = 0;
         CGame::RegisterCallback(Line2D_Shutdown, NULL);
         g_line2DInitialised = 1;
     }
@@ -498,11 +501,11 @@ void ScreenLine2D_Draw(int layer)
     ScreenLine2D *p;
     unsigned int i;
 
-    if (g_unk0x0072f2a0 == 0 || layer == 4)
+    if (g_screenLine2DCount == 0 || layer == 4)
         return;
     CGraphics::m_pTextureManager->pD3D->SetRenderState(D3DRENDERSTATE_CLIPPING, FALSE);
     CGraphics::ApplyTextureStageChange(0, 0);
-    for (i = 0, p = g_screenLine2D; i < (unsigned int)g_unk0x0072f2a0; i++, p++) {
+    for (i = 0, p = g_screenLine2D; i < (unsigned int)g_screenLine2DCount; i++, p++) {
         if (layer != p->layer)
             continue;
         v[0].sx = X87S_MUL(X87S_FILD(float, p->a[0]), CGraphics::m_oneOver65536);
@@ -523,7 +526,7 @@ void ScreenLine2D_Draw(int layer)
         CGraphics::m_pTextureManager->pD3D->DrawPrimitive(D3DPT_LINELIST, D3DFVF_TLVERTEX, v, 2, 0);
     }
     if (layer == 1)
-        g_unk0x0072f2a0 = 0;
+        g_screenLine2DCount = 0;
     CGraphics::m_pTextureManager->pD3D->SetRenderState(D3DRENDERSTATE_CLIPPING, TRUE);
 }
 

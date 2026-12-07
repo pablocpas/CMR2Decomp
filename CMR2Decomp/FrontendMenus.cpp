@@ -448,10 +448,16 @@ void FrontendControls_ShowBindingEntries(Menu *pMenu, int param)
     } while (i != 0);
 }
 
+// Axis position of the selected joystick/mouse per axis (0..7), sampled when
+// a control redefinition starts; FrontendControls_UpdateBindingCapture
+// accepts an axis once it moved more than 0x4ccc from it.
 // GLOBAL: CMR2 0x00829428
-int g_unk0x00829428[8];
+int g_bindingCaptureAxisStart[8];
+// Key still held when the control redefinition started (-1 once all keys are
+// released): the capture keeps overwriting it with the pressed key until it
+// reads -1, so the button that opened the capture is not rebound to itself.
 // GLOBAL: CMR2 0x0082a7e0
-int g_unk0x0082a7e0;
+int g_bindingCaptureStartKey;
 
 void Input_TranslatePedalsToMenuKeys(void);
 void Input_ClearKeyPressQueue(void);
@@ -469,15 +475,15 @@ void FrontendControls_BeginBindingCapture(Menu *pMenu, int param)
     Menu_SetFlags(pMenu, 0, 0, 0, 0);
     CInput::UpdateAllAvailableDevices();
     Input_TranslatePedalsToMenuKeys();
-    g_unk0x0082a7e0 = CInput::GetFirstPressedKey();
+    g_bindingCaptureStartKey = CInput::GetFirstPressedKey();
     Input_ClearKeyPressQueue();
     pDevice = CInput::GetAvailableDeviceRecord(g_controlsDeviceSelection.slots[g_controlsSelectedSlot & 0xffff]);
     for (i = 0; i < 8; i++)
-        g_unk0x00829428[i] = 0;
+        g_bindingCaptureAxisStart[i] = 0;
     if (pDevice->type == 3 || pDevice->type == 2) {
         for (i = 0; i < 8; i++) {
             if (pDevice->joystick.bindings[i].present != 0)
-                g_unk0x00829428[i] = pDevice->joystick.bindings[i].position;
+                g_bindingCaptureAxisStart[i] = pDevice->joystick.bindings[i].position;
         }
     }
 }
@@ -564,8 +570,8 @@ void FrontendControls_UpdateBindingCapture(Menu *pMenu)
     Menu_SetFlags(pMenu, 0, 0, 0, 0);
     pDevice = CInput::GetAvailableDeviceRecord(CONTROLS_SEL);
     key = CInput::GetFirstPressedKey();
-    if (g_unk0x0082a7e0 != -1) {
-        g_unk0x0082a7e0 = key;
+    if (g_bindingCaptureStartKey != -1) {
+        g_bindingCaptureStartKey = key;
     } else if (key != -1 && FrontendControls_IsSelectedAxisBound(pMenu) == 0) {
         done = TRUE;
         Input_GetLastKeyName(g_controlsCopy[CONTROLS_SEL].keyNames[pMenu->cursor], 20);
@@ -577,7 +583,7 @@ void FrontendControls_UpdateBindingCapture(Menu *pMenu)
     if (((g_controlsCopy[CONTROLS_SEL].analogPedals != 0 && (pMenu->cursor == 2 || pMenu->cursor == 3)) || axisPair)
         && (pDevice->type == 3 || pDevice->type == 2)) {
         pPosition = &pDevice->joystick.bindings[0].position;
-        pReference = g_unk0x00829428;
+        pReference = g_bindingCaptureAxisStart;
         axis = 0;
         do {
             if (pPosition[-4] != 0 && abs(*pReference - *pPosition) > 0x4ccc) {
@@ -591,7 +597,7 @@ void FrontendControls_UpdateBindingCapture(Menu *pMenu)
             axis++;
             pPosition += 5;
             pReference++;
-        } while (pReference < &g_unk0x00829428[8]);
+        } while (pReference < &g_bindingCaptureAxisStart[8]);
     }
     if (pDevice->type == 3 || pDevice->type == 2) {
         if (g_controlsCopy[CONTROLS_SEL].analogSteering != 0)

@@ -15,7 +15,7 @@ struct IDirectDrawSurface7;struct IDirectDraw7;using LPDIRECTDRAW7=IDirectDraw7*
 '''
 SUPPORT=r'''
 Graphics *g_pGraphics;Texture *g_inRaceMenuUpArrowTexture,*g_inRaceMenuDownArrowTexture;
-int g_inRaceMenuSelectedColour=(int)0xfffafafau,g_inRaceMenuUnselectedColour=(int)0xffdbaca7u,g_unk0x0051608c=(int)0xbfae8072u;
+int g_inRaceMenuSelectedColour=(int)0xfffafafau,g_inRaceMenuUnselectedColour=(int)0xffdbaca7u,g_inRaceMenuBackdropColour=(int)0xbfae8072u;
 char localized[32][32],literal[7][32];
 void emit(uint32_t k,uint32_t a=0,uint32_t b=0,uint32_t c=0,uint32_t d=0,uint32_t e=0,uint32_t f=0,uint32_t g=0,uint32_t h=0) {
  uint32_t v[]={k,a,b,c,d,e,f,g,h};assert(fwrite(v,sizeof(v),1,stdout)==1);
@@ -31,7 +31,7 @@ void Font_SetBlendMode(int i){emit(1,i);}
 void InRaceMenu_DrawHeaderBar(){emit(3);}
 void Sprite_FillRect(BYTE *ctx,short *r,BYTE *c,int l) {
  assert(ctx==&g_pGraphics->field309_0x150 && (uintptr_t)ctx>UINT32_MAX);
- assert(!memcmp(c,&g_unk0x0051608c,4));emit(2,r[0],r[1],r[2],r[3],l);
+ assert(!memcmp(c,&g_inRaceMenuBackdropColour,4));emit(2,r[0],r[1],r[2],r[3],l);
 }
 void Font_DrawText(int font,char *text,int x,int y,int *colour,int flags){emit(5,font,canonical(text),x,y,(uint32_t)*colour,flags);}
 void Sprite_Queue(SpriteRect *s,SpriteRect *d,Texture *t,int l,short angle,int *centre,SpriteRect *uv,BYTE *c,int flags) {

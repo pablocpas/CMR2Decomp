@@ -938,50 +938,54 @@ struct TextureFormat {
     BYTE shifts[4]; // shift of each channel mask
 };
 
-struct Unk0x006e0bb0 {
-    DWORD field0x0;
-    DWORD field0x4;
-    DWORD field0x8;
-    DWORD field0xc;
-    DWORD flag200;
-    DWORD flag100;
-    DWORD flag1000;
-    DWORD field0x1c;
-    DWORD field0x20;
-    DWORD field0x24;
-    DWORD field0x28;
-    DWORD field0x2c;
-    DWORD field0x30;
-    DWORD field0x34;
-    DWORD field0x38;
-    DWORD field0x3c;
-    DWORD field0x40;
-    DWORD field0x44;
-    DWORD field0x48;
-    DWORD field0x4c;
-    DWORD field0x50;
-    DWORD field0x54;
-    DWORD field0x58;
-    DWORD field0x5c;
-    DWORD field0x60;
-    DWORD field0x64;
-    DWORD field0x68;
-    DWORD field0x6c;
-    DWORD field0x70;
-    DWORD field0x74;
-    DWORD field0x78;
-    DWORD field0x7c;
-    DWORD field0x80;
-    DWORD field0x84;
-    DWORD field0x88;
-    DWORD field0x8c;
-    DWORD field0x90;
-    DWORD field0x94;
-    DWORD field0x98;
-    DWORD field0x9c;
-    DWORD field0xa0;
-    DWORD field0xa4;
-    DWORD field0xa8;
+// Device capabilities CGraphics::CacheRenderDeviceCapabilities derives from the
+// D3DDEVICEDESC7 (one DWORD each, 1 = supported); the Graphics_GetDeviceCapsNN
+// accessors are named after the field offset. Each comment gives the D3D source
+// of the flag.
+struct D3DDeviceCapsCache {
+    DWORD field0x0;                     // 0x00 always 0 (memset only)
+    DWORD capCullNone;                  // 0x04 MiscCaps & D3DPMISCCAPS_CULLNONE
+    DWORD capCullCw;                    // 0x08 MiscCaps & D3DPMISCCAPS_CULLCW
+    DWORD capCullCcw;                   // 0x0c MiscCaps & D3DPMISCCAPS_CULLCCW
+    DWORD capTextureVideoMemory;        // 0x10 DevCaps & D3DDEVCAPS_TEXTUREVIDEOMEMORY
+    DWORD capTextureSystemMemory;       // 0x14 DevCaps & D3DDEVCAPS_TEXTURESYSTEMMEMORY
+    DWORD capTextureNonLocalVideoMemory; // 0x18 DevCaps & D3DDEVCAPS_TEXTURENONLOCALVIDMEM
+    DWORD capTextureAddressClamp;       // 0x1c TextureAddressCaps & D3DPTADDRESSCAPS_CLAMP
+    DWORD capTextureFilterNearest;      // 0x20 TextureFilterCaps & D3DPTFILTERCAPS_NEAREST
+    DWORD capTexturePerspective;        // 0x24 TextureCaps & D3DPTEXTURECAPS_PERSPECTIVE
+    DWORD capTextureSquareOnly;         // 0x28 TextureCaps & D3DPTEXTURECAPS_SQUAREONLY
+    DWORD capTextureFilterLinear;       // 0x2c TextureFilterCaps & D3DPTFILTERCAPS_LINEAR
+    DWORD capTextureFilterLinearMipLinear; // 0x30 FilterCaps & D3DPTFILTERCAPS_LINEARMIPLINEAR
+    DWORD capTextureTransparency;       // 0x34 TextureCaps & D3DPTEXTURECAPS_TRANSPARENCY
+    DWORD capBlendSrcAlphaInvSrcAlpha;  // 0x38 SrcBlend SRCALPHA + DestBlend INVSRCALPHA
+    DWORD capBlendOneOne;               // 0x3c SrcBlend ONE + DestBlend ONE (additive)
+    DWORD capBlendSrcColorOne;          // 0x40 SrcBlend SRCCOLOR + DestBlend ONE
+    DWORD capBlendOneInvSrcColor;       // 0x44 SrcBlend ONE + DestBlend INVSRCCOLOR
+    DWORD capTextureBlendAdd;           // 0x48 TextureBlendCaps & D3DPTBLENDCAPS_ADD
+    DWORD capTextureBlendCopy;          // 0x4c TextureBlendCaps & D3DPTBLENDCAPS_COPY
+    DWORD capTextureBlendDecal;         // 0x50 TextureBlendCaps & D3DPTBLENDCAPS_DECAL
+    DWORD capTextureBlendDecalAlpha;    // 0x54 TextureBlendCaps & D3DPTBLENDCAPS_DECALALPHA
+    DWORD capTextureBlendModulate;      // 0x58 TextureBlendCaps & D3DPTBLENDCAPS_MODULATE
+    DWORD capTextureBlendModulateAlpha; // 0x5c TextureBlendCaps & D3DPTBLENDCAPS_MODULATEALPHA
+    DWORD capTextureBlendModulateMask;  // 0x60 TextureBlendCaps & D3DPTBLENDCAPS_MODULATEMASK
+    DWORD capAlphaCompareGreaterEqual;  // 0x64 AlphaCmpCaps & D3DPCMPCAPS_GREATEREQUAL
+    DWORD capTextureAlpha;              // 0x68 TextureCaps & D3DPTEXTURECAPS_ALPHA
+    DWORD capStipple;                   // 0x6c RasterCaps & D3DPRASTERCAPS_STIPPLE
+    DWORD capAlphaFlatBlend;            // 0x70 ShadeCaps & D3DPSHADECAPS_ALPHAFLATBLEND
+    DWORD capAlphaFlatStippled;         // 0x74 ShadeCaps & D3DPSHADECAPS_ALPHAFLATSTIPPLED
+    DWORD capAlphaGouraudBlend;         // 0x78 ShadeCaps & D3DPSHADECAPS_ALPHAGOURAUDBLEND
+    DWORD capAlphaGouraudStippled;      // 0x7c ShadeCaps & D3DPSHADECAPS_ALPHAGOURAUDSTIPPLED
+    DWORD zBufferBitDepth;              // 0x80 dwDeviceZBufferBitDepth (copied raw)
+    DWORD capZBufferLessHSR;            // 0x84 RasterCaps & D3DPRASTERCAPS_ZBUFFERLESSHSR
+    DWORD capDepthCompareAlways;        // 0x88 ZCmpCaps & D3DPCMPCAPS_ALWAYS
+    DWORD capMultiTextureModulate;      // 0x8c >1 simultaneous texture and TextureOpCaps & MODULATE
+    DWORD capFogVertex;                 // 0x90 MiscCaps bit 0x80; gates the fog render states
+    DWORD capFogTable;                  // 0x94 RasterCaps & D3DPRASTERCAPS_FOGTABLE
+    DWORD capSecondTextureStage;        // 0x98 wMaxTextureBlendStages >= 2
+    DWORD capBumpEnvMapLuminance;       // 0x9c TextureOpCaps & D3DTEXOPCAPS_BUMPENVMAPLUMINANCE
+    DWORD capStencilTest;               // 0xa0 four dwStencilCaps bits (0x40, 0x80, 1, 4)
+    DWORD capCubeMap;                   // 0xa4 TextureCaps & D3DPTEXTURECAPS_CUBEMAP
+    DWORD capUnconditional;             // 0xa8 set to 1 for every device
     DWORD minTextureWidth;   // 0xac
     DWORD minTextureHeight;  // 0xb0
     DWORD maxTextureWidth;   // 0xb4
@@ -1053,8 +1057,8 @@ struct DDDeviceEnumBuffer {
 };
 
 struct Entry {
-    char unk_0x00[0x50];           // untraced — candidate: GUID, driver name, or other DDDEVICEIDENTIFIER fields
-    char name[0x50];               // confirmed: device description, written via wsprintfA("%s", ...)
+    char description[0x50];        // 0x00 device description (ddDeviceIdent.szDescription)
+    char name[0x50];               // 0x50 copied out as the driver name by GetDisplayDeviceNames
 };
 
 struct DisplayMode
@@ -1064,14 +1068,18 @@ struct DisplayMode
     DWORD colourDepth;
 };
 
-struct Unk0x0065ff90 {
+// GUID and names of a Direct3D render device as EnumDevices reports them; the
+// selected one's GUID becomes D3DTextureManager::deviceGUID.
+struct RenderDeviceInfo {
     GUID guid;
     CHAR deviceDesc[0x50];
     CHAR deviceName[0x50];
     DWORD field_0xb0;
 };
 
-struct Unk0x00660040 {
+// Per render device surface style: 0 = RGB software, 1 = HAL, 2 = T&L HAL,
+// 3 = reference (the values CreateDirect3DDevice maps to the device IIDs).
+struct RenderDeviceSurfaceCaps {
     DWORD surfaceCap;
     BYTE padding[0xb0];
 };
@@ -1242,7 +1250,7 @@ public:
     // GLOBAL: CMR2 0x0065fb64
     static float m_projection43;
     // GLOBAL: CMR2 0x006e0bb0
-    static Unk0x006e0bb0 m_d3dDeviceDesc7;
+    static D3DDeviceCapsCache m_d3dDeviceDesc7;
     // GLOBAL: CMR2 0x00520b9c
     static char m_strSetDesktopTo16Bit[48];
     // GLOBAL: CMR2 0x0072d56c
@@ -1302,16 +1310,21 @@ private:
     friend void Graphics_CreateSharedWriteOnlyVertexBuffer(void);
     friend RenderTexture *Graphics_AllocateCubeMapTextureSlot(void);
 
+    // Render state / texture stage cache: SetCachedSourceDestinationBlend and
+    // ApplyTextureStageChange only touch Direct3D when these differ.
     // GLOBAL: CMR2 0x00520b1c
-    static int m_unk0x00520b1c;
+    static int m_cachedSrcBlend;
     // GLOBAL: CMR2 0x00520b20
-    static int m_unk0x00520b20;
+    static int m_cachedDestBlend;
+    // Stage whose texture m_cachedTexture holds (both -1/NULL after an invalidate).
     // GLOBAL: CMR2 0x00520b28
-    static int m_unk0x00520b28;
+    static int m_cachedTextureStage;
+    // Texture stage changes applied this frame; reset with the other per-frame
+    // counters by Graphics_PresentFrameAndResetCounters.
     // GLOBAL: CMR2 0x0065fa24
-    static unsigned int m_unk0x0065fa24;
+    static unsigned int m_textureStageChangeCount;
     // GLOBAL: CMR2 0x0065fa38
-    static Texture *m_unk0x0065fa38;     // texture set on the last changed stage
+    static Texture *m_cachedTexture;     // texture set on the last changed stage
 
     static void SetCachedSourceDestinationBlend(int param1, int param2);
     static void ConfigureTextureStageBlendMode(int stage, Texture *pTexture);
@@ -1377,8 +1390,10 @@ private:
     // GLOBAL: CMR2 0x00520b78
     static D3DTextureManager* m_pTextureManager;
 
+    // TRUE until CreateDirect3DDevice has run once: the first setup registers the
+    // release callbacks and does not release the resources a re-creation would.
     // GLOBAL: CMR2 0x00520b7c
-    static BOOL m_unk0x00520b7c;
+    static BOOL m_firstDeviceSetup;
 
     // GLOBAL: CMR2 0x00520be0
     static char m_direct3DHAL[13]; // "Direct3D HAL"
@@ -1386,8 +1401,10 @@ private:
     // GLOBAL: CMR2 0x00520bcc
     static char m_direct3DTLHAL[18]; // "Direct3D T&L HAL"    
 
+    // Bytes of texture memory in use: added up by the DDS/TGA loaders per level and
+    // cleared by EvictManagedTextureResources; GetTextureMemoryKilobytes returns >> 10.
     // GLOBAL: CMR2 0x0065fa2c
-    static unsigned int m_unk0x0065fa2c;
+    static unsigned int m_textureMemoryBytes;
     // GLOBAL: CMR2 0x0065fa20
     static unsigned int m_textureCount;
     // GLOBAL: CMR2 0x0065fa3c
@@ -1397,22 +1414,29 @@ private:
     // Backup copies of textures (surfaces restored with BltTexture).
     // GLOBAL: CMR2 0x0065ae20
     static Texture m_textureCache[64];
+    // Stage colour correction: Race_ResolveStageTexturesAndPalettes feeds the
+    // average colourCorrection[0..5] of the blended stage light presets through
+    // the six Set*Colour* setters.
     // GLOBAL: CMR2 0x00520b2c
-    static unsigned int m_unk0x00520b2c;
+    static unsigned int m_primaryColourByte;
     // GLOBAL: CMR2 0x00520b30
-    static unsigned int m_unk0x00520b30;
+    static unsigned int m_secondaryColourByte;
+    // Brightness added to the car (primary) and track (secondary) TGA pixels,
+    // value - 0x80 from the setter; SampleTGAPixel clamps the sum to 0..255.
     // GLOBAL: CMR2 0x0065fa44
-    static int m_unk0x0065fa44;
+    static int m_primaryColourBrightness;
     // GLOBAL: CMR2 0x0065fa48
-    static int m_unk0x0065fa48;
+    static int m_secondaryColourBrightness;
 public:
     // GLOBAL: CMR2 0x00511338
     static float m_oneOver128;
 private:
+    // Contrast (setter value / 128) passed to D3DXColorAdjustContrast for the car
+    // (primary) and track (secondary) TGA pixels.
     // GLOBAL: CMR2 0x00520b34
-    static float m_unk0x00520b34;
+    static float m_primaryColourContrast;
     // GLOBAL: CMR2 0x00520b38
-    static float m_unk0x00520b38;
+    static float m_secondaryColourContrast;
     // GLOBAL: CMR2 0x0065aa80
     static BYTE m_tgaPixel[4];
     // GLOBAL: CMR2 0x00520b24
@@ -1423,39 +1447,52 @@ private:
     static char m_tgaExtension[8];
     // GLOBAL: CMR2 0x0065ad08
     static TGAImageInfo m_tgaImageInfo;
+    // Base level size of the mip chain GetMipMapDataSize/GetMipMapPixelCount
+    // halve per level. (The store is not in the analysed code.)
     // GLOBAL: CMR2 0x00816a80
-    static int m_unk0x00816a80;
+    static int m_mipMapBaseWidth;
     // GLOBAL: CMR2 0x00816a84
-    static int m_unk0x00816a84;
+    static int m_mipMapBaseHeight;
     // GLOBAL: CMR2 0x00816ba8
     static IDirectDrawSurface7 *m_mipMapSurfaces[2];
 
+    // Cube-map render targets in use (textureBuffer2 slots); incremented by
+    // Graphics_AllocateCubeMapTextureSlot, decremented by FreeTextureBuffers.
     // GLOBAL: CMR2 0x0065fa28
-    static unsigned int m_unk0x0065fa28;
+    static unsigned int m_cubeMapCount;
 
+    // Bytes of shared vertex buffer memory allocated by AllocateSharedVertexBuffers;
+    // GetSharedVertexMemoryKilobytes returns >> 10, ReleaseVertexBuffers clears it.
     // GLOBAL: CMR2 0x006dd890
-    static int m_unk0x006dd890;
+    static int m_vertexBufferBytes;
 
     // GLOBAL: CMR2 0x006631f8
     static DisplayMode m_displays[10];
 
+    // Display driver descriptions, in the order DirectDrawEnumerateExA reports
+    // them (EnumerateDisplayDriverDescriptions, GetDisplayDeviceNames).
     // GLOBAL: CMR2 0x006634d8
-    static Entry m_unk0x006634d8[10];
+    static Entry m_displayDriverNames[10];
 
     // GLOBAL: CMR2 0x00663b18
-    static int m_unk0x00663b18;
+    static int m_displayDriverCount;
     
+    // Driver whose render devices were probed and that CreateSurface uses.
     // GLOBAL: CMR2 0x00663b1c
-    static int m_unk0x00663b1c;
+    static int m_selectedDisplayDriverIndex;
 
+    // GUID, description and name of the enumerated render devices; the selected
+    // one supplies D3DTextureManager::deviceGUID.
     // GLOBAL: CMR2 0x0065ff90
-    static Unk0x0065ff90 m_unk0x0065ff90[10];
+    static RenderDeviceInfo m_renderDevices[10];
     
+    // Set to 1 by EnumeratePreferredHalDevices when a HAL or T&L HAL device is
+    // found; not read in the analysed code.
     // GLOBAL: CMR2 0x00663b20
-    static int m_unk0x00663b20;
+    static int m_halDeviceFound;
     
     // GLOBAL: CMR2 0x00663b24
-    static int m_unk0x00663b24;
+    static int m_selectedRenderDeviceIndex;
 
     // GLOBAL: CMR2 0x00663b2c
     static int m_selectedDisplayDeviceIx;
@@ -1466,11 +1503,15 @@ private:
     // GLOBAL: CMR2 0x00663b30
     static int m_releaseSurfaceCallbackID;
     
+    // TRUE once EnumerateAndProbeDisplayDevices has filled the device pool and the
+    // driver probe buffer; later calls reuse it instead of enumerating again.
     // GLOBAL: CMR2 0x0081709c
-    static BOOL m_unk0x0081709c;
+    static BOOL m_displayDevicesProbed;
 
+    // Render devices of the selected display driver, with the capabilities
+    // ProbeDisplayDriverCapabilities / EnumerateRenderDeviceCapabilities probe.
     // GLOBAL: CMR2 0x0065fd08
-    static DDDeviceEnumBuffer m_unk0x0065fd08;
+    static DDDeviceEnumBuffer m_displayDriverDevices;
 
     // GLOBAL: CMR2 0x00816ce8
     static DDDeviceEnumBuffer m_displayDevicePool;
@@ -1481,8 +1522,10 @@ private:
     // GLOBAL: CMR2 0x00817094
     static int m_totalPixelsForScreen;
 
+    // Per render device: surfaceCap 0 = RGB software, 1 = HAL, 2 = T&L HAL,
+    // 3 = reference; GetSelectedRenderDeviceSurfaceCaps picks the one in use.
     // GLOBAL: CMR2 0x00660040
-    static Unk0x00660040 m_unk0x00660040[10];
+    static RenderDeviceSurfaceCaps m_renderDeviceCaps[10];
 
     // Declared after the data members: a friend name added before them shifts
     // the register allocation of CreateSelectedDisplayAndRenderDevice (87.9% -> 86.8%).

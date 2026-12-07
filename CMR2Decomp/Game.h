@@ -109,7 +109,7 @@ public:
     static void SetProfileSelectionState(BYTE param1);
     static void SetSecondaryOptionStateByte(BYTE param1);
     static bool ConsumeOptionRefreshRequest(void);
-    static int RegisterCallback(void *param1, void *param2);
+    static int RegisterCallback(void *callback, void *unused);
     static void UpdateActiveSoundSlots(void);
     static void SaveRaceCallbackDepth(void);
     static void RegisterNetworkResourceRelease(void);
@@ -132,15 +132,21 @@ public:
     static BOOL m_shouldExit;
     // GLOBAL: CMR2 0x00663db4
     static BOOL m_isActive;
+    // Previous value of m_dispatchedResourceMode (kept by DispatchFrontendResourceState).
     // GLOBAL: CMR2 0x00523c58
-    static int m_unk0x00523c58;
+    static int m_lastDispatchedResourceMode;
+    // Copy of GetFrontendResourceMode() taken by DispatchFrontendResourceState;
+    // its case picks the callback machine: 3 in race, 2 boot/secondary, 0 frontend.
     // GLOBAL: CMR2 0x00523c5c
-    static int m_unk0x00523c5c;
+    static int m_dispatchedResourceMode;
 
+    // Active resource/state group of the frontend: read by GetFrontendResourceMode,
+    // written by SetFrontendResourceMode (0 frontend, 2 boot/secondary, 3 in race).
 // GLOBAL: CMR2 0x0052ea4c
-    static int m_unk0x0052ea4c;
+    static int m_frontendResourceMode;
+    // Set to 1 by SetStartupFlag; no reader has been decompiled yet.
     // GLOBAL: CMR2 0x0052ea51
-    static BYTE m_unk0x0052ea51;
+    static BYTE m_startupFlag;
     // GLOBAL: CMR2 0x00817eb0
     static bool m_frontendCallbackInitialized;
     // GLOBAL: CMR2 0x00817da0
@@ -179,7 +185,10 @@ public:
     static BYTE m_unk0x0052ea59;
 
     static void *m_callbacks[64];
-    static int m_unk0x00593ba0;
+    // Number of occupied entries of m_callbacks (0..64): RegisterCallback
+    // appends and returns its index, UnwindCallbacks calls and removes the
+    // entries above `count`, GetCallbackCount returns it.
+    static int m_callbackCount;
 
     // GLOBAL: CMR2 0x005a1818
     static BYTE m_sessionPlayerCount;
@@ -205,11 +214,16 @@ public:
     // GLOBAL: CMR2 0x00665220
     static IDirectPlayLobby3A *m_pDirectPlayLobby3A;
 
+    // Receive buffer of Network_PollReceivedMessageBuffer (DirectPlay
+    // IDirectPlay4A::Receive); grown to the message size, freed by
+    // FreeNetworkReceiveBuffer.
     // GLOBAL: CMR2 0x005a1fb8 
-    static void *m_unk0x005a1fb8;    
+    static void *m_networkReceiveBuffer;    
 
+    // Size in bytes of m_networkReceiveBuffer; DPRECEIVE_BUFFERTOOSMALL makes
+    // the poll reallocate it to the size DirectPlay reports.
     // GLOBAL: CMR2 0x005a1fbc
-    static BOOL m_unk0x005a1fbc;
+    static BOOL m_networkReceiveBufferSize;
 
     
     

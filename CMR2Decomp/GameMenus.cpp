@@ -35,10 +35,10 @@ void FormatCentisecondsAsMinSecMSec(int iTime, char *pcFormattedTime);
 extern BYTE g_menuRowFillColour[4];
 extern char g_stageNumberFormat[];
 extern char g_stageResultSameTime[];
-extern BYTE g_unk0x00540898;
-extern BYTE g_unk0x00541210;
+extern BYTE g_stageResultsComplete;
+extern BYTE g_isEventFinalStage;
 extern int g_standingsExtraRow;
-extern int g_unk0x005413f8;
+extern int g_standingsScrollUpRow;
 extern int g_gameMenuScrollY;
 extern int g_gameMenuRowYOffset;
 extern char g_classRowHeaderFormat[];
@@ -976,7 +976,7 @@ void GameMenu_DrawScrollingStageSplits(Menu *pMenu)
     int time;
     int player;
 
-    rows = (g_unk0x005413f8 | g_standingsExtraRow) ? 5 : 6;
+    rows = (g_standingsScrollUpRow | g_standingsExtraRow) ? 5 : 6;
     GameMenu_ClearMenuListWithHighlight();
     if (CGameInfo::GetConfiguredGameMode() == 0 || CGameInfo::GetConfiguredGameMode() == 1) {
         if (RallyDataStageIndex() == 10)
@@ -1002,7 +1002,7 @@ void GameMenu_DrawScrollingStageSplits(Menu *pMenu)
             row++;
             pos = (pMenu->items[0].max - 1) + row;
         } else {
-            if (g_unk0x005413f8 != 0) {
+            if (g_standingsScrollUpRow != 0) {
                 row++;
                 pos = pMenu->items[0].max + row;
             } else {
@@ -1060,7 +1060,7 @@ void GameMenu_DrawScrollingStageSplits(Menu *pMenu)
                         ((int)(g_pGraphics->resY * 0x34) / 480) * row) -
                        g_gameMenuScrollY) + (int)(g_pGraphics->resY * 0x82) / 480,
                       (int *)g_menuFrameColour, 0x12);
-        if (g_standingsExtraRow != 0 || g_unk0x005413f8 != 0)
+        if (g_standingsExtraRow != 0 || g_standingsScrollUpRow != 0)
             row--;
     }
     Font_SetBlendMode(2);
@@ -1174,8 +1174,13 @@ extern int g_gameMenuRowYOffset;
 // extra first row.
 // GLOBAL: CMR2 0x0053f5a8
 int g_standingsExtraRow;
+// The results table is scrolled up by one row: GameMenu_RefreshResultsHeader
+// sets it (with g_standingsExtraRow cleared) while the up button is held and the
+// header menu can still scroll up. The standings draw callbacks then draw five
+// rows instead of six and start one position later, like g_standingsExtraRow
+// does for the down direction.
 // GLOBAL: CMR2 0x005413f8
-int g_unk0x005413f8;
+int g_standingsScrollUpRow;
 
 // Draw callback of the scrolling championship points table: six rows from
 // the position in item 0, each with the driver, its points, its car and its
@@ -1194,7 +1199,7 @@ void GameMenu_DrawScrollingChampionshipPoints(Menu *pMenu)
     int x;
 
     x = (int)(g_pGraphics->resX * 30) / 640;
-    rows = (g_unk0x005413f8 | g_standingsExtraRow) ? 5 : 6;
+    rows = (g_standingsScrollUpRow | g_standingsExtraRow) ? 5 : 6;
     GameMenu_ClearMenuListWithHighlight();
     GameMenus_DrawTextRow(x, (int)(g_pGraphics->resY * 0x43) / 480,
                           CFrontend::GetTextString(RallyDataCountryIndex() & 0xff), CFrontend::GetTextString(0x41),
@@ -1204,7 +1209,7 @@ void GameMenu_DrawScrollingChampionshipPoints(Menu *pMenu)
             row++;
             pos = (pMenu->items[0].max - 1) + row;
         } else {
-            if (g_unk0x005413f8 != 0)
+            if (g_standingsScrollUpRow != 0)
                 row++;
             pos = pMenu->items[0].max + row;
         }
@@ -1264,7 +1269,7 @@ void GameMenu_DrawScrollingChampionshipPoints(Menu *pMenu)
                       (int *)g_menuFrameColour, 0x12);
         if (pos == 5 && pMenu->items[0].max != 0)
             GameMenus_DrawRowSeparator(row);
-        if (g_standingsExtraRow != 0 || g_unk0x005413f8 != 0)
+        if (g_standingsExtraRow != 0 || g_standingsScrollUpRow != 0)
             row--;
     }
     Font_SetBlendMode(2);
@@ -1285,9 +1290,9 @@ void GameMenu_DrawScrollingRallyTimes(Menu *pMenu)
     int slot;
 
     x = (int)(g_pGraphics->resX * 30) / 640;
-    rows = (g_unk0x005413f8 | g_standingsExtraRow) ? 5 : 6;
+    rows = (g_standingsScrollUpRow | g_standingsExtraRow) ? 5 : 6;
     GameMenu_ClearMenuListWithHighlight();
-    if (!g_unk0x00541210 || !g_unk0x00540898)
+    if (!g_isEventFinalStage || !g_stageResultsComplete)
         GameMenus_DrawTextRow(x, (int)(g_pGraphics->resY * 0x43) / 480,
                               CFrontend::GetTextString(RallyDataCountryIndex() & 0xff), CFrontend::GetTextString(0x41), (char *)NULL);
     else
@@ -1299,7 +1304,7 @@ void GameMenu_DrawScrollingRallyTimes(Menu *pMenu)
             row++;
             pos = (pMenu->items[0].max - 1) + row;
         } else {
-            if (g_unk0x005413f8 != 0)
+            if (g_standingsScrollUpRow != 0)
                 row++;
             pos = pMenu->items[0].max + row;
         }
@@ -1359,7 +1364,7 @@ void GameMenu_DrawScrollingRallyTimes(Menu *pMenu)
                       (int *)g_menuFrameColour, 0x12);
         if (pos == 5 && pMenu->items[0].max != 0)
             GameMenus_DrawRowSeparator(row);
-        if (g_standingsExtraRow != 0 || g_unk0x005413f8 != 0)
+        if (g_standingsExtraRow != 0 || g_standingsScrollUpRow != 0)
             row--;
     }
     Font_SetBlendMode(2);
@@ -1375,7 +1380,7 @@ void GameMenu_DrawChampionshipTimeStandings(Menu *pMenu)
 
     x = (int)(g_pGraphics->resX * 30) / 640;
     GameMenu_ClearMenuListWithHighlight();
-    if (!g_unk0x00541210 || !g_unk0x00540898)
+    if (!g_isEventFinalStage || !g_stageResultsComplete)
         GameMenus_DrawTextRow(x, (int)(g_pGraphics->resY * 0x43) / 480,
                               CFrontend::GetTextString(RallyDataCountryIndex() & 0xff), CFrontend::GetTextString(0x41), (char *)NULL);
     else
@@ -1554,7 +1559,7 @@ void GameMenu_DrawScrollingStagePoints(Menu *pMenu)
     int i;
 
     x = (int)(g_pGraphics->resX * 30) / 640;
-    rows = (g_unk0x005413f8 | g_standingsExtraRow) ? 5 : 6;
+    rows = (g_standingsScrollUpRow | g_standingsExtraRow) ? 5 : 6;
     GameMenu_ClearMenuListWithHighlight();
     GameMenus_DrawTextRow(x, (int)(g_pGraphics->resY * 0x43) / 480,
                           CFrontend::GetTextString(RallyDataCountryIndex() & 0xff), CFrontend::GetTextString(0x42),
@@ -1569,7 +1574,7 @@ void GameMenu_DrawScrollingStagePoints(Menu *pMenu)
             row++;
             pos = (pMenu->items[0].max - 1) + row;
         } else {
-            if (g_unk0x005413f8 != 0)
+            if (g_standingsScrollUpRow != 0)
                 row++;
             pos = pMenu->items[0].max + row;
         }
@@ -1642,7 +1647,7 @@ void GameMenu_DrawScrollingStagePoints(Menu *pMenu)
                         ((int)(g_pGraphics->resY * 0x34) / 480) * row) -
                        g_gameMenuScrollY) + (int)(g_pGraphics->resY * 0x82) / 480,
                       (int *)g_menuFrameColour, 0x12);
-        if (g_standingsExtraRow != 0 || g_unk0x005413f8 != 0)
+        if (g_standingsExtraRow != 0 || g_standingsScrollUpRow != 0)
             row--;
     }
     Font_SetBlendMode(2);
@@ -2769,10 +2774,18 @@ BOOL Network_GetSessionStateFlag(void);
 
 // GLOBAL: CMR2 0x00519ee4
 int g_resultsChatLastCursor = -1;
+// The stage results are complete: set by GameMenu_SetupStageResults (always in
+// single player, in multiplayer once StageUI_GetRaceEndEventCount() equals
+// playerCount - 1, i.e. every other car has finished). Gates the recording of
+// the event times and the "next screen" wiring of the results menu.
 // GLOBAL: CMR2 0x00540898
-BYTE g_unk0x00540898;
+BYTE g_stageResultsComplete;
+// The stage just finished is the last of the event: set when
+// RallyDataStageIndex() equals RallyData_GetModeStageGroup(country, difficulty)
+// (the event's last stage, 3/7/9/10 by mode). Read by the standings draw
+// callbacks and by the results menu wiring.
 // GLOBAL: CMR2 0x00541210
-BYTE g_unk0x00541210;
+BYTE g_isEventFinalStage;
 
 // FUNCTION: CMR2 0x00449cd0
 void GameMenu_ClearChatCharacterQueue(Menu *pMenu, int param)
@@ -3046,7 +3059,7 @@ char FrontendRecords_InsertArcadeDeviceRecord(int param1, int index, char *pName
 unsigned char GameInfo_GetFrontendSessionFlag(void);
 void GameMenu_BuildStageResultsMenu(char param1, Menu *pParent);
 CategoryBestResults *RallyData_GetDriverBestResults(int index);
-extern int g_unk0x00541cf0;
+extern int g_stageEndBannerFadeValue;
 void GameMenu_SortStageResults(void);
 void GameMenu_BuildTimeTrialResultsMenu(char param1, Menu *pParent);
 void Knockout_RecordCurrentMatchResults(void);
@@ -3060,11 +3073,11 @@ extern Menu *g_pSavedHeaderMenu;
 // the argument evaluation order of the RallyTiming_GetChampionshipPointsByPosition/ced0/cef0, FUN_0040d3a0/
 // d3d0/d070 and Race_ReadPlayerState37F68 chains (MSVC6 schedules them in another order),
 // the `and eax,0xff` after Frontend_CopyImprovedStageRecordAndSplits (our prototype returns BYTE, the
-// original used a 32-bit return) and one hoisted store to g_unk0x00540898.
+// original used a 32-bit return) and one hoisted store to g_stageResultsComplete.
 // FUNCTION: CMR2 0x0044a1b0
-void GameMenu_SetupStageResults(int param_1)
+void GameMenu_SetupStageResults(int fromNetworkResults)
 {
-    char bVar1;
+    char insertStandingsMenu;   // a driver still has results pending: add the standings menu
     char stageFlag;
     int state;
     int result;
@@ -3080,7 +3093,7 @@ void GameMenu_SetupStageResults(int param_1)
     unsigned int *pState;
     Menu *pMenu;
 
-    bVar1 = 0;
+    insertStandingsMenu = 0;
     if (Race_GetStateByte() != 0xff)
         StageObject_AddCarSoundTimeSeconds((char)Race_GetStateByte(), 0xb4);
     // The stage records cover the eight rally countries (88 entries). The
@@ -3097,17 +3110,17 @@ void GameMenu_SetupStageResults(int param_1)
     // (0x541adc lies inside g_ghostSplits).
     g_ghostSplits[9] = CGameInfo::GetGameInfoFieldA4Address()->rallyStageRecordTimes[
                            (RallyDataCountryIndex() & 0xff) * 11 + (RallyDataStageIndex() & 0xff)].value >> 7 & 0xffff;
-    if ((char)param_1 == 0)
+    if ((char)fromNetworkResults == 0)
         CGameInfo::SetInputAndGamePaused(1);
     Menu_QueueDefaultAction();
-    g_unk0x00540898 = 0;
-    g_unk0x00541210 = 0;
+    g_stageResultsComplete = 0;
+    g_isEventFinalStage = 0;
     if (CGameInfo::IsConfiguredMultiplayer() != 0) {
-        g_unk0x00540898 = 0;
+        g_stageResultsComplete = 0;
         if (StageUI_GetRaceEndEventCount() == (BYTE)CGameInfo::GetConfiguredPlayerCount() - 1)
-            g_unk0x00540898 = 1;
+            g_stageResultsComplete = 1;
     } else {
-        g_unk0x00540898 = 1;
+        g_stageResultsComplete = 1;
     }
     GameMenu_BuildStageResultsMenu(0, NULL);
     GameMenus_Build();
@@ -3141,11 +3154,11 @@ void GameMenu_SetupStageResults(int param_1)
                     if ((Race_ReadPlayerState37F68(i) & 0x80) != 0 || (Race_ReadPlayerState37F68(i) & 0x2000) != 0 ||
                         (Race_ReadPlayerState37F68(i) & 0x1800) != 0 || (Race_ReadPlayerState37F68(i) & 0x300) != 0 ||
                         (Race_ReadPlayerState37F68(i) & 0x400) != 0)
-                        bVar1 = 1;
+                        insertStandingsMenu = 1;
                 }
             }
         }
-        if (g_unk0x00540898 != 0) {
+        if (g_stageResultsComplete != 0) {
             for (j = 0; j < (BYTE)CGameInfo::GetConfiguredPlayerCount(); j++) {
                 if (CGameInfo::GetConfiguredGameMode() == 0 || CGameInfo::GetConfiguredGameMode() == 1) {
                     if (RallyDataStageIndex() ==
@@ -3162,7 +3175,7 @@ void GameMenu_SetupStageResults(int param_1)
                         Frontend_MergeBestRallyResult(j, RallyData_GetDriverBestResults(j));
                         FrontendRecords_InsertStageDeviceRecord(j, j, (char *)RallyData_GetRecord(j));
                         if ((Race_ReadPlayerState37F68(j) & 0x80) != 0 || (Race_ReadPlayerState37F68(j) & 0x2000) != 0)
-                            bVar1 = 1;
+                            insertStandingsMenu = 1;
                     }
                 }
                 if (CGameInfo::GetConfiguredGameMode() == 0 && (BYTE)RallyDataCountryIndex() == 7 &&
@@ -3244,10 +3257,10 @@ void GameMenu_SetupStageResults(int param_1)
         g_menu0x0053e4b8.items[0].pSubMenu = pMenu;
         if (RallyDataStageIndex() !=
             RallyData_GetModeStageGroup(RallyDataCountryIndex(), CGameInfo::GetConfiguredDifficulty())) {
-            g_unk0x00541210 = 0;
+            g_isEventFinalStage = 0;
         } else {
-            g_unk0x00541210 = 1;
-            if (g_unk0x00540898 != 0) {
+            g_isEventFinalStage = 1;
+            if (g_stageResultsComplete != 0) {
                 if (CGameInfo::GetConfiguredGameMode() == 0) {
                     pMenu->items[0].pSubMenu = &g_menu0x0053e6a0;
                     g_menu0x0053e6a0.items[0].pSubMenu = &g_menu0x00540118;
@@ -3277,7 +3290,7 @@ void GameMenu_SetupStageResults(int param_1)
         if (CGameInfo::IsConfiguredMultiplayer() == 0) {
             pMenu->items[0].pSubMenu = &g_menu0x00541400;
             GameMenu_BuildStageResultsMenu(1, pMenu);
-        } else if (g_unk0x00540898 != 0) {
+        } else if (g_stageResultsComplete != 0) {
             pMenu->items[0].pSubMenu = &g_menu0x00541400;
             GameMenu_BuildStageResultsMenu(1, pMenu);
         } else if (g_menu0x00541218.items[0].pSubMenu == &g_menu0x0053f5b0) {
@@ -3302,7 +3315,7 @@ void GameMenu_SetupStageResults(int param_1)
                 }
             }
             if ((BYTE)RallyDataCountryIndex() == 7 && minPos < 6) {
-                g_unk0x00541cf0 = 0;
+                g_stageEndBannerFadeValue = 0;
                 g_menu0x00541ae0.items[0].pSubMenu = &g_menu0x0053f790;
                 GameMenu_BuildStageResultsMenu(0, &g_menu0x0053f790);
             } else if (minPos <= 5) {
@@ -3313,7 +3326,7 @@ void GameMenu_SetupStageResults(int param_1)
                 GameMenu_BuildStageResultsMenu(0, &g_menu0x00540118);
             }
         }
-        if (bVar1 != 0) {
+        if (insertStandingsMenu != 0) {
             if (CGameInfo::GetConfiguredGameMode() == 5)
                 pMenu = &g_menu0x0053e888;
             else
@@ -3430,7 +3443,7 @@ void GameMenu_SetupStageResults(int param_1)
             result = 0x29;
         else
             result = 0x2b;
-        if (bVar1 != 0) {
+        if (insertStandingsMenu != 0) {
             if (CGameInfo::GetConfiguredGameMode() == 5)
                 pMenu = &g_menu0x0053e888;
             else
@@ -3480,7 +3493,7 @@ void GameMenu_SetupStageResults(int param_1)
         result = 0x23;
         break;
     default:
-        result = param_1;
+        result = fromNetworkResults;
         break;
     }
     g_menu0x005402f8.items[Menu_FindItem(&g_menu0x005402f8, 0x3e8)].id = (short)result;
@@ -3491,7 +3504,7 @@ void GameMenu_SetupStageResults(int param_1)
         g_pHeaderMenu = NULL;
     } else {
         g_pHeaderMenu = NULL;
-        if ((char)param_1 != 0)
+        if ((char)fromNetworkResults != 0)
             g_pSavedHeaderMenu = &g_menu0x0053ff38;
         else
             g_pSavedHeaderMenu = &g_menu0x0053ea68;
@@ -3508,7 +3521,7 @@ void GameMenu_BuildStageResultsMenu(char param1, Menu *pParent)
         if (CGameInfo::IsConfiguredMultiplayer() &&
             StageUI_GetRaceEndEventCount() != (unsigned int)(CGameInfo::GetConfiguredPlayerCount() - 1)) {
             Menu_AddItemType4(&g_menu0x00541400, 0, 0x21, (MenuItemAction)GameMenu_RequestResultsContinue, 0x3ea);
-        } else if (g_unk0x00541210 && g_unk0x00540898 && CGameInfo::GetConfiguredGameMode() == 0) {
+        } else if (g_isEventFinalStage && g_stageResultsComplete && CGameInfo::GetConfiguredGameMode() == 0) {
             Menu_AddItemType4(&g_menu0x00541400, 0, 0x80, (MenuItemAction)GameMenu_RequestResultsContinue, -1);
         } else if (CGameInfo::GetConfiguredGameMode() != 5) {
             Menu_AddItemType4(&g_menu0x00541400, 0, 0x1f, (MenuItemAction)GameMenu_RequestResultsContinue, -1);
@@ -3563,8 +3576,11 @@ void GameMenu_BuildTimeTrialResultsMenu(char param1, Menu *pParent)
 // Blink timer of the stage end banner.
 // GLOBAL: CMR2 0x0053e880
 BYTE g_stageEndBannerBlink[8];
+// Value of the g_stageEndBannerBlink timer (0..0x10000) sampled by
+// GameMenu_StartPauseOverlayFade; GameMenu_DrawStageEndBanner shows the title
+// above 0x4000, the separator above 0x8000 and the driver lines at 0xc000.
 // GLOBAL: CMR2 0x00541cf0
-int g_unk0x00541cf0;
+int g_stageEndBannerFadeValue;
 // GLOBAL: CMR2 0x00519f44
 char g_nameSeparator0x00519f44[] = " - ";
 
@@ -3584,13 +3600,13 @@ void GameMenu_DrawStageEndBanner(void)
 
     x = (int)(g_pGraphics->resX * 30) / 640;
     y = (int)(g_pGraphics->resY * 242) / 480;
-    if (g_unk0x00541cf0 <= 0)
+    if (g_stageEndBannerFadeValue <= 0)
         return;
-    if (g_unk0x00541cf0 > 0x4000 || !Graphics_IsRegisteredTimerRunning(g_stageEndBannerBlink)) {
+    if (g_stageEndBannerFadeValue > 0x4000 || !Graphics_IsRegisteredTimerRunning(g_stageEndBannerBlink)) {
         sprintf(CFrontend::m_stringDest, CFrontend::GetTextString(CGameInfo::GetConfiguredDifficulty() + 0x8e));
         Font_DrawText(2, CFrontend::m_stringDest, x, y, (int *)g_menuFrameColour, 0x11);
     }
-    if (g_unk0x00541cf0 > 0x8000 || !Graphics_IsRegisteredTimerRunning(g_stageEndBannerBlink)) {
+    if (g_stageEndBannerFadeValue > 0x8000 || !Graphics_IsRegisteredTimerRunning(g_stageEndBannerBlink)) {
         x += Font_GetTextWidth(2, (BYTE *)CFrontend::m_stringDest);
         x += (int)(g_pGraphics->resX * 8) / 640;
         pResY = &g_pGraphics->resY;
@@ -3605,7 +3621,7 @@ void GameMenu_DrawStageEndBanner(void)
         sprintf(CFrontend::m_stringDest, CFrontend::GetTextString(0x93));
         Font_DrawText(2, CFrontend::m_stringDest, x, y, (int *)g_menuFrameColour, 0x11);
     }
-    if (g_unk0x00541cf0 <= 0xc000 && Graphics_IsRegisteredTimerRunning(g_stageEndBannerBlink))
+    if (g_stageEndBannerFadeValue <= 0xc000 && Graphics_IsRegisteredTimerRunning(g_stageEndBannerBlink))
         return;
     for (i = 0; i < CGameInfo::GetConfiguredPlayerCount(); i++) {
         position = RallyTiming_GetStagePositionOfDriver(StageTiming_GetDriverSlot(i));
@@ -3774,24 +3790,28 @@ void Graphics_StartShapedInterpolationTimer(BYTE *pSlot, int shape, int length, 
 // FUNCTION: CMR2 0x0044a150
 void GameMenu_StartPauseOverlayFade(void)
 {
-    if (Graphics_IsRegisteredTimerRunning(g_stageEndBannerBlink) == 0 && g_unk0x00541cf0 == 0)
+    if (Graphics_IsRegisteredTimerRunning(g_stageEndBannerBlink) == 0 && g_stageEndBannerFadeValue == 0)
         Graphics_StartShapedInterpolationTimer(g_stageEndBannerBlink, 0, 200, 0, 0, 0x10000, 1);
     if (Graphics_IsRegisteredTimerRunning(g_stageEndBannerBlink))
-        g_unk0x00541cf0 = Timer_GetValue(g_stageEndBannerBlink[0]);
+        g_stageEndBannerFadeValue = Timer_GetValue(g_stageEndBannerBlink[0]);
 }
 
+// Header menu seen by the previous GameMenu_UpdateHeaderCallbacks pass; when it
+// differs from g_pHeaderMenu the menu's callback 2 is delayed by
+// g_headerCallbackDelay frames.
 // GLOBAL: CMR2 0x00541dfc
-Menu *g_unk0x00541dfc;
+Menu *g_pPreviousHeaderMenu;
+// Frames still to wait before the new header menu's callback 2 runs (set to 2).
 // GLOBAL: CMR2 0x00541e00
-int g_unk0x00541e00;
+int g_headerCallbackDelay;
 
 // Per-frame update of the header menu: waits two frames after the menu
 // changes before running its callback 2 (and the network one).
 // FUNCTION: CMR2 0x0044b330
 void GameMenu_UpdateHeaderCallbacks(void)
 {
-    if (g_unk0x00541dfc == g_pHeaderMenu || g_pHeaderMenu == &g_menu0x0053ea68) {
-        if (g_unk0x00541e00 > 0)
+    if (g_pPreviousHeaderMenu == g_pHeaderMenu || g_pHeaderMenu == &g_menu0x0053ea68) {
+        if (g_headerCallbackDelay > 0)
             goto tail;
         Menu_CallCallback2(g_pHeaderMenu);
         if ((BYTE)RallyData_IsChampionshipFinalStage())
@@ -3799,13 +3819,13 @@ void GameMenu_UpdateHeaderCallbacks(void)
         g_gameMenuRowYOffset = 0;
         return;
     } else {
-        g_unk0x00541dfc = g_pHeaderMenu;
-        g_unk0x00541e00 = 2;
+        g_pPreviousHeaderMenu = g_pHeaderMenu;
+        g_headerCallbackDelay = 2;
     }
 tail:
     GameMenu_ClearMenuListWithHighlight();
     g_gameMenuRowYOffset = 0;
-    g_unk0x00541e00--;
+    g_headerCallbackDelay--;
 }
 
 // Sorts the stage results by time (zero times, i.e. no time, go last).
@@ -3851,8 +3871,10 @@ int Timer_GetValue(BYTE index);
 // Timer handle of the results header fade (first byte is the timer slot).
 // GLOBAL: CMR2 0x005418c0
 BYTE g_resultsHeaderFadeTimer[4];
+// Value of the g_resultsHeaderFadeTimer timer (0..0x10000) sampled by
+// GameMenu_RefreshResultsHeader; scales the results table scroll (g_gameMenuScrollY).
 // GLOBAL: CMR2 0x00541cf4
-int g_unk0x00541cf4;
+int g_resultsHeaderFadeValue;
 
 // Refreshes the header of the stage results screen: drops any driver record
 // still being played in, snaps the header menu back to its saved parent and
@@ -3890,19 +3912,19 @@ void GameMenu_RefreshResultsHeader(void)
             }
         } else {
             Graphics_StartShapedInterpolationTimer(g_resultsHeaderFadeTimer, 2, 7, 0, 0x10000, 0, 0);
-            g_unk0x005413f8 = 1;
+            g_standingsScrollUpRow = 1;
         }
         if (Graphics_IsRegisteredTimerRunning(g_resultsHeaderFadeTimer)) {
-            g_unk0x00541cf4 = Timer_GetValue(g_resultsHeaderFadeTimer[0]);
-            g_gameMenuScrollY = (FixMul(((int)g_pGraphics->resY * 0x34) / 0x1e0 * 0x10000, g_unk0x00541cf4) >> 16);
+            g_resultsHeaderFadeValue = Timer_GetValue(g_resultsHeaderFadeTimer[0]);
+            g_gameMenuScrollY = (FixMul(((int)g_pGraphics->resY * 0x34) / 0x1e0 * 0x10000, g_resultsHeaderFadeValue) >> 16);
         } else {
             g_standingsExtraRow = 0;
-            g_unk0x005413f8 = 0;
+            g_standingsScrollUpRow = 0;
             g_gameMenuScrollY = 0;
         }
     } else {
         g_standingsExtraRow = 0;
-        g_unk0x005413f8 = 0;
+        g_standingsScrollUpRow = 0;
         g_gameMenuScrollY = 0;
     }
     action = Menu_Update(g_pHeaderMenu, flags);

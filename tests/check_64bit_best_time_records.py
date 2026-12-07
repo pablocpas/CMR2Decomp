@@ -58,7 +58,7 @@ def main():
     game = (ROOT / 'CMR2Decomp/GameInfo.cpp').read_text(encoding='latin1')
     frontend = (ROOT / 'CMR2Decomp/FrontendScreens.cpp').read_text(encoding='latin1')
     definitions = '\n'.join('BYTE g_unk0x%08x[%d];' % (a, n) for a, n in TABLES)
-    for name in ('g_unk0x00526ea4', 'g_unk0x00526eb0', 'g_unk0x00526ebc'):
+    for name in ('g_unk0x00526ea4', 'g_profileScrambleKey0', 'g_profileScrambleKey1'):
         definitions += '\n' + re.search(r'char '+name+r'\[12\] = .*?;', frontend).group()
     functions = body(game, 'FrontendRecords_BuildScrambledBestTimeTables')
     functions += body(frontend, 'FrontendProfile_ScrambleIdentifier')

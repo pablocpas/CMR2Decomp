@@ -21,8 +21,8 @@ DPNAME g_networkPlayerName;
 struct IDirectPlay4A {void **table;HRESULT Receive(DWORD*,DWORD*,DWORD,void*,DWORD*);HRESULT CreatePlayer(DWORD*,DPNAME*,void*,void*,DWORD,DWORD);};
 IDirectPlay4A object;void *table[32];bool present;HRESULT status;unsigned calls,frees,allocs;void *payload;unsigned length,guaranteed;unsigned receiverWrites;
 alignas(16) BYTE oldData[512],newData[512];bool oldPresent,allocSuccess;
-struct CGame {static DWORD m_localPlayerId,m_unk0x005a1fbc,m_unk0x005a1fc0;static void *m_unk0x005a1fb8;static IDirectPlay4A *GetDirectPlay(){return present?&object:nullptr;}};
-DWORD CGame::m_localPlayerId=0x87654321,CGame::m_unk0x005a1fbc,CGame::m_unk0x005a1fc0;void *CGame::m_unk0x005a1fb8;
+struct CGame {static DWORD m_localPlayerId,m_networkReceiveBufferSize,m_unk0x005a1fc0;static void *m_networkReceiveBuffer;static IDirectPlay4A *GetDirectPlay(){return present?&object:nullptr;}};
+DWORD CGame::m_localPlayerId=0x87654321,CGame::m_networkReceiveBufferSize,CGame::m_unk0x005a1fc0;void *CGame::m_networkReceiveBuffer;
 struct CFileBuffer {static void FreeGenericFileBuffer(void *p){assert(p==oldData && (uintptr_t)p>UINT32_MAX);++frees;}static void *AllocateLockedBuffer(DWORD size){assert(size==length);++allocs;return allocSuccess?newData:nullptr;}};
 HRESULT send(void *self,DPID from,DPID to,DWORD flags,void *p,DWORD size){assert(self==&object && from==0x87654321 && to==0xfedcba98 && flags==(guaranteed==1) && p==payload && size==length && (uintptr_t)p>UINT32_MAX);++calls;return status;}
 HRESULT setData(void *self,DPID player,void *p,DWORD size,DWORD flags){assert(self==&object && player==0x87654321 && flags==2 && p==payload && size==length && (uintptr_t)p>UINT32_MAX);++calls;return status;}
@@ -46,15 +46,15 @@ int main(){
   calls=0;CGame::m_unk0x005a1fc0=0x12345678;int created=Network_CreateLocalPlayer(firstName,lastName,payload,length);
   assert(created==(present && !status) && calls==yes && CGame::m_unk0x005a1fc0==(created?1:0x12345678));
   assert(g_networkPlayerName.dwSize==sizeof(DPNAME) && g_networkPlayerName.lpszShortNameA==firstName && g_networkPlayerName.lpszLongNameA==lastName);++n;
-  oldPresent=g&1;allocSuccess=g&2;CGame::m_unk0x005a1fb8=oldPresent?oldData:nullptr;CGame::m_unk0x005a1fbc=19;
-  void *oldBuffer=CGame::m_unk0x005a1fb8;void *out=(void*)firstName;DWORD sender=0x12345678;calls=frees=allocs=0;
+  oldPresent=g&1;allocSuccess=g&2;CGame::m_networkReceiveBuffer=oldPresent?oldData:nullptr;CGame::m_networkReceiveBufferSize=19;
+  void *oldBuffer=CGame::m_networkReceiveBuffer;void *out=(void*)firstName;DWORD sender=0x12345678;calls=frees=allocs=0;
   int received=Network_PollReceivedMessageBuffer(&sender,&out);
   assert(received==(present && !status) && calls==yes && sender==(present?0x81234567:0x12345678));
   bool resize=present && status==DPERR_BUFFERTOOSMALL;
   assert(frees==(resize && oldPresent) && allocs==resize);
   assert(out==(received?oldBuffer:(void*)firstName));
-  assert(CGame::m_unk0x005a1fb8==(resize?(allocSuccess?(void*)newData:nullptr):oldBuffer));
-  assert(CGame::m_unk0x005a1fbc==(resize && allocSuccess?length:19));
+  assert(CGame::m_networkReceiveBuffer==(resize?(allocSuccess?(void*)newData:nullptr):oldBuffer));
+  assert(CGame::m_networkReceiveBufferSize==(resize && allocSuccess?length:19));
   if(received && oldPresent)memset(before,0x17,8);
   assert(!memcmp(oldData,before,512));for(BYTE b:newData)assert(b==0xc7);++n;
  }

@@ -34,7 +34,7 @@ template<class T>void high(T *p){assert((uintptr_t)p>UINT32_MAX);}
 alignas(16) BYTE wave[256],fileBytes[64];
 char name[]="fixture.wav",g_strWave[8]="WAVE";
 struct GenericFile{};
-struct IDirectSound{};IDirectSound device,*g_unk0x005a2844=&device;
+struct IDirectSound{};IDirectSound device,*g_pDirectSound=&device;
 BOOL g_sound3DEnabled;int IID_IDirectSound3DBuffer;
 struct IDirectSound3DBuffer {
  HRESULT SetMode(DWORD mode,DWORD deferred){high(this);event({6,(uint32_t)slot,mode,deferred});return state==5?(HRESULT)0x80004005:0;}

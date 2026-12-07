@@ -28,7 +28,7 @@ typedef unsigned char BYTE;typedef unsigned int DWORD;typedef long long __int64;
 #include "CarParts.h"
 Car *g_pCurrentCar;
 CarPartSet *g_physicsPartSet;
-int g_gravityScale,g_unk0x0053c9d4;
+int g_gravityScale,g_slopeGripFactor;
 FixVector g_carStepAccel;
 unsigned short g_sqrtTable[4096];
 CarPartSet parts[8];
@@ -72,7 +72,7 @@ int main(int argc,char **argv) {
     static_assert(offsetof(Car,collisionRadius)==offsetof(Car,pSceneRoot)+15*sizeof(void *),"native pointer span");
     BYTE heap[65536];assert(fread(heap,1,sizeof(heap),stdin)==sizeof(heap));
     assert(fread(&g_gravityScale,4,1,stdin)==1);
-    assert(fread(&g_unk0x0053c9d4,4,1,stdin)==1);
+    assert(fread(&g_slopeGripFactor,4,1,stdin)==1);
     assert(fread(&g_carStepAccel,12,1,stdin)==1);
     static Car cars[8];static SceneNode node;
     FixMatrix worlds[8];short order[8];
@@ -118,7 +118,7 @@ int main(int argc,char **argv) {
                           g_physicsPartSet?uint32_t(0x1000a000+(g_physicsPartSet-parts)*0x500):0};
     assert(fwrite(heap,1,sizeof(heap),stdout)==sizeof(heap));
     assert(fwrite(selected,4,2,stdout)==2);
-    assert(fwrite(&g_unk0x0053c9d4,4,1,stdout)==1);
+    assert(fwrite(&g_slopeGripFactor,4,1,stdout)==1);
     assert(fwrite(&g_carStepAccel,12,1,stdout)==1);
 }
 '''

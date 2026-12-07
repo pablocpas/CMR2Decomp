@@ -48,10 +48,10 @@ FixVector g_collisionPush, g_collisionPushB, g_collisionContactNormal, g_collisi
 int g_collisionSphereRadius = 16384, g_contactImpactLowThreshold = 32768, g_contactImpactHighThreshold = 87949;
 int g_collisionObjectHasBox;
 CollisionBox g_sectorObjectCollisionBox;
-char g_unk0x00590ecc[4], g_unk0x005914c4[4], g_unk0x005914d4, g_unk0x005915f4;
-BYTE g_unk0x00590ec8[4], g_unk0x005914a4[4];
+char g_boxBContactCornerIndices[4], g_boxAContactCornerIndices[4], g_boxBContactCornerCount, g_boxAContactCornerCount;
+BYTE g_boxAContactFaces[4], g_boxBContactFaces[4];
 struct CollisionBox;
-CollisionBox *g_pContacts0x005915e0, *g_pContacts0x00591394;
+CollisionBox *g_pContactBoxA, *g_pContactBoxB;
 class CGameInfo { public: static int IsActiveCheatEnabled(int v) { assert(v == 4); return 0; } };
 void StageObject_ApplyRecursiveFrameDelta(BYTE, char, int *, int) {}
 void CarDamage_ApplyCollisionDeformImpulse(Car *, int *, FixVector *, int, unsigned char, int) {}
@@ -108,9 +108,9 @@ int main() {
     boxB.pVertex=&centreB; boxB.pArray=verticesB;
     centreA.x=3*65536; centreB.x=5*65536; b.position.x=2*65536;
     a.corners[0].x=0; b.corners[0].x=2*65536;
-    g_pContacts0x005915e0=&boxA;
-    g_pContacts0x00591394=&boxB;
-    g_unk0x005915f4=g_unk0x005914d4=1;
+    g_pContactBoxA=&boxA;
+    g_pContactBoxB=&boxB;
+    g_boxAContactCornerCount=g_boxBContactCornerCount=1;
     assert(Collision_SeparateCarBoxes(&a,&b)==1);
     assert(a.field_0x5dc.x==65536 && b.field_0x5dc.x==-65536);
     assert(a.field_0x5dc.y==0 && b.field_0x5dc.y==0);

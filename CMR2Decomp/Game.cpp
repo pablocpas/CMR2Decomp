@@ -44,12 +44,12 @@ int CGame::m_unk0x00663dc4;
 DPlayConnection CGame::m_connections[10];
 BYTE CGame::m_maxConnections;
 
-int CGame::m_unk0x00523c58 = -1;
-int CGame::m_unk0x00523c5c = -1;
+int CGame::m_lastDispatchedResourceMode = -1;
+int CGame::m_dispatchedResourceMode = -1;
 // GLOBAL: CMR2 0x00817da0
 CallbackStateMachine CGame::m_frontendCallbackMachine;
-int CGame::m_unk0x0052ea4c;
-BYTE CGame::m_unk0x0052ea51;
+int CGame::m_frontendResourceMode;
+BYTE CGame::m_startupFlag;
 // GLOBAL: CMR2 0x00817eb0
 bool CGame::m_frontendCallbackInitialized = false;
 // GLOBAL: CMR2 0x00817d98
@@ -75,8 +75,9 @@ BYTE CGame::m_unk0x00531768;
 BYTE CGame::m_unk0x0052ea58;
 BYTE CGame::m_unk0x0052ea59;
 
+// Number of registered callbacks; see CGame::RegisterCallback.
 // GLOBAL: CMR2 0x00593ba0;
-int CGame::m_unk0x00593ba0;
+int CGame::m_callbackCount;
 
 // GLOBAL: CMR2 0x005939a0
 void *CGame::m_callbacks[64];
@@ -94,8 +95,9 @@ DPID CGame::m_localPlayerId = NULL;
 
 IDirectPlayLobby3A *CGame::m_pDirectPlayLobby3A;
 
-BOOL CGame::m_unk0x005a1fbc;
-void *CGame::m_unk0x005a1fb8;
+// Size in bytes of m_networkReceiveBuffer (see Network_PollReceivedMessageBuffer).
+BOOL CGame::m_networkReceiveBufferSize;
+void *CGame::m_networkReceiveBuffer;
 
 
 
@@ -151,7 +153,7 @@ void CGame::UpdateActiveSoundSlots(void)
 {
     SoundSlot **ppSlot;
 
-    if (CSound::m_unk0x006e0eec != 0) {
+    if (CSound::m_soundSystemReady != 0) {
         ppSlot = CSound::m_soundSlots;
         do {
             if (*ppSlot != NULL)
@@ -164,11 +166,11 @@ void CGame::UpdateActiveSoundSlots(void)
 // FUNCTION: CMR2 0x004d0780
 BOOL CGame::DispatchFrontendResourceState(void)
 {
-    m_unk0x00523c5c = GetFrontendResourceMode();
-    if (m_unk0x00523c5c != m_unk0x00523c58)
-        m_unk0x00523c58 = m_unk0x00523c5c;
+    m_dispatchedResourceMode = GetFrontendResourceMode();
+    if (m_dispatchedResourceMode != m_lastDispatchedResourceMode)
+        m_lastDispatchedResourceMode = m_dispatchedResourceMode;
 
-    switch (m_unk0x00523c5c)
+    switch (m_dispatchedResourceMode)
     {
     case 3:
         return UpdateInRaceCallbackMachine();
@@ -460,19 +462,19 @@ void Game_NoOpInitializationCallback(void)
 // FUNCTION: CMR2 0x004057d0
 int CGame::GetFrontendResourceMode(void)
 {
-    return m_unk0x0052ea4c;
+    return m_frontendResourceMode;
 }
 
 // FUNCTION: CMR2 0x004057c0
 void CGame::SetStartupFlag(void)
 {
-    m_unk0x0052ea51 = 1;
+    m_startupFlag = 1;
 }
 
 // FUNCTION: CMR2 0x004057e0
 void CGame::SetFrontendResourceMode(int param1)
 {
-    m_unk0x0052ea4c = param1;
+    m_frontendResourceMode = param1;
 }
 
 // --- Boot pieces called by CGame::InitializeGame that are not decompiled
@@ -916,10 +918,13 @@ void Game_DrawMovieFrameAndCredits(CallbackStateMachine *p1, BYTE p2)
 char g_strCmBik[] = "%s\\cm.bik";
 // GLOBAL: CMR2 0x00523db0
 char g_strIntroBik[] = "%s\\Intro.bik";
+// Boot input delay of Game_UpdateBootInputDelay: -1 before the first frame,
+// 0..2 steps of 500 ms once it runs; the state advances after the third.
 // GLOBAL: CMR2 0x00523d6c
-int g_unk0x00523d6c = -1;
+int g_bootInputDelayStep = -1;
+// CMain::GetFrameDelta() at the start of the current boot input delay step.
 // GLOBAL: CMR2 0x00817ff0
-unsigned int g_unk0x00817ff0;
+unsigned int g_bootInputDelayStamp;
 
 // FUNCTION: CMR2 0x004d1ba0
 void Game_PlayCodemastersBootVideo(CallbackStateMachine *p1, BYTE state)
@@ -952,14 +957,14 @@ void Game_UpdateBootInputDelay(CallbackStateMachine *p1, BYTE state)
     CInput::UpdateAllAvailableDevices();
     Input_TranslatePedalsToMenuKeys();
     CInput::GetAvailableDeviceRecord(0);
-    if (g_unk0x00523d6c == -1) {
-        g_unk0x00817ff0 = CMain::GetFrameDelta();
-        g_unk0x00523d6c = 0;
+    if (g_bootInputDelayStep == -1) {
+        g_bootInputDelayStamp = CMain::GetFrameDelta();
+        g_bootInputDelayStep = 0;
     }
-    if (500 < (unsigned int)(CMain::GetFrameDelta() - g_unk0x00817ff0)) {
-        if (g_unk0x00523d6c < 2) {
-            g_unk0x00817ff0 = CMain::GetFrameDelta();
-            g_unk0x00523d6c = g_unk0x00523d6c + 1;
+    if (500 < (unsigned int)(CMain::GetFrameDelta() - g_bootInputDelayStamp)) {
+        if (g_bootInputDelayStep < 2) {
+            g_bootInputDelayStamp = CMain::GetFrameDelta();
+            g_bootInputDelayStep = g_bootInputDelayStep + 1;
             return;
         }
         CGame::PromoteCallbackEntryByRule(p1, state, 0, 2);
@@ -1556,19 +1561,21 @@ void CGame::SetProfileSelectionState(BYTE param1)
     m_unk0x00531768 = param1;
 }
 
+// Byte read by Game_GetOptionStateByte and written by Game_SetOptionStateByte
+// (the option screens keep their state there).
 // GLOBAL: CMR2 0x0052ea50
-BYTE g_unk0x0052ea50;
+BYTE g_optionStateByte;
 
 // FUNCTION: CMR2 0x004067b0
 BYTE Game_GetOptionStateByte(void)
 {
-    return g_unk0x0052ea50;
+    return g_optionStateByte;
 }
 
 // FUNCTION: CMR2 0x004067c0
 void Game_SetOptionStateByte(BYTE param1)
 {
-    g_unk0x0052ea50 = param1;
+    g_optionStateByte = param1;
 }
 
 // FUNCTION: CMR2 0x004067d0
@@ -1603,40 +1610,40 @@ bool CGame::ConsumeOptionRefreshRequest(void)
 }
 
 // FUNCTION: CMR2 0x0049c0a0
-int CGame::RegisterCallback(void *param1, void *param2) {
-    int iVar2;
-    void **piVar3;
+int CGame::RegisterCallback(void *callback, void *unused) {
+    int index;
+    void **ppCallback;
 
-    if (param1 == NULL)
+    if (callback == NULL)
         return -1;
 
-    iVar2 = 0;
-    if (m_unk0x00593ba0 > 0) {
-        piVar3 = m_callbacks;
+    index = 0;
+    if (m_callbackCount > 0) {
+        ppCallback = m_callbacks;
         while (1) {
-            if (param1 == *piVar3)
-                return iVar2;
+            if (callback == *ppCallback)
+                return index;
     
-            iVar2++;
-            piVar3++;
+            index++;
+            ppCallback++;
             
-            if (iVar2 >= m_unk0x00593ba0) break;
+            if (index >= m_callbackCount) break;
         }
     }
 
-    if (m_unk0x00593ba0 >= 0x40)
+    if (m_callbackCount >= 0x40)
         return -1;
 
-    m_callbacks[m_unk0x00593ba0] = param1;
-    return m_unk0x00593ba0++;
+    m_callbacks[m_callbackCount] = callback;
+    return m_callbackCount++;
 }
 
 // FUNCTION: CMR2 0x004a17b0
 void CGame::FreeNetworkReceiveBuffer(void) {
-    m_unk0x005a1fbc = FALSE;
-    if (m_unk0x005a1fb8 != NULL) {
-        CFileBuffer::FreeGenericFileBuffer(m_unk0x005a1fb8);
-        m_unk0x005a1fb8 = NULL;
+    m_networkReceiveBufferSize = FALSE;
+    if (m_networkReceiveBuffer != NULL) {
+        CFileBuffer::FreeGenericFileBuffer(m_networkReceiveBuffer);
+        m_networkReceiveBuffer = NULL;
     }    
 }
 
@@ -1672,12 +1679,12 @@ void CGame::ResetSessionPlayerTable(bool param1) {
 
 // FUNCTION: CMR2 0x004a1a90
 BOOL CGame::DestroyLocalNetworkPlayer(void) {
-    IDirectPlay4A *pVar1;
+    IDirectPlay4A *pDP;
     HRESULT hr;
     if (m_unk0x005a1fc0) {
-        pVar1 = GetDirectPlay();
-        if (pVar1 != NULL) {
-            hr = pVar1->DestroyPlayer(m_localPlayerId);
+        pDP = GetDirectPlay();
+        if (pDP != NULL) {
+            hr = pDP->DestroyPlayer(m_localPlayerId);
             if (hr > DPERR_UNAVAILABLE && hr != DPERR_CONNECTIONLOST && hr == DP_OK)
                 return TRUE;
         }
@@ -2020,15 +2027,15 @@ void Game_DrawInRaceActionMenu(Menu *pMenu)
 // FUNCTION: CMR2 0x0049c090
 int CGame::GetCallbackCount(void)
 {
-    return m_unk0x00593ba0;
+    return m_callbackCount;
 }
 
 // FUNCTION: CMR2 0x0049c0f0
 void CGame::UnwindCallbacks(int count)
 {
-    while (m_unk0x00593ba0-- > count)
-        ((void (*)(void))m_callbacks[m_unk0x00593ba0])();
-    m_unk0x00593ba0 = count;
+    while (m_callbackCount-- > count)
+        ((void (*)(void))m_callbacks[m_callbackCount])();
+    m_callbackCount = count;
 }
 
 // FUNCTION: CMR2 0x0049c140
@@ -2298,8 +2305,11 @@ int __cdecl Game_CompareTransparentDrawEntries(const void *a, const void *b)
 }
 
 extern unsigned short g_visibleSectorIndices[];
+// Camera node of the viewport being drawn: Game_DrawSceneViewport stores its
+// pCamera first, and the stage object / node culling reads its world position
+// and forward vector to compute distances.
 // GLOBAL: CMR2 0x0059be6c
-SceneNode *g_unk0x0059be6c;
+SceneNode *g_pViewportCamera;
 // GLOBAL: CMR2 0x00597cc0
 D3DMATRIX g_unk0x00597cc0;
 
@@ -2342,9 +2352,9 @@ void Game_DrawStaticStageObjects(void)
                     pObject->matrix[14] = X87S_MUL(X87S_FILD(float, pObject->offsetZ), CGraphics::m_oneOver65536);
                 }
                 if ((pObject->pMesh->flags & 2) != 0) {
-                    delta.x = g_unk0x0059be6c->world.position.x - pObject->position.x;
+                    delta.x = g_pViewportCamera->world.position.x - pObject->position.x;
                     delta.y = 0;
-                    delta.z = g_unk0x0059be6c->world.position.z - pObject->position.z;
+                    delta.z = g_pViewportCamera->world.position.z - pObject->position.z;
                     pObject->pMesh->field_0x114 = FixVecLength(&delta);
                     CGame::QueuePrimaryDrawObject(pObject);
                 } else {
@@ -2524,9 +2534,9 @@ void Game_QueueVisibleSectorNodes(int param1)
             pNode = g_sectors[*pIndex]->pFirstNode;
             while (pNode != NULL) {
                 if (pNode->visible != 0) {
-                    delta.x = g_unk0x0059be6c->world.position.x - pNode->world.position.x;
+                    delta.x = g_pViewportCamera->world.position.x - pNode->world.position.x;
                     delta.y = 0;
-                    delta.z = g_unk0x0059be6c->world.position.z - pNode->world.position.z;
+                    delta.z = g_pViewportCamera->world.position.z - pNode->world.position.z;
                     pNode->cameraDistance = FixVecLength(&delta);
                     CGame::QueueSecondaryDrawObject(pNode);
                 }
@@ -2586,7 +2596,7 @@ int Game_DrawSceneViewport(SceneNode *pRoot, SceneNode *pCamera, void *pRect, in
     unsigned int i;
     unsigned short *pIndex;
 
-    g_unk0x0059be6c = pCamera;
+    g_pViewportCamera = pCamera;
     CGame::m_unk0x0059ce18 = 0;
     CGame::m_unk0x0059ce1c = 0;
     CGame::m_unk0x0059ce20 = 0;
@@ -2617,9 +2627,9 @@ int Game_DrawSceneViewport(SceneNode *pRoot, SceneNode *pCamera, void *pRect, in
         CGraphics::SetCullMode(CGame::GetSectorDrawState());
         FixMatrix_GetPosition(&cameraPosition, &pCamera->world);
         Particle_DrawAll(pCamera, (BYTE)bit);
-        forward.x = g_unk0x0059be6c->world.forward.x;
+        forward.x = g_pViewportCamera->world.forward.x;
         forward.y = 0;
-        forward.z = g_unk0x0059be6c->world.forward.z;
+        forward.z = g_pViewportCamera->world.forward.z;
         FIX_NORMALIZE_INTO(forward, forward);
         g_cubeFaceViewMatrix.right.x = forward.z;
         g_cubeFaceViewMatrix.right.y = 0;
@@ -3388,28 +3398,28 @@ bool Network_AddSessionPlayerSlot(BYTE param1)
 // FUNCTION: CMR2 0x004a1b90
 int Network_PollReceivedMessageBuffer(DWORD *param1, void **param2)
 {
-    DWORD bufferSize = CGame::m_unk0x005a1fbc;
+    DWORD bufferSize = CGame::m_networkReceiveBufferSize;
     DPID receiver;
     IDirectPlay4A *pDP = CGame::GetDirectPlay();
     if (pDP == NULL)
         return 0;
     HRESULT hr = pDP->Receive(param1, &receiver, DPRECEIVE_ALL,
-                             CGame::m_unk0x005a1fb8, &bufferSize);
+                             CGame::m_networkReceiveBuffer, &bufferSize);
     if (hr <= DPERR_INVALIDOBJECT) {
         if (hr == DPERR_INVALIDOBJECT || hr == DPERR_GENERIC || hr == DPERR_INVALIDPARAMS ||
             hr != DPERR_BUFFERTOOSMALL)
             goto done;
-        if (CGame::m_unk0x005a1fb8 != NULL) {
-            CFileBuffer::FreeGenericFileBuffer(CGame::m_unk0x005a1fb8);
-            CGame::m_unk0x005a1fb8 = NULL;
+        if (CGame::m_networkReceiveBuffer != NULL) {
+            CFileBuffer::FreeGenericFileBuffer(CGame::m_networkReceiveBuffer);
+            CGame::m_networkReceiveBuffer = NULL;
         }
-        CGame::m_unk0x005a1fb8 = CFileBuffer::AllocateLockedBuffer(bufferSize);
-        if (CGame::m_unk0x005a1fb8 != NULL)
-            CGame::m_unk0x005a1fbc = bufferSize;
+        CGame::m_networkReceiveBuffer = CFileBuffer::AllocateLockedBuffer(bufferSize);
+        if (CGame::m_networkReceiveBuffer != NULL)
+            CGame::m_networkReceiveBufferSize = bufferSize;
     } else {
         if (hr == DPERR_INVALIDPLAYER || hr == DPERR_NOMESSAGES || hr != 0)
             goto done;
-        *param2 = CGame::m_unk0x005a1fb8;
+        *param2 = CGame::m_networkReceiveBuffer;
         return 1;
     }
 done:

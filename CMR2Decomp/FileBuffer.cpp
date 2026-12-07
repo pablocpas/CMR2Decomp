@@ -11,9 +11,9 @@
 #include <stdio.h>
 #include "zlib/zlib.h"
 
-char CFileBuffer::m_unk0x00520f1c[4] = "rb"; // gzopen mode
-int CFileBuffer::m_unk0x0066461c;
-int CFileBuffer::m_unk0x00664620;
+char CFileBuffer::m_gzOpenMode[4] = "rb"; // gzopen mode
+int CFileBuffer::m_gzOpenRetries;
+int CFileBuffer::m_fileReadRetries;
 
 // FUNCTION: CMR2 0x004aad70
 void *CFileBuffer::AllocateLockedBuffer(size_t iSize)
@@ -50,7 +50,7 @@ void *CFileBuffer::ReallocateLockedBuffer(void *buffer, size_t iSize)
 void *CFileBuffer::GetGenericFileBuffer(char *fileName, BOOL isLocalFile)
 {
     // isLocalFile is basically is it on the HDD? this function is called by loadnetworkleaderboards,loadcontrollerconfig,etc. with param2 as 1
-    void *unk0x004bdee0, *lpBuffer;
+    void *pGzFile, *lpBuffer;
     BFLHeader pFileHeaderOut;
     DWORD fileAttributes, fileSize, fileSizeRead;
     size_t iHeaderSize;
@@ -64,8 +64,8 @@ void *CFileBuffer::GetGenericFileBuffer(char *fileName, BOOL isLocalFile)
     bIsBFL = FALSE;
     sprintf(_fileName, fileName);
 
-    unk0x004bdee0 = gzopen(_fileName, m_unk0x00520f1c);
-    if (!unk0x004bdee0)
+    pGzFile = gzopen(_fileName, m_gzOpenMode);
+    if (!pGzFile)
     {
         if (!isLocalFile && g_pGraphics && g_pGraphics->pDD7 != NULL)
         {
@@ -76,8 +76,8 @@ void *CFileBuffer::GetGenericFileBuffer(char *fileName, BOOL isLocalFile)
             do
             {
                 if (CInstallInfo::ShowNoCDErrorMessage())
-                    unk0x004bdee0 = gzopen(_fileName, m_unk0x00520f1c);
-            } while (!unk0x004bdee0);
+                    pGzFile = gzopen(_fileName, m_gzOpenMode);
+            } while (!pGzFile);
 
             ShowCursor(FALSE);
             ShowWindow(CMain::m_hWndList[CMain::m_hWndIx], SW_RESTORE);
@@ -95,7 +95,7 @@ void *CFileBuffer::GetGenericFileBuffer(char *fileName, BOOL isLocalFile)
             // retry counter; the original discards the retry's result and
             // carries on with the failed handle (gzread then fails and it
             // falls back to CreateFileA below)
-            if (++m_unk0x0066461c < 50)
+            if (++m_gzOpenRetries < 50)
                 GetGenericFileBuffer(fileName, isLocalFile);
             else
                 return NULL;
@@ -103,7 +103,7 @@ void *CFileBuffer::GetGenericFileBuffer(char *fileName, BOOL isLocalFile)
     }
 
     // check if its a BFL
-    iHeaderSize = gzread(unk0x004bdee0, &pFileHeaderOut, 8);
+    iHeaderSize = gzread(pGzFile, &pFileHeaderOut, 8);
     if (iHeaderSize == 8U && pFileHeaderOut.ident[0] == 0x43 && pFileHeaderOut.ident[1] == 0x4d && pFileHeaderOut.ident[2] == 0x50 && pFileHeaderOut.ident[3] == 0x52)
     {
         if (pFileHeaderOut.archiveSize == INVALID_FILE_SIZE)
@@ -111,11 +111,11 @@ void *CFileBuffer::GetGenericFileBuffer(char *fileName, BOOL isLocalFile)
 
         lpBuffer = AllocateLockedBuffer(pFileHeaderOut.archiveSize);
         CGenericFileLoader::m_fileSize = pFileHeaderOut.archiveSize;
-        gzread(unk0x004bdee0, lpBuffer, pFileHeaderOut.archiveSize);
+        gzread(pGzFile, lpBuffer, pFileHeaderOut.archiveSize);
         bIsBFL = TRUE;
     }
 
-    gzclose(unk0x004bdee0);
+    gzclose(pGzFile);
 
     if (!bIsBFL)
     {
@@ -132,7 +132,7 @@ void *CFileBuffer::GetGenericFileBuffer(char *fileName, BOOL isLocalFile)
             // another retry counter?
             // i swear this needs to return but the original asm doesn't have a huge RET block here
             // whereas the new ASM does if this returns. returning here makes way more sense though
-            if (50 > ++m_unk0x00664620)
+            if (50 > ++m_fileReadRetries)
                 return GetGenericFileBuffer(_fileName, isLocalFile);
             else
                 return NULL;
@@ -265,9 +265,9 @@ void Profile_SaveDirtyRecords(void)
 }
 
 // FUNCTION: CMR2 0x004eb4b0
-void *Profile_ReadLocalFile(char *param1, int param2)
+void *Profile_ReadLocalFile(char *fileName, int unused)
 {
-    return CFileBuffer::GetGenericFileBuffer(param1, 1);
+    return CFileBuffer::GetGenericFileBuffer(fileName, 1);
 }
 
 void RallyData_ValidateIndex(INT_PTR index);
@@ -279,14 +279,14 @@ void Profile_ResetCategoryData(int index);
 // that profile and links the record to it; otherwise the record is moved to
 // the free category 0xf. Returns 1, or 0 when the file cannot be loaded.
 // FUNCTION: CMR2 0x004eb4c0
-BYTE Profile_LoadAndLinkSavedRecord(int param_1, int param_2)
+BYTE Profile_LoadAndLinkSavedRecord(int recordIndex, int fileSlot)
 {
     DriverProfile *pBuffer;
     unsigned int diff;
     int i;
 
-    RallyData_ValidateIndex(param_1);
-    pBuffer = (DriverProfile *)Profile_ReadLocalFile((char *)Profile_BuildSavePath((char *)&g_pProfileIdentifiers[param_2]), 0);
+    RallyData_ValidateIndex(recordIndex);
+    pBuffer = (DriverProfile *)Profile_ReadLocalFile((char *)Profile_BuildSavePath((char *)&g_pProfileIdentifiers[fileSlot]), 0);
     if (pBuffer != NULL) {
         pBuffer->options &= 0xffff807f;
         for (i = 0; i < 4; i++) {
@@ -297,27 +297,27 @@ BYTE Profile_LoadAndLinkSavedRecord(int param_1, int param_2)
             }
         }
 notfound:
-        SLOT(param_1).category = 0xf;
-        Profile_AssignAvailableCategory(param_1, -1);
-        Profile_ResetCategoryData(param_1);
+        SLOT(recordIndex).category = 0xf;
+        Profile_AssignAvailableCategory(recordIndex, -1);
+        Profile_ResetCategoryData(recordIndex);
 found:
-        memcpy(&g_saveProfiles[SLOT(param_1).category], pBuffer, sizeof(DriverProfile));
-        g_saveProfiles[SLOT(param_1).category].identifier.counters[2] = 0;
-        g_saveProfiles[SLOT(param_1).category].identifier.counters[1] = 0;
-        g_saveProfiles[SLOT(param_1).category].identifier.counters[0] = 0;
-        SLOT(param_1).car = g_saveProfiles[SLOT(param_1).category].options & 0x1f;
-        SLOT(param_1).bit25 = (g_saveProfiles[SLOT(param_1).category].options & 0x40) >> 6;
-        SLOT(param_1).seconds = 0;
-        SLOT(param_1).bit13 = 1;
-        SLOT(param_1).time = 0;
-        SLOT(param_1).bits22 = 0;
+        memcpy(&g_saveProfiles[SLOT(recordIndex).category], pBuffer, sizeof(DriverProfile));
+        g_saveProfiles[SLOT(recordIndex).category].identifier.counters[2] = 0;
+        g_saveProfiles[SLOT(recordIndex).category].identifier.counters[1] = 0;
+        g_saveProfiles[SLOT(recordIndex).category].identifier.counters[0] = 0;
+        SLOT(recordIndex).car = g_saveProfiles[SLOT(recordIndex).category].options & 0x1f;
+        SLOT(recordIndex).bit25 = (g_saveProfiles[SLOT(recordIndex).category].options & 0x40) >> 6;
+        SLOT(recordIndex).seconds = 0;
+        SLOT(recordIndex).bit13 = 1;
+        SLOT(recordIndex).time = 0;
+        SLOT(recordIndex).bits22 = 0;
         CFileBuffer::FreeGenericFileBuffer(pBuffer);
         return 1;
 matched:
         // the search loop's result: a match at a valid index, else the not-found path
         if (i == 0xffffffff)
             goto notfound;
-        SLOT(param_1).category = i;
+        SLOT(recordIndex).category = i;
         goto found;
     }
     return 0;
@@ -455,11 +455,11 @@ void Profile_ResetCategoryData(int index)
 
 // Reads the profile file and copies its identifier (offset 0x10) into *pOut.
 // FUNCTION: CMR2 0x004ebee0
-BYTE Profile_ReadFileIdentifier(DriverProfileIdentifier *pOut, char *param2)
+BYTE Profile_ReadFileIdentifier(DriverProfileIdentifier *pOut, char *fileName)
 {
     void *pBuffer;
 
-    pBuffer = CFileBuffer::GetGenericFileBuffer(param2, 1);
+    pBuffer = CFileBuffer::GetGenericFileBuffer(fileName, 1);
     if (pBuffer != NULL) {
         *pOut = ((DriverProfile *)pBuffer)->identifier;
         CFileBuffer::FreeGenericFileBuffer(pBuffer);

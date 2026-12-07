@@ -89,7 +89,7 @@ Menu *Menu_Update(Menu *pMenu, unsigned int input);
 void Menu_SetNextAction(Menu *action);
 void Menu_GoBack(Menu *pMenu);
 void Menu_PlaySoundId(int id);
-void Menu_SetInputStateFlag(char param1);
-void Menu_SetActionLatch(char param1);
+void Menu_SetInputStateFlag(char enabled);
+void Menu_SetActionLatch(char allowDiagonal);
 
 #endif

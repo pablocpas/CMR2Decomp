@@ -36,7 +36,7 @@ struct Graphics {int resX,resY;};Graphics graphics,*g_pGraphics=&graphics;
 struct CGraphics{static constexpr double m_65536=65536.0;};
 Texture texture,*g_arrowTexture=&texture;SpriteRect arrowRects[8],*g_pArrowRects=arrowRects;
 RaceCallRecord g_raceCallRecords[10];unsigned int *g_coDriverCalls,*g_loadedCoDriverCalls;
-int g_raceWrongWayFlags[2],g_unk0x00537350,g_coDriverFirstSample,g_unk0x00517e24=-1;
+int g_raceWrongWayFlags[2],g_stageGridBlock,g_coDriverFirstSample,g_unk0x00517e24=-1;
 int g_sinTable[4096];BYTE image[65536];int caseId;std::vector<BYTE> trace;
 char g_strCodFormat[]="%s.cod";
 void bytes(std::vector<BYTE> &out,const void *p,size_t size){auto *b=(const BYTE *)p;out.insert(out.end(),b,b+size);}
@@ -80,7 +80,7 @@ int main(int argc,char **argv){
  read(image,sizeof(image));read(g_raceCallRecords,sizeof(g_raceCallRecords));read(g_sinTable,sizeof(g_sinTable));
  graphics.resX=640+(caseId%3)*160;graphics.resY=480+(caseId%3)*120;
  memcpy(arrowRects,image+0x5000,64);g_coDriverCalls=(unsigned int *)(image+0x3000);g_loadedCoDriverCalls=(unsigned int *)(image+0x4000);
- g_unk0x00537350=caseId%3?-1:2;g_raceWrongWayFlags[0]=caseId%3==1;g_raceWrongWayFlags[1]=caseId%3==2;
+ g_stageGridBlock=caseId%3?-1:2;g_raceWrongWayFlags[0]=caseId%3==1;g_raceWrongWayFlags[1]=caseId%3==2;
  auto oldImage=std::vector<BYTE>(image,image+sizeof(image));std::vector<BYTE> output;
  if(kind==0){
   struct Outputs {Texture *t;uint64_t guard;SpriteRect rect;unsigned int flag;BYTE colour[4];} out;

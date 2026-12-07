@@ -47,12 +47,12 @@ struct CMain{static int GetFrameDelta();};
 RaceCallbackStorage g_raceCallbackStorage;
 StateCallbackPair g_raceStateCallbacks[16];unsigned int g_raceStateRules[2]={0xffffffff,0xaaaaaaaa};
 BYTE g_raceEndLatch,g_unk0x00537ef5;int g_raceEndPending,g_raceEndState,g_unk0x00537df0;
-int g_unk0x0082a938;unsigned int g_unk0x0082b0a4;
+int g_optionMenuFadeInPending;unsigned int g_optionMenuStateStartDelta;
 static int entrants,mode,menu,available,queries,clock_value,promotions;
 static unsigned int championship;static BYTE selection;
 ptrdiff_t g_unk0x00537f0c[6];
-BYTE g_unk0x00537fd4,g_unk0x00537ffa,g_unk0x0053810d;
-int g_unk0x00538100,g_unk0x0053810c,g_unk0x00538108,g_unk0x00537f94,g_raceResourcesFreed;
+BYTE g_unk0x00537fd4,g_networkSessionClosed,g_raceQuitRequest;
+int g_unk0x00538100,g_stageRestartRequest,g_inRaceMenuResumeRequest,g_inRaceMenuQuitRequest,g_raceResourcesFreed;
 void NetRace_SetRaceControlFlag(BYTE){}void NetPlayers_ResetStatisticsSequences(){}
 void NetPlayers_RebuildStageResults(int,int,int){}void Menu_SetInputStateFlag(int){}
 void Knockout_ClearRoundActiveFlag(){}int RallyDataStageIndex(){return 0;}int RallyDataCountryIndex(){return 0;}
@@ -130,7 +130,7 @@ int main(){
   assert(!memcmp(&g_raceCallbackStorage,&before,sizeof(before)));cases++;
  }
  for(unsigned delta: {0u,50u,51u,0xffffffffu})for(int flagged=0;flagged<=1;flagged++){
-  g_unk0x0082a938=flagged;g_unk0x0082b0a4=100;clock_value=(int)(100u+delta);promotions=0;lastMachine=nullptr;
+  g_optionMenuFadeInPending=flagged;g_optionMenuStateStartDelta=100;clock_value=(int)(100u+delta);promotions=0;lastMachine=nullptr;
   OptionMenu_StartDelayedFade(&g_raceCallbackStorage.machine,0);
   assert(promotions==(delta>50));if(promotions)assert(lastMachine==&g_raceCallbackStorage.machine);cases++;
  }

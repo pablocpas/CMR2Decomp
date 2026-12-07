@@ -14849,15 +14849,15 @@
   ],
   "0x51607c": [
     5413768,
-    "g_unk0x0051607c"
+    "g_inRaceMenuTranslucentSubColour"
   ],
   "0x516084": [
     5412528,
-    "g_unk0x00516084"
+    "g_inRaceMenuTranslucentColour"
   ],
   "0x51608c": [
     5412532,
-    "g_unk0x0051608c"
+    "g_inRaceMenuBackdropColour"
   ],
   "0x516090": [
     5414080,
@@ -14929,7 +14929,7 @@
   ],
   "0x51627c": [
     5421928,
-    "g_unk0x0051627c"
+    "g_rallyStageRouteModels"
   ],
   "0x5166b4": [
     5390368,
@@ -14937,11 +14937,11 @@
   ],
   "0x5167e0": [
     5424004,
-    "g_unk0x005167e0"
+    "g_driverNameCodes"
   ],
   "0x51681c": [
     5424644,
-    "g_unk0x0051681c"
+    "g_driverSelectGridSlots"
   ],
   "0x51682c": [
     5423008,
@@ -15033,23 +15033,23 @@
   ],
   "0x516968": [
     5425548,
-    "g_unk0x00516968"
+    "g_opponentClassJumpLimit"
   ],
   "0x516974": [
     5423800,
-    "g_unk0x00516974"
+    "g_trackGripMidBase"
   ],
   "0x516998": [
     5423836,
-    "g_unk0x00516998"
+    "g_trackGripMidDelta"
   ],
   "0x5169bc": [
     5423872,
-    "g_unk0x005169bc"
+    "g_trackGripExtremeBase"
   ],
   "0x5169e0": [
     5423908,
-    "g_unk0x005169e0"
+    "g_trackGripExtremeDelta"
   ],
   "0x516a04": [
     5425560,
@@ -15145,7 +15145,7 @@
   ],
   "0x516b40": [
     5392480,
-    "g_unk0x00516b40"
+    "g_carModelTable"
   ],
   "0x516c78": [
     5391764,
@@ -15245,7 +15245,7 @@
   ],
   "0x516cd8": [
     5424636,
-    "g_unk0x00516cd8"
+    "g_splitScreenDividerColour"
   ],
   "0x516cdc": [
     5424640,
@@ -15253,11 +15253,11 @@
   ],
   "0x516ce0": [
     5425580,
-    "g_unk0x00516ce0"
+    "g_versusBannerColour"
   ],
   "0x516ce4": [
     5424624,
-    "g_unk0x00516ce4"
+    "g_stageStartedTextColour"
   ],
   "0x516ce8": [
     5424724,
@@ -15313,23 +15313,23 @@
   ],
   "0x51709c": [
     5423980,
-    "g_unk0x0051709c"
+    "g_splitAheadColour"
   ],
   "0x5170a0": [
     5423984,
-    "g_unk0x005170a0"
+    "g_splitBehindColour"
   ],
   "0x5170a7": [
     5425168,
-    "g_unk0x005170a7"
+    "g_splitBarMarkerAlpha"
   ],
   "0x5170a8": [
     5425172,
-    "g_unk0x005170a8"
+    "g_splitBarMarkerColour"
   ],
   "0x5170aa": [
     5425176,
-    "g_unk0x005170aa"
+    "g_splitBarMarkerRed"
   ],
   "0x5170ac": [
     5425152,
@@ -15357,15 +15357,15 @@
   ],
   "0x5170d8": [
     5423972,
-    "g_unk0x005170d8"
+    "g_networkStandingsPanelColour"
   ],
   "0x5170e0": [
     5423988,
-    "g_unk0x005170e0"
+    "g_splitGapColours"
   ],
   "0x5170e8": [
     5423952,
-    "g_unk0x005170e8"
+    "g_carMessageColour"
   ],
   "0x5170f4": [
     5432704,
@@ -15869,15 +15869,15 @@
   ],
   "0x519198": [
     5438592,
-    "g_unk0x00519198"
+    "g_categoryAwardBitIndex"
   ],
   "0x5191a0": [
     5418276,
-    "g_unk0x005191a0"
+    "g_timeoutDriverIndex"
   ],
   "0x5191a4": [
     5418876,
-    "g_unk0x005191a4"
+    "g_netFadeColour"
   ],
   "0x5191c8": [
     5418336,
@@ -15897,11 +15897,11 @@
   ],
   "0x519228": [
     5418304,
-    "g_unk0x00519228"
+    "g_newRecordStage"
   ],
   "0x51922c": [
     5418308,
-    "g_unk0x0051922c"
+    "g_newRecordCountry"
   ],
   "0x519254": [
     5418324,
@@ -15981,7 +15981,7 @@
   ],
   "0x51931c": [
     5418524,
-    "g_unk0x0051931c"
+    "g_countryCodes"
   ],
   "0x519340": [
     5425752,
@@ -16325,7 +16325,7 @@
   ],
   "0x5199b0": [
     5418856,
-    "g_unk0x005199b0"
+    "g_networkFadeColour"
   ],
   "0x5199c8": [
     5418904,
@@ -16921,7 +16921,7 @@
   ],
   "0x51b9f0": [
     5426296,
-    "g_unk0x0051b9f0"
+    "g_viewScreenRectPresets"
   ],
   "0x51bc68": [
     5426168,
@@ -16953,11 +16953,11 @@
   ],
   "0x51bf94": [
     5431772,
-    "g_unk0x0051bf94"
+    "g_deformStrengthThreshold"
   ],
   "0x51bfa0": [
     5431784,
-    "g_unk0x0051bfa0"
+    "g_deformStrengthScale"
   ],
   "0x51bfac": [
     5430168,
@@ -16965,7 +16965,7 @@
   ],
   "0x51bfcc": [
     5430200,
-    "g_unk0x0051bfcc"
+    "g_timingPartDamageThresholds"
   ],
   "0x51bfec": [
     5428108,
@@ -16977,7 +16977,7 @@
   ],
   "0x51c280": [
     5428176,
-    "g_unk0x0051c280"
+    "g_eventSpriteStamps16"
   ],
   "0x51c680": [
     5414444,
@@ -17045,11 +17045,11 @@
   ],
   "0x51c980": [
     5429405,
-    "g_unk0x0051c980"
+    "g_stageFontIndex"
   ],
   "0x51c984": [
     5426460,
-    "g_unk0x0051c984"
+    "g_stagePanelColour"
   ],
   "0x51c988": [
     5433740,
@@ -17061,11 +17061,11 @@
   ],
   "0x51c994": [
     5426464,
-    "g_unk0x0051c994"
+    "g_knockoutHighlightColour"
   ],
   "0x51c9a4": [
     5429408,
-    "g_unk0x0051c9a4"
+    "g_knockoutWinnerNameColour"
   ],
   "0x51c9a8": [
     5426384,
@@ -17229,11 +17229,11 @@
   ],
   "0x51ea74": [
     5441668,
-    "g_unk0x0051ea74"
+    "g_enginePitchSamples"
   ],
   "0x51ea9e": [
     5441712,
-    "g_unk0x0051ea9e"
+    "g_engineVolumeBytes"
   ],
   "0x51eab8": [
     5441600,
@@ -17241,11 +17241,11 @@
   ],
   "0x51eacc": [
     5441740,
-    "g_unk0x0051eacc"
+    "g_engineLoadPitchSamples"
   ],
   "0x51ebca": [
     5441996,
-    "g_unk0x0051ebca"
+    "g_engineLoadVolumeBytes"
   ],
   "0x51ec50": [
     5441624,
@@ -17253,11 +17253,11 @@
   ],
   "0x51ec64": [
     5442132,
-    "g_unk0x0051ec64"
+    "g_engineWhinePitchSamples"
   ],
   "0x51ed62": [
     5442388,
-    "g_unk0x0051ed62"
+    "g_engineWhineVolumeBytes"
   ],
   "0x51ede8": [
     5441648,
@@ -17265,11 +17265,11 @@
   ],
   "0x51edfc": [
     5442524,
-    "g_unk0x0051edfc"
+    "g_speedPitchSamples"
   ],
   "0x51ef80": [
     5442912,
-    "g_unk0x0051ef80"
+    "g_speedVolumeBytes"
   ],
   "0x51f044": [
     5443108,
@@ -17281,15 +17281,15 @@
   ],
   "0x51f274": [
     5444148,
-    "g_unk0x0051f274"
+    "g_rearSlowVolumeScale"
   ],
   "0x51f278": [
     5444152,
-    "g_unk0x0051f278"
+    "g_rearMidVolumeScale"
   ],
   "0x51f27c": [
     5429620,
-    "g_unk0x0051f27c"
+    "g_rearTurboVolumeScale"
   ],
   "0x51f280": [
     5444052,
@@ -17297,19 +17297,19 @@
   ],
   "0x51f290": [
     5443992,
-    "g_unk0x0051f290"
+    "g_chatterVolumeScale"
   ],
   "0x51f294": [
     5444156,
-    "g_unk0x0051f294"
+    "g_detonationVolumeScale"
   ],
   "0x51f298": [
     5444160,
-    "g_unk0x0051f298"
+    "g_radioInsideVolumeScale"
   ],
   "0x51f29c": [
     5444164,
-    "g_unk0x0051f29c"
+    "g_radioOutsideVolumeScale"
   ],
   "0x51f2a0": [
     5443996,
@@ -17317,7 +17317,7 @@
   ],
   "0x51f2d8": [
     5429624,
-    "g_unk0x0051f2d8"
+    "g_rearWhineLoopStart"
   ],
   "0x51f310": [
     5444056,
@@ -17465,7 +17465,11 @@
   ],
   "0x51fadc": [
     5426452,
-    "g_unk0x0051fadc"
+    "g_collisionCornerOrder"
+  ],
+  "0x51fb00": [
+    5429412,
+    "g_unk0x0051fb00"
   ],
   "0x51fc38": [
     5444280,
@@ -17553,11 +17557,11 @@
   ],
   "0x52086c": [
     5417056,
-    "CInput::m_unk0x0052086c"
+    "CInput::m_mergeRepeatedIntoPressed"
   ],
   "0x520870": [
     5403596,
-    "CGameInfo::m_unk0x00520870"
+    "CGameInfo::m_inputPaused"
   ],
   "0x520874": [
     5416912,
@@ -17621,15 +17625,15 @@
   ],
   "0x520b18": [
     5416404,
-    "g_unk0x00520b18"
+    "g_cachedTextureBlendMode"
   ],
   "0x520b1c": [
     5416396,
-    "CGraphics::m_unk0x00520b1c"
+    "CGraphics::m_cachedSrcBlend"
   ],
   "0x520b20": [
     5416400,
-    "CGraphics::m_unk0x00520b20"
+    "CGraphics::m_cachedDestBlend"
   ],
   "0x520b24": [
     5414404,
@@ -17637,23 +17641,23 @@
   ],
   "0x520b28": [
     5416408,
-    "CGraphics::m_unk0x00520b28"
+    "CGraphics::m_cachedTextureStage"
   ],
   "0x520b2c": [
     5414384,
-    "CGraphics::m_unk0x00520b2c"
+    "CGraphics::m_primaryColourByte"
   ],
   "0x520b30": [
     5414388,
-    "CGraphics::m_unk0x00520b30"
+    "CGraphics::m_secondaryColourByte"
   ],
   "0x520b34": [
     5414396,
-    "CGraphics::m_unk0x00520b34"
+    "CGraphics::m_primaryColourContrast"
   ],
   "0x520b38": [
     5414400,
-    "CGraphics::m_unk0x00520b38"
+    "CGraphics::m_secondaryColourContrast"
   ],
   "0x520b3c": [
     5414408,
@@ -17689,7 +17693,7 @@
   ],
   "0x520b7c": [
     5414380,
-    "CGraphics::m_unk0x00520b7c"
+    "CGraphics::m_firstDeviceSetup"
   ],
   "0x520b80": [
     5414488,
@@ -17817,7 +17821,7 @@
   ],
   "0x520f1c": [
     5391208,
-    "CFileBuffer::m_unk0x00520f1c"
+    "CFileBuffer::m_gzOpenMode"
   ],
   "0x520f20": [
     5425680,
@@ -17909,19 +17913,19 @@
   ],
   "0x5210b8": [
     5414608,
-    "g_unk0x005210b8"
+    "g_environmentTextureIndex"
   ],
   "0x5210bc": [
     5414612,
-    "g_unk0x005210bc"
+    "g_shadowGeometryState"
   ],
   "0x5210c0": [
     5414616,
-    "g_unk0x005210c0"
+    "g_lightingEnabled"
   ],
   "0x5210c4": [
     5414620,
-    "g_unk0x005210c4"
+    "g_lightingMode"
   ],
   "0x5210c8": [
     5390708,
@@ -18145,11 +18149,11 @@
   ],
   "0x523c58": [
     5402644,
-    "CGame::m_unk0x00523c58"
+    "CGame::m_lastDispatchedResourceMode"
   ],
   "0x523c5c": [
     5402648,
-    "CGame::m_unk0x00523c5c"
+    "CGame::m_dispatchedResourceMode"
   ],
   "0x523c64": [
     5402812,
@@ -18181,7 +18185,7 @@
   ],
   "0x523d6c": [
     5403040,
-    "g_unk0x00523d6c"
+    "g_bootInputDelayStep"
   ],
   "0x523d70": [
     5402832,
@@ -18809,7 +18813,7 @@
   ],
   "0x52528c": [
     5396732,
-    "g_unk0x0052528c"
+    "g_networkBrowserLastSessionCount"
   ],
   "0x525290": [
     5401628,
@@ -18841,7 +18845,7 @@
   ],
   "0x52539c": [
     5396724,
-    "g_unk0x0052539c"
+    "g_scrollerPreviousSelection"
   ],
   "0x5253a0": [
     5401824,
@@ -19005,11 +19009,11 @@
   ],
   "0x526eb0": [
     5401576,
-    "g_unk0x00526eb0"
+    "g_profileScrambleKey0"
   ],
   "0x526ebc": [
     5401588,
-    "g_unk0x00526ebc"
+    "g_profileScrambleKey1"
   ],
   "0x526ec8": [
     5396696,
@@ -19037,19 +19041,19 @@
   ],
   "0x526f44": [
     5403820,
-    "g_unk0x00526f44"
+    "g_optionMenuLastCursor"
   ],
   "0x526f48": [
     5403824,
-    "g_unk0x00526f48"
+    "g_optionLastColumnLabelId"
   ],
   "0x526f4c": [
     5403828,
-    "g_unk0x00526f4c"
+    "g_optionLastColumnWeight"
   ],
   "0x526f50": [
     5403832,
-    "g_unk0x00526f50"
+    "g_optionLastPreviewSlot"
   ],
   "0x526f54": [
     5403644,
@@ -19073,7 +19077,7 @@
   ],
   "0x527000": [
     5403624,
-    "g_unk0x00527000"
+    "g_optionFirstStageOfGroup"
   ],
   "0x527004": [
     5412536,
@@ -19105,7 +19109,7 @@
   ],
   "0x5270b8": [
     5413700,
-    "g_unk0x005270b8"
+    "g_damageGroupSelectorWeights"
   ],
   "0x5270e4": [
     5425160,
@@ -19113,11 +19117,11 @@
   ],
   "0x5270ec": [
     5425180,
-    "g_unk0x005270ec"
+    "g_splitPanelEdgeColour"
   ],
   "0x5270f0": [
     5425184,
-    "g_unk0x005270f0"
+    "g_splitPanelFillColour"
   ],
   "0x5270fc": [
     5425188,
@@ -19137,11 +19141,11 @@
   ],
   "0x52714c": [
     5424200,
-    "g_unk0x0052714c"
+    "g_countryWeatherFolders"
   ],
   "0x52716c": [
     5424232,
-    "g_unk0x0052716c"
+    "g_countryWeatherCodes"
   ],
   "0x52718c": [
     5424300,
@@ -19153,7 +19157,7 @@
   ],
   "0x527248": [
     5425520,
-    "g_unk0x00527248"
+    "g_weatherSymbolHalfHeights"
   ],
   "0x527254": [
     5413744,
@@ -19253,11 +19257,11 @@
   ],
   "0x5293c0": [
     5413800,
-    "g_unk0x005293c0"
+    "g_partRepairMinutes"
   ],
   "0x529430": [
     5413780,
-    "g_unk0x00529430"
+    "g_optionPreviewPartId"
   ],
   "0x529434": [
     5413604,
@@ -19425,11 +19429,11 @@
   ],
   "0x5296f8": [
     5412860,
-    "g_unk0x005296f8"
+    "g_countryDirs"
   ],
   "0x52971c": [
     5412980,
-    "g_unk0x0052971c"
+    "g_languageDirs"
   ],
   "0x52976c": [
     5412776,
@@ -19445,7 +19449,7 @@
   ],
   "0x5297ac": [
     5413632,
-    "g_unk0x005297ac"
+    "g_resultTextColours"
   ],
   "0x5297bc": [
     5413864,
@@ -19460,175 +19464,175 @@
     "g_binkSurfaceType"
   ],
   "0x5297f0": [
-    5576872,
-    "g_unk0x005297f0"
+    5629984,
+    "g_stageGroupChanged"
   ],
   "0x5298f4": [
-    5589920,
-    "g_unk0x005298f4"
+    5614304,
+    "g_inRaceMenuPendingSteps"
   ],
   "0x5298f8": [
-    5589924,
-    "g_unk0x005298f8"
+    5605484,
+    "g_driverHudFlags"
   ],
   "0x529900": [
-    5606184,
+    5606776,
     "g_cameraMenuStartDriverRecord"
   ],
   "0x529914": [
-    5598800,
+    5599096,
     "g_cameraMenuStartLag"
   ],
   "0x529918": [
-    5605512,
+    5605984,
     "g_menu0x00529918"
   ],
   "0x529af8": [
-    5613016,
+    5613824,
     "g_menu0x00529af8"
   ],
   "0x529cd8": [
-    5629432,
+    5629968,
     "g_cameraMenuCurrentOffset"
   ],
   "0x529ce8": [
-    5610792,
+    5611400,
     "g_menu0x00529ce8"
   ],
   "0x529ec8": [
-    5629176,
+    5629732,
     "g_cameraMenuHeightStep"
   ],
   "0x529ecc": [
-    5629316,
-    "g_unk0x00529ecc"
+    5630764,
+    "g_masterVolumeStart"
   ],
   "0x529ed0": [
-    5589908,
+    5589900,
     "g_cameraMenuCurrentLag"
   ],
   "0x529ed8": [
-    5608376,
+    5608984,
     "g_menu0x00529ed8"
   ],
   "0x52a0b8": [
-    5605996,
-    "g_unk0x0052a0b8"
+    5591032,
+    "g_backButtonMapping"
   ],
   "0x52a0bc": [
-    5608372,
+    5608976,
     "g_cameraMenuDistanceStep"
   ],
   "0x52a0c0": [
-    5598808,
+    5599240,
     "g_menu0x0052a0c0"
   ],
   "0x52a2a0": [
-    5597252,
+    5596264,
     "g_cameraMenuCurrentPitch"
   ],
   "0x52a2a8": [
-    5598320,
+    5598616,
     "g_menu0x0052a2a8"
   ],
   "0x52a488": [
-    5628336,
-    "g_unk0x0052a488"
+    5614312,
+    "g_effectsVolumeStart"
   ],
   "0x52a48c": [
-    5612872,
+    5613484,
     "g_cameraMenuStartPitch"
   ],
   "0x52a490": [
-    5605024,
+    5605496,
     "g_menu0x0052a490"
   ],
   "0x52a670": [
-    5604512,
+    5604976,
     "g_menu0x0052a670"
   ],
   "0x52a850": [
-    5628328,
-    "g_unk0x0052a850"
+    5629812,
+    "g_driverHudFlagsStart"
   ],
   "0x52a858": [
-    5604996,
+    5605464,
     "g_cameraMenuDriverRecord"
   ],
   "0x52a86c": [
-    5589912,
+    5589908,
     "g_cameraMenuPitch"
   ],
   "0x52a870": [
-    5603368,
+    5603824,
     "g_menu0x0052a870"
   ],
   "0x52aa50": [
-    5603856,
+    5604320,
     "g_cameraMenuOffset"
   ],
   "0x52aa5c": [
-    5630236,
+    5630260,
     "g_cameraMenuLag"
   ],
   "0x52aa60": [
-    5630244,
+    5630268,
     "g_inRaceMenuUpArrowTexture"
   ],
   "0x52aa64": [
-    5589904,
+    5589896,
     "g_cameraMenuLagStep"
   ],
   "0x52aa68": [
-    5606016,
+    5606608,
     "g_inRaceMenuDownArrowTexture"
   ],
   "0x52aa6c": [
-    5605020,
+    5605492,
     "g_cameraMenuPitchStep"
   ],
   "0x52aa70": [
-    5628552,
+    5629240,
     "g_menu0x0052aa70"
   ],
   "0x52ad50": [
-    5605504,
-    "g_unk0x0052ad50"
+    5589888,
+    "g_coDriverVolumeStart"
   ],
   "0x52ad54": [
-    5605016,
-    "g_unk0x0052ad54"
+    5613480,
+    "g_cameraMenuActive"
   ],
   "0x52ad58": [
-    5612876,
+    5613680,
     "g_inRaceMenuScratchRect"
   ],
   "0x52ad60": [
-    5591488,
+    5590496,
     "g_menu0x0052ad60"
   ],
   "0x52af40": [
-    5628320,
-    "CGameInfo::m_unk0x0052af40"
+    5599720,
+    "CGameInfo::m_inRaceMenuOpen"
   ],
   "0x52af41": [
-    5629276,
+    5629828,
     "g_inRaceMenuOpening"
   ],
   "0x52af44": [
-    5610788,
+    5611388,
     "g_pMenu0x0052af44"
   ],
   "0x52af48": [
-    5610784,
+    5611384,
     "g_pMenu0x0052af48"
   ],
   "0x52af4c": [
-    5629404,
+    5629948,
     "g_inRaceMenuRoundBoxTexture"
   ],
   "0x52af50": [
-    5597540,
+    5597832,
     "g_inRaceMenuCurtainTexture"
   ],
   "0x52af54": [
@@ -19636,179 +19640,179 @@
     "g_unk0x0052af54"
   ],
   "0x52af58": [
-    5961640,
+    5961620,
     "g_unk0x0052af58"
   ],
   "0x52af60": [
-    5628408,
+    5629224,
     "g_cameraMenuStartOffset"
   ],
   "0x52af6c": [
-    5598124,
-    "g_unk0x0052af6c"
+    5590476,
+    "g_inRaceMenuLastCursor"
   ],
   "0x52af80": [
-    5606012,
-    "CGameInfo::m_unk0x0052af80"
+    5629720,
+    "CGameInfo::m_savedSecondarySelectionNibble"
   ],
   "0x52af84": [
-    5597544,
-    "CGameInfo::m_unk0x0052af84"
+    5611392,
+    "CGameInfo::m_savedSelectionBits10To11"
   ],
   "0x52af88": [
-    5629400,
-    "CGameInfo::m_unk0x0052af88"
+    5576884,
+    "CGameInfo::m_savedField14Bits27To30"
   ],
   "0x52af8c": [
-    5590196,
-    "CGameInfo::m_unk0x0052af8c"
+    5629868,
+    "CGameInfo::m_savedSelectionBits12To13"
   ],
   "0x52af90": [
-    5628340,
+    5629156,
     "g_sessionTimestamp"
   ],
   "0x52af94": [
-    5629396,
-    "CGameInfo::m_unk0x0052af94"
+    5605488,
+    "CGameInfo::m_savedGameMode"
   ],
   "0x52af98": [
-    5631020,
-    "CGameInfo::m_unk0x0052af98"
+    5598596,
+    "CGameInfo::m_savedField14Bits23To26"
   ],
   "0x52af9c": [
-    5608368,
-    "CGameInfo::m_unk0x0052af9c"
+    5629980,
+    "CGameInfo::m_savedDifficulty"
   ],
   "0x52afa0": [
-    5613504,
+    5614320,
     "CGameInfo::m_gameInfo"
   ],
   "0x52e93c": [
-    5629216,
-    "CGameInfo::m_unk0x0052e93c"
+    5629152,
+    "CGameInfo::m_savedSelectionBits16To19"
   ],
   "0x52e940": [
-    5597532,
-    "CGameInfo::m_unk0x0052e940"
+    5598336,
+    "CGameInfo::m_savedCountryIndex"
   ],
   "0x52ea44": [
-    5631024,
-    "CGameInfo::m_unk0x0052ea44"
+    5589916,
+    "CGameInfo::m_savedPlayerCount"
   ],
   "0x52ea48": [
-    5613496,
-    "CGameInfo::m_unk0x0052ea48"
+    5629784,
+    "CGameInfo::m_savedStageIndex"
   ],
   "0x52ea4c": [
-    5573932,
-    "CGame::m_unk0x0052ea4c"
+    5574000,
+    "CGame::m_frontendResourceMode"
   ],
   "0x52ea50": [
-    5557544,
-    "g_unk0x0052ea50"
+    5576806,
+    "g_optionStateByte"
   ],
   "0x52ea51": [
-    5540728,
-    "CGame::m_unk0x0052ea51"
+    5540741,
+    "CGame::m_startupFlag"
   ],
   "0x52ea52": [
-    5599288,
-    "CGameInfo::m_unk0x0052ea52"
+    5576860,
+    "CGameInfo::m_gameInfoSessionFlag"
   ],
   "0x52ea54": [
-    5601828,
+    5602268,
     "CGameInfo::m_gameRegion"
   ],
   "0x52ea58": [
-    5576784,
+    5576788,
     "CGame::m_unk0x0052ea58"
   ],
   "0x52ea59": [
-    5576812,
+    5576807,
     "CGame::m_unk0x0052ea59"
   ],
   "0x52ea5c": [
-    8257052,
+    8257044,
     "CMain::m_logFileBlankLine"
   ],
   "0x52ea60": [
-    6053680,
-    "g_unk0x0052ea60"
+    6055468,
+    "g_driverSettingPair"
   ],
   "0x52ea68": [
-    6053668,
-    "g_unk0x0052ea68"
+    6045564,
+    "g_stageAvailabilityFlags"
   ],
   "0x52ea74": [
-    6053632,
-    "g_unk0x0052ea74"
+    6055380,
+    "g_distinctRouteModels"
   ],
   "0x52ea98": [
-    6053708,
-    "g_unk0x0052ea98"
+    6055436,
+    "g_carRouteModelIndex"
   ],
   "0x52eab8": [
-    6053620,
-    "g_unk0x0052eab8"
+    6053684,
+    "g_distinctRouteModelCount"
   ],
   "0x52ebc0": [
-    6042800,
+    6042792,
     "g_driverGroupTable"
   ],
   "0x52f2a8": [
-    6044636,
-    "g_unk0x0052f2a8"
+    6044633,
+    "g_lastSetupCountry"
   ],
   "0x52f2a9": [
-    6044637,
-    "g_unk0x0052f2a9"
+    6044928,
+    "g_secondarySelectionNibble"
   ],
   "0x52f2ac": [
-    6056272,
+    6056268,
     "g_selectedRallyData"
   ],
   "0x52f2b0": [
-    6044944,
-    "g_unk0x0052f2b0"
+    6055480,
+    "g_quickRaceSetupFlags"
   ],
   "0x52f2b4": [
-    6045024,
+    6044992,
     "g_knockout"
   ],
   "0x52f3d8": [
-    5534400,
-    "g_unk0x0052f3d8"
+    5538508,
+    "g_freshRaceDefaultIndex"
   ],
   "0x52f3e0": [
-    6051976,
+    6052056,
     "g_saveCarRecords"
   ],
   "0x52fa00": [
-    6044928,
+    6044912,
     "g_saveDirty"
   ],
   "0x52fa08": [
-    6045512,
+    6045584,
     "g_saveProfiles"
   ],
   "0x531348": [
-    6053568,
+    6053652,
     "g_unk0x00531348"
   ],
   "0x531350": [
-    6055496,
+    6055488,
     "g_saveSlots"
   ],
   "0x531650": [
-    5477612,
+    5477628,
     "g_profileFileCount"
   ],
   "0x531654": [
-    5477596,
+    5477608,
     "g_unk0x00531654"
   ],
   "0x531764": [
-    5477584,
+    5477600,
     "g_pProfileIdentifiers"
   ],
   "0x531768": [
@@ -19816,271 +19820,271 @@
     "CGame::m_unk0x00531768"
   ],
   "0x531770": [
-    6026616,
+    6026600,
     "g_netIdCount"
   ],
   "0x531778": [
-    6026760,
+    6026744,
     "g_netPlayers"
   ],
   "0x531b78": [
-    6027784,
+    6027768,
     "g_netRanks"
   ],
   "0x531b98": [
-    6027816,
+    6027800,
     "g_netIdsUnsorted"
   ],
   "0x531bb8": [
-    6027848,
+    6027832,
     "g_netResults"
   ],
   "0x531c98": [
-    6028072,
+    6028056,
     "g_netStageBest"
   ],
   "0x531cc0": [
-    6028112,
+    6028096,
     "g_netIds"
   ],
   "0x531ce0": [
-    6028144,
+    6028128,
     "g_netPrevBest"
   ],
   "0x531ce4": [
-    6028148,
+    6028132,
     "g_netNewRecord"
   ],
   "0x531ce8": [
-    6028152,
+    6028136,
     "g_netTotal"
   ],
   "0x531cec": [
-    6028156,
+    6028140,
     "g_netStandingCount"
   ],
   "0x531cf0": [
-    6028160,
+    6028144,
     "g_netRecordName"
   ],
   "0x531dd8": [
-    6028392,
+    6028376,
     "g_netRanks2"
   ],
   "0x531df8": [
-    6028424,
+    6028408,
     "g_netBestTime"
   ],
   "0x531e00": [
-    6028432,
+    6028416,
     "g_netStandings"
   ],
   "0x531ec0": [
-    6028624,
+    6028608,
     "g_netStandings2"
   ],
   "0x531f80": [
-    6028816,
+    6028800,
     "g_netClassCount"
   ],
   "0x531f84": [
-    6028820,
+    6028804,
     "g_netSplitBest"
   ],
   "0x5320a4": [
-    5945112,
+    5945096,
     "g_inputFrameDelta"
   ],
   "0x5320a8": [
-    6026752,
+    6026736,
     "g_netLapBest"
   ],
   "0x5320b0": [
-    6026624,
+    6026608,
     "g_netClassification"
   ],
   "0x532130": [
-    5478108,
+    5478124,
     "g_fontCharRect"
   ],
   "0x532138": [
-    5478088,
+    5478104,
     "g_fontBlendMode"
   ],
   "0x53223c": [
-    5478084,
+    5478100,
     "g_fonts"
   ],
   "0x532240": [
-    5478096,
+    5478112,
     "g_fontCount"
   ],
   "0x532244": [
-    5478092,
+    5478108,
     "g_pCurrentFont"
   ],
   "0x532248": [
-    5478100,
+    5478116,
     "g_fontColour"
   ],
   "0x532250": [
-    5951528,
+    5951512,
     "CInput::m_controllerInfo"
   ],
   "0x5334f0": [
-    5956520,
+    5956504,
     "CInput::m_hasLoadedControllerInfo"
   ],
   "0x5334f4": [
-    5956532,
+    5956516,
     "g_latchedThrottleAxes"
   ],
   "0x533538": [
-    6056328,
+    6056320,
     "g_rallyStageTables"
   ],
   "0x5335b8": [
-    6056560,
+    6056552,
     "g_championshipTables"
   ],
   "0x533638": [
-    6056456,
+    6056448,
     "g_rallyOverallTables"
   ],
   "0x533758": [
-    6055404,
-    "g_unk0x00533758"
+    6045468,
+    "g_eventSelectionTable"
   ],
   "0x5337c4": [
-    6044596,
-    "g_unk0x005337c4"
+    6044572,
+    "g_randomStageIndex"
   ],
   "0x5337c8": [
-    6044632,
-    "g_unk0x005337c8"
+    6055060,
+    "g_pickedEventIndex"
   ],
   "0x5337cc": [
-    6045008,
-    "g_unk0x005337cc"
+    6055072,
+    "g_randomEventSlot"
   ],
   "0x5337d0": [
-    6044600,
+    6044616,
     "g_unk0x005337d0"
   ],
   "0x5337d4": [
-    6044608,
-    "g_unk0x005337d4"
+    6044576,
+    "g_excludedGroupFlags"
   ],
   "0x5337ec": [
-    6044996,
-    "g_unk0x005337ec"
+    6045552,
+    "g_selectedEventGroup"
   ],
   "0x5338f0": [
-    6044644,
+    6044624,
     "g_opponentClassMinHold"
   ],
   "0x533900": [
-    6038016,
+    6038008,
     "g_unk0x00533900"
   ],
   "0x533a08": [
-    6029688,
+    6029680,
     "CNetworkLeaderboards::m_leaderboards"
   ],
   "0x535b88": [
-    6038012,
+    6038004,
     "CNetworkLeaderboards::m_totalLeaderboards"
   ],
   "0x535b8c": [
-    6038008,
+    6038000,
     "g_unk0x00535b8c"
   ],
   "0x535b90": [
-    5959724,
+    5959708,
     "CInstallInfo::m_countrySpecificDir"
   ],
   "0x535c94": [
-    5961024,
+    5961008,
     "CInstallInfo::m_fontsDir"
   ],
   "0x535d98": [
-    5959984,
+    5959968,
     "CInstallInfo::m_countrySpecificOtherDir"
   ],
   "0x535e9c": [
-    5960244,
+    5960228,
     "CInstallInfo::m_setupRepDir"
   ],
   "0x535fa0": [
-    5958424,
+    5958408,
     "CInstallInfo::m_soundsDir"
   ],
   "0x5360a4": [
-    5959204,
+    5959188,
     "CInstallInfo::m_videosDir"
   ],
   "0x5361a8": [
-    5957904,
+    5957888,
     "CInstallInfo::m_tracksDir"
   ],
   "0x5362ac": [
-    5960504,
+    5960488,
     "CInstallInfo::m_bigFilesDir"
   ],
   "0x5363b0": [
-    5960764,
+    5960748,
     "CInstallInfo::m_texturesDir"
   ],
   "0x5364b4": [
-    5958164,
+    5958148,
     "CInstallInfo::m_carsDir"
   ],
   "0x5365b8": [
-    5958684,
+    5958668,
     "CInstallInfo::m_savesDir"
   ],
   "0x5366bc": [
-    5959464,
+    5959448,
     "CInstallInfo::m_frontendDir"
   ],
   "0x5367c0": [
-    5961284,
+    5961268,
     "CInstallInfo::m_surprisedDir"
   ],
   "0x5368c4": [
-    5958944,
+    5958928,
     "CInstallInfo::m_musicDir"
   ],
   "0x536ac8": [
-    5628548,
+    5629236,
     "g_unk0x00536ac8"
   ],
   "0x536acc": [
-    6055104,
-    "g_unk0x00536acc"
+    6053668,
+    "g_stageStartFadeTime"
   ],
   "0x536ad0": [
-    6055384,
+    6055420,
     "g_viewShadowStreamed"
   ],
   "0x536ad4": [
-    6044580,
+    6044600,
     "g_viewScreenRect"
   ],
   "0x536bd8": [
-    6053688,
+    6053724,
     "g_itemRect"
   ],
   "0x536be0": [
-    6053740,
-    "g_unk0x00536be0"
+    6053624,
+    "g_challengeSceneRoot"
   ],
   "0x536be4": [
-    6053744,
-    "g_unk0x00536be4"
+    6055044,
+    "g_challengeSceneCamera"
   ],
   "0x536be8": [
-    6055176,
+    6055180,
     "g_unk0x00536be8"
   ],
   "0x536bf0": [
@@ -20088,19 +20092,19 @@
     "g_stageMapCentre"
   ],
   "0x536bfc": [
-    6053624,
+    6053716,
     "g_splitTargetsLoaded"
   ],
   "0x536c00": [
-    6053612,
+    6053708,
     "g_unk0x00536c00"
   ],
   "0x536c08": [
-    6053592,
-    "g_unk0x00536c08"
+    6053736,
+    "g_splitMessageFrames"
   ],
   "0x536c0c": [
-    6053580,
+    6053676,
     "g_splitGapBlank"
   ],
   "0x536c14": [
@@ -20112,71 +20116,71 @@
     "g_splitGapAwaitingLeader"
   ],
   "0x536c20": [
-    6044568,
+    6044560,
     "g_splitGapDisplayFrames"
   ],
   "0x536c24": [
-    8251608,
-    "g_unk0x00536c24"
+    8251616,
+    "g_stageMapSegmentCount"
   ],
   "0x536c28": [
-    6044936,
+    6044920,
     "g_finishLeaderMessage"
   ],
   "0x536c30": [
-    6053596,
+    6053692,
     "g_unk0x00536c30"
   ],
   "0x536c3c": [
-    6055064,
+    6055076,
     "g_profileBestStageTime"
   ],
   "0x536c40": [
-    6053576,
+    6053672,
     "g_stageTargetTime"
   ],
   "0x536c48": [
-    6055108,
+    6055112,
     "g_playerSplitPositions"
   ],
   "0x536c88": [
-    6055392,
+    6055424,
     "g_unk0x00536c88"
   ],
   "0x536c90": [
-    6045384,
+    6045352,
     "g_splitCount"
   ],
   "0x536c94": [
-    6055080,
+    6055088,
     "g_splitNearbyRankRows"
   ],
   "0x536cac": [
-    6055068,
-    "g_unk0x00536cac"
+    6045364,
+    "g_lastBeepCheckpointIndex"
   ],
   "0x536cb0": [
-    6053748,
-    "g_unk0x00536cb0"
+    6045336,
+    "g_blipSampleId"
   ],
   "0x536cb8": [
     6053752,
     "g_splitBarRects"
   ],
   "0x536d14": [
-    8225368,
+    8225376,
     "g_stageSplitRuntime"
   ],
   "0x536ec4": [
-    6055072,
+    6055080,
     "g_unk0x00536ec4"
   ],
   "0x536ecc": [
-    6044948,
-    "g_unk0x00536ecc"
+    6055068,
+    "g_upSampleId"
   ],
   "0x536ed0": [
-    6044656,
+    6044640,
     "g_stageLeader"
   ],
   "0x536fe0": [
@@ -20184,43 +20188,43 @@
     "g_unk0x00536fe0"
   ],
   "0x536fe4": [
-    6056264,
+    6056256,
     "g_splitGapTime"
   ],
   "0x536fec": [
-    6044604,
-    "g_unk0x00536fec"
+    6055052,
+    "g_lastCountdownBeepSeconds"
   ],
   "0x536ff0": [
-    6045396,
+    6045372,
     "g_classificationTable"
   ],
   "0x537050": [
-    6055492,
+    6055484,
     "g_stageFinishBeepPlayed"
   ],
   "0x537054": [
-    6053696,
+    6053740,
     "g_splitGapRecorded"
   ],
   "0x53705c": [
-    8251604,
+    8251600,
     "g_stageMapScale"
   ],
   "0x537060": [
-    6044952,
-    "g_unk0x00537060"
+    6056264,
+    "g_downSampleId"
   ],
   "0x537064": [
-    6053704,
+    6053748,
     "g_lastSplitGroup"
   ],
   "0x537068": [
-    6053608,
+    6053704,
     "g_stageDefaultTargetTime"
   ],
   "0x53706c": [
-    6055052,
+    6055064,
     "g_stageLeaderTime"
   ],
   "0x537070": [
@@ -20228,35 +20232,35 @@
     "g_netBlobTexture"
   ],
   "0x537074": [
-    6055400,
+    6055432,
     "g_netBlobRTexture"
   ],
   "0x537078": [
-    6045492,
+    6045556,
     "g_challengeBlobTexture"
   ],
   "0x53707c": [
-    6044592,
+    6044612,
     "g_challengeMapTexture"
   ],
   "0x537080": [
-    6053588,
+    6053688,
     "g_splitBarEnabled"
   ],
   "0x537084": [
-    8251596,
+    8251592,
     "g_emptyString"
   ],
   "0x537088": [
-    8251584,
+    8251580,
     "g_pArrowRects"
   ],
   "0x53708c": [
-    6039576,
-    "g_unk0x0053708c"
+    6039676,
+    "g_playerCalloutNode"
   ],
   "0x537094": [
-    6039232,
+    6038736,
     "g_loadedCoDriverCalls"
   ],
   "0x537098": [
@@ -20264,180 +20268,180 @@
     "g_arrowTexture"
   ],
   "0x5370a0": [
-    6042520,
+    6042256,
     "g_raceSlotState"
   ],
   "0x537190": [
-    6039644,
-    "g_unk0x00537190"
+    6041528,
+    "g_raceMessageDrawn"
   ],
   "0x537194": [
-    6040436,
+    6039940,
     "g_coDriverCallState"
   ],
   "0x537198": [
-    6039632,
-    "g_unk0x00537198"
+    6038740,
+    "g_playerWrongWayNode"
   ],
   "0x5371a0": [
-    6039500,
-    "g_unk0x005371a0"
+    6039036,
+    "g_routeStartQueued"
   ],
   "0x5371a4": [
-    6039504,
-    "g_unk0x005371a4"
+    6039764,
+    "g_routeBlockCalloutDone"
   ],
   "0x5371d0": [
-    6041880,
+    6041384,
     "g_raceCallRecords"
   ],
   "0x537248": [
-    6042016,
+    6041520,
     "g_raceWrongWayFlags"
   ],
   "0x537350": [
-    6039628,
-    "g_unk0x00537350"
+    6039824,
+    "g_stageGridBlock"
   ],
   "0x537354": [
-    6040392,
+    6039884,
     "g_pendingCalloutNodeFound"
   ],
   "0x537358": [
-    6040364,
+    6039828,
     "g_coDriverCalls"
   ],
   "0x53735c": [
-    6038668,
+    6038696,
     "g_coDriverFirstSample"
   ],
   "0x537360": [
-    6042772,
+    6042776,
     "g_collisionFirstSample"
   ],
   "0x537364": [
-    6039608,
-    "g_unk0x00537364"
+    6039808,
+    "g_carSoundListener"
   ],
   "0x537374": [
-    6039560,
-    "g_unk0x00537374"
+    6039864,
+    "g_carSoundStartTime"
   ],
   "0x537384": [
-    6039588,
-    "g_unk0x00537384"
+    6039092,
+    "g_carSoundVolume"
   ],
   "0x537394": [
-    6040024,
-    "g_unk0x00537394"
+    6039756,
+    "g_carSoundSelectionScale"
   ],
   "0x537398": [
-    6040028,
-    "g_unk0x00537398"
+    6039720,
+    "g_carSoundView"
   ],
   "0x5373a8": [
-    6042512,
+    6042244,
     "g_glassFirstSample"
   ],
   "0x5373ac": [
-    6038704,
+    6038732,
     "g_rollFirstSample"
   ],
   "0x5373b0": [
-    6039952,
+    6039052,
     "g_carSounds"
   ],
   "0x5374c0": [
-    6039228,
-    "g_unk0x005374c0"
+    6042780,
+    "g_carSoundPan"
   ],
   "0x5374c4": [
-    6042028,
+    6041540,
     "g_carSlotVolumes"
   ],
   "0x537544": [
-    6040052,
+    6039108,
     "g_carMaxVolume"
   ],
   "0x537564": [
-    6039936,
+    6039044,
     "g_unk0x00537564"
   ],
   "0x537568": [
-    6042256,
+    6041728,
     "g_surfacePrevD"
   ],
   "0x537588": [
-    6038344,
+    6038596,
     "g_surfaceVolA"
   ],
   "0x5375a8": [
-    6040368,
+    6039840,
     "g_stageSoundBank"
   ],
   "0x5375b0": [
-    6042320,
+    6041792,
     "g_surfacePrevB"
   ],
   "0x5375d0": [
-    6040344,
+    6039740,
     "g_stageSoundCount"
   ],
   "0x5375d4": [
-    6038672,
+    6038700,
     "g_stageSoundUsed"
   ],
   "0x5375f4": [
-    6040376,
+    6039852,
     "g_carSoundViewSet"
   ],
   "0x5375fc": [
-    6042192,
+    6041696,
     "g_surfacePrevA"
   ],
   "0x53761c": [
-    6039496,
+    6038748,
     "g_surfaceSlotMax"
   ],
   "0x537620": [
-    6038376,
+    6038628,
     "g_surfaceVolB"
   ],
   "0x537640": [
-    6038280,
+    6038272,
     "g_surfaceVolC"
   ],
   "0x537660": [
-    6039920,
+    6039032,
     "g_unk0x00537660"
   ],
   "0x537664": [
-    6040384,
+    6039860,
     "g_carSoundVolumeScale"
   ],
   "0x537668": [
-    6038312,
+    6038304,
     "g_surfaceVolD"
   ],
   "0x537788": [
-    6042288,
+    6041760,
     "g_surfacePrevC"
   ],
   "0x5377a8": [
-    6040440,
+    6039944,
     "g_carSoundStates"
   ],
   "0x537d48": [
-    6042384,
+    6042116,
     "g_wheelSlipVolume"
   ],
   "0x537dc8": [
-    6039640,
+    6039028,
     "g_unk0x00537dc8"
   ],
   "0x537dcc": [
-    8251580,
-    "g_unk0x00537dcc"
+    8251604,
+    "g_stageSoundCleanupRegistered"
   ],
   "0x537dd0": [
     8251544,
@@ -20448,7 +20452,7 @@
     "g_unk0x00537df0"
   ],
   "0x537ef4": [
-    8251600,
+    8251596,
     "g_raceEndLatch"
   ],
   "0x537ef5": [
@@ -20456,283 +20460,283 @@
     "g_unk0x00537ef5"
   ],
   "0x537ef6": [
-    8251616,
+    8251612,
     "g_raceEndEventCount"
   ],
   "0x537ef8": [
-    8251592,
+    8251588,
     "g_raceEndPending"
   ],
   "0x537efc": [
-    8251612,
+    8251608,
     "g_raceEndState"
   ],
   "0x537f00": [
-    6042784,
-    "g_unk0x00537f00"
+    6039936,
+    "g_countdownBaseTime"
   ],
   "0x537f04": [
-    6040432,
+    6039928,
     "g_raceUpdatePlayer"
   ],
   "0x537f08": [
-    6042776,
-    "g_unk0x00537f08"
+    6042762,
+    "g_restartCountdown"
   ],
   "0x537f0c": [
-    6042160,
+    6041668,
     "g_unk0x00537f0c"
   ],
   "0x537f24": [
-    6042780,
-    "g_unk0x00537f24"
+    6039804,
+    "g_netFrameCounter"
   ],
   "0x537f28": [
-    6042760,
-    "g_unk0x00537f28"
+    6039760,
+    "g_effectInterpolation"
   ],
   "0x537f2c": [
-    6042156,
-    "g_unk0x00537f2c"
+    6039920,
+    "g_finalStageSoundsFreed"
   ],
   "0x537f30": [
-    8251444,
+    8251476,
     "g_unk0x00537f30"
   ],
   "0x537f34": [
-    6042764,
+    6042768,
     "g_unk0x00537f34"
   ],
   "0x537f3c": [
-    6040396,
+    6039888,
     "g_playerReplayStreams"
   ],
   "0x537f5c": [
-    5576780,
+    5576784,
     "g_unk0x00537f5c"
   ],
   "0x537f60": [
-    6042380,
-    "g_unk0x00537f60"
+    6039848,
+    "g_engineNoteFalloff"
   ],
   "0x537f64": [
-    6042184,
+    6041692,
     "g_raceResourcesFreed"
   ],
   "0x537f68": [
-    6042000,
+    6041504,
     "g_playerEventAwardFlags"
   ],
   "0x537f78": [
-    6042352,
+    6041828,
     "g_unk0x00537f78"
   ],
   "0x537f94": [
-    6042188,
-    "g_unk0x00537f94"
+    6039672,
+    "g_inRaceMenuQuitRequest"
   ],
   "0x537f98": [
-    6042224,
-    "g_unk0x00537f98"
+    6038664,
+    "g_playerStartFired"
   ],
   "0x537fb8": [
-    6039556,
-    "g_unk0x00537fb8"
+    6038764,
+    "g_carRaceState"
   ],
   "0x537fbc": [
-    6039932,
-    "g_unk0x00537fbc"
+    6039684,
+    "g_playerTimedOutFinish"
   ],
   "0x537fc0": [
-    6039624,
-    "g_unk0x00537fc0"
+    6039140,
+    "g_countdownFrames"
   ],
   "0x537fc4": [
-    6039548,
-    "g_unk0x00537fc4"
+    6039832,
+    "g_raceCarOrderCount"
   ],
   "0x537fc8": [
-    6039584,
-    "g_unk0x00537fc8"
+    6038660,
+    "g_raceCarIndex"
   ],
   "0x537fcc": [
-    6039924,
-    "g_unk0x00537fcc"
+    6038760,
+    "g_playerHoldCount"
   ],
   "0x537fd0": [
-    6039552,
-    "g_unk0x00537fd0"
+    6039736,
+    "g_raceCarOrder"
   ],
   "0x537fd4": [
-    6039604,
+    6038756,
     "g_unk0x00537fd4"
   ],
   "0x537fd8": [
-    6039988,
-    "g_unk0x00537fd8"
+    6039688,
+    "g_playerHoldExpired"
   ],
   "0x537ff8": [
-    6039944,
-    "g_unk0x00537ff8"
+    6042760,
+    "g_playerRecordSaved"
   ],
   "0x537ffa": [
-    6039910,
-    "g_unk0x00537ffa"
+    6042763,
+    "g_networkSessionClosed"
   ],
   "0x537ffc": [
-    6039912,
-    "g_unk0x00537ffc"
+    6041536,
+    "g_profilePlayTimeBase"
   ],
   "0x538100": [
-    6039605,
+    6038757,
     "g_unk0x00538100"
   ],
   "0x538104": [
-    6040428,
+    6039924,
     "g_raceUpdateCar"
   ],
   "0x538108": [
-    6040048,
-    "g_unk0x00538108"
+    6039048,
+    "g_inRaceMenuResumeRequest"
   ],
   "0x53810c": [
-    6039908,
-    "g_unk0x0053810c"
+    6042496,
+    "g_stageRestartRequest"
   ],
   "0x53810d": [
-    6039909,
-    "g_unk0x0053810d"
+    6039148,
+    "g_raceQuitRequest"
   ],
   "0x538110": [
-    6040020,
+    6039084,
     "g_unk0x00538110"
   ],
   "0x538114": [
-    6040044,
-    "g_unk0x00538114"
+    6041824,
+    "g_raceClockResyncRequest"
   ],
   "0x538118": [
-    6039948,
-    "g_unk0x00538118"
+    6039088,
+    "g_finalReplayDone"
   ],
   "0x53811c": [
-    6039916,
-    "g_unk0x0053811c"
+    6039932,
+    "g_raceSettleFrames"
   ],
   "0x53811d": [
-    5592048,
+    5591060,
     "g_unk0x0053811d"
   ],
   "0x53811e": [
-    6044956,
+    6044929,
     "g_unk0x0053811e"
   ],
   "0x53811f": [
-    6044957,
+    6044930,
     "g_unk0x0053811f"
   ],
   "0x538120": [
-    8229204,
+    8228988,
     "g_unk0x00538120"
   ],
   "0x538124": [
-    6039940,
-    "g_unk0x00538124"
+    6042764,
+    "g_raceSimulationSteps"
   ],
   "0x538128": [
-    6039984,
-    "g_unk0x00538128"
+    6039144,
+    "g_newRecordSaved"
   ],
   "0x538130": [
-    5633296,
+    5633288,
     "g_unk0x00538130"
   ],
   "0x538234": [
-    6040388,
+    6039880,
     "g_stageLightPresetSecondary"
   ],
   "0x538238": [
-    6042516,
+    6042248,
     "g_stageLightPresetPrimary"
   ],
   "0x53823c": [
-    6038708,
-    "g_unk0x0053823c"
+    6042500,
+    "g_stageCountryPath"
   ],
   "0x538340": [
-    6039648,
-    "g_unk0x00538340"
+    6039412,
+    "g_stageBasePath"
   ],
   "0x538444": [
-    6038968,
-    "g_unk0x00538444"
+    6038336,
+    "g_stageReplayPath"
   ],
   "0x538548": [
-    6038408,
-    "g_unk0x00538548"
+    6038768,
+    "g_stageTrackFilePath"
   ],
   "0x53874c": [
-    6039236,
-    "g_unk0x0053874c"
+    6041856,
+    "g_demoRunPath"
   ],
   "0x538850": [
-    6039544,
+    6038752,
     "g_unk0x00538850"
   ],
   "0x538858": [
-    6040352,
+    6039744,
     "g_raceFile"
   ],
   "0x538864": [
-    6038703,
+    6038731,
     "g_raceFileCallbackSet"
   ],
   "0x538868": [
-    6040084,
+    6039152,
     "g_raceCarPath"
   ],
   "0x53896c": [
-    6039928,
+    6039040,
     "g_raceCallbackMark"
   ],
   "0x538970": [
-    6042024,
+    6041532,
     "g_raceResourceState"
   ],
   "0x538a78": [
-    6045500,
+    6045576,
     "g_routeProbeBestDistance"
   ],
   "0x538a80": [
-    6053628,
+    6053720,
     "g_routeProbeIndex"
   ],
   "0x538a84": [
-    6045012,
+    6044976,
     "g_routeNodeCount"
   ],
   "0x538a88": [
-    6055060,
-    "g_unk0x00538a88"
+    6055056,
+    "g_routeFileNodeCount"
   ],
   "0x538a8c": [
-    6056316,
+    6056308,
     "g_routeDirKey"
   ],
   "0x538a94": [
-    6055056,
-    "g_unk0x00538a94"
+    6053732,
+    "g_routeIsClosedLoop"
   ],
   "0x538a98": [
-    6045388,
+    6045356,
     "g_routeProbeBestIndex"
   ],
   "0x538a9c": [
-    6056324,
+    6056316,
     "g_routeNodes"
   ],
   "0x538aa0": [
-    6056322,
+    6056314,
     "g_routeDirCount"
   ],
   "0x538aa8": [
@@ -20740,271 +20744,271 @@
     "g_raceRecords"
   ],
   "0x538b68": [
-    6056280,
+    6056272,
     "g_routeDir"
   ],
   "0x538c8c": [
-    6042792,
+    6042784,
     "g_routeProbeCycles"
   ],
   "0x538c94": [
-    6055044,
-    "g_unk0x00538c94"
+    6045360,
+    "g_routeProgressTotal"
   ],
   "0x538c98": [
-    5472588,
-    "g_unk0x00538c98"
+    5472796,
+    "g_viewShakeAmount"
   ],
   "0x538ca0": [
-    5459704,
-    "g_unk0x00538ca0"
+    5473032,
+    "g_viewCameraReferenceMatrices"
   ],
   "0x538d20": [
-    5472800,
-    "g_unk0x00538d20"
+    5473020,
+    "g_viewBlendTimer"
   ],
   "0x538d28": [
-    5472248,
+    5472176,
     "g_viewStates"
   ],
   "0x538df0": [
-    5469944,
+    5469904,
     "g_viewNearPlanes"
   ],
   "0x538df8": [
-    5459880,
-    "g_unk0x00538df8"
+    5469308,
+    "g_viewShakePhase"
   ],
   "0x538e04": [
-    5470168,
+    5470076,
     "g_viewFarPlanes"
   ],
   "0x538e0c": [
-    5472908,
+    5472780,
     "g_activeViewRecord"
   ],
   "0x538e10": [
-    5478056,
+    5478072,
     "g_interpPos"
   ],
   "0x538e20": [
-    5478072,
+    5478088,
     "g_interpUp"
   ],
   "0x538e2c": [
-    5473148,
+    5473160,
     "g_viewNodes"
   ],
   "0x538e38": [
-    5472600,
+    5472480,
     "g_viewPreviousStates"
   ],
   "0x538f00": [
-    5472548,
-    "g_unk0x00538f00"
+    5459696,
+    "g_viewShakeState"
   ],
   "0x539008": [
-    5478040,
+    5478056,
     "g_interpForward"
   ],
   "0x539018": [
-    5469544,
+    5469504,
     "g_viewRecords"
   ],
   "0x5391a8": [
-    5469308,
-    "g_unk0x005391a8"
+    5453384,
+    "g_viewCameraLookDistance"
   ],
   "0x5391b0": [
-    5469300,
-    "g_unk0x005391b0"
+    5472996,
+    "g_viewCameraSwitched"
   ],
   "0x5391b8": [
-    5477896,
+    5477912,
     "g_interpB"
   ],
   "0x5391c4": [
-    5469292,
-    "g_unk0x005391c4"
+    5460820,
+    "g_viewCameraSwitchedPrev"
   ],
   "0x5391cc": [
-    5470208,
+    5470120,
     "g_viewZooms"
   ],
   "0x5391d8": [
-    5477880,
+    5477896,
     "g_interpA"
   ],
   "0x5391e8": [
-    5477928,
+    5477944,
     "g_interpRight"
   ],
   "0x5391f8": [
-    8232532,
+    8232472,
     "g_roadRumbleStrength"
   ],
   "0x539200": [
-    8229632,
+    8229424,
     "g_forceFeedbackSlots"
   ],
   "0x539270": [
-    8248304,
+    8248508,
     "g_forceFeedbackFrontOnGround"
   ],
   "0x539278": [
-    8247948,
+    8248164,
     "g_pForceFeedbackSlot"
   ],
   "0x53937c": [
-    8229160,
+    8228944,
     "g_pForceFeedbackCar"
   ],
   "0x539380": [
-    8227636,
+    8227644,
     "g_forceFeedbackRoadRumble"
   ],
   "0x539388": [
-    6029384,
+    6029568,
     "g_localCarStats"
   ],
   "0x539394": [
-    6028884,
+    6028860,
     "g_unk0x00539394"
   ],
   "0x5393a8": [
-    6029332,
+    6029420,
     "g_unk0x005393a8"
   ],
   "0x5393ac": [
-    6028896,
-    "g_unk0x005393ac"
+    6029496,
+    "g_netLastPacketSeq"
   ],
   "0x5393cc": [
-    6028888,
+    6028940,
     "g_unk0x005393cc"
   ],
   "0x5393d0": [
-    6029336,
+    6029424,
     "g_unk0x005393d0"
   ],
   "0x5393d4": [
-    6028892,
+    6028944,
     "g_netRaceFont"
   ],
   "0x5393d8": [
-    8230008,
+    8229928,
     "g_carNetRecords"
   ],
   "0x539b38": [
-    6028928,
+    6028952,
     "g_netTriangleState"
   ],
   "0x539dcc": [
-    6029376,
+    6029524,
     "g_netLastSentStageIndex"
   ],
   "0x539ed0": [
-    6029380,
+    6029528,
     "g_netLastSentSplit"
   ],
   "0x539ed4": [
-    6028868,
+    6028840,
     "g_unk0x00539ed4"
   ],
   "0x539ed8": [
-    6029372,
+    6029492,
     "g_netRaceSoundMode"
   ],
   "0x539ee0": [
-    6028856,
-    "g_unk0x00539ee0"
+    6028848,
+    "g_listenerViewPosition"
   ],
   "0x539ef0": [
-    6028872,
-    "g_unk0x00539ef0"
+    6029600,
+    "g_listenerViewDelta"
   ],
   "0x539f00": [
-    6029480,
-    "g_unk0x00539f00"
+    6028896,
+    "g_listenerCameraPosition"
   ],
   "0x53a00c": [
-    6029588,
-    "g_unk0x0053a00c"
+    6029356,
+    "g_playerFlashColour"
   ],
   "0x53a02c": [
-    6029556,
-    "g_unk0x0053a02c"
+    6029388,
+    "g_playerFlashTimePrev"
   ],
   "0x53a04c": [
-    6029524,
-    "g_unk0x0053a04c"
+    6029532,
+    "g_playerFlashTime"
   ],
   "0x53a06c": [
-    6029492,
-    "g_unk0x0053a06c"
+    6028864,
+    "g_playerFlashIntensity"
   ],
   "0x53a08c": [
-    6029340,
+    6029460,
     "g_fadeCallbacks"
   ],
   "0x53a0ac": [
-    6029620,
+    6029644,
     "g_netPlayerFadeActive"
   ],
   "0x53a0cc": [
-    6029448,
-    "g_unk0x0053a0cc"
+    6029428,
+    "g_playerFlashCheck"
   ],
   "0x53a0ec": [
-    6029416,
-    "g_unk0x0053a0ec"
+    6029612,
+    "g_playerFlashDuration"
   ],
   "0x53a20c": [
-    6029652,
-    "g_unk0x0053a20c"
+    6028908,
+    "g_playerFlashLayer"
   ],
   "0x53a230": [
-    5473192,
+    5473204,
     "g_wheelRotation"
   ],
   "0x53a270": [
-    5472956,
-    "g_unk0x0053a270"
+    5472820,
+    "g_collisionCarList"
   ],
   "0x53a280": [
-    5469164,
+    5469132,
     "g_savedCarExtraNodes"
   ],
   "0x53a300": [
-    5473116,
-    "g_unk0x0053a300"
+    5470132,
+    "g_reloadCarIndices"
   ],
   "0x53a310": [
-    5473132,
-    "g_unk0x0053a310"
+    5472438,
+    "g_simulatedCarCount"
   ],
   "0x53a314": [
-    5472940,
-    "g_unk0x0053a314"
+    5473004,
+    "g_renderCarList"
   ],
   "0x53a324": [
-    5469416,
+    5469372,
     "g_carViewScale"
   ],
   "0x53a374": [
-    5470216,
+    5470128,
     "g_carSimulationPreviousMs"
   ],
   "0x53a378": [
-    5460896,
+    5460828,
     "g_savedCarSceneRoots"
   ],
   "0x53a398": [
-    5473268,
-    "g_unk0x0053a398"
+    5469356,
+    "g_savedCarTypes"
   ],
   "0x53a3a0": [
-    5469536,
+    5469492,
     "g_carOrderCount"
   ],
   "0x53a3a8": [
@@ -21012,15 +21016,15 @@
     "g_carPhysicsTransforms"
   ],
   "0x53ab88": [
-    5472512,
-    "g_unk0x0053ab88"
+    5469260,
+    "g_savedCarLightDimmed"
   ],
   "0x53aba8": [
-    5455420,
+    5455428,
     "g_cars"
   ],
   "0x53abc8": [
-    5470040,
+    5469948,
     "g_savedCarWheelNodes"
   ],
   "0x53ac48": [
@@ -21028,439 +21032,439 @@
     "g_wheelSpinning"
   ],
   "0x53acc8": [
-    5459916,
+    5459824,
     "g_carDrawnFlags"
   ],
   "0x53acd0": [
-    5470004,
+    5469912,
     "g_savedCarFarViewNodes"
   ],
   "0x53acf0": [
-    5470176,
+    5470084,
     "g_carTransformsInvalid"
   ],
   "0x53ad10": [
-    5453400,
+    5453408,
     "g_carTransformsShadow"
   ],
   "0x53b4f0": [
-    5459900,
-    "g_unk0x0053b4f0"
+    5472980,
+    "g_simulatedCarList"
   ],
   "0x53b500": [
-    5472812,
+    5472684,
     "g_carOrder"
   ],
   "0x53b510": [
-    5455580,
+    5455588,
     "g_savedCarBodyNodes"
   ],
   "0x53b530": [
-    5472508,
+    5472436,
     "g_carSimulationClockFlags"
   ],
   "0x53b538": [
-    5473160,
+    5473172,
     "g_savedCarNearViewNodes"
   ],
   "0x53b560": [
-    5470224,
+    5470152,
     "g_carTransforms"
   ],
   "0x53bd40": [
-    5469148,
+    5469116,
     "g_carSimulationFrameMs"
   ],
   "0x53bd44": [
-    5469376,
-    "g_unk0x0053bd44"
+    5469084,
+    "g_savedCarGhostFlags"
   ],
   "0x53bd64": [
-    5459876,
+    5459756,
     "g_carSimulationEpochMs"
   ],
   "0x53bd68": [
-    5472460,
+    5472388,
     "g_carCount"
   ],
   "0x53bd6c": [
-    5469952,
-    "g_unk0x0053bd6c"
+    5459772,
+    "g_remoteCarList"
   ],
   "0x53bd7c": [
-    5472464,
+    5472392,
     "g_savedCarAlternateBodyNodes"
   ],
   "0x53bda0": [
-    5457656,
+    5457648,
     "g_carWheelTransforms"
   ],
   "0x53c5a0": [
-    5459936,
+    5459840,
     "g_carRenderBoxCorners"
   ],
   "0x53c9a0": [
-    5457644,
-    "g_unk0x0053c9a0"
+    5460800,
+    "g_renderCarCount"
   ],
   "0x53c9a4": [
     5453252,
     "g_carBuffer"
   ],
   "0x53c9a8": [
-    5455620,
-    "g_unk0x0053c9a8"
+    5459704,
+    "g_playbackRateHoldFrames"
   ],
   "0x53c9b0": [
-    5455416,
+    5455424,
     "g_stepCarOrder"
   ],
   "0x53c9b4": [
-    5460940,
+    5460876,
     "g_tyreGripScale"
   ],
   "0x53c9b8": [
-    5472496,
+    5472424,
     "g_tyreLatForce"
   ],
   "0x53c9c4": [
-    5457640,
-    "g_unk0x0053c9c4"
+    5469496,
+    "g_otherCarDistance"
   ],
   "0x53c9c8": [
-    5460944,
+    5460880,
     "g_carContactNormal"
   ],
   "0x53c9d4": [
-    5455616,
-    "g_unk0x0053c9d4"
+    5470116,
+    "g_slopeGripFactor"
   ],
   "0x53c9d8": [
     5453240,
     "g_carStepAccel"
   ],
   "0x53c9e8": [
-    5469152,
+    5469120,
     "g_tyreLongForce"
   ],
   "0x53c9f8": [
-    5472912,
+    5472784,
     "g_leanDamping"
   ],
   "0x53ca08": [
-    5472448,
+    5472376,
     "g_carContactWork"
   ],
   "0x53ca18": [
-    5473256,
+    5473272,
     "g_leanAccel"
   ],
   "0x53ca24": [
-    5469372,
-    "g_unk0x0053ca24"
+    5469312,
+    "g_otherCarOffsetMax"
   ],
   "0x53ca28": [
-    5455612,
+    5455620,
     "g_stepCarCount"
   ],
   "0x53ca30": [
-    5472928,
+    5472808,
     "g_leanDelta"
   ],
   "0x53ca40": [
-    5472576,
+    5472464,
     "g_carContactWork2"
   ],
   "0x53ca4c": [
-    5472544,
+    5472440,
     "g_tyreSlipScale"
   ],
   "0x53ca50": [
-    5457648,
+    5457640,
     "g_carSurfaceSnapshot"
   ],
   "0x53ca58": [
-    5469320,
-    "g_unk0x0053ca58"
+    5469296,
+    "g_otherCarOffset"
   ],
   "0x53ca68": [
-    5472560,
+    5472448,
     "g_carContactWork3"
   ],
   "0x53ca78": [
-    5453384,
+    5453392,
     "g_carAccel"
   ],
   "0x53ca88": [
-    5459864,
+    5459744,
     "g_tyreForce"
   ],
   "0x53ca94": [
-    5472240,
+    5472168,
     "g_wheelSpinStep"
   ],
   "0x53ca98": [
-    5459832,
+    5459712,
     "g_carContactSaved"
   ],
   "0x53caa8": [
-    5469336,
+    5469320,
     "g_leanBasis"
   ],
   "0x53cad0": [
-    5460928,
+    5460864,
     "g_gravityDir"
   ],
   "0x53cadc": [
-    5469412,
+    5469368,
     "g_gravityScale"
   ],
   "0x53cae0": [
-    5470036,
+    5469944,
     "g_tyreForceMax"
   ],
   "0x53cae8": [
-    5473136,
-    "g_unk0x0053cae8"
+    5460808,
+    "g_routeNodeGroundPosition"
   ],
   "0x53caf8": [
-    5459888,
+    5459760,
     "g_carContactWork4"
   ],
   "0x53cc08": [
-    5459848,
+    5459728,
     "g_carContactPoint"
   ],
   "0x53cc14": [
-    5472808,
+    5472680,
     "g_stepCars"
   ],
   "0x53cc18": [
-    5469408,
+    5469364,
     "g_pCurrentCar"
   ],
   "0x53cc1c": [
-    5473276,
+    5473284,
     "g_physicsPartSet"
   ],
   "0x53cc20": [
-    5472924,
+    5472804,
     "g_tyreForceRecip"
   ],
   "0x53cdb4": [
-    5472556,
-    "g_unk0x0053cdb4"
+    5460860,
+    "g_playbackCameraOverride"
   ],
   "0x53cdbc": [
-    8248840,
+    8248932,
     "g_unk0x0053cdbc"
   ],
   "0x53ce10": [
-    5934320,
+    5934304,
     "g_dashGearMarkerY"
   ],
   "0x53ce18": [
-    5934332,
+    5934316,
     "g_dashGearFlash"
   ],
   "0x53ce38": [
-    5934384,
+    5934368,
     "g_dashSpeed"
   ],
   "0x53ce40": [
-    5934328,
+    5934312,
     "g_dashAspect"
   ],
   "0x53ce44": [
-    5934340,
+    5934324,
     "g_dashSpeedNext"
   ],
   "0x53ce4c": [
-    5934364,
+    5934348,
     "g_dashSimple"
   ],
   "0x53ce50": [
-    5934376,
+    5934360,
     "g_dashRevTicks"
   ],
   "0x53ce54": [
-    5934236,
+    5934220,
     "g_dashRev"
   ],
   "0x53ce5c": [
-    5934256,
+    5934240,
     "g_dashLastResX"
   ],
   "0x53ce60": [
-    5934356,
+    5934340,
     "g_dashRevPrev"
   ],
   "0x53ce68": [
-    5934260,
+    5934244,
     "g_dashSpeedPrev"
   ],
   "0x53ce70": [
-    5934484,
+    5934468,
     "g_dashGear"
   ],
   "0x53ce78": [
-    5934276,
+    5934260,
     "g_dashDigital"
   ],
   "0x53ce98": [
-    5934152,
+    5934136,
     "g_dashGearMarker"
   ],
   "0x53cfa0": [
-    5934492,
+    5934476,
     "g_dashRevNext"
   ],
   "0x53cfa8": [
-    5934268,
+    5934252,
     "g_dashIdle"
   ],
   "0x53cfb0": [
-    5934476,
+    5934460,
     "g_dashLastGear"
   ],
   "0x53cfd0": [
-    5934380,
+    5934364,
     "g_dashMphTexture"
   ],
   "0x53cfd4": [
-    5934232,
+    5934216,
     "g_dashKphTexture"
   ],
   "0x53cfd8": [
-    5934392,
+    5934376,
     "g_dashDialTexture"
   ],
   "0x53cfdc": [
-    5934472,
+    5934456,
     "g_dashBarTexture"
   ],
   "0x53cfe0": [
-    5934312,
+    5934296,
     "g_dashBarOff"
   ],
   "0x53cfe8": [
-    5934248,
+    5934232,
     "g_dashBarOn"
   ],
   "0x53cff8": [
-    5934368,
+    5934352,
     "g_playerCameraMode"
   ],
   "0x53d000": [
-    5934400,
+    5934384,
     "g_chaseCameraViewOffsets"
   ],
   "0x53d048": [
-    5934160,
+    5934144,
     "g_chaseCameraOffsets"
   ],
   "0x53d090": [
-    5934348,
+    5934332,
     "g_chaseCameraPitch"
   ],
   "0x53d098": [
-    5934136,
+    5934120,
     "g_chaseCameraLag"
   ],
   "0x53d1a0": [
-    8226984,
-    "g_unk0x0053d1a0"
+    8248456,
+    "g_splitRaceGapClock"
   ],
   "0x53d1a2": [
-    8248020,
+    8248236,
     "g_pendingDriverCount"
   ],
   "0x53d1a4": [
-    8248028,
+    8248248,
     "g_pendingDrivers"
   ],
   "0x53d1a6": [
-    8226992,
-    "g_unk0x0053d1a6"
+    8229908,
+    "g_splitRaceWaiting"
   ],
   "0x53d1a7": [
-    8227000,
-    "g_unk0x0053d1a7"
+    8233668,
+    "g_splitRaceGapExceeded"
   ],
   "0x53d1a8": [
-    8225888,
-    "g_unk0x0053d1a8"
+    8229064,
+    "g_splitRaceLeaderCar"
   ],
   "0x53d1b0": [
-    8248032,
+    8248252,
     "g_stageClock"
   ],
   "0x53d1b4": [
-    8225884,
-    "g_unk0x0053d1b4"
+    8227656,
+    "g_stageClockAccumulator"
   ],
   "0x53d1b8": [
-    8225824,
+    8225832,
     "g_driverFinishTimes"
   ],
   "0x53d1d8": [
-    8225864,
-    "g_unk0x0053d1d8"
+    8248504,
+    "g_stageClockStopped"
   ],
   "0x53d1d9": [
-    8225872,
-    "g_unk0x0053d1d9"
+    8249198,
+    "g_stageClockRunsPastHour"
   ],
   "0x53d1da": [
-    8227448,
-    "g_unk0x0053d1da"
+    8232428,
+    "g_driverSlotQueued"
   ],
   "0x53d1e8": [
-    8249144,
+    8249200,
     "g_carSplitTimes"
   ],
   "0x53d968": [
-    8225896,
+    8225920,
     "g_carStageTiming"
   ],
   "0x53dda8": [
-    8248708,
-    "g_unk0x0053dda8"
+    8229916,
+    "g_carRunningOrder"
   ],
   "0x53ddb0": [
-    8248728,
-    "g_unk0x0053ddb0"
+    8229540,
+    "g_splitLeaderCount"
   ],
   "0x53de1c": [
-    8232640,
+    8232804,
     "g_splitLeaders"
   ],
   "0x53e17c": [
-    8225876,
+    8225908,
     "g_finishOrder"
   ],
   "0x53e184": [
-    8227404,
+    8227428,
     "g_driverFinishPosition"
   ],
   "0x53e18c": [
-    8232580,
+    8232524,
     "g_finishedDriverCount"
   ],
   "0x53e18d": [
-    8229144,
-    "g_unk0x0053e18d"
+    8229912,
+    "g_playerStageRecordFlags"
   ],
   "0x53e18f": [
-    8229140,
-    "g_unk0x0053e18f"
+    8248464,
+    "g_stageRecordFlag"
   ],
   "0x53e190": [
-    8251104,
+    8251144,
     "g_driverSplitClocks"
   ],
   "0x53e2d8": [
-    5641128,
+    5641120,
     "g_menu0x0053e2d8"
   ],
   "0x53e4b8": [
@@ -21472,15 +21476,15 @@
     "g_gameMenuRowYOffset"
   ],
   "0x53e6a0": [
-    5632816,
+    5632808,
     "g_menu0x0053e6a0"
   ],
   "0x53e880": [
-    5643060,
+    5643048,
     "g_stageEndBannerBlink"
   ],
   "0x53e888": [
-    5642576,
+    5642568,
     "g_menu0x0053e888"
   ],
   "0x53ea68": [
@@ -21496,15 +21500,15 @@
     "g_menu0x0053ee28"
   ],
   "0x53f008": [
-    5644056,
+    5644048,
     "g_menu0x0053f008"
   ],
   "0x53f1e8": [
-    5632336,
+    5632328,
     "g_menu0x0053f1e8"
   ],
   "0x53f3c8": [
-    5631368,
+    5631360,
     "g_menu0x0053f3c8"
   ],
   "0x53f5a8": [
@@ -21512,11 +21516,11 @@
     "g_standingsExtraRow"
   ],
   "0x53f5b0": [
-    5631856,
+    5631848,
     "g_menu0x0053f5b0"
   ],
   "0x53f790": [
-    5641608,
+    5641600,
     "g_menu0x0053f790"
   ],
   "0x53f970": [
@@ -21528,15 +21532,15 @@
     "g_menu0x0053fb70"
   ],
   "0x53fd50": [
-    5644052,
+    5644040,
     "g_menuBuildTime"
   ],
   "0x53fd58": [
-    5635312,
+    5635320,
     "g_menu0x0053fd58"
   ],
   "0x53ff38": [
-    5634824,
+    5634832,
     "g_menu0x0053ff38"
   ],
   "0x540118": [
@@ -21544,23 +21548,23 @@
     "g_menu0x00540118"
   ],
   "0x5402f8": [
-    5645024,
+    5645016,
     "g_menu0x005402f8"
   ],
   "0x5404d8": [
-    5645504,
+    5645496,
     "g_menu0x005404d8"
   ],
   "0x5406b8": [
-    5644544,
+    5644536,
     "g_menu0x005406b8"
   ],
   "0x540898": [
-    5643056,
-    "g_unk0x00540898"
+    5631844,
+    "g_stageResultsComplete"
   ],
   "0x5408a0": [
-    5643552,
+    5643536,
     "g_menu0x005408a0"
   ],
   "0x540a80": [
@@ -21568,7 +21572,7 @@
     "g_menu0x00540a80"
   ],
   "0x540c60": [
-    5644536,
+    5644528,
     "g_gameMenuScrollY"
   ],
   "0x540c68": [
@@ -21588,23 +21592,23 @@
     "g_menu0x00541030"
   ],
   "0x541210": [
-    5641124,
-    "g_unk0x00541210"
+    5634824,
+    "g_isEventFinalStage"
   ],
   "0x541218": [
     5636760,
     "g_menu0x00541218"
   ],
   "0x5413f8": [
-    5631360,
-    "g_unk0x005413f8"
+    5644020,
+    "g_standingsScrollUpRow"
   ],
   "0x541400": [
     5635800,
     "g_menu0x00541400"
   ],
   "0x5416e0": [
-    5643072,
+    5643056,
     "g_menu0x005416e0"
   ],
   "0x5418c0": [
@@ -21612,7 +21616,7 @@
     "g_resultsHeaderFadeTimer"
   ],
   "0x5418c4": [
-    5644036,
+    5644024,
     "g_stagePositionSeconds"
   ],
   "0x5418d4": [
@@ -21620,7 +21624,7 @@
     "g_unk0x005418d4"
   ],
   "0x5418d8": [
-    5642088,
+    5642080,
     "g_menu0x005418d8"
   ],
   "0x541ab8": [
@@ -21632,15 +21636,15 @@
     "g_menu0x00541ae0"
   ],
   "0x541cc0": [
-    5633360,
+    5633352,
     "g_menuRect"
   ],
   "0x541cc8": [
-    5644032,
+    5644016,
     "g_pHeaderMenu"
   ],
   "0x541ccc": [
-    5635304,
+    5635312,
     "g_pSavedHeaderMenu"
   ],
   "0x541cd0": [
@@ -21648,11 +21652,11 @@
     "g_pKnockoutMatch"
   ],
   "0x541cd4": [
-    5641116,
+    5641112,
     "g_unk0x00541cd4"
   ],
   "0x541cd8": [
-    5642568,
+    5642560,
     "g_stageRecordTime"
   ],
   "0x541cdc": [
@@ -21660,16 +21664,16 @@
     "g_stageResultTimes"
   ],
   "0x541cec": [
-    5631848,
+    5631840,
     "g_stageResultRecords"
   ],
   "0x541cf0": [
-    5641120,
-    "g_unk0x00541cf0"
+    5633364,
+    "g_stageEndBannerFadeValue"
   ],
   "0x541cf4": [
-    5641112,
-    "g_unk0x00541cf4"
+    5637244,
+    "g_resultsHeaderFadeValue"
   ],
   "0x541cf8": [
     5631104,
@@ -21680,999 +21684,999 @@
     "g_chatLineLength"
   ],
   "0x541dfc": [
-    5643068,
-    "g_unk0x00541dfc"
+    5633360,
+    "g_pPreviousHeaderMenu"
   ],
   "0x541e00": [
-    5635792,
-    "g_unk0x00541e00"
+    5634820,
+    "g_headerCallbackDelay"
   ],
   "0x541f08": [
-    8229288,
+    8229080,
     "g_stageFiles"
   ],
   "0x541f78": [
-    8248044,
+    8248264,
     "g_stageSplitUnk0x00541f78"
   ],
   "0x541f88": [
-    8226996,
+    8227016,
     "g_stageTimingRandomSeed"
   ],
   "0x541f8c": [
-    8249136,
-    "g_unk0x00541f8c"
+    8248468,
+    "g_stageProfileCursor"
   ],
   "0x541f90": [
-    8251436,
-    "g_unk0x00541f90"
+    8231824,
+    "g_playerSplitSlot"
   ],
   "0x541f98": [
-    8227968,
+    8227760,
     "g_stageSplit"
   ],
   "0x542418": [
-    8248300,
-    "g_unk0x00542418"
+    8232800,
+    "g_splitDisplayFlags"
   ],
   "0x54241c": [
-    8229280,
+    8229072,
     "g_stageTimeProfile"
   ],
   "0x542420": [
-    8248292,
-    "g_unk0x00542420"
+    8227740,
+    "g_splitSectionTargetTime"
   ],
   "0x542528": [
-    8227736,
-    "g_unk0x00542528"
+    8232532,
+    "g_splitDisplayTable"
   ],
   "0x542600": [
-    8227732,
-    "g_unk0x00542600"
+    8248240,
+    "g_startSelectionIndex"
   ],
   "0x542604": [
-    8227952,
-    "g_unk0x00542604"
+    8227056,
+    "g_timeProfileLoaded"
   ],
   "0x542608": [
-    8227656,
-    "g_unk0x00542608"
+    8227664,
+    "g_cspFileData"
   ],
   "0x54260c": [
-    8227588,
+    8227604,
     "g_unk0x0054260c"
   ],
   "0x542630": [
-    8231920,
+    8231848,
     "g_carScenes"
   ],
   "0x542870": [
-    8247940,
+    8248124,
     "g_carStartData"
   ],
   "0x542874": [
-    8229748,
+    8229648,
     "g_carStartAngles"
   ],
   "0x542878": [
-    8229992,
+    8229896,
     "g_carStartPosition"
   ],
   "0x542884": [
-    8227660,
+    8227668,
     "g_carAuxiliaryBuffers"
   ],
   "0x5428c4": [
-    8248064,
+    8248284,
     "g_carAlternateBodyScenes"
   ],
   "0x542904": [
-    8248176,
+    8248388,
     "g_carWheelModelBuffers"
   ],
   "0x542944": [
-    8247952,
+    8248168,
     "g_carAlternateBodyBuffers"
   ],
   "0x542984": [
-    8227456,
+    8227472,
     "g_carModelBuffers"
   ],
   "0x5429c4": [
-    8229472,
+    8229268,
     "g_knockoutPlayerCarDetail"
   ],
   "0x5429c5": [
-    8231900,
+    8231820,
     "g_knockoutOpponentCarDetail"
   ],
   "0x5429c6": [
-    8229976,
+    8229876,
     "g_unk0x005429c6"
   ],
   "0x5429c8": [
-    8249072,
+    8249160,
     "g_carInfoBuffers"
   ],
   "0x5429e8": [
-    8229776,
+    8229676,
     "g_unk0x005429e8"
   ],
   "0x542ae8": [
-    8248312,
+    8248520,
     "g_stageArchiveTables"
   ],
   "0x542c70": [
-    7930260,
+    7930252,
     "g_stageCheckpointCount"
   ],
   "0x542c74": [
-    7930264,
+    7930256,
     "g_splitPositionCount"
   ],
   "0x542c78": [
-    8229212,
+    8228996,
     "g_timingSplitCount"
   ],
   "0x542c7c": [
-    7930268,
+    7930260,
     "g_splitPositions"
   ],
   "0x542cac": [
-    7930488,
+    7930480,
     "g_stageSplitCount"
   ],
   "0x542cad": [
-    7930452,
+    7930444,
     "g_unk0x00542cad"
   ],
   "0x542cae": [
-    7930416,
+    7930408,
     "g_stageLooped"
   ],
   "0x542cb0": [
-    7930256,
+    7930248,
     "g_primaryStartDriver"
   ],
   "0x542cb4": [
-    7930420,
+    7930412,
     "g_playerStartLane"
   ],
   "0x542cd4": [
-    7930412,
+    7930404,
     "g_startGridSide"
   ],
   "0x542cd8": [
-    7930316,
+    7930308,
     "g_fixedGridStartPositions"
   ],
   "0x542d38": [
-    7930456,
+    7930448,
     "g_unk0x00542d38"
   ],
   "0x542d58": [
-    8251088,
-    "g_unk0x00542d58"
+    8248104,
+    "g_savedPreviousCheckpoint"
   ],
   "0x542d68": [
-    8251064,
-    "g_unk0x00542d68"
+    8251128,
+    "g_savedCheckpointField12"
   ],
   "0x542e78": [
-    8248848,
+    8248936,
     "g_playerCheckpointRecords"
   ],
   "0x542f58": [
-    8249104,
-    "g_unk0x00542f58"
+    8248132,
+    "g_carMeshAlphaApplied"
   ],
   "0x542f78": [
-    8251484,
-    "g_unk0x00542f78"
+    8225872,
+    "g_carMeshAlpha"
   ],
   "0x543098": [
-    8227728,
-    "g_unk0x00543098"
+    8232424,
+    "g_countdownOverlayState"
   ],
   "0x5430a0": [
-    8254632,
+    8254624,
     "g_trailTimer"
   ],
   "0x543120": [
-    8256552,
+    8256544,
     "g_trailLevel"
   ],
   "0x543140": [
-    8255528,
+    8255520,
     "g_trailReset"
   ],
   "0x5431c0": [
-    8229480,
+    8229276,
     "g_carExhaustGlows"
   ],
   "0x543200": [
-    8256584,
+    8256576,
     "g_trailPos"
   ],
   "0x543380": [
-    5473360,
+    5473376,
     "g_carExhaustWorldPositions"
   ],
   "0x5433e0": [
-    8248140,
+    8248356,
     "g_trailForced"
   ],
   "0x543400": [
-    8255656,
+    8255648,
     "g_trailLastPos"
   ],
   "0x543580": [
-    8229404,
+    8229200,
     "g_carExhaustPoints"
   ],
   "0x5435c0": [
-    5474644,
-    "g_unk0x005435c0"
+    5474752,
+    "g_splashColour"
   ],
   "0x5435c8": [
-    8227212,
+    8227236,
     "g_splashDropTexture"
   ],
   "0x5435cc": [
-    5474648,
-    "g_unk0x005435cc"
+    5473568,
+    "g_splashColourBright"
   ],
   "0x5435d0": [
-    8256424,
+    8256416,
     "g_trailSurface"
   ],
   "0x543650": [
-    8231908,
+    8231836,
     "g_sparkTexture"
   ],
   "0x543654": [
-    8225868,
+    8225904,
     "g_paintTexture"
   ],
   "0x543658": [
-    8225816,
+    8225824,
     "g_glassTexture"
   ],
   "0x54365c": [
-    8227960,
+    8227748,
     "g_exhaust03Texture"
   ],
   "0x543660": [
-    8248136,
+    8248352,
     "g_exhaust02Texture"
   ],
   "0x543664": [
-    8225860,
+    8225868,
     "g_exhaust02TextureCopy"
   ],
   "0x543668": [
-    8229164,
+    8228948,
     "g_wheelSprayTexture"
   ],
   "0x54366c": [
-    8231896,
+    8231816,
     "g_snowCloudTexture"
   ],
   "0x543670": [
-    8251472,
+    8251508,
     "g_splashSprayTexture"
   ],
   "0x543674": [
-    8227208,
+    8227232,
     "g_splashSprayFTexture"
   ],
   "0x543678": [
-    8225856,
+    8225864,
     "g_snowSprayTexture"
   ],
   "0x54367c": [
-    8229256,
+    8229044,
     "g_leafTextures"
   ],
   "0x543690": [
-    8233512,
+    8233680,
     "g_grassTexturesA"
   ],
   "0x543698": [
-    8233504,
+    8233672,
     "g_grassTexturesB"
   ],
   "0x5436a0": [
-    8229756,
+    8229656,
     "g_gravelTextures"
   ],
   "0x5436b8": [
-    8227412,
+    8227436,
     "g_dustCloudTextures"
   ],
   "0x5436d8": [
-    8227044,
+    8227064,
     "g_detailTextures"
   ],
   "0x5436e8": [
-    8232608,
+    8232768,
     "g_trailForcedSurface"
   ],
   "0x543708": [
-    8254760,
+    8254752,
     "g_unk0x00543708"
   ],
   "0x543788": [
-    8255272,
+    8255264,
     "g_trailState"
   ],
   "0x543808": [
-    5473476,
-    "g_unk0x00543808"
+    5473368,
+    "g_splashColourBrightness"
   ],
   "0x543830": [
-    8254888,
+    8254880,
     "g_trailOffset"
   ],
   "0x5439b0": [
-    8248036,
+    8248256,
     "g_carExhaustBurstFrames"
   ],
   "0x5439b8": [
-    8254600,
+    8254592,
     "g_trailCount"
   ],
   "0x543ad8": [
-    8255400,
+    8255392,
     "g_trailPrevState"
   ],
   "0x543b58": [
-    8256040,
+    8256032,
     "g_trailDelta"
   ],
   "0x543cf8": [
-    5474732,
+    5474748,
     "g_exhaustParticleSide"
   ],
   "0x543d00": [
-    8215668,
+    8215832,
     "g_stageObjectPrimary"
   ],
   "0x543d50": [
-    8215760,
+    8215940,
     "g_weatherParticleQualityScale"
   ],
   "0x543d54": [
-    8251468,
-    "g_unk0x00543d54"
+    8229036,
+    "g_weatherPrimaryKind"
   ],
   "0x543d58": [
-    8224188,
+    8224200,
     "g_sunIconWidthScale"
   ],
   "0x543d5c": [
-    8215980,
+    8215964,
     "g_sunIconHeightScale"
   ],
   "0x543d60": [
-    8229400,
+    8229192,
     "g_weatherIntensityFrom"
   ],
   "0x543d64": [
-    8251080,
+    8251120,
     "g_weatherIntensityTo"
   ],
   "0x543d68": [
-    8247936,
+    8248120,
     "g_weatherIntensityRouteScale"
   ],
   "0x543d6c": [
-    8227584,
+    8227600,
     "g_weatherIntensityRouteFrom"
   ],
   "0x543d70": [
-    8227652,
+    8227660,
     "g_weatherIntensityRouteTo"
   ],
   "0x543d74": [
-    8227060,
+    8227084,
     "g_surfaceBlendFrom"
   ],
   "0x543d78": [
-    8229544,
+    8229340,
     "g_surfaceBlendTo"
   ],
   "0x543d7c": [
-    8229476,
+    8229272,
     "g_surfaceBlendRouteScale"
   ],
   "0x543d80": [
-    8229200,
+    8228984,
     "g_surfaceBlendRouteFrom"
   ],
   "0x543d84": [
-    8231912,
+    8231840,
     "g_surfaceBlendRouteTo"
   ],
   "0x543d88": [
-    8227040,
+    8227060,
     "g_lightingBlendFrom"
   ],
   "0x543d8c": [
-    8226988,
+    8227012,
     "g_lightingBlendTo"
   ],
   "0x543d90": [
-    8225820,
+    8225828,
     "g_lightingBlendRouteScale"
   ],
   "0x543d94": [
-    8247932,
+    8248100,
     "g_lightingBlendRouteFrom"
   ],
   "0x543d98": [
-    8227580,
+    8227596,
     "g_lightingBlendRouteTo"
   ],
   "0x543d9c": [
-    8248240,
-    "g_unk0x00543d9c"
+    8251484,
+    "g_weatherSecondaryBlendTo"
   ],
   "0x543da0": [
-    8227248,
+    8227272,
     "g_precipitation"
   ],
   "0x543e38": [
-    8200700,
+    8200528,
     "g_stageObjectSecondary"
   ],
   "0x543e88": [
-    8248256,
-    "g_unk0x00543e88"
+    8251488,
+    "g_weatherSecondaryBlendFrom"
   ],
   "0x543e8c": [
-    8248128,
-    "g_unk0x00543e8c"
+    8227640,
+    "g_weatherRampRouteFrom"
   ],
   "0x543e90": [
-    8247928,
+    8248096,
     "g_rainTexture"
   ],
   "0x543e94": [
-    8248252,
-    "g_unk0x00543e94"
+    8227008,
+    "g_weatherRampRouteTo"
   ],
   "0x543e98": [
-    8225804,
+    8225812,
     "g_weatherViewCount"
   ],
   "0x543e9c": [
-    8248172,
-    "g_unk0x00543e9c"
+    8227080,
+    "g_weatherPrimaryBlendFrom"
   ],
   "0x543ea0": [
-    7939996,
+    7940048,
     "g_sunVisibility"
   ],
   "0x543ea4": [
-    8227964,
+    8227752,
     "g_splatTexture"
   ],
   "0x543ea8": [
-    8229148,
+    8228932,
     "g_snowTextures"
   ],
   "0x543eb4": [
-    8200560,
+    8200504,
     "g_sunIconColour"
   ],
   "0x543eb8": [
-    8248716,
+    8248916,
     "g_viewLightingRamps"
   ],
   "0x543ec0": [
-    8227648,
-    "g_unk0x00543ec0"
+    8229196,
+    "g_lightningFlashTime"
   ],
   "0x543ec4": [
-    8227628,
-    "g_unk0x00543ec4"
+    8229884,
+    "g_lightningNextFlashTime"
   ],
   "0x543ec8": [
-    8227632,
-    "g_unk0x00543ec8"
+    8249196,
+    "g_lightningFlashSector"
   ],
   "0x543ecc": [
-    8248024,
+    8248244,
     "g_carSurfaceRamps"
   ],
   "0x543ed0": [
-    8229576,
+    8229368,
     "g_rainSplashBillboard"
   ],
   "0x543ef8": [
-    7941216,
+    7941476,
     "g_weatherRampsPending"
   ],
   "0x543f00": [
-    8216384,
+    8216472,
     "g_snowBillboard"
   ],
   "0x543f28": [
-    8217608,
-    "g_unk0x00543f28"
+    7941064,
+    "g_trailWheelColours"
   ],
   "0x543fa8": [
-    8227624,
-    "g_unk0x00543fa8"
+    8232484,
+    "g_weatherPrimaryBlendTo"
   ],
   "0x543fb0": [
-    8233528,
+    8233696,
     "g_weatherParticles"
   ],
   "0x5477f0": [
-    8232544,
+    8232488,
     "g_splat2Texture"
   ],
   "0x5477f8": [
-    8216960,
+    8217064,
     "g_stageLightDirection"
   ],
   "0x547908": [
-    7940048,
+    7940112,
     "g_bodySparkBillboard"
   ],
   "0x547930": [
-    8229616,
+    8229408,
     "g_weatherWindDirection"
   ],
   "0x54793c": [
-    8225808,
+    8225816,
     "g_weatherPreviousWindStrength"
   ],
   "0x547940": [
-    8229984,
+    8229888,
     "g_weatherWindStrength"
   ],
   "0x547944": [
-    8232568,
+    8232512,
     "g_weatherWindTransition"
   ],
   "0x547950": [
-    8216472,
+    8216552,
     "g_stageLighting"
   ],
   "0x547ac8": [
-    8229208,
+    8228992,
     "g_viewWeather"
   ],
   "0x547acc": [
-    7941012,
+    7941232,
     "g_stageObjectCount"
   ],
   "0x547ad0": [
-    8233520,
+    8233688,
     "g_sunGlowTexture"
   ],
   "0x547ad8": [
-    8216296,
+    8216376,
     "g_stageLightKind"
   ],
   "0x547adc": [
-    7939916,
+    7939784,
     "g_stageLightHasMatrix"
   ],
   "0x547ae0": [
-    7940896,
+    7940968,
     "g_stageLights"
   ],
   "0x547b40": [
-    7940112,
+    7940192,
     "g_stageLightMatrix"
   ],
   "0x547b80": [
-    7940340,
-    "g_unk0x00547b80"
+    8215808,
+    "g_stageLightStateIndex"
   ],
   "0x547b88": [
-    7940352,
+    7940544,
     "g_stageLightBasis"
   ],
   "0x547cc8": [
-    8217736,
+    8217728,
     "g_stageLightTextures"
   ],
   "0x547cd4": [
-    7939948,
+    7939872,
     "g_stageLightsActive"
   ],
   "0x547cd8": [
-    8200012,
+    8200028,
     "g_stageLightCount"
   ],
   "0x547ce0": [
-    8200912,
+    8200740,
     "g_carDamageHazardTimer"
   ],
   "0x547d00": [
-    8224688,
+    8224696,
     "g_carLightGlowSlots"
   ],
   "0x547f80": [
-    7940016,
+    7940080,
     "g_carLightProfiles"
   ],
   "0x547fa0": [
-    8225328,
+    8225336,
     "g_rearViewLightOffsetB"
   ],
   "0x547fac": [
-    8217556,
+    8217660,
     "g_carLightTexA"
   ],
   "0x547fb4": [
-    8229628,
+    8229420,
     "g_unk0x00547fb4"
   ],
   "0x547fc0": [
-    8202200,
+    8202292,
     "g_carLightPoints"
   ],
   "0x547fe0": [
-    8225344,
+    8225352,
     "g_rearViewLightOffsetA"
   ],
   "0x547fec": [
-    8225356,
+    8225364,
     "g_rearViewLightNodeA"
   ],
   "0x547ff0": [
-    8225360,
+    8225368,
     "g_rearViewLightNodeB"
   ],
   "0x547ff4": [
-    8225364,
+    8225372,
     "g_rearViewLightAttenuation"
   ],
   "0x547ff8": [
-    8217536,
+    8217640,
     "g_carLightTexB"
   ],
   "0x548110": [
-    8200024,
-    "g_unk0x00548110"
+    8202032,
+    "g_viewScreenRects"
   ],
   "0x548220": [
-    8217772,
+    8217780,
     "g_trailPointUsed"
   ],
   "0x549b20": [
-    7930496,
-    "g_unk0x00549b20"
+    7939916,
+    "g_trailOnSoftSurface"
   ],
   "0x549ba0": [
-    8198316,
-    "g_unk0x00549ba0"
+    7940256,
+    "g_trailWriteIndices"
   ],
   "0x549c20": [
-    8200136,
+    8200088,
     "g_carTyreTrailCenters"
   ],
   "0x549da0": [
-    7941952,
+    7942104,
     "g_trailPoints"
   ],
   "0x5885a0": [
-    8200568,
-    "g_unk0x005885a0"
+    8198492,
+    "g_trailPointAdded"
   ],
   "0x588620": [
-    8217576,
+    8217696,
     "g_trailColor"
   ],
   "0x588740": [
-    8200696,
+    8200520,
     "g_skidTrailTexture"
   ],
   "0x588744": [
-    8216444,
+    8216524,
     "g_skidMarkTexture"
   ],
   "0x588748": [
-    8215768,
+    8215948,
     "g_skidBlankTexture"
   ],
   "0x588750": [
-    8216288,
+    8216296,
     "g_trailFrame"
   ],
   "0x588758": [
-    8215664,
+    8215828,
     "g_activeReplayStream"
   ],
   "0x58875c": [
-    7941208,
+    7941456,
     "g_ghostCar"
   ],
   "0x588760": [
-    7941184,
-    "g_unk0x00588760"
+    8200524,
+    "g_replayDriverIndex"
   ],
   "0x588761": [
-    7941185,
-    "g_unk0x00588761"
+    7930496,
+    "g_replayPendingSlot"
   ],
   "0x588864": [
-    8215976,
-    "g_unk0x00588864"
+    8217692,
+    "g_ghostAlpha"
   ],
   "0x588868": [
-    8215772,
-    "g_unk0x00588868"
+    8217060,
+    "g_deviceEffectsSupported"
   ],
   "0x58896c": [
-    8216292,
-    "g_unk0x0058896c"
+    7941228,
+    "g_fireworksEnabled"
   ],
   "0x588970": [
-    7939956,
+    7939880,
     "g_carDamageModelEnabled"
   ],
   "0x588990": [
-    8227008,
+    8227024,
     "g_carPartSetLookup"
   ],
   "0x5889b0": [
-    8227064,
+    8227088,
     "g_stageDeformHull"
   ],
   "0x588a40": [
-    8232552,
+    8232496,
     "g_stageDeformOffset"
   ],
   "0x588a4c": [
-    8232592,
+    8232752,
     "g_stageDeformNormal"
   ],
   "0x588a58": [
-    8251456,
+    8251496,
     "g_stageDeformImpact"
   ],
   "0x588a64": [
-    8249140,
+    8249192,
     "g_stageDeformSpeed"
   ],
   "0x588a68": [
-    8227400,
+    8227424,
     "g_stageDeformStrength"
   ],
   "0x588a6c": [
-    8229252,
+    8229040,
     "g_stageDeformMode"
   ],
   "0x588a70": [
-    8251476,
+    8251512,
     "g_stageDeformCar"
   ],
   "0x588a74": [
-    8227956,
+    8227736,
     "g_stageDeformRadius"
   ],
   "0x588a78": [
-    8251448,
+    8251480,
     "g_stageDeformFalloff"
   ],
   "0x588a7c": [
-    8232584,
+    8232528,
     "g_stageDeformScale"
   ],
   "0x588a80": [
-    8248720,
+    8248920,
     "g_deformImpactTicks"
   ],
   "0x588a88": [
-    8227640,
+    8227648,
     "g_deformPulseTicks"
   ],
   "0x588a90": [
-    8229752,
+    8229652,
     "g_carPartSetCount"
   ],
   "0x588b94": [
-    8251480,
+    8251516,
     "g_carPartSets"
   ],
   "0x588b98": [
-    8251432,
+    8251472,
     "g_carDamageRecords"
   ],
   "0x588b9c": [
-    8225812,
+    8225820,
     "g_carOriginalPartVertices"
   ],
   "0x588ba0": [
-    8248016,
+    8248232,
     "g_carOriginalPartNodeTypes"
   ],
   "0x588ba4": [
-    8198444,
-    "g_unk0x00588ba4"
+    7941460,
+    "g_carPartViewMasks"
   ],
   "0x588bb4": [
-    8216852,
+    8216956,
     "g_carPairValuePending"
   ],
   "0x588cd4": [
-    8197960,
+    8198112,
     "g_replayLevelState"
   ],
   "0x588d38": [
-    7939940,
+    7939816,
     "g_unk0x00588d38"
   ],
   "0x588d3c": [
-    8229980,
+    8229880,
     "g_unk0x00588d3c"
   ],
   "0x588d40": [
-    7941088,
+    7941316,
     "g_replaySlots"
   ],
   "0x588e80": [
-    8229168,
+    8228952,
     "g_replayStreams"
   ],
   "0x588ea0": [
-    8215616,
+    8215776,
     "g_loadedReplayStreams"
   ],
   "0x588ec8": [
-    7940568,
-    "g_unk0x00588ec8"
+    7940960,
+    "g_replayFreeCallbackRegistered"
   ],
   "0x588ed0": [
-    7940888,
+    7940952,
     "g_eventTextures"
   ],
   "0x588ed8": [
-    8199672,
+    8199720,
     "g_eventRecords"
   ],
   "0x589010": [
-    8216976,
+    8217080,
     "g_eventDraws"
   ],
   "0x589210": [
-    8215752,
+    8215920,
     "g_eventScales"
   ],
   "0x589318": [
-    7939992,
+    7940044,
     "g_pendingEventDrawCount"
   ],
   "0x58931c": [
-    7930660,
+    7930540,
     "g_eventCount"
   ],
   "0x589320": [
-    7941188,
-    "g_unk0x00589320"
+    8217756,
+    "g_carDustPuffCounters"
   ],
   "0x589330": [
-    8216284,
+    8216292,
     "g_eventsDirty"
   ],
   "0x589331": [
-    7941204,
-    "g_unk0x00589331"
+    7940076,
+    "g_eventAnimationDisabled"
   ],
   "0x589334": [
-    7941300,
+    7941488,
     "g_eventStampQuadrant"
   ],
   "0x589438": [
-    8202192,
+    8202024,
     "g_stageSkyNode"
   ],
   "0x58943c": [
-    8216848,
+    8216936,
     "g_stageGroundNode"
   ],
   "0x589440": [
-    8216368,
+    8216468,
     "g_stageCloudNode"
   ],
   "0x589444": [
-    7939920,
+    7939796,
     "g_stageCloudTopNode"
   ],
   "0x589448": [
-    8217752,
+    8217744,
     "g_stageCloudArchive"
   ],
   "0x589458": [
-    5477944,
+    5477960,
     "g_groundProbeOctantVectors"
   ],
   "0x5894b8": [
-    8215988,
+    8215996,
     "g_farVotes"
   ],
   "0x5894e0": [
-    8202232,
+    8202328,
     "g_movingObjects"
   ],
   "0x58c928": [
-    8215984,
+    8215988,
     "g_movingObjectMeshIndex"
   ],
   "0x58c92c": [
-    8215764,
+    8215944,
     "g_movingObjectMeshes"
   ],
   "0x58c930": [
-    8216280,
+    8216288,
     "g_movingObjectTypes"
   ],
   "0x58c934": [
-    8199632,
-    "g_unk0x0058c934"
+    7940164,
+    "g_sceneNodeCountAfterModels"
   ],
   "0x58c938": [
-    6055488,
+    6055476,
     "g_sectorEntryCarFlags"
   ],
   "0x58c93c": [
-    6045020,
+    6044984,
     "g_sectorListIndexB"
   ],
   "0x58c940": [
-    6045016,
+    6044980,
     "g_sectorListIndexA"
   ],
   "0x58c944": [
-    6055172,
+    6055176,
     "g_objectPointBounds"
   ],
   "0x58c948": [
-    6055380,
+    6055416,
     "g_staticSectorEntries"
   ],
   "0x58c94c": [
-    6045368,
+    6045340,
     "g_movingSectorEntries"
   ],
   "0x58c950": [
-    8199668,
-    "g_unk0x0058c950"
+    8215968,
+    "g_stageObjectMeshCountAfterModels"
   ],
   "0x58c954": [
-    6044588,
+    6044608,
     "g_sectorListEntriesB"
   ],
   "0x58c958": [
-    6045380,
+    6045348,
     "g_sectorEntryRaised"
   ],
   "0x58c95c": [
-    6045376,
-    "g_unk0x0058c95c"
+    6053664,
+    "g_staticSectorEntryCount"
   ],
   "0x58c960": [
-    6045000,
+    6044968,
     "g_sectorListCountA"
   ],
   "0x58c964": [
-    6045004,
+    6044972,
     "g_sectorListCountB"
   ],
   "0x58ca68": [
-    8216448,
-    "g_unk0x0058ca68"
+    8216372,
+    "g_stageObjectMeshCountBeforeModels"
   ],
   "0x58ca6c": [
-    6044640,
+    6044620,
     "g_unk0x0058ca6c"
   ],
   "0x58ca70": [
@@ -22680,19 +22684,19 @@
     "g_sectorObjectBounds"
   ],
   "0x58ca74": [
-    8216452,
-    "g_unk0x0058ca74"
+    8200516,
+    "g_sceneNodeCountBeforeModels"
   ],
   "0x58ca78": [
-    6044584,
+    6044604,
     "g_sectorListEntriesA"
   ],
   "0x58ca80": [
-    8216459,
-    "g_unk0x0058ca80"
+    8216928,
+    "g_stageBracketFadeTimer"
   ],
   "0x58ca84": [
-    8216460,
+    8216532,
     "g_unk0x0058ca84"
   ],
   "0x58ca88": [
@@ -22708,607 +22712,607 @@
     "g_pauseMenus"
   ],
   "0x58cf64": [
-    8251588,
+    8251584,
     "g_unk0x0058cf64"
   ],
   "0x58cf68": [
-    7940420,
+    7940612,
     "g_knockoutRoundActive"
   ],
   "0x58cf6c": [
-    7940088,
+    7940168,
     "g_unk0x0058cf6c"
   ],
   "0x58cf70": [
-    7940416,
-    "g_unk0x0058cf70"
+    7939792,
+    "g_knockoutUndecidedMatch"
   ],
   "0x58cf74": [
-    7940336,
-    "g_unk0x0058cf74"
+    7941288,
+    "g_knockoutFirstTimeDisplay"
   ],
   "0x58cf78": [
-    7940344,
-    "g_unk0x0058cf78"
+    8202288,
+    "g_knockoutSecondTimeDisplay"
   ],
   "0x58cf7c": [
     8251528,
     "g_knockoutRaceState"
   ],
   "0x58cf80": [
-    8224200,
+    8224208,
     "g_inRaceActionMenu"
   ],
   "0x58d260": [
-    8216216,
+    8216224,
     "g_carWiperRotationMatrix"
   ],
   "0x58d2a0": [
-    8198560,
+    8198624,
     "g_stageBlock"
   ],
   "0x58d6d0": [
-    7941360,
+    7941512,
     "g_carLightTextureStates"
   ],
   "0x58da10": [
-    8216304,
+    8216384,
     "g_carSoundTimerStart"
   ],
   "0x58da30": [
-    8216336,
+    8216436,
     "g_carSoundElapsed"
   ],
   "0x58db50": [
-    8253176,
+    8253168,
     "g_surfaceTexturePath"
   ],
   "0x58dc54": [
-    8253080,
-    "g_unk0x0058dc54"
+    8253000,
+    "g_pRegionalTextFile"
   ],
   "0x58dc58": [
-    8253084,
-    "g_unk0x0058dc58"
+    8253104,
+    "g_stageMenuSoundBase"
   ],
   "0x58dc5c": [
-    8252940,
+    8252912,
     "g_unk0x0058dc5c"
   ],
   "0x58dd60": [
-    8253160,
+    8253060,
     "g_oneShotSoundLastTime"
   ],
   "0x58dd68": [
-    8253016,
-    "g_unk0x0058dd68"
+    8252984,
+    "g_previousGear"
   ],
   "0x58dd70": [
-    8252960,
+    8252948,
     "g_surfaceSoundState"
   ],
   "0x58dd78": [
-    8253032,
-    "g_unk0x0058dd78"
+    8252992,
+    "g_skidVolumeFade"
   ],
   "0x58dd80": [
-    8253024,
-    "g_unk0x0058dd80"
+    8253052,
+    "g_skidSoundHandle"
   ],
   "0x58dd88": [
-    8252984,
-    "g_unk0x0058dd88"
+    8253036,
+    "g_skidDipStartTime"
   ],
   "0x58dd90": [
-    8253040,
-    "g_unk0x0058dd90"
+    8253076,
+    "g_frontTurboSoundHandle"
   ],
   "0x58dd98": [
-    8253008,
+    8252960,
     "g_unk0x0058dd98"
   ],
   "0x58dda0": [
-    8253144,
+    8253028,
     "g_unk0x0058dda0"
   ],
   "0x58dda8": [
-    7941944,
-    "g_unk0x0058dda8"
+    8215960,
+    "g_soundVolumeScale"
   ],
   "0x58ddac": [
-    8253152,
-    "g_unk0x0058ddac"
+    8252924,
+    "g_rearSlowSoundHandle"
   ],
   "0x58ddb4": [
-    7941936,
-    "g_unk0x0058ddb4"
+    7942088,
+    "g_carSoundFirstSampleId"
   ],
   "0x58ddc0": [
-    8253128,
-    "g_unk0x0058ddc0"
+    8253044,
+    "g_detonationSoundHandle"
   ],
   "0x58ddc8": [
-    8253168,
-    "g_unk0x0058ddc8Pair"
+    8252916,
+    "g_nearestEngineSoundHandles"
   ],
   "0x58ddd0": [
-    8253136,
-    "g_unk0x0058ddd0"
+    8253108,
+    "g_rearTurboSoundHandle"
   ],
   "0x58ddd8": [
-    8253120,
-    "g_unk0x0058ddd8"
+    8253012,
+    "g_radioInsideSoundHandle"
   ],
   "0x58dde0": [
-    8253104,
-    "g_unk0x0058dde0"
+    8253124,
+    "g_rearMidSoundHandle"
   ],
   "0x58dde8": [
-    8253088,
-    "g_unk0x0058dde8"
+    8252904,
+    "g_frontSlowSoundHandle"
   ],
   "0x58ddf0": [
-    8253112,
-    "g_unk0x0058ddf0"
+    8253160,
+    "g_frontMidSoundHandle"
   ],
   "0x58ddf8": [
-    8253096,
-    "g_unk0x0058ddf8"
+    8253116,
+    "g_backfireSoundStarted"
   ],
   "0x58de00": [
-    8253064,
-    "g_unk0x0058de00"
+    8253140,
+    "g_throttleLevelRamp"
   ],
   "0x58de08": [
-    8253048,
-    "g_unk0x0058de08"
+    8253004,
+    "g_throttleLevel"
   ],
   "0x58de10": [
-    8253072,
-    "g_unk0x0058de10"
+    8252940,
+    "g_gearRiseTime"
   ],
   "0x58de18": [
-    8253056,
+    8252976,
     "g_unk0x0058de18"
   ],
   "0x58df20": [
-    8252992,
-    "g_unk0x0058df20"
+    8253428,
+    "g_oneShotSoundActive"
   ],
   "0x58df28": [
-    8252972,
-    "g_unk0x0058df28"
+    8252932,
+    "g_oneShotSoundInterval"
   ],
   "0x58df30": [
-    8253000,
-    "g_unk0x0058df30"
+    8253152,
+    "g_radioOutsideSoundHandle"
   ],
   "0x58df38": [
-    8252980,
-    "g_unk0x0058df38"
+    8252956,
+    "g_frontSlowVolumeScale"
   ],
   "0x58df3c": [
-    8252904,
-    "g_unk0x0058df3c"
+    8253092,
+    "g_frontMidVolumeScale"
   ],
   "0x58df40": [
-    8252968,
-    "g_unk0x0058df40"
+    8253148,
+    "g_frontTurboVolumeScale"
   ],
   "0x58df48": [
     8252880,
     "g_carEngineSoundArchives"
   ],
   "0x58df60": [
-    8252944,
-    "g_unk0x0058df60"
+    8252968,
+    "g_chatterPopPlayed"
   ],
   "0x58df68": [
-    8252924,
-    "g_unk0x0058df68"
+    8253084,
+    "g_gearAboveFirst"
   ],
   "0x58df70": [
-    8252952,
-    "g_unk0x0058df70"
+    8253020,
+    "g_highPitchSinceGear"
   ],
   "0x58df78": [
-    8252932,
-    "g_unk0x0058df78"
+    8253068,
+    "g_highSpeedPopActive"
   ],
   "0x58df80": [
-    8252916,
-    "g_unk0x0058df80"
+    8253096,
+    "g_playerThrottleByte"
   ],
   "0x58df88": [
-    8252908,
-    "g_unk0x0058df88"
+    8253132,
+    "g_currentGear"
   ],
   "0x58df98": [
-    7930668,
-    "g_unk0x0058df98"
+    8200484,
+    "g_knockoutFirstDriver"
   ],
   "0x58df9c": [
-    7939952,
-    "g_unk0x0058df9c"
+    8199696,
+    "g_knockoutSecondDriver"
   ],
   "0x58e088": [
-    8198476,
+    8198468,
     "g_unk0x0058e088"
   ],
   "0x58e0a0": [
-    8215776,
+    8215952,
     "g_controlCar"
   ],
   "0x58e0a4": [
-    7941152,
-    "g_unk0x0058e0a4"
+    8200492,
+    "g_driverCycleTargetDriver"
   ],
   "0x58e0a8": [
-    8216456,
+    8216528,
     "g_carAxisInputEnabled"
   ],
   "0x58e0b0": [
-    7941156,
+    7941380,
     "g_unk0x0058e0b0"
   ],
   "0x58e0b8": [
-    8215784,
-    "g_unk0x0058e0b8"
+    8202096,
+    "g_aiLayerOutputs"
   ],
   "0x58e178": [
-    8216028,
+    8216036,
     "g_aiDriveState"
   ],
   "0x58e230": [
-    8198500,
-    "g_unk0x0058e230"
+    7941388,
+    "g_carWallClearance"
   ],
   "0x58e26c": [
-    8200556,
+    8200500,
     "g_stageRandomSeed"
   ],
   "0x58e270": [
-    8198460,
-    "g_unk0x0058e270"
+    8216420,
+    "g_approachingCarFlags"
   ],
   "0x58e378": [
-    8216972,
+    8217076,
     "g_stageAiData"
   ],
   "0x58e37c": [
-    7940476,
-    "g_unk0x0058e37c"
+    8216300,
+    "g_aiCarRouteEntries"
   ],
   "0x58e394": [
-    7940616,
+    7940680,
     "g_aiRouteTables"
   ],
   "0x58e4a4": [
-    7939988,
+    7939912,
     "g_aiRouteNodes"
   ],
   "0x58e4a8": [
-    8202160,
+    8201992,
     "g_carHeadlightGlowCooldowns"
   ],
   "0x58e4c8": [
-    7930696,
+    7930568,
     "g_carHeadlightGlowRecords"
   ],
   "0x5909b8": [
-    8200780,
+    8200608,
     "g_stageAmbientFlashLevel"
   ],
   "0x5909bc": [
-    7941180,
-    "g_unk0x005909bc"
+    8224180,
+    "g_particleSampleBaseId"
   ],
   "0x5909c0": [
-    7940176,
+    7940384,
     "g_stageAmbientBaseColour"
   ],
   "0x5909c4": [
-    8215780,
+    8215956,
     "g_stageAmbientFlashColour"
   ],
   "0x5909c8": [
-    7941224,
-    "g_unk0x005909c8"
+    7939824,
+    "g_debrisSpawnPositions"
   ],
   "0x590af8": [
-    7940108,
-    "g_unk0x00590af8"
+    8215912,
+    "g_particleSlots"
   ],
   "0x590afc": [
-    7930664,
-    "g_unk0x00590afc"
+    8200512,
+    "g_particleSlotCount"
   ],
   "0x590b00": [
-    8216376,
-    "g_unk0x00590b00"
+    8217020,
+    "g_particleTexture"
   ],
   "0x590b04": [
-    8216424,
-    "g_unk0x00590b04"
+    7930544,
+    "g_pRocketBillboard"
   ],
   "0x590b08": [
-    8216372,
-    "g_unk0x00590b08"
+    7941448,
+    "g_pSparkBillboard"
   ],
   "0x590b0c": [
-    8216952,
-    "g_unk0x00590b0c"
+    7941480,
+    "g_pBurstDirections"
   ],
   "0x590b10": [
-    8232500,
+    8232440,
     "g_carPartVibrationOffsets"
   ],
   "0x590b30": [
-    8227216,
+    8227240,
     "g_carLineCounts"
   ],
   "0x590b50": [
-    8216432,
+    8216512,
     "g_carLineImpulse"
   ],
   "0x590b5c": [
-    8248260,
+    8248472,
     "g_carFlexibleLineConstraintAxes"
   ],
   "0x590b7c": [
-    8200784,
+    8200612,
     "g_carPartNodes"
   ],
   "0x590bfc": [
-    7930644,
+    7930516,
     "g_unk0x00590bfc"
   ],
   "0x590bfd": [
-    7930645,
+    7930517,
     "g_unk0x00590bfd"
   ],
   "0x590c00": [
-    8229216,
+    8229000,
     "g_carLineDescriptors"
   ],
   "0x590c20": [
-    8248244,
+    8248452,
     "g_partState"
   ],
   "0x590c24": [
-    7940580,
+    7940648,
     "g_carPartModelIndices"
   ],
   "0x590c44": [
-    7930628,
+    7930500,
     "g_carPartDamageThresholds"
   ],
   "0x590c54": [
-    8200548,
+    8200488,
     "g_frameColourGainRed"
   ],
   "0x590c58": [
-    8200564,
+    8200508,
     "g_frameColourGainGreen"
   ],
   "0x590c5c": [
-    8215748,
+    8215916,
     "g_frameColourGainBlue"
   ],
   "0x590c60": [
-    8202196,
+    8202028,
     "g_carPartDamageIndices"
   ],
   "0x590c64": [
-    8248132,
+    8248348,
     "g_carPartTableCarCount"
   ],
   "0x590c68": [
-    8232540,
+    8232480,
     "g_carPartVibrationAngle"
   ],
   "0x590c6c": [
-    8232496,
+    8232436,
     "g_carLineStates"
   ],
   "0x590d70": [
-    8216948,
+    8217056,
     "g_unk0x00590d70"
   ],
   "0x590d74": [
-    8227004,
+    8227020,
     "g_partCar"
   ],
   "0x590d78": [
-    8229468,
+    8229264,
     "g_partSet"
   ],
   "0x590d7c": [
-    8229120,
+    8228912,
     "g_carPartStateTables"
   ],
   "0x590d90": [
-    8216916,
+    8217024,
     "g_carCameraOffsets"
   ],
   "0x590db0": [
-    8198060,
+    8198212,
     "g_viewCarLift"
   ],
   "0x590ec0": [
-    5477908,
+    5477924,
     "g_viewObjectCarIndices"
   ],
   "0x590ec8": [
-    7930624,
-    "g_unk0x00590ec8"
+    8215992,
+    "g_boxAContactFaces"
   ],
   "0x590ecc": [
-    7939944,
-    "g_unk0x00590ecc"
+    8216932,
+    "g_boxBContactCornerIndices"
   ],
   "0x590ed0": [
-    8200944,
+    8200776,
     "g_carCollisionBoxes"
   ],
   "0x591390": [
-    7939912,
-    "g_unk0x00591390"
+    8216416,
+    "g_carContactResolved"
   ],
   "0x591394": [
-    5477576,
-    "g_pContacts0x00591394"
+    5477504,
+    "g_pContactBoxB"
   ],
   "0x5913d8": [
-    7940576,
-    "g_unk0x005913d8"
+    7940072,
+    "g_moveCollisionBoxes"
   ],
   "0x5913dc": [
-    8217764,
+    8217772,
     "g_carContactCounts"
   ],
   "0x5913f4": [
-    5477488,
-    "g_unk0x005913f4"
+    5477512,
+    "g_lastCarPairContactResult"
   ],
   "0x5913f8": [
-    7940500,
-    "g_unk0x005913f8"
+    8215712,
+    "g_carContactIndices"
   ],
   "0x591438": [
-    5477512,
+    5477536,
     "g_collisionQuad"
   ],
   "0x591468": [
-    5477484,
+    5477500,
     "g_contactImpactHighThreshold"
   ],
   "0x59146c": [
-    7941308,
-    "g_unk0x0059146c"
+    8216340,
+    "g_carMovedThisFrame"
   ],
   "0x591490": [
-    8216464,
+    8216548,
     "g_collisionSphereRadius"
   ],
   "0x591494": [
-    8200552,
+    8200496,
     "g_collisionRecordHeight"
   ],
   "0x591498": [
-    7941000,
+    7941200,
     "g_collisionSphereCentre"
   ],
   "0x5914a4": [
-    7940572,
-    "g_unk0x005914a4"
+    7940608,
+    "g_boxBContactFaces"
   ],
   "0x5914a8": [
-    5477560,
+    5477584,
     "g_collisionPush"
   ],
   "0x5914b8": [
-    5477472,
+    5477488,
     "g_collisionPushB"
   ],
   "0x5914c4": [
-    7940564,
-    "g_unk0x005914c4"
+    7930492,
+    "g_boxAContactCornerIndices"
   ],
   "0x5914c8": [
-    7940432,
-    "g_unk0x005914c8"
+    8216944,
+    "g_objectFrameDelta"
   ],
   "0x5914d4": [
-    7940424,
-    "g_unk0x005914d4"
+    7939788,
+    "g_boxBContactCornerCount"
   ],
   "0x5914d8": [
-    5477508,
+    5477532,
     "g_collisionObjectHasBox"
   ],
   "0x5915dc": [
-    5477572,
+    5477596,
     "g_contactImpactLowThreshold"
   ],
   "0x5915e0": [
-    5477580,
-    "g_pContacts0x005915e0"
+    5477508,
+    "g_pContactBoxA"
   ],
   "0x5915e8": [
-    5477496,
+    5477520,
     "g_collisionContactNormal"
   ],
   "0x5915f4": [
-    7941212,
-    "g_unk0x005915f4"
+    7941452,
+    "g_boxAContactCornerCount"
   ],
   "0x5915f8": [
-    7940184,
+    7940392,
     "g_sectorObjectCollisionBox"
   ],
   "0x591690": [
-    7930672,
+    7930548,
     "g_tracksideZooms"
   ],
   "0x5916a0": [
-    8217488,
+    8217592,
     "g_tracksideAimTargets"
   ],
   "0x5916d0": [
-    7940460,
+    7940632,
     "g_tracksideFollowing"
   ],
   "0x5916e0": [
-    7941340,
+    7941492,
     "g_tracksideCarDistances"
   ],
   "0x5916f0": [
-    7940000,
+    7940052,
     "g_tracksideAimLocked"
   ],
   "0x591700": [
-    7940092,
+    7940172,
     "g_tracksideDollySpeeds"
   ],
   "0x591710": [
-    7940444,
+    7940616,
     "g_tracksideZoomTargets"
   ],
   "0x591720": [
-    7939924,
+    7939800,
     "g_tracksideZoomSpeeds"
   ],
   "0x591730": [
-    8224172,
+    8224184,
     "g_tracksideDollyProgress"
   ],
   "0x591740": [
-    8215648,
+    8215812,
     "g_viewCameraSpot"
   ],
   "0x591754": [
-    7939896,
+    7939768,
     "g_tracksideAimSpeeds"
   ],
   "0x591868": [
-    8200088,
+    8200040,
     "g_tracksideAimLeads"
   ],
   "0x591898": [
-    7941016,
+    7941240,
     "g_tracksideAims"
   ],
   "0x5918c8": [
-    7941084,
-    "g_unk0x005918c8"
+    7940068,
+    "g_cameraSpotCount"
   ],
   "0x5918d0": [
-    8254504,
+    8254496,
     "g_unk0x005918d0"
   ],
   "0x5918d4": [
-    7941064,
+    7941292,
     "g_unk0x005918d4"
   ],
   "0x5918d8": [
@@ -23316,191 +23320,191 @@
     "g_unk0x005918d8"
   ],
   "0x5918dc": [
-    8254496,
+    8254488,
     "g_collisionCar"
   ],
   "0x5918e0": [
-    7941072,
+    7941304,
     "g_unk0x005918e0"
   ],
   "0x5918f0": [
-    7941168,
-    "g_unk0x005918f0"
+    8216536,
+    "g_collisionImpulse"
   ],
   "0x591900": [
-    7941288,
-    "g_unk0x00591900"
+    8215976,
+    "g_collisionSeparationDelta"
   ],
   "0x59190c": [
-    7941948,
+    7942096,
     "g_pCollisionFinRecord"
   ],
   "0x591910": [
-    8254560,
+    8254552,
     "g_collisionDirection"
   ],
   "0x591920": [
-    7941272,
-    "g_unk0x00591920"
+    8217680,
+    "g_collisionMoveDirection"
   ],
   "0x59192c": [
-    8254596,
+    8254588,
     "g_collisionSelectBackSide"
   ],
   "0x591930": [
-    7941284,
+    7941484,
     "g_unk0x00591930"
   ],
   "0x591934": [
-    8254552,
+    8254544,
     "g_collisionNegativeVertexCount"
   ],
   "0x591935": [
-    8254528,
+    8254520,
     "g_collisionPositiveVertexCount"
   ],
   "0x591938": [
-    8200536,
+    8200472,
     "g_unk0x00591938"
   ],
   "0x591944": [
-    6222121,
+    6222113,
     "g_collisionNegativeCandidateCount"
   ],
   "0x591945": [
-    6222120,
+    6222112,
     "g_collisionPositiveCandidateCount"
   ],
   "0x591948": [
-    8200020,
+    8200036,
     "g_unk0x00591948"
   ],
   "0x591950": [
-    8200520,
-    "g_unk0x00591950"
+    7941216,
+    "g_contactPointDeltaPrev"
   ],
   "0x59195c": [
-    8254524,
+    8254516,
     "g_unk0x0059195c"
   ],
   "0x591960": [
-    8200016,
+    8200032,
     "g_unk0x00591960"
   ],
   "0x591968": [
-    8199640,
-    "g_unk0x00591968"
+    8216328,
+    "g_contactPointOffset"
   ],
   "0x591978": [
-    8200000,
-    "g_unk0x00591978"
+    7940152,
+    "g_collisionImpulsePoint"
   ],
   "0x591984": [
-    8254548,
+    8254540,
     "g_collisionFace"
   ],
   "0x591988": [
-    8254508,
+    8254500,
     "g_collisionNegativeCandidates"
   ],
   "0x59198c": [
-    8254500,
+    8254492,
     "g_collisionPositiveCandidates"
   ],
   "0x591990": [
-    8199984,
-    "g_unk0x00591990"
+    8215928,
+    "g_collisionImpactNormal"
   ],
   "0x59199c": [
-    7940992,
+    7941192,
     "g_unk0x0059199c"
   ],
   "0x5919a0": [
-    7941068,
+    7941296,
     "g_unk0x005919a0"
   ],
   "0x5919a4": [
-    8254532,
+    8254524,
     "g_collisionVertexDistances"
   ],
   "0x5919b4": [
-    8254576,
+    8254568,
     "g_collisionBestVertex"
   ],
   "0x5919b8": [
-    8254556,
+    8254548,
     "g_unk0x005919b8"
   ],
   "0x591ac0": [
-    8254584,
+    8254576,
     "g_collisionLineStart"
   ],
   "0x591ad0": [
-    7930648,
+    7930528,
     "g_unk0x00591ad0"
   ],
   "0x591adc": [
-    8254572,
+    8254564,
     "g_collisionDirectionDirty"
   ],
   "0x591ae0": [
-    8254512,
+    8254504,
     "g_collisionTarget"
   ],
   "0x591af0": [
-    8229248,
+    8229032,
     "g_trackTriangles"
   ],
   "0x591af4": [
-    8254456,
+    8254448,
     "g_trackEdgeSide"
   ],
   "0x591af8": [
-    8247944,
+    8248128,
     "g_trackCollisionHeader"
   ],
   "0x591afc": [
-    8248704,
+    8248912,
     "g_trackTriangleCountRecord"
   ],
   "0x591b00": [
-    8229552,
+    8229344,
     "g_trackCollisionTables"
   ],
   "0x591b18": [
-    8232604,
+    8232764,
     "g_trackTriangleIndices"
   ],
   "0x591b1c": [
-    8227444,
+    8227468,
     "g_trackGridRows"
   ],
   "0x591b20": [
-    8229988,
+    8229892,
     "g_trackGridColumns"
   ],
   "0x591b24": [
-    8248836,
+    8248928,
     "g_trackVertexCountRecord"
   ],
   "0x591b28": [
-    8253460,
+    8253464,
     "g_trackEdgeDX"
   ],
   "0x591b2c": [
-    8253456,
+    8253460,
     "g_trackEdgeDZ"
   ],
   "0x591b30": [
-    8231904,
+    8231832,
     "g_trackCollisionBlock"
   ],
   "0x591b34": [
-    8225800,
+    8225808,
     "g_trackTriangleListCount"
   ],
   "0x591b38": [
-    8227560,
+    8227576,
     "g_trackLevelNodeCounts"
   ],
   "0x591c50": [
@@ -23512,15 +23516,15 @@
     "g_trackEdgeNZ"
   ],
   "0x591c58": [
-    8254384,
+    8254376,
     "g_trackTriangle"
   ],
   "0x591c80": [
-    8253564,
+    8253556,
     "g_stageHeightSamples"
   ],
   "0x591fa0": [
-    8253544,
+    8253536,
     "g_stageRandomTextures"
   ],
   "0x591fac": [
@@ -23528,15 +23532,15 @@
     "g_stageHeightTarget"
   ],
   "0x5920b0": [
-    8254372,
+    8254364,
     "g_stageAmbientNode"
   ],
   "0x5920b8": [
-    8254364,
+    8254356,
     "g_stageLightNode"
   ],
   "0x5920bc": [
-    8254420,
+    8254412,
     "g_stageLightObject"
   ],
   "0x5920c0": [
@@ -23544,39 +23548,39 @@
     "g_stageLightRoot"
   ],
   "0x5920c4": [
-    8254488,
+    8254480,
     "g_stageMesh0"
   ],
   "0x5920c8": [
-    8253560,
+    8253552,
     "g_stageMesh0Copy"
   ],
   "0x5920cc": [
-    8254484,
+    8254476,
     "g_stageMesh1"
   ],
   "0x5920d0": [
-    8253444,
+    8253448,
     "g_stageMesh1Copy"
   ],
   "0x5920d4": [
-    8254480,
+    8254472,
     "g_stageMesh2"
   ],
   "0x5920d8": [
-    8254440,
+    8254432,
     "g_stageMesh2Copy"
   ],
   "0x5920dc": [
-    8254476,
+    8254468,
     "g_stageMesh3"
   ],
   "0x5920e0": [
-    8254368,
+    8254360,
     "g_stageMesh3Copy"
   ],
   "0x5920e4": [
-    8254472,
+    8254464,
     "g_stageMesh4"
   ],
   "0x5920e8": [
@@ -23584,31 +23588,31 @@
     "g_stageMesh4Copy"
   ],
   "0x5920ec": [
-    8254468,
+    8254460,
     "g_stageMesh5"
   ],
   "0x5920f0": [
-    8216300,
+    8216380,
     "g_groundReferenceMesh"
   ],
   "0x5920f4": [
-    8254464,
+    8254456,
     "g_stageMesh6"
   ],
   "0x5920f8": [
-    8254432,
+    8254424,
     "g_stageMesh6Copy"
   ],
   "0x5920fc": [
-    8224684,
+    8224692,
     "g_objectReferencePointX"
   ],
   "0x592100": [
-    8224680,
+    8224688,
     "g_objectReferencePointY"
   ],
   "0x592104": [
-    8224192,
+    8224204,
     "g_objectReferencePointZ"
   ],
   "0x592108": [
@@ -23616,11 +23620,11 @@
     "g_stageRangeOrigin"
   ],
   "0x592114": [
-    8199656,
+    8199704,
     "g_lightMeshReferencePoint"
   ],
   "0x592120": [
-    8254376,
+    8254368,
     "g_stageHeightMin"
   ],
   "0x592124": [
@@ -23628,35 +23632,35 @@
     "g_stageHeightScale"
   ],
   "0x592128": [
-    8197956,
-    "g_unk0x00592128"
+    7939876,
+    "g_stageHeightShiftMode"
   ],
   "0x59212c": [
-    7941304,
-    "g_unk0x0059212c"
+    7930488,
+    "g_stageHeightShiftOld"
   ],
   "0x592130": [
-    7930688,
-    "g_unk0x00592130"
+    7930520,
+    "g_stageHeightShiftNew"
   ],
   "0x592134": [
-    8197952,
+    8198104,
     "g_unk0x00592134"
   ],
   "0x592138": [
-    8253452,
+    8253456,
     "g_stageMesh2Count"
   ],
   "0x59213a": [
-    8253440,
+    8253444,
     "g_stageMesh3Count"
   ],
   "0x59213c": [
-    8254452,
+    8254444,
     "g_stageMesh1Count"
   ],
   "0x59213e": [
-    8254492,
+    8254484,
     "g_stageMesh0Count"
   ],
   "0x592140": [
@@ -23664,7 +23668,7 @@
     "g_stageMesh4Count"
   ],
   "0x592142": [
-    8253464,
+    8253468,
     "g_stageMesh5Count"
   ],
   "0x592144": [
@@ -23672,19 +23676,19 @@
     "g_stageMesh6Count"
   ],
   "0x592146": [
-    8253528,
+    8253532,
     "g_groundColourAlpha"
   ],
   "0x592147": [
-    8254436,
+    8254428,
     "g_stageColourAlpha"
   ],
   "0x592148": [
-    8253448,
+    8253452,
     "g_stageColourDirty"
   ],
   "0x59214c": [
-    8254444,
+    8254436,
     "g_stageColourMode"
   ],
   "0x592150": [
@@ -23696,231 +23700,231 @@
     "g_stageColourStep"
   ],
   "0x592158": [
-    8253556,
+    8253548,
     "g_stageLightReady"
   ],
   "0x59215c": [
-    8254448,
+    8254440,
     "g_stageColourState"
   ],
   "0x592160": [
-    8253536,
-    "g_unk0x00592160"
+    8254372,
+    "g_autoGearMaxSteeringAngle"
   ],
   "0x592164": [
-    8253540,
-    "g_unk0x00592164"
+    8253528,
+    "g_autoGearSteeringTorque"
   ],
   "0x592168": [
-    8253532,
-    "g_unk0x00592168"
+    8253440,
+    "g_autoGearSteeringReturnTorque"
   ],
   "0x59226c": [
     8253520,
     "g_pAutoGearCar"
   ],
   "0x592270": [
-    8254428,
+    8254420,
     "g_autoGearPartSet"
   ],
   "0x592278": [
-    5476692,
+    5476708,
     "g_physSkidCount"
   ],
   "0x592298": [
-    5476660,
+    5476676,
     "g_physGroundPoint"
   ],
   "0x59229c": [
-    5476596,
+    5476612,
     "g_physWheelLength"
   ],
   "0x5922bc": [
-    5476628,
+    5476644,
     "g_physSkidRange"
   ],
   "0x5922e0": [
-    5476584,
+    5476600,
     "g_physGroundPos"
   ],
   "0x5922ec": [
-    5476580,
+    5476596,
     "g_physBody"
   ],
   "0x5922f0": [
-    5476680,
+    5476696,
     "g_physPos"
   ],
   "0x5922fc": [
-    5476512,
+    5476528,
     "g_physSkidProfilePoints"
   ],
   "0x592320": [
-    5477456,
+    5477472,
     "g_physRight"
   ],
   "0x59232c": [
-    5476664,
+    5476680,
     "g_physUp"
   ],
   "0x592338": [
-    5476552,
+    5476568,
     "g_physForward"
   ],
   "0x592344": [
-    5477424,
+    5477440,
     "g_physSkidOffset"
   ],
   "0x592468": [
-    5476568,
+    5476584,
     "g_physPatchDir"
   ],
   "0x592474": [
-    5477408,
+    5477424,
     "g_physPatchSide"
   ],
   "0x592480": [
-    5477420,
+    5477436,
     "g_physPatchLength"
   ],
   "0x592484": [
-    5476544,
+    5476560,
     "g_physPatchWidth"
   ],
   "0x592488": [
-    5476724,
+    5476740,
     "g_physWheels"
   ],
   "0x592490": [
-    5476728,
+    5476744,
     "g_physContactView"
   ],
   "0x592734": [
-    8227520,
+    8227536,
     "g_carContacts"
   ],
   "0x592738": [
-    8251084,
+    8251124,
     "g_carContactCount"
   ],
   "0x59273c": [
-    8229276,
+    8229068,
     "g_unk0x0059273c"
   ],
   "0x592740": [
-    8230004,
+    8229924,
     "g_unk0x00592740"
   ],
   "0x592744": [
-    8227524,
+    8227540,
     "g_aiReferenceRoutes"
   ],
   "0x592870": [
-    5473352,
+    5473360,
     "g_windowSmashCount"
   ],
   "0x592878": [
-    5473480,
+    5473496,
     "g_sparkTri"
   ],
   "0x5928c0": [
-    5473560,
+    5473584,
     "g_debrisShapes"
   ],
   "0x592cf8": [
-    5474736,
+    5474756,
     "g_carGlassProfiles"
   ],
   "0x592d18": [
-    5475020,
+    5475036,
     "g_carWindowVerts"
   ],
   "0x592d38": [
-    5474656,
+    5474672,
     "g_debrisTri"
   ],
   "0x592d80": [
-    5475096,
+    5475112,
     "g_glassShards"
   ],
   "0x592ee8": [
-    5473456,
+    5473472,
     "g_windowSmash"
   ],
   "0x592f38": [
-    5475456,
+    5475472,
     "g_windowGrid"
   ],
   "0x593358": [
-    5474776,
+    5474792,
     "g_windowSmashDir"
   ],
   "0x593718": [
-    5473280,
+    5473288,
     "g_shardTri"
   ],
   "0x593860": [
-    5474728,
+    5474744,
     "g_spraySurface"
   ],
   "0x593864": [
-    5473552,
+    5473572,
     "g_sprayHalf"
   ],
   "0x593868": [
-    5475016,
+    5475032,
     "g_sprayRange"
   ],
   "0x59386c": [
-    5474640,
+    5474664,
     "g_sprayEffect"
   ],
   "0x593870": [
-    5475052,
+    5475068,
     "g_sprayRecip"
   ],
   "0x593874": [
-    5475056,
+    5475072,
     "g_sprayCountdown"
   ],
   "0x593894": [
-    5473556,
+    5473576,
     "g_sprayStep"
   ],
   "0x593898": [
-    5474768,
+    5474788,
     "g_sprayThird"
   ],
   "0x59389c": [
-    5475088,
+    5475104,
     "g_sprayLife"
   ],
   "0x5939a0": [
-    5540736,
+    5540748,
     "CGame::m_callbacks"
   ],
   "0x593ba0": [
-    5541136,
-    "CGame::m_unk0x00593ba0"
+    5539228,
+    "CGame::m_callbackCount"
   ],
   "0x593ba4": [
-    5540724,
+    5540732,
     "CGame::m_currentCallbackRecord"
   ],
   "0x593ba8": [
-    5539216,
+    5539224,
     "CGame::m_callbackIndex"
   ],
   "0x593cac": [
-    5541128,
+    5541140,
     "CGame::m_skipRenderCallbacks"
   ],
   "0x593cb0": [
-    5541160,
+    5541168,
     "CGame::m_deferredDrawObjects"
   ],
   "0x597cb0": [
-    5541108,
+    5541120,
     "g_sectorFramePrevious"
   ],
   "0x597cb4": [
@@ -23928,7 +23932,7 @@
     "g_shadowFrameStart"
   ],
   "0x597cb8": [
-    5811168,
+    5800052,
     "CGraphics::m_cullMode"
   ],
   "0x597cc0": [
@@ -23936,23 +23940,23 @@
     "g_unk0x00597cc0"
   ],
   "0x597d00": [
-    5541129,
+    5541141,
     "g_sectorFrameInit"
   ],
   "0x597d01": [
-    5540729,
+    5540740,
     "g_shadowFrameInit"
   ],
   "0x597d04": [
-    5557548,
+    5557552,
     "CGame::m_transparentDrawNodes"
   ],
   "0x59bd04": [
-    5895900,
+    5893580,
     "CGraphics::m_texCoordIndex"
   ],
   "0x59bd28": [
-    5655608,
+    5646000,
     "g_cubeFaceViewMatrix"
   ],
   "0x59bd68": [
@@ -23960,39 +23964,39 @@
     "g_sectorFrameStart"
   ],
   "0x59be6c": [
-    5541016,
-    "g_unk0x0059be6c"
+    5576812,
+    "g_pViewportCamera"
   ],
   "0x59be70": [
-    5541008,
+    5541024,
     "g_shadowFramePrevious"
   ],
   "0x59be74": [
-    5895936,
+    5893616,
     "g_unk0x0059be74"
   ],
   "0x59ce14": [
-    5576772,
+    5576776,
     "CGame::m_unk0x0059ce14"
   ],
   "0x59ce18": [
-    5576828,
+    5576824,
     "CGame::m_unk0x0059ce18"
   ],
   "0x59ce1c": [
-    5576820,
+    5576816,
     "CGame::m_unk0x0059ce1c"
   ],
   "0x59ce20": [
-    5576768,
+    5576772,
     "CGame::m_unk0x0059ce20"
   ],
   "0x59ce24": [
-    5811164,
+    5800044,
     "CGraphics::m_clearColour"
   ],
   "0x59ce28": [
-    5576824,
+    5576820,
     "CGame::m_deferredDrawCount"
   ],
   "0x59ce2c": [
@@ -24000,1548 +24004,1548 @@
     "CGame::m_transparentDrawCount"
   ],
   "0x59ce30": [
-    5823692,
-    "g_unk0x0059ce30"
+    5897672,
+    "g_alphaBlendEnabled"
   ],
   "0x59ce34": [
-    5927696,
+    5927680,
     "CGraphics::m_zEnable"
   ],
   "0x59ce38": [
-    5905600,
+    5899268,
     "CGraphics::m_textureAddressClamp"
   ],
   "0x59ce3c": [
-    5927008,
+    5923552,
     "CGraphics::m_zWriteEnable"
   ],
   "0x59ce48": [
-    5934512,
+    5934496,
     "CInput::m_deviceState"
   ],
   "0x59f6b0": [
-    5956040,
+    5956024,
     "CInput::m_joysticks"
   ],
   "0x59f7c4": [
-    5957368,
+    5957352,
     "CInput::m_pDirectInputMouse"
   ],
   "0x59f7c8": [
-    5957108,
+    5957092,
     "CInput::m_keyboardState"
   ],
   "0x59f8c8": [
-    5945108,
+    5945092,
     "CInput::m_lpDirectInput7"
   ],
   "0x59f8cc": [
-    5945104,
+    5945088,
     "CInput::m_deviceCounts"
   ],
   "0x59f8d0": [
-    5597260,
+    5597552,
     "CGameInfo::m_fixedMenuKeys"
   ],
   "0x59f8d4": [
-    5951520,
+    5951504,
     "CInput::m_mouseGranularity"
   ],
   "0x59f8d8": [
-    5934504,
+    5934488,
     "CInput::m_keyboardDelay"
   ],
   "0x59f8dc": [
-    5957364,
+    5957348,
     "CInput::m_keyboardSpeed"
   ],
   "0x59f8f0": [
-    5951524,
+    5951508,
     "CInput::m_menuErrorSound"
   ],
   "0x59f8f4": [
-    5944860,
+    5944844,
     "CInput::m_menuBackSound"
   ],
   "0x59f8f8": [
-    5944852,
+    5944836,
     "CInput::m_menuMoveSound"
   ],
   "0x59f8fc": [
-    5961628,
-    "g_unk0x0059f8fc"
+    5961624,
+    "g_menuBackActionPending"
   ],
   "0x59f900": [
-    5944856,
+    5944840,
     "CInput::m_menuSoundVolume"
   ],
   "0x59f904": [
-    5961642,
+    5961622,
     "g_menuActionPending"
   ],
   "0x59f908": [
-    5961632,
+    5961612,
     "g_menuNextAction"
   ],
   "0x59f90c": [
-    5956524,
+    5956508,
     "CInput::m_menuChangeSound"
   ],
   "0x59f910": [
-    5956528,
+    5956512,
     "CInput::m_menuSelectSound"
   ],
   "0x59fa14": [
-    5961636,
-    "g_unk0x0059fa14"
+    5961623,
+    "g_menuSoundEnabled"
   ],
   "0x59fa15": [
-    5961637,
-    "g_unk0x0059fa15"
+    5961616,
+    "g_menuAllowDiagonalInput"
   ],
   "0x59fa16": [
-    5961638,
-    "g_unk0x0059fa16"
+    5961626,
+    "g_menuSelectedBackItem"
   ],
   "0x59fa17": [
-    5961639,
-    "g_unk0x0059fa17"
+    5961625,
+    "g_menuGoBackCalled"
   ],
   "0x59fa18": [
-    5961624,
+    5961608,
     "g_menuLastInput"
   ],
   "0x59fa20": [
-    5611272,
+    5611880,
     "CGameInfo::m_enumeratedSessions"
   ],
   "0x5a0060": [
-    5598804,
+    5599232,
     "CGameInfo::m_unk0x005a0060"
   ],
   "0x5a0068": [
-    5541024,
+    5541032,
     "g_networkSession"
   ],
   "0x5a00b8": [
-    5603868,
+    5604332,
     "CGameInfo::m_unk0x005a00b8"
   ],
   "0x5a01bc": [
-    5629236,
+    5629792,
     "CGameInfo::m_unk0x005a01bc"
   ],
   "0x5a02c0": [
-    5597268,
+    5597560,
     "CGameInfo::m_unk0x005a02c0"
   ],
   "0x5a03c4": [
-    5592052,
+    5591064,
     "CGameInfo::m_sessionNames"
   ],
   "0x5a1814": [
-    5629220,
+    5629768,
     "CGameInfo::m_unk0x005a1814"
   ],
   "0x5a1818": [
-    5541104,
+    5541116,
     "CGame::m_sessionPlayerCount"
   ],
   "0x5a1819": [
-    5541012,
+    5541028,
     "CGame::m_unk0x005a1819"
   ],
   "0x5a1820": [
-    5539248,
+    5539256,
     "CGame::m_sessionPlayers"
   ],
   "0x5a1e34": [
-    5576816,
+    5576808,
     "CGame::m_unk0x005a1e34"
   ],
   "0x5a1ea0": [
-    5576852,
+    5576848,
     "CGame::m_localPlayerId"
   ],
   "0x5a1fa8": [
-    5540992,
+    5541008,
     "g_networkPlayerName"
   ],
   "0x5a1fb8": [
-    5576788,
-    "CGame::m_unk0x005a1fb8"
+    5541112,
+    "CGame::m_networkReceiveBuffer"
   ],
   "0x5a1fbc": [
-    5576764,
-    "CGame::m_unk0x005a1fbc"
+    5541136,
+    "CGame::m_networkReceiveBufferSize"
   ],
   "0x5a1fc0": [
-    5576832,
+    5576828,
     "CGame::m_unk0x005a1fc0"
   ],
   "0x5a1fc8": [
-    6223232,
+    6223224,
     "g_sound3DBuffers"
   ],
   "0x5a23e8": [
-    6222156,
+    6222124,
     "CSound::m_pMMIO"
   ],
   "0x5a23ec": [
-    6222424,
+    6222152,
     "g_soundBuffers"
   ],
   "0x5a2710": [
-    6222144,
-    "g_unk0x005a2710"
+    6222140,
+    "g_musicPlaybackBlock"
   ],
   "0x5a2714": [
-    6222136,
-    "g_unk0x005a2714"
+    6222128,
+    "g_musicDecodeBlock"
   ],
   "0x5a2718": [
-    6222140,
-    "g_unk0x005a2718"
+    6224176,
+    "g_musicRefillBlockCount"
   ],
   "0x5a271c": [
-    6222124,
-    "g_unk0x005a271c"
+    6222952,
+    "g_musicStreamBufferBytes"
   ],
   "0x5a2720": [
-    6222160,
-    "CSound::m_unk0x005a2720"
+    6224180,
+    "CSound::m_musicRestartPending"
   ],
   "0x5a2724": [
-    6222164,
-    "CSound::m_unk0x005a2724"
+    6222956,
+    "CSound::m_musicPaused"
   ],
   "0x5a2728": [
-    6224048,
-    "CSound::m_unk0x005a2728"
+    6222960,
+    "CSound::m_musicFileOpen"
   ],
   "0x5a272c": [
-    6224188,
-    "CSound::m_unk0x005a272c"
+    6223220,
+    "CSound::m_musicBufferCreated"
   ],
   "0x5a2730": [
-    6223224,
-    "CSound::m_unk0x005a2730"
+    6222136,
+    "CSound::m_musicStreamReady"
   ],
   "0x5a2734": [
-    6224192,
-    "CSound::m_unk0x005a2734"
+    6224184,
+    "CSound::m_musicCloseCallbackRegistered"
   ],
   "0x5a2738": [
-    6222168,
-    "CSound::m_unk0x005a2738"
+    6222964,
+    "CSound::m_musicPath"
   ],
   "0x5a2838": [
-    6224036,
+    6224028,
     "g_sound3DEnabled"
   ],
   "0x5a283c": [
     6222148,
-    "g_unk0x005a283c"
+    "g_soundUseHardwareBuffers"
   ],
   "0x5a2844": [
-    6222128,
-    "g_unk0x005a2844"
+    6224040,
+    "g_pDirectSound"
   ],
   "0x5a2848": [
     6222132,
-    "g_unk0x005a2848"
+    "g_pPrimary3DListener"
   ],
   "0x5a284c": [
-    6222152,
-    "g_unk0x005a284c"
+    6222116,
+    "g_sound3DListenerReady"
   ],
   "0x5a2854": [
-    6224032,
+    6224024,
     "CSound::m_pDirectSoundBuffer"
   ],
   "0x5a2858": [
-    6224200,
+    6224192,
     "g_spriteVerts1"
   ],
   "0x5c2858": [
-    6355272,
+    6355264,
     "g_spriteVerts2"
   ],
   "0x5e2858": [
-    6870272,
+    6870264,
     "g_spriteLayer3"
   ],
   "0x5f0858": [
-    6755696,
+    6755688,
     "g_spriteLayer1"
   ],
   "0x5fe858": [
-    6617416,
+    6617408,
     "g_spriteVerts4"
   ],
   "0x61e858": [
-    6486344,
+    6486336,
     "g_spriteVerts3"
   ],
   "0x63e958": [
-    6927560,
+    6927552,
     "g_spriteLayer4"
   ],
   "0x64c958": [
-    6812984,
+    6812976,
     "g_spriteLayer2"
   ],
   "0x65a958": [
-    6755692,
+    6755684,
     "g_spriteEnabled"
   ],
   "0x65a95c": [
-    7378096,
+    7378084,
     "g_spriteCount1"
   ],
   "0x65a960": [
-    7378100,
+    7378088,
     "g_spriteCount2"
   ],
   "0x65a964": [
-    7378104,
+    7378092,
     "g_spriteCount3"
   ],
   "0x65a968": [
-    7378108,
+    7378096,
     "g_spriteCount4"
   ],
   "0x65aa6c": [
-    5478860,
+    5478868,
     "CFrontend::m_textStrings"
   ],
   "0x65aa70": [
-    5478565,
+    5478573,
     "CFrontend::m_textLanguage"
   ],
   "0x65aa71": [
-    5478906,
+    5478914,
     "CFrontend::m_textLanguageCount"
   ],
   "0x65aa74": [
-    5478948,
+    5478956,
     "CFrontend::m_textFirstId"
   ],
   "0x65aa78": [
-    5478592,
+    5478600,
     "CFrontend::m_textCount"
   ],
   "0x65aa80": [
-    5905724,
+    5899392,
     "CGraphics::m_tgaPixel"
   ],
   "0x65aa88": [
-    5905728,
+    5899400,
     "CGraphics::m_lockedTextures"
   ],
   "0x65ad08": [
-    5905688,
+    5899360,
     "CGraphics::m_tgaImageInfo"
   ],
   "0x65ad18": [
-    5813144,
+    5812256,
     "g_textureFactor"
   ],
   "0x65ae20": [
-    5907552,
+    5904096,
     "CGraphics::m_textureCache"
   ],
   "0x65fa20": [
-    5811172,
+    5800056,
     "CGraphics::m_textureCount"
   ],
   "0x65fa24": [
-    5906772,
-    "CGraphics::m_unk0x0065fa24"
+    5904052,
+    "CGraphics::m_textureStageChangeCount"
   ],
   "0x65fa28": [
-    5823680,
-    "CGraphics::m_unk0x0065fa28"
+    5904056,
+    "CGraphics::m_cubeMapCount"
   ],
   "0x65fa2c": [
-    5904472,
-    "CGraphics::m_unk0x0065fa2c"
+    5899272,
+    "CGraphics::m_textureMemoryBytes"
   ],
   "0x65fa30": [
-    5904476,
-    "g_unk0x0065fa30"
+    5898296,
+    "g_cachedTextureSurfaceCount"
   ],
   "0x65fa38": [
-    5906868,
-    "CGraphics::m_unk0x0065fa38"
+    5897628,
+    "CGraphics::m_cachedTexture"
   ],
   "0x65fa3c": [
-    5904412,
+    5898100,
     "CGraphics::m_lockedTextureCount"
   ],
   "0x65fa44": [
-    5905720,
-    "CGraphics::m_unk0x0065fa44"
+    5899376,
+    "CGraphics::m_primaryColourBrightness"
   ],
   "0x65fa48": [
-    5900260,
-    "CGraphics::m_unk0x0065fa48"
+    5897960,
+    "CGraphics::m_secondaryColourBrightness"
   ],
   "0x65fa50": [
-    5927700,
+    5927684,
     "CGraphics::m_projection22"
   ],
   "0x65fa58": [
-    5899992,
+    5897680,
     "CGraphics::m_texFormat32"
   ],
   "0x65fae0": [
-    5900128,
+    5897816,
     "CGraphics::m_texFormat16Alpha"
   ],
   "0x65fb64": [
-    5895932,
+    5893612,
     "CGraphics::m_projection43"
   ],
   "0x65fb68": [
-    5906776,
+    5904040,
     "CGraphics::m_projection11"
   ],
   "0x65fb70": [
-    5904776,
+    5898456,
     "CGraphics::m_texFormatBump16"
   ],
   "0x65fbf8": [
-    5811024,
+    5799824,
     "CGraphics::m_texFormatDXT5_16"
   ],
   "0x65fc80": [
-    5811184,
+    5800064,
     "CGraphics::m_texFormatDXT1_16"
   ],
   "0x65fd08": [
-    5906904,
-    "CGraphics::m_unk0x0065fd08"
+    5809808,
+    "CGraphics::m_displayDriverDevices"
   ],
   "0x65ff90": [
-    5894096,
-    "CGraphics::m_unk0x0065ff90"
+    5810456,
+    "CGraphics::m_renderDevices"
   ],
   "0x660040": [
-    5811328,
-    "CGraphics::m_unk0x00660040"
+    5902240,
+    "CGraphics::m_renderDeviceCaps"
   ],
   "0x660698": [
-    5904624,
+    5898304,
     "CGraphics::m_texFormat16"
   ],
   "0x660720": [
-    5904280,
+    5897968,
     "CGraphics::m_texFormat24"
   ],
   "0x6607a8": [
-    5906640,
+    5902096,
     "CGraphics::m_texFormatDXT1_32"
   ],
   "0x660830": [
-    5813360,
+    5812848,
     "g_graphics"
   ],
   "0x660bfc": [
-    5905704,
+    5899380,
     "CGraphics::m_unk0x00660bfc"
   ],
   "0x660c00": [
-    5810880,
+    5799680,
     "CGraphics::m_projection33"
   ],
   "0x660c08": [
-    5904480,
+    5898160,
     "CGraphics::m_texFormatBump32"
   ],
   "0x660d90": [
-    5814360,
+    5813840,
     "g_textureManager"
   ],
   "0x6631f8": [
-    5927576,
+    5923560,
     "CGraphics::m_displays"
   ],
   "0x663450": [
-    5810888,
+    5799688,
     "CGraphics::m_texFormatDXT5_32"
   ],
   "0x6634d8": [
-    5809280,
-    "CGraphics::m_unk0x006634d8"
+    5900304,
+    "CGraphics::m_displayDriverNames"
   ],
   "0x663b18": [
-    5934116,
-    "CGraphics::m_unk0x00663b18"
+    5934096,
+    "CGraphics::m_displayDriverCount"
   ],
   "0x663b1c": [
-    5646000,
-    "CGraphics::m_unk0x00663b1c"
+    5646068,
+    "CGraphics::m_selectedDisplayDriverIndex"
   ],
   "0x663b20": [
-    5934120,
-    "CGraphics::m_unk0x00663b20"
+    5934100,
+    "CGraphics::m_halDeviceFound"
   ],
   "0x663b24": [
-    5934124,
-    "CGraphics::m_unk0x00663b24"
+    5934104,
+    "CGraphics::m_selectedRenderDeviceIndex"
   ],
   "0x663b28": [
-    5934132,
+    5934112,
     "CGraphics::m_displayCount"
   ],
   "0x663b2c": [
-    5934128,
+    5934108,
     "CGraphics::m_selectedDisplayDeviceIx"
   ],
   "0x663b30": [
-    5900268,
+    5897952,
     "CGraphics::m_releaseSurfaceCallbackID"
   ],
   "0x663b34": [
-    5904756,
+    5898440,
     "CGraphics::m_hasTexFormat16"
   ],
   "0x663b38": [
-    5813344,
+    5812268,
     "CGraphics::m_hasTexFormatDXT1_16"
   ],
   "0x663b3c": [
-    5904764,
+    5898448,
     "CGraphics::m_hasTexFormat16Alpha"
   ],
   "0x663b40": [
-    5905716,
+    5899388,
     "CGraphics::m_hasTexFormatDXT5_16"
   ],
   "0x663b44": [
-    5813340,
+    5812264,
     "CGraphics::m_hasTexFormat24"
   ],
   "0x663b48": [
-    5905588,
+    5899256,
     "CGraphics::m_hasTexFormatDXT1_32"
   ],
   "0x663b4c": [
-    5814332,
+    5813820,
     "CGraphics::m_hasTexFormat32"
   ],
   "0x663b50": [
-    5813128,
+    5809804,
     "CGraphics::m_hasTexFormatDXT5_32"
   ],
   "0x663b54": [
-    5899944,
+    5897624,
     "CGraphics::m_hasTexFormatBump16"
   ],
   "0x663b58": [
-    5904924,
+    5898604,
     "CGraphics::m_hasTexFormatBump32"
   ],
   "0x663b60": [
-    5478172,
+    5478192,
     "CFrontend::m_stringDest"
   ],
   "0x663c68": [
-    8257016,
+    8257008,
     "CMain::m_win32Msg"
   ],
   "0x663c84": [
-    8256988,
+    8256980,
     "CMain::m_hWndList"
   ],
   "0x663dac": [
-    8257048,
+    8257040,
     "CMain::m_hWndIx"
   ],
   "0x663db0": [
-    8257008,
+    8257000,
     "CMain::m_hInstance"
   ],
   "0x663db4": [
-    5576840,
+    5576836,
     "CGame::m_isActive"
   ],
   "0x663db8": [
-    5576836,
+    5576832,
     "CGame::m_shouldExit"
   ],
   "0x663dbc": [
-    8256976,
+    8256968,
     "CMain::m_unk0x00663dbc"
   ],
   "0x663dc0": [
-    8257044,
+    8257036,
     "CMain::m_unk0x00663dc0"
   ],
   "0x663dc4": [
-    5540712,
+    5540720,
     "CGame::m_unk0x00663dc4"
   ],
   "0x663ecc": [
-    8257004,
+    8256996,
     "CMain::m_frameDeltaInitialised"
   ],
   "0x663ed0": [
-    8256996,
+    8256988,
     "CMain::m_frameDeltaStart"
   ],
   "0x663ed4": [
-    8256984,
+    8256976,
     "CMain::m_frameDeltaLast"
   ],
   "0x663ed8": [
-    8257000,
+    8256992,
     "CMain::m_frameDelta"
   ],
   "0x663edc": [
-    8256992,
+    8256984,
     "CMain::m_frameDeltaMax"
   ],
   "0x663ee0": [
-    8256980,
+    8256972,
     "CMain::m_frameTime"
   ],
   "0x663ee4": [
-    6056680,
+    6056672,
     "CRegKey::m_regKeyReadData"
   ],
   "0x663fe8": [
-    5645996,
+    5645988,
     "CGenericFileLoader::m_fileSize"
   ],
   "0x6640f0": [
-    5957636,
+    5957620,
     "CInstallInfo::m_hdPath"
   ],
   "0x664400": [
-    5957376,
+    5957360,
     "CInstallInfo::m_cdPath"
   ],
   "0x664604": [
-    5957896,
+    5957880,
     "CInstallInfo::m_isHDInstall"
   ],
   "0x664608": [
-    5957900,
+    5957884,
     "CInstallInfo::m_isCDInstall"
   ],
   "0x66461c": [
-    5477588,
-    "CFileBuffer::m_unk0x0066461c"
+    5477632,
+    "CFileBuffer::m_gzOpenRetries"
   ],
   "0x664620": [
-    5477616,
-    "CFileBuffer::m_unk0x00664620"
+    5477624,
+    "CFileBuffer::m_fileReadRetries"
   ],
   "0x664650": [
-    5574000,
+    5574008,
     "CGame::m_connections"
   ],
   "0x665118": [
-    5576776,
+    5576780,
     "CGame::m_maxConnections"
   ],
   "0x665119": [
-    5576856,
+    5576852,
     "CGame::m_connectionCount"
   ],
   "0x66521c": [
-    5576848,
+    5576844,
     "CGame::m_pDirectPlay4A"
   ],
   "0x665220": [
-    5540708,
+    5540716,
     "CGame::m_pDirectPlayLobby3A"
   ],
   "0x665324": [
-    5540732,
+    5540744,
     "g_networkResourceRegistered"
   ],
   "0x665328": [
-    5947040,
+    5947024,
     "CInput::m_forceFeedbackEffects"
   ],
   "0x6664a8": [
-    5945120,
+    5945104,
     "CInput::m_forceFeedbackConditions"
   ],
   "0x666d28": [
-    5956072,
+    5956056,
     "CInput::m_feedbackState"
   ],
   "0x666ee8": [
-    5957372,
-    "CInput::m_unk0x00666ee8"
+    5957356,
+    "CInput::m_forceFeedbackResetCallback"
   ],
   "0x667000": [
-    5956596,
+    5956580,
     "CInput::m_formatBuffer"
   ],
   "0x667200": [
-    5961288,
+    5961272,
     "CLogger::bIsLogFileOpen"
   ],
   "0x667204": [
-    5961296,
+    5961280,
     "CLogger::logFileName"
   ],
   "0x667344": [
-    5961620,
+    5961604,
     "unk0x00667344"
   ],
   "0x667348": [
-    5961292,
+    5961276,
     "CLogger::loggingDisabled"
   ],
   "0x66734c": [
-    5961616,
+    5961600,
     "CLogger::hLogFileHandle"
   ],
   "0x667364": [
-    6002040,
+    6002024,
     "g_meshCloneBase"
   ],
   "0x669364": [
-    5961644,
+    5961628,
     "g_stageObjects"
   ],
   "0x66f124": [
-    6180636,
+    6180628,
     "g_meshesBySize"
   ],
   "0x677124": [
-    6010232,
+    6010216,
     "g_meshClones"
   ],
   "0x67b124": [
-    5985652,
+    5985636,
     "g_meshes"
   ],
   "0x67f224": [
-    6002036,
+    6002020,
     "g_meshCount"
   ],
   "0x67f228": [
-    5814344,
+    5813832,
     "g_unk0x0067f228"
   ],
   "0x67f22c": [
-    5985648,
+    5985632,
     "g_meshCloneCount"
   ],
   "0x67f230": [
-    5985644,
+    5985628,
     "g_meshTotalSize"
   ],
   "0x67f238": [
-    6108156,
+    6108148,
     "g_rotAxisXY"
   ],
   "0x67f244": [
-    6108160,
+    6108152,
     "g_rotAxisXZ"
   ],
   "0x67f248": [
-    6123436,
+    6123428,
     "g_rotCos"
   ],
   "0x67f24c": [
-    6108168,
+    6108160,
     "g_rotAxisYZ"
   ],
   "0x67f250": [
-    6056784,
+    6056776,
     "g_rotSin"
   ],
   "0x67f254": [
-    6108148,
+    6108140,
     "g_rotAxisXX"
   ],
   "0x67f258": [
-    6108164,
+    6108156,
     "g_rotAxisYY"
   ],
   "0x67f25c": [
-    6091744,
+    6091736,
     "g_rotAxisZZ"
   ],
   "0x67f36c": [
-    6075352,
+    6075344,
     "g_sceneNodes"
   ],
   "0x68336c": [
-    6117460,
+    6117452,
     "g_rotOneMinusCos"
   ],
   "0x683370": [
-    6109228,
+    6109220,
     "g_sceneNodeCount"
   ],
   "0x683374": [
-    6091740,
+    6091732,
     "g_sceneStatCopied"
   ],
   "0x683378": [
-    6109264,
+    6109256,
     "g_sceneStatMultiplied"
   ],
   "0x68337c": [
-    6123960,
+    6123952,
     "g_sceneStatClean"
   ],
   "0x683380": [
-    6075328,
+    6075320,
     "g_sceneStatHidden"
   ],
   "0x683388": [
-    6117476,
+    6117468,
     "g_sceneType2Objects"
   ],
   "0x6838c8": [
-    6108152,
+    6108144,
     "g_sceneType2CallbackRegistered"
   ],
   "0x6838cc": [
-    6058916,
+    6058908,
     "g_sceneType2Count"
   ],
   "0x6838d0": [
-    6109232,
+    6109224,
     "g_viewSetupMode"
   ],
   "0x6a2a08": [
-    5811156,
+    5799956,
     "g_quadVertexBuffer"
   ],
   "0x6a2a10": [
-    5906536,
+    5900208,
     "g_layerQuad"
   ],
   "0x6a2a70": [
-    5904432,
+    5898120,
     "g_glowDef"
   ],
   "0x6a2a98": [
-    5906888,
+    5904076,
     "g_glowEntries"
   ],
   "0x6a2aa0": [
-    5899952,
+    5897632,
     "g_glowBillboard"
   ],
   "0x6a2bc8": [
-    5904616,
+    5898300,
     "g_glowAllocatedCount"
   ],
   "0x6a2bcc": [
-    5904424,
+    5898116,
     "g_glowCapacity"
   ],
   "0x6a2cd0": [
-    5905708,
+    5899384,
     "g_particleTypeCount"
   ],
   "0x6a2cd4": [
-    5905592,
+    5899260,
     "g_particleCount"
   ],
   "0x6a2cd8": [
-    5904416,
+    5898104,
     "g_particleTypes"
   ],
   "0x6a2cdc": [
-    5906864,
+    5904048,
     "g_particles"
   ],
   "0x6a2ce0": [
-    5811160,
+    5800040,
     "g_pEditParticleType"
   ],
   "0x6a2ce4": [
-    5823688,
+    5823168,
     "g_nextParticle"
   ],
   "0x6a2ce8": [
-    5904912,
+    5898592,
     "g_particleWind"
   ],
   "0x6a2cf8": [
-    5655680,
+    5646072,
     "g_billboardVerts"
   ],
   "0x6c84f8": [
-    5906892,
+    5904084,
     "g_billboardRun"
   ],
   "0x6c8500": [
-    5927708,
+    5927688,
     "g_billboardRuns"
   ],
   "0x6c9e00": [
-    5823696,
+    5823176,
     "g_billboards"
   ],
   "0x6db200": [
-    5646008,
-    "g_unk0x006db200"
+    5800204,
+    "g_billboardIndices"
   ],
   "0x6dd780": [
-    5655672,
+    5646064,
     "g_billboardsEnabled"
   ],
   "0x6dd784": [
-    5813136,
-    "g_unk0x006dd784"
+    5898436,
+    "g_billboardCount"
   ],
   "0x6dd788": [
-    5813140,
-    "g_unk0x006dd788"
+    5904080,
+    "g_billboardRunCount"
   ],
   "0x6dd78c": [
-    5823684,
+    5823164,
     "g_billboardsRequested"
   ],
   "0x6dd890": [
-    5927704,
-    "CGraphics::m_unk0x006dd890"
+    5799672,
+    "CGraphics::m_vertexBufferBytes"
   ],
   "0x6dd894": [
-    5814352,
-    "g_unk0x006dd894"
+    5812260,
+    "g_frameTimingInitFlags"
   ],
   "0x6dd898": [
-    5814348,
-    "g_unk0x006dd898"
+    5902232,
+    "g_previousFrameTime"
   ],
   "0x6dd89c": [
-    5813348,
-    "g_unk0x006dd89c"
+    5645992,
+    "g_secondStartTime"
   ],
   "0x6dd8a0": [
-    5904928,
-    "g_unk0x006dd8a0"
+    5902228,
+    "g_fpsWindowStartTime"
   ],
   "0x6dd8a4": [
-    5905584,
-    "g_unk0x006dd8a4"
+    5923556,
+    "g_frameTime"
   ],
   "0x6dd9a8": [
-    5904768,
+    5898452,
     "g_averageFpsDone"
   ],
   "0x6dd9b0": [
-    5905596,
+    5899264,
     "g_frameCount"
   ],
   "0x6dd9b4": [
-    5895896,
+    5893576,
     "g_framesThisSecond"
   ],
   "0x6dd9b8": [
-    5814340,
+    5813828,
     "g_lastSecond"
   ],
   "0x6dd9bc": [
-    5900276,
-    "g_unk0x006dd9bc"
+    5923680,
+    "g_textureRunIndices"
   ],
   "0x6de95c": [
-    5905604,
+    5899276,
     "g_carReflectionCubeMaps"
   ],
   "0x6deab8": [
-    6058872,
+    6058864,
     "g_shadowCasterCount"
   ],
   "0x6deacc": [
-    6124204,
+    6124196,
     "g_sceneShadowTableD3D"
   ],
   "0x6dead0": [
-    6118588,
+    6118580,
     "g_shadowBatches"
   ],
   "0x6dfd90": [
-    6075316,
+    6075308,
     "g_sceneSectorLights2"
   ],
   "0x6dfd98": [
-    6123956,
+    6123948,
     "g_sceneShadowMeshes"
   ],
   "0x6dfd9c": [
-    6058868,
+    6058860,
     "g_sceneShadowTable"
   ],
   "0x6dfda0": [
-    6108136,
+    6108128,
     "g_sceneLightForward"
   ],
   "0x6dfdbc": [
-    6075332,
+    6075324,
     "g_sceneLightZones"
   ],
   "0x6dfdc4": [
-    6123388,
+    6123380,
     "g_sceneLightColourBytes"
   ],
   "0x6dfdc8": [
-    6058824,
+    6058816,
     "g_sceneLightTableD3D"
   ],
   "0x6dfdcc": [
-    6108132,
+    6108124,
     "g_sceneLightData"
   ],
   "0x6dfdd8": [
-    6118504,
+    6118496,
     "g_sceneShadowDir"
   ],
   "0x6dfdf8": [
-    5814336,
+    5813824,
     "g_unk0x006dfdf8"
   ],
   "0x6dfdfc": [
-    6075336,
+    6075328,
     "g_sceneSectorFlags"
   ],
   "0x6dfe00": [
-    6056792,
+    6056784,
     "g_sceneLightDir"
   ],
   "0x6dfe10": [
-    5906528,
+    5900200,
     "g_triangleVertexHeights"
   ],
   "0x6dfe14": [
-    6123560,
+    6123552,
     "g_sceneZoneList"
   ],
   "0x6dffa4": [
-    6123964,
+    6123956,
     "g_sceneType1Objects"
   ],
   "0x6e0098": [
-    6124212,
+    6124204,
     "g_shadowColour"
   ],
   "0x6e00a0": [
-    6058832,
+    6058824,
     "g_sceneLightBasis"
   ],
   "0x6e00c8": [
-    6118520,
+    6118512,
     "g_sceneMaterial"
   ],
   "0x6e0118": [
-    6109216,
+    6109208,
     "g_sceneAmbient"
   ],
   "0x6e0124": [
-    6123440,
+    6123432,
     "g_shadowCasters"
   ],
   "0x6e019c": [
-    6056804,
+    6056796,
     "g_sceneSectorLights"
   ],
   "0x6e01a0": [
-    6108176,
+    6108168,
     "g_sceneLight"
   ],
   "0x6e01b0": [
-    6075340,
+    6075332,
     "g_sceneLightDirF"
   ],
   "0x6e01c0": [
-    6109240,
+    6109232,
     "g_sceneZoneCount"
   ],
   "0x6e01c4": [
-    6123396,
+    6123388,
     "g_shadowCylinders"
   ],
   "0x6e01ec": [
-    6118516,
+    6118508,
     "g_sceneAmbientColour"
   ],
   "0x6e01f0": [
-    6075320,
+    6075312,
     "g_shadowBatch"
   ],
   "0x6e0204": [
-    6124208,
+    6124200,
     "g_sceneSectorZone"
   ],
   "0x6e020c": [
-    6058920,
+    6058912,
     "g_sceneAmbientD3D"
   ],
   "0x6e0220": [
-    6058876,
+    6058868,
     "g_sceneLightBasisF"
   ],
   "0x6e0244": [
-    6058928,
+    6058920,
     "g_sceneLightDirty"
   ],
   "0x6e0348": [
-    6109248,
+    6109240,
     "g_sceneLightColour"
   ],
   "0x6e0354": [
-    6056808,
+    6056800,
     "g_shadowVertexRemap"
   ],
   "0x6e0b28": [
-    6117464,
+    6117456,
     "g_sceneLightRight"
   ],
   "0x6e0b34": [
-    6109260,
+    6109252,
     "g_sceneLightTable"
   ],
   "0x6e0b38": [
-    6075324,
+    6075316,
     "g_shadowLevel"
   ],
   "0x6e0b48": [
-    6058912,
+    6058904,
     "g_sceneType1Count"
   ],
   "0x6e0b90": [
-    6123392,
+    6123384,
     "g_shadowVertexData"
   ],
   "0x6e0b94": [
-    6058924,
+    6058916,
     "g_shadowVertexCount"
   ],
   "0x6e0b98": [
-    6109236,
+    6109228,
     "g_shadowBatchCount"
   ],
   "0x6e0b99": [
-    6109237,
+    6109229,
     "g_shadowCylinderCount"
   ],
   "0x6e0b9c": [
-    6091736,
+    6091728,
     "g_sceneLightCallbackSet"
   ],
   "0x6e0bac": [
-    5906532,
+    5900204,
     "g_defaultAmbientD3D"
   ],
   "0x6e0bb0": [
-    5813152,
+    5901904,
     "CGraphics::m_d3dDeviceDesc7"
   ],
   "0x6e0d6c": [
-    6224056,
+    6224044,
     "CSound::m_soundSlots"
   ],
   "0x6e0dec": [
-    6224044,
+    6224036,
     "CSound::m_soundSlotsEnd"
   ],
   "0x6e0eec": [
-    6223228,
-    "CSound::m_unk0x006e0eec"
+    6222144,
+    "CSound::m_soundSystemReady"
   ],
   "0x6e0ef0": [
-    6224040,
+    6224032,
     "g_soundSampleCount"
   ],
   "0x6e0ef4": [
-    6109268,
+    6109260,
     "g_sqrtTable"
   ],
   "0x6e2ef4": [
-    6091748,
+    6091740,
     "g_sinTable"
   ],
   "0x6e6ef4": [
-    5460956,
+    5460892,
     "g_acosTable"
   ],
   "0x6e8ff4": [
-    6108188,
+    6108180,
     "g_atanTable"
   ],
   "0x6e93f4": [
-    6058932,
+    6058924,
     "g_tanTable"
   ],
   "0x6ed3f4": [
-    5944864,
+    5944848,
     "g_inputQueues"
   ],
   "0x6ed5e8": [
-    6222116,
+    6222108,
     "g_unk0x006ed5e8"
   ],
   "0x6ed5ec": [
-    6213920,
+    6213912,
     "g_unk0x006ed5ec"
   ],
   "0x6ed5f0": [
-    6213924,
+    6213916,
     "g_visibleSectorIndices"
   ],
   "0x6ef5f0": [
-    6180628,
+    6180620,
     "g_sectorOriginX"
   ],
   "0x6ef5f4": [
-    6180632,
+    6180624,
     "g_sectorOriginZ"
   ],
   "0x71f600": [
-    6213916,
+    6213908,
     "g_sectorsPerRow"
   ],
   "0x71f608": [
-    6124220,
+    6124212,
     "g_sectors"
   ],
   "0x72d248": [
-    6180608,
+    6180600,
     "g_sectorHalfSize"
   ],
   "0x72d24c": [
-    6180612,
+    6180604,
     "g_sectorSize"
   ],
   "0x72d250": [
-    8254460,
+    8254452,
     "g_finCount"
   ],
   "0x72d254": [
-    8254424,
+    8254416,
     "g_finData"
   ],
   "0x72d258": [
-    6213404,
+    6213396,
     "g_sectorVisibleBits"
   ],
   "0x72d458": [
-    6180616,
+    6180608,
     "g_sectorRows"
   ],
   "0x72d55c": [
-    6124216,
+    6124208,
     "g_sectorScale"
   ],
   "0x72d568": [
-    6180620,
+    6180612,
     "g_sectorCount"
   ],
   "0x72d56c": [
-    5904760,
+    5898444,
     "CGraphics::m_unk0x0072d56c"
   ],
   "0x72d570": [
-    6180604,
+    6180596,
     "g_sectorCullEnabled"
   ],
   "0x72d578": [
-    6180624,
+    6180616,
     "g_sectorCullDisabled"
   ],
   "0x72d67c": [
-    5478052,
+    5478068,
     "g_fixMatrixMultiplyCount"
   ],
   "0x72d680": [
-    7378112,
+    7378104,
     "g_line2D"
   ],
   "0x72f2a0": [
-    6984848,
-    "g_unk0x0072f2a0"
+    7378056,
+    "g_screenLine2DCount"
   ],
   "0x72f2a8": [
-    6748488,
+    6748480,
     "g_screenLine2D"
   ],
   "0x730fc8": [
-    7385312,
+    7385304,
     "g_line2DCount"
   ],
   "0x730fcc": [
-    7378076,
+    7378064,
     "g_line2DInitialised"
   ],
   "0x730fd0": [
-    7618800,
+    7618792,
     "g_quad2DLayerC"
   ],
   "0x77cfd0": [
-    7083160,
+    7083144,
     "g_tri2DLayer2"
   ],
   "0x794fd0": [
-    7279768,
+    7279752,
     "g_tri2DLayer4"
   ],
   "0x7acfd0": [
-    7930104,
+    7930096,
     "g_quad2DLayerD"
   ],
   "0x7ad068": [
-    7181464,
+    7181448,
     "g_tri2DLayer1"
   ],
   "0x7c5068": [
-    6984856,
+    6984840,
     "g_tri2DLayer3"
   ],
   "0x7dd168": [
-    7385328,
+    7385320,
     "g_quad2DLayerA"
   ],
   "0x803168": [
-    7540976,
+    7540968,
     "g_quad2DLayerB"
   ],
   "0x816168": [
-    7385316,
+    7385308,
     "g_tri2DEnabled"
   ],
   "0x81616c": [
-    7930096,
+    7930088,
     "g_quad2DCountA"
   ],
   "0x816170": [
-    7930100,
+    7930092,
     "g_quad2DCountB"
   ],
   "0x816174": [
-    7385320,
+    7385312,
     "g_quad2DCountC"
   ],
   "0x816178": [
-    7385324,
+    7385316,
     "g_quad2DCountD"
   ],
   "0x81617c": [
-    7378080,
+    7378068,
     "g_tri2DCount1"
   ],
   "0x816180": [
-    7378092,
+    7378080,
     "g_tri2DCount2"
   ],
   "0x816184": [
-    7378088,
+    7378076,
     "g_tri2DCount3"
   ],
   "0x816188": [
-    7378084,
+    7378072,
     "g_tri2DCount4"
   ],
   "0x81618c": [
-    6755688,
+    6755680,
     "g_quad2DConvertOverflow"
   ],
   "0x81618d": [
-    7378072,
+    7378060,
     "g_quad2DOverflow"
   ],
   "0x816290": [
-    5810884,
+    5799684,
     "g_timersFrozen"
   ],
   "0x816298": [
-    5927012,
-    "g_unk0x00816298"
+    5812280,
+    "g_flareSampleTexture"
   ],
   "0x8164c8": [
-    5813132,
-    "g_unk0x008164c8"
+    5812276,
+    "g_flareSampleTextureReady"
   ],
   "0x8164d0": [
-    5906872,
+    5904060,
     "g_flareRect"
   ],
   "0x8164d8": [
-    5813352,
+    5812840,
     "g_flareColour"
   ],
   "0x8164dc": [
-    5646004,
+    5645996,
     "g_flareVisibility"
   ],
   "0x8164dd": [
-    5904276,
+    5897964,
     "g_flareTolerance"
   ],
   "0x8165f4": [
-    5906896,
+    5904088,
     "g_fogEnd"
   ],
   "0x8165f8": [
-    5811320,
+    5800200,
     "g_fogField2"
   ],
   "0x8165fc": [
-    5811316,
+    5800196,
     "g_fogField1"
   ],
   "0x816600": [
-    5900272,
+    5897956,
     "g_fogStart"
   ],
   "0x816704": [
-    5905712,
-    "g_unk0x00816704"
+    5812272,
+    "g_flareStateValue"
   ],
   "0x81680c": [
-    5900264,
+    5897948,
     "g_pulsePhase"
   ],
   "0x816810": [
-    5904420,
+    5898108,
     "g_pulseLevel"
   ],
   "0x816814": [
-    5899940,
+    5897620,
     "g_pulseFrozen"
   ],
   "0x816818": [
-    5904612,
+    5898292,
     "g_pulseMin"
   ],
   "0x81681c": [
-    5906780,
+    5904044,
     "g_pulseSpeed"
   ],
   "0x816820": [
-    5906784,
-    "g_unk0x00816820"
+    5799960,
+    "g_args"
   ],
   "0x816970": [
-    5899936,
+    5897616,
     "g_argsParsed"
   ],
   "0x816974": [
-    5906632,
-    "g_unk0x00816974"
+    5898112,
+    "g_argCount"
   ],
   "0x816978": [
-    6224052,
-    "g_unk0x00816978"
+    6222120,
+    "g_adpcmDriverId"
   ],
   "0x816a7c": [
-    6224184,
-    "CSound::m_unk0x00816a7c"
+    6224172,
+    "CSound::m_adpcmStream"
   ],
   "0x816a80": [
-    5899948,
-    "CGraphics::m_unk0x00816a80"
+    5799676,
+    "CGraphics::m_mipMapBaseWidth"
   ],
   "0x816a84": [
-    5811176,
-    "CGraphics::m_unk0x00816a84"
+    5823160,
+    "CGraphics::m_mipMapBaseHeight"
   ],
   "0x816ba8": [
-    5906880,
+    5904068,
     "CGraphics::m_mipMapSurfaces"
   ],
   "0x816ce8": [
-    5904936,
+    5898608,
     "CGraphics::m_displayDevicePool"
   ],
   "0x817094": [
-    5934112,
+    5934092,
     "CGraphics::m_totalPixelsForScreen"
   ],
   "0x817098": [
-    5934108,
+    5934088,
     "CGraphics::m_lifetimeDisplayDeviceCount"
   ],
   "0x81709c": [
-    5906636,
-    "CGraphics::m_unk0x0081709c"
+    5800048,
+    "CGraphics::m_displayDevicesProbed"
   ],
   "0x8170a0": [
-    8257880,
+    8257872,
     "g_errno"
   ],
   "0x8173f0": [
-    5478432,
-    "g_unk0x008173f0"
+    5478832,
+    "g_frontendPlayerCount"
   ],
   "0x8173f4": [
-    5478468,
-    "g_unk0x008173f4"
+    5478856,
+    "g_frontendGameMode"
   ],
   "0x8173f8": [
-    5478168,
+    5478184,
     "g_frontendRecordCountry"
   ],
   "0x8173fc": [
-    5478472,
+    5478484,
     "g_frontendRecordStage"
   ],
   "0x817400": [
-    5478896,
+    5478904,
     "g_frontendRecordDifficulty"
   ],
   "0x817404": [
-    5478848,
-    "g_unk0x00817404"
+    5478188,
+    "g_frontendRecordGroup"
   ],
   "0x817410": [
-    5478844,
+    5478860,
     "g_unk0x00817410"
   ],
   "0x817411": [
-    5478852,
+    5478861,
     "g_unk0x00817411"
   ],
   "0x817412": [
-    5478853,
+    5478862,
     "g_unk0x00817412"
   ],
   "0x817413": [
-    5478854,
+    5478863,
     "g_unk0x00817413"
   ],
   "0x817414": [
-    5478900,
+    5478908,
     "g_unk0x00817414"
   ],
   "0x817416": [
-    5478902,
+    5478910,
     "g_unk0x00817416"
   ],
   "0x817418": [
-    5478904,
+    5478912,
     "g_unk0x00817418"
   ],
   "0x817420": [
-    5478784,
+    5478792,
     "g_playerKeyStates"
   ],
   "0x817448": [
-    5478120,
+    5478136,
     "g_loadedSplitTimes"
   ],
   "0x817570": [
-    5478824,
+    5478836,
     "g_lowestSplitValue"
   ],
   "0x817574": [
-    5605998,
-    "CGameInfo::m_unk0x00817574"
+    5597836,
+    "CGameInfo::m_frontendSessionFlag"
   ],
   "0x817678": [
     5631032,
@@ -25549,298 +25553,298 @@
   ],
   "0x81777c": [
     5631028,
-    "CGameInfo::m_unk0x0081777c"
+    "CGameInfo::m_frontendSessionBuffer"
   ],
   "0x817780": [
-    5590200,
-    "g_unk0x00817780"
+    5629780,
+    "g_chatLineRingIndex"
   ],
   "0x817784": [
-    5590204,
-    "g_unk0x00817784"
+    5596272,
+    "g_chatLineBuffers"
   ],
   "0x817c84": [
-    5576876,
+    5576864,
     "g_networkChatLines"
   ],
   "0x817d98": [
-    5539224,
+    5539232,
     "CGame::m_frontendCallbackRecord"
   ],
   "0x817da0": [
-    5541144,
+    5541152,
     "CGame::m_frontendCallbackMachine"
   ],
   "0x817eb0": [
-    5576844,
+    5576840,
     "CGame::m_frontendCallbackInitialized"
   ],
   "0x817ebc": [
-    5478500,
+    5478508,
     "CFrontend::m_unk0x00817ebc"
   ],
   "0x817fc4": [
-    5541132,
+    5541144,
     "g_splashCamera"
   ],
   "0x817fc8": [
-    5540716,
+    5540724,
     "g_splashSceneRoot"
   ],
   "0x817fcc": [
-    5541112,
+    5541124,
     "g_bootLoadingDone"
   ],
   "0x817fd0": [
-    5478892,
+    5478900,
     "CFrontend::m_unk0x00817fd0"
   ],
   "0x817fd4": [
-    5478864,
+    5478872,
     "CFrontend::m_unk0x00817fd4"
   ],
   "0x817fe4": [
-    5478588,
+    5478596,
     "g_frontendTimestamp"
   ],
   "0x817fe8": [
-    5478584,
+    5478592,
     "g_frontendCallbackDepth"
   ],
   "0x817fec": [
-    5478564,
+    5478572,
     "g_frontendIntroFlag"
   ],
   "0x817ff0": [
-    5576808,
-    "g_unk0x00817ff0"
+    5540736,
+    "g_bootInputDelayStamp"
   ],
   "0x817ff4": [
-    5478692,
+    5478700,
     "g_frontendElapsedMs"
   ],
   "0x8180f9": [
-    5541013,
+    5541029,
     "CGame::m_unk0x008180f9"
   ],
   "0x8180fa": [
-    5540704,
+    5540712,
     "g_unk0x008180fa"
   ],
   "0x8180fc": [
-    5576760,
+    5576768,
     "CGame::m_unk0x008180fc"
   ],
   "0x818200": [
-    5478504,
+    5478512,
     "CFrontend::m_languageFiles"
   ],
   "0x818240": [
-    5478568,
+    5478576,
     "CFrontend::m_commonFile"
   ],
   "0x818250": [
-    5645984,
+    5645976,
     "CGenericFileLoader::m_genericFile"
   ],
   "0x818260": [
-    5478480,
+    5478488,
     "CFrontend::m_unk0x00818260"
   ],
   "0x818270": [
-    5478952,
+    5478960,
     "g_helpPulse0x00818270"
   ],
   "0x818274": [
-    5534320,
+    5534232,
     "g_profileHeaderText"
   ],
   "0x8182b4": [
-    5538548,
+    5538492,
     "g_profileHeaderPlayerNumber"
   ],
   "0x8182b8": [
-    5478828,
+    5478840,
     "CFrontend::m_matrixTextures"
   ],
   "0x8182cc": [
-    5478696,
+    5478704,
     "CFrontend::m_unk0x008182cc"
   ],
   "0x818324": [
-    5478856,
+    5478864,
     "CFrontend::m_pSmMatrixTexture"
   ],
   "0x818328": [
-    5478912,
+    5478920,
     "CFrontend::m_pSetupRepBanners"
   ],
   "0x818348": [
-    5478436,
+    5478452,
     "CFrontend::m_pTinyFlags"
   ],
   "0x818368": [
-    5534780,
-    "g_unk0x00818368"
+    5534560,
+    "g_rallyInfoStatusText"
   ],
   "0x8183cc": [
-    5534204,
-    "g_unk0x008183cc"
+    5538560,
+    "g_rallyInfoLabelsText"
   ],
   "0x818430": [
-    5478956,
+    5478964,
     "g_unk0x00818430"
   ],
   "0x818530": [
-    5478880,
+    5478888,
     "CFrontend::m_unk0x00818530"
   ],
   "0x81853c": [
-    5478908,
+    5478916,
     "CFrontend::m_unk0x0081853c"
   ],
   "0x818540": [
-    5478492,
+    5478500,
     "g_unk0x00818540"
   ],
   "0x818544": [
-    5478496,
+    5478504,
     "g_unk0x00818544"
   ],
   "0x818548": [
-    5478596,
+    5478604,
     "CFrontend::m_pAr640ATexture"
   ],
   "0x81854c": [
-    5535328,
+    5535080,
     "g_nameEntryPath0x0081854c"
   ],
   "0x818554": [
-    5534664,
-    "g_unk0x00818554"
+    5536832,
+    "g_rallyInfoValuesText"
   ],
   "0x8185b8": [
-    5478580,
+    5478588,
     "CFrontend::m_pAr640DTexture"
   ],
   "0x8185bc": [
-    5538680,
+    5538700,
     "g_dmdFiles"
   ],
   "0x818848": [
-    5478944,
+    5478952,
     "g_recordsProfileMode"
   ],
   "0x81884c": [
-    5478604,
+    5478612,
     "CFrontend::m_unk0x0081884c"
   ],
   "0x8188a4": [
-    5534408,
+    5534304,
     "g_str0x008188a4"
   ],
   "0x8189a4": [
-    5534776,
+    5534660,
     "g_profileNameEntryFlag"
   ],
   "0x8189a8": [
-    5479212,
+    5479220,
     "g_frontendDrawRect"
   ],
   "0x8189b0": [
-    5478602,
+    5478610,
     "g_matrixPhase1"
   ],
   "0x8189b2": [
-    5478600,
+    5478608,
     "g_matrixPhase2"
   ],
   "0x8189b4": [
-    5534392,
+    5534296,
     "g_dotIconPhase"
   ],
   "0x8189b8": [
-    5538636,
+    5538556,
     "g_menuEnterTime"
   ],
   "0x818abc": [
-    5538560,
-    "g_pMenu0x00818abc"
+    5536548,
+    "g_pActiveMenu"
   ],
   "0x818ac0": [
-    5538608,
-    "g_pMenu0x00818ac0"
+    5538240,
+    "g_pNextMenu"
   ],
   "0x818ac4": [
-    5538544,
-    "g_unk0x00818ac4"
+    5539212,
+    "g_frontendMenuInputState"
   ],
   "0x818ac8": [
-    5612944,
+    5613752,
     "g_frontendOverlayMode"
   ],
   "0x818acc": [
-    5477620,
+    5477636,
     "g_ppsPath"
   ],
   "0x818cd0": [
-    5477592,
+    5477604,
     "g_genericFileLoaded"
   ],
   "0x818cd8": [
-    5534196,
+    5534192,
     "g_pJoinPasswordText"
   ],
   "0x818cdc": [
-    5537832,
+    5537748,
     "g_pSessionDetailsText"
   ],
   "0x818ce0": [
-    5538612,
-    "g_unk0x00818ce0"
+    5536564,
+    "g_networkSetupLastGearboxItem"
   ],
   "0x818ce4": [
     5576805,
     "g_unk0x00818ce4"
   ],
   "0x818ce8": [
-    5538604,
-    "g_unk0x00818ce8"
+    5536932,
+    "g_networkSetupLastCarItem"
   ],
   "0x818cf0": [
-    5538616,
-    "g_unk0x00818cf0"
+    5536808,
+    "g_networkSelectedSessionGuid"
   ],
   "0x818d00": [
-    5537836,
+    5537768,
     "g_lobbyLastCursor"
   ],
   "0x818d04": [
-    5539108,
-    "g_unk0x00818d04"
+    5539213,
+    "g_networkWindowRestored"
   ],
   "0x818d08": [
-    5539076,
-    "g_unk0x00818d08"
+    5534200,
+    "g_setupRouteTextIds"
   ],
   "0x818d18": [
-    5537848,
+    5537780,
     "g_filteredRouteIds"
   ],
   "0x818d70": [
-    5538568,
+    5538516,
     "g_setupRouteIndex"
   ],
   "0x818d74": [
-    5539092,
+    5539096,
     "g_setupSelectedRouteIds"
   ],
   "0x818d84": [
-    5538640,
+    5538660,
     "g_unk0x00818d84"
   ],
   "0x818da8": [
-    5534912,
+    5534664,
     "g_joinPassword"
   ],
   "0x818ebc": [
@@ -25848,79 +25852,79 @@
     "g_sessionName"
   ],
   "0x818ed0": [
-    5537940,
+    5537872,
     "g_lobbyChatSelected"
   ],
   "0x818ed4": [
-    5538572,
-    "g_unk0x00818ed4"
+    5538520,
+    "g_networkRallySelectIds"
   ],
   "0x818ef4": [
-    5534901,
-    "g_unk0x00818ef4"
+    5536541,
+    "g_networkBrowserListActive"
   ],
   "0x818ef8": [
-    5538524,
+    5538468,
     "g_sessionPassword"
   ],
   "0x818f0c": [
-    5536792,
+    5536560,
     "g_hostSetupAppliedTime"
   ],
   "0x818f10": [
-    5538676,
-    "g_unk0x00818f10"
+    5536540,
+    "g_directPlayReady"
   ],
   "0x818f14": [
-    5538300,
+    5538244,
     "g_lobbyChatLine"
   ],
   "0x819014": [
-    5534900,
-    "g_unk0x00819014"
+    5538500,
+    "g_networkSessionListReady"
   ],
   "0x819018": [
-    5534904,
-    "g_unk0x00819018"
+    5536552,
+    "g_networkEnumeratedSessionCount"
   ],
   "0x81901c": [
-    5534404,
-    "g_unk0x0081901c"
+    5536556,
+    "g_networkBrowserTopRow"
   ],
   "0x819020": [
-    5534896,
-    "g_unk0x00819020"
+    5536828,
+    "g_networkBrowserVisibleRows"
   ],
   "0x819024": [
-    5534908,
-    "g_unk0x00819024"
+    5536936,
+    "g_networkSelectionGuidValid"
   ],
   "0x819028": [
-    5537824,
+    5537740,
     "g_lobbyChatLineLength"
   ],
   "0x819030": [
-    5535336,
+    5535088,
     "g_pProfileRenameMenu"
   ],
   "0x819038": [
-    5534884,
-    "g_unk0x00819038"
+    5536580,
+    "g_profileRenameEditing"
   ],
   "0x81903c": [
-    5534388,
-    "g_unk0x0081903c"
+    5538696,
+    "g_savedMasterVolume"
   ],
   "0x819040": [
-    5534880,
-    "g_unk0x00819040"
+    5534188,
+    "g_nameEntryLastInputTime"
   ],
   "0x819044": [
-    5534892,
-    "g_unk0x00819044"
+    5534180,
+    "g_profileCarouselLastIndex"
   ],
   "0x819048": [
-    5536964,
+    5536744,
     "g_profilePlayersRemaining"
   ],
   "0x81904c": [
@@ -25928,151 +25932,151 @@
     "g_mainMenuInputTime"
   ],
   "0x819050": [
-    5534888,
-    "g_unk0x00819050"
+    5537968,
+    "g_knockoutStageCountOffset"
   ],
   "0x819054": [
-    5535168,
+    5534920,
     "g_profileEntryTexts"
   ],
   "0x8190f4": [
-    5534120,
+    5534128,
     "g_profileEnteredName"
   ],
   "0x819124": [
-    5534304,
+    5534216,
     "g_pProfileCompletionMenu"
   ],
   "0x819128": [
-    5605992,
+    5606464,
     "g_firstVisibleDisplayDevice"
   ],
   "0x81912c": [
-    5538564,
+    5538512,
     "g_scrollerSelectionTimestamp"
   ],
   "0x819130": [
-    5534764,
-    "g_unk0x00819130"
+    5537752,
+    "g_rallyStageRowEnabled"
   ],
   "0x819140": [
-    5535344,
+    5535096,
     "g_menuScrollers"
   ],
   "0x8196e0": [
-    5536800,
+    5536576,
     "g_recordsTableMode"
   ],
   "0x8196e4": [
-    5539212,
+    5539216,
     "g_creditsStartTime"
   ],
   "0x8196e8": [
-    5537944,
+    5537876,
     "g_screenPaletteIds"
   ],
   "0x819744": [
-    5540720,
+    5540728,
     "g_unk0x00819744"
   ],
   "0x819748": [
-    5534192,
-    "g_unk0x00819748"
+    5536824,
+    "g_raceSettingsOnePlayer"
   ],
   "0x819754": [
-    5534188,
-    "g_unk0x00819754"
+    5536568,
+    "g_savedCoDriverVolume"
   ],
   "0x81975c": [
-    5534168,
-    "g_unk0x0081975c"
+    5538488,
+    "g_profileCarouselSlideStartTime"
   ],
   "0x819860": [
-    5534184,
-    "g_unk0x00819860"
+    5534176,
+    "g_savedEffectsVolume"
   ],
   "0x819864": [
-    5534176,
+    5534184,
     "g_unk0x00819864"
   ],
   "0x819868": [
-    5534180,
-    "g_unk0x00819868"
+    5538236,
+    "g_profileCarouselSlideOffset"
   ],
   "0x81986c": [
-    5534384,
-    "g_unk0x0081986c"
+    5537764,
+    "g_nameEntryTyping"
   ],
   "0x819870": [
-    5534200,
+    5534196,
     "g_pProfileReturnMenu"
   ],
   "0x819878": [
-    5537844,
+    5537776,
     "g_quitCancelled"
   ],
   "0x819879": [
-    5536784,
+    5536542,
     "g_newProfileUndoPending"
   ],
   "0x81987c": [
-    5535340,
+    5535092,
     "g_creditsScrollOffset"
   ],
   "0x819880": [
-    5538552,
+    5538496,
     "g_profileCurrentPlayer"
   ],
   "0x819884": [
-    5534172,
-    "g_unk0x00819884"
+    5536536,
+    "g_profileCarouselSlideStart"
   ],
   "0x819888": [
-    5536796,
+    5536572,
     "g_menuSoundBase"
   ],
   "0x81988c": [
-    5534316,
+    5534228,
     "g_unk0x0081988c"
   ],
   "0x819990": [
-    5537840,
+    5537772,
     "g_pMenuPath"
   ],
   "0x819994": [
-    5537024,
+    5536940,
     "g_menuLetterPos"
   ],
   "0x819cb4": [
-    5536788,
+    5536544,
     "g_menuPathMode"
   ],
   "0x819cb8": [
-    5538036,
+    5537972,
     "g_menuStreamPos"
   ],
   "0x819da8": [
-    5534396,
+    5534300,
     "g_menuPathVariant"
   ],
   "0x819dac": [
-    5536808,
+    5536588,
     "g_menuPathPrevMode"
   ],
   "0x819db0": [
-    5536976,
+    5536756,
     "g_menuStreamPoint"
   ],
   "0x819de0": [
-    5538276,
+    5538212,
     "g_menuStreamSpeed"
   ],
   "0x819df8": [
-    5536812,
+    5536592,
     "g_menuPathMorph"
   ],
   "0x819e90": [
-    5534308,
+    5534220,
     "g_menuPathInit"
   ],
   "0x819e94": [
@@ -26080,63 +26084,63 @@
     "g_menuDotTrail"
   ],
   "0x81a620": [
-    5536968,
+    5536748,
     "g_menuDotRect"
   ],
   "0x81a728": [
-    5590188,
+    5590468,
     "g_creditsLineCount"
   ],
   "0x81a72c": [
-    5598036,
+    5598324,
     "g_pCreditsRoleTable"
   ],
   "0x81a730": [
-    5590176,
+    5590460,
     "g_creditsFileBuffer"
   ],
   "0x81a734": [
-    5628316,
+    5629132,
     "g_creditsLines"
   ],
   "0x81a738": [
-    5589960,
+    5590440,
     "g_languageTexts"
   ],
   "0x81a74c": [
-    5629248,
+    5629800,
     "g_languageTextInArchive"
   ],
   "0x81a754": [
-    5628332,
-    "CGameInfo::m_unk0x0081a754"
+    5589924,
+    "CGameInfo::m_regionLanguageCount"
   ],
   "0x81a858": [
-    5587856,
+    5587848,
     "g_savedGameImage"
   ],
   "0x81b14c": [
-    5630240,
+    5630264,
     "g_pSavedGames"
   ],
   "0x81b150": [
-    5613500,
+    5614308,
     "g_savedGameFileNames"
   ],
   "0x81b154": [
-    5590192,
+    5590472,
     "g_savedGameCount"
   ],
   "0x81b158": [
-    5483552,
+    5483560,
     "g_menu0x0081b158"
   ],
   "0x81b338": [
-    5480664,
+    5480672,
     "g_menu0x0081b338"
   ],
   "0x81b518": [
-    5481632,
+    5481640,
     "g_menu0x0081b518"
   ],
   "0x81bab8": [
@@ -26144,175 +26148,175 @@
     "g_menu0x0081bab8"
   ],
   "0x81bc98": [
-    5525176,
+    5525184,
     "g_menu0x0081bc98"
   ],
   "0x81be78": [
-    5491240,
+    5491280,
     "g_menu0x0081be78"
   ],
   "0x81c058": [
-    5481152,
+    5481160,
     "g_menu0x0081c058"
   ],
   "0x81c418": [
-    5506288,
+    5506296,
     "g_menu0x0081c418"
   ],
   "0x81c5f8": [
-    5493640,
+    5493680,
     "g_menu0x0081c5f8"
   ],
   "0x81c7d8": [
-    5523576,
+    5523584,
     "g_menu0x0081c7d8"
   ],
   "0x81cb98": [
-    5489320,
+    5489360,
     "g_menu0x0081cb98"
   ],
   "0x81cd78": [
-    5487880,
+    5487912,
     "g_menu0x0081cd78"
   ],
   "0x81cf58": [
-    5488360,
+    5488400,
     "g_menu0x0081cf58"
   ],
   "0x81d138": [
-    5505296,
+    5505336,
     "g_menu0x0081d138"
   ],
   "0x81d318": [
-    5504336,
+    5504376,
     "g_menu0x0081d318"
   ],
   "0x81d4f8": [
-    5519256,
+    5519264,
     "g_menu0x0081d4f8"
   ],
   "0x81d6d8": [
-    5515416,
+    5515424,
     "g_menu0x0081d6d8"
   ],
   "0x81d8b8": [
-    5517336,
+    5517344,
     "g_menu0x0081d8b8"
   ],
   "0x81dc78": [
-    5487400,
+    5487432,
     "g_menu0x0081dc78"
   ],
   "0x81de58": [
-    5485472,
+    5485480,
     "g_menu0x0081de58"
   ],
   "0x81e218": [
-    5503856,
+    5503896,
     "g_menu0x0081e218"
   ],
   "0x81e3f8": [
-    5516856,
+    5516864,
     "g_menu0x0081e3f8"
   ],
   "0x81e5d8": [
-    5514456,
+    5514464,
     "g_menu0x0081e5d8"
   ],
   "0x81e998": [
-    5521176,
+    5521184,
     "g_menu0x0081e998"
   ],
   "0x81eb78": [
-    5484032,
+    5484040,
     "g_menu0x0081eb78"
   ],
   "0x81ed58": [
-    5484512,
+    5484520,
     "g_menu0x0081ed58"
   ],
   "0x81ef38": [
-    5483072,
+    5483080,
     "g_menu0x0081ef38"
   ],
   "0x81f118": [
-    5498112,
+    5498152,
     "g_menu0x0081f118"
   ],
   "0x81f2f8": [
-    5511568,
+    5511576,
     "g_menu0x0081f2f8"
   ],
   "0x81f4d8": [
-    5509648,
+    5509656,
     "g_menu0x0081f4d8"
   ],
   "0x81f6b8": [
-    5510128,
+    5510136,
     "g_menu0x0081f6b8"
   ],
   "0x81fa78": [
-    5482592,
+    5482600,
     "g_menu0x0081fa78"
   ],
   "0x81fc58": [
-    5479224,
+    5479232,
     "g_menu0x0081fc58"
   ],
   "0x81fe38": [
-    5505776,
+    5505816,
     "g_menu0x0081fe38"
   ],
   "0x820018": [
-    5480184,
+    5480192,
     "g_menu0x00820018"
   ],
   "0x8201f8": [
-    5498592,
+    5498632,
     "g_menu0x008201f8"
   ],
   "0x8203d8": [
-    5496112,
+    5496152,
     "g_menu0x008203d8"
   ],
   "0x8205b8": [
-    5497072,
+    5497112,
     "g_menu0x008205b8"
   ],
   "0x820798": [
-    5504816,
+    5504856,
     "g_menu0x00820798"
   ],
   "0x820978": [
-    5503224,
+    5503264,
     "g_menu0x00820978"
   ],
   "0x820b58": [
-    5490760,
+    5490800,
     "g_menu0x00820b58"
   ],
   "0x820d38": [
-    5490280,
+    5490320,
     "g_menu0x00820d38"
   ],
   "0x8210f8": [
-    5496592,
+    5496632,
     "g_menu0x008210f8"
   ],
   "0x8212d8": [
-    5495088,
+    5495128,
     "g_menu0x008212d8"
   ],
   "0x8214b8": [
-    5521656,
+    5521664,
     "g_menu0x008214b8"
   ],
   "0x821878": [
-    5502736,
+    5502776,
     "g_menu0x00821878"
   ],
   "0x821c38": [
-    5488840,
+    5488880,
     "g_menu0x00821c38"
   ],
   "0x821e18": [
@@ -26320,19 +26324,19 @@
     "g_menu0x00821e18"
   ],
   "0x8221d8": [
-    5520216,
+    5520224,
     "g_menu0x008221d8"
   ],
   "0x8223b8": [
-    5520696,
+    5520704,
     "g_menu0x008223b8"
   ],
   "0x822598": [
-    5499552,
+    5499592,
     "g_menu0x00822598"
   ],
   "0x822958": [
-    5492680,
+    5492720,
     "g_menu0x00822958"
   ],
   "0x822d18": [
@@ -26340,759 +26344,759 @@
     "g_menu0x00822d18"
   ],
   "0x822ef8": [
-    5500056,
+    5500096,
     "g_menu0x00822ef8"
   ],
   "0x8230d8": [
-    5518776,
+    5518784,
     "g_menu0x008230d8"
   ],
   "0x8232b8": [
-    5513496,
+    5513504,
     "g_menu0x008232b8"
   ],
   "0x823498": [
-    5492200,
+    5492240,
     "g_menu0x00823498"
   ],
   "0x823678": [
-    5522136,
+    5522144,
     "g_menu0x00823678"
   ],
   "0x823858": [
-    5523096,
+    5523104,
     "g_menu0x00823858"
   ],
   "0x823a38": [
-    5484992,
+    5485000,
     "g_menu0x00823a38"
   ],
   "0x823c18": [
-    5482112,
+    5482120,
     "g_menu0x00823c18"
   ],
   "0x823df8": [
-    5499072,
+    5499112,
     "g_menu0x00823df8"
   ],
   "0x823fd8": [
-    5497552,
+    5497592,
     "g_menu0x00823fd8"
   ],
   "0x8241b8": [
-    5513008,
+    5513016,
     "g_menu0x008241b8"
   ],
   "0x824498": [
-    5519736,
+    5519744,
     "g_menu0x00824498"
   ],
   "0x824678": [
-    5515896,
+    5515904,
     "g_menu0x00824678"
   ],
   "0x824858": [
-    5517816,
+    5517824,
     "g_menu0x00824858"
   ],
   "0x824a38": [
-    5479704,
+    5479712,
     "g_menu0x00824a38"
   ],
   "0x824c18": [
-    5506768,
+    5506776,
     "g_menu0x00824c18"
   ],
   "0x824df8": [
-    5494600,
+    5494640,
     "g_menu0x00824df8"
   ],
   "0x824fd8": [
-    5524056,
+    5524064,
     "g_menu0x00824fd8"
   ],
   "0x8251b8": [
-    5508208,
+    5508216,
     "g_menu0x008251b8"
   ],
   "0x825398": [
-    5498032,
+    5498072,
     "g_eventRecordTexts"
   ],
   "0x8253e4": [
-    5503704,
+    5503744,
     "g_profileCarClassRecordTexts"
   ],
   "0x82547c": [
-    5500536,
+    5500576,
     "g_stageRecordTexts"
   ],
   "0x825d14": [
-    5533040,
+    5533048,
     "g_carClassRecordTexts"
   ],
   "0x825f6c": [
-    5526616,
+    5526624,
     "g_championshipRecordTexts"
   ],
   "0x826138": [
-    5538632,
+    5538552,
     "g_networkMessageState"
   ],
   "0x826140": [
-    5513976,
+    5513984,
     "g_menu0x00826140"
   ],
   "0x826420": [
-    5512528,
+    5512536,
     "g_menu0x00826420"
   ],
   "0x826600": [
-    5511088,
+    5511096,
     "g_menu0x00826600"
   ],
   "0x8267e0": [
-    5527080,
+    5527088,
     "g_menu0x008267e0"
   ],
   "0x8269c0": [
-    5526136,
+    5526144,
     "g_menu0x008269c0"
   ],
   "0x826ba0": [
-    5518296,
+    5518304,
     "g_menu0x00826ba0"
   ],
   "0x826d80": [
-    5495632,
+    5495672,
     "g_menu0x00826d80"
   ],
   "0x826f60": [
-    5493160,
+    5493200,
     "g_menu0x00826f60"
   ],
   "0x827140": [
-    5510608,
+    5510616,
     "g_menu0x00827140"
   ],
   "0x827320": [
-    5508688,
+    5508696,
     "g_menu0x00827320"
   ],
   "0x827500": [
-    5507248,
+    5507256,
     "g_menu0x00827500"
   ],
   "0x8276e0": [
-    5525656,
+    5525664,
     "g_menu0x008276e0"
   ],
   "0x8278c0": [
-    5524536,
+    5524544,
     "g_menu0x008278c0"
   ],
   "0x827aa0": [
-    5512048,
+    5512056,
     "g_menu0x00827aa0"
   ],
   "0x827c80": [
-    5494120,
+    5494160,
     "g_menu0x00827c80"
   ],
   "0x827e60": [
-    5522616,
+    5522624,
     "g_menu0x00827e60"
   ],
   "0x828040": [
-    5507728,
+    5507736,
     "g_menu0x00828040"
   ],
   "0x828220": [
-    5533640,
+    5533648,
     "g_menu0x00828220"
   ],
   "0x828500": [
-    5532080,
+    5532088,
     "g_menu0x00828500"
   ],
   "0x8286e0": [
-    5491720,
+    5491760,
     "g_menu0x008286e0"
   ],
   "0x8288c0": [
-    5489800,
+    5489840,
     "g_menu0x008288c0"
   ],
   "0x828aa0": [
-    5509168,
+    5509176,
     "g_menu0x00828aa0"
   ],
   "0x828c80": [
-    5514936,
+    5514944,
     "g_menu0x00828c80"
   ],
   "0x828e60": [
-    5516376,
+    5516384,
     "g_menu0x00828e60"
   ],
   "0x829140": [
-    5532560,
+    5532568,
     "g_menu0x00829140"
   ],
   "0x829320": [
-    5538556,
+    5538504,
     "g_quickRaceShownGameType"
   ],
   "0x829428": [
-    5506256,
-    "g_unk0x00829428"
+    5487400,
+    "g_bindingCaptureAxisStart"
   ],
   "0x829448": [
-    5527560,
+    5527568,
     "g_controlsCopy"
   ],
   "0x82a5e8": [
-    5525016,
+    5525024,
     "g_axisBindings"
   ],
   "0x82a788": [
-    5495568,
+    5495608,
     "g_bindingText"
   ],
   "0x82a7c8": [
-    5500032,
+    5500072,
     "g_controlsDeviceSelection"
   ],
   "0x82a7dc": [
-    5532072,
+    5532080,
     "g_controlsRereadDevices"
   ],
   "0x82a7e0": [
-    5485952,
-    "g_unk0x0082a7e0"
+    5488392,
+    "g_bindingCaptureStartKey"
   ],
   "0x82a7e4": [
-    5481144,
+    5481152,
     "g_controlsBindingCaptureState"
   ],
   "0x82a7e8": [
-    5513488,
+    5513496,
     "g_controlsCalibrationState"
   ],
   "0x82a7ec": [
-    5495080,
+    5495120,
     "g_controlsSelectedSlot"
   ],
   "0x82a7f0": [
-    5539232,
+    5539240,
     "g_secondaryCallbackMachine"
   ],
   "0x82a800": [
-    5541120,
+    5541128,
     "g_secondaryCallbackRecord"
   ],
   "0x82a908": [
-    5540730,
+    5540742,
     "g_secondaryCallbackInitialized"
   ],
   "0x82a90c": [
-    5592024,
+    5591036,
     "g_optionSlotTypes"
   ],
   "0x82a924": [
-    5536804,
+    5536584,
     "g_savedGameListSelection"
   ],
   "0x82a928": [
-    5589948,
-    "g_unk0x0082a928"
+    5602256,
+    "g_optionMenuFrameDelta"
   ],
   "0x82a92c": [
-    5597264,
-    "g_unk0x0082a92c"
+    5589912,
+    "g_optionSharedValue"
   ],
   "0x82a930": [
-    5590184,
-    "g_unk0x0082a930"
+    5589928,
+    "g_optionScrollFrameDelta"
   ],
   "0x82a934": [
-    5599292,
+    5599724,
     "g_nameEditorBuffer"
   ],
   "0x82a938": [
-    5589952,
-    "g_unk0x0082a938"
+    5597556,
+    "g_optionMenuFadeInPending"
   ],
   "0x82a93c": [
-    5606336,
+    5606940,
     "g_optionStatusLine"
   ],
   "0x82aa3c": [
-    5534312,
+    5534224,
     "g_savedGameListTop"
   ],
   "0x82aa40": [
-    5537828,
+    5537744,
     "g_unk0x0082aa40"
   ],
   "0x82aa44": [
-    5629976,
+    5630000,
     "g_saveGameName"
   ],
   "0x82ab44": [
-    5610216,
-    "g_unk0x0082ab44"
+    5605976,
+    "g_savedGameListActive"
   ],
   "0x82ac48": [
-    5537936,
+    5537868,
     "g_unk0x0082ac48"
   ],
   "0x82ac4c": [
-    5629972,
-    "g_unk0x0082ac4c"
+    5629776,
+    "g_optionSharedAdvanceCountdown"
   ],
   "0x82ac50": [
-    5606596,
-    "g_unk0x0082ac50"
+    5589892,
+    "g_optionRestartCountdown"
   ],
   "0x82ac58": [
-    5606592,
-    "g_unk0x0082ac58"
+    5576888,
+    "g_optionMenuTimeoutPulseActive"
   ],
   "0x82ac5c": [
-    5629968,
-    "g_unk0x0082ac5c"
+    5602264,
+    "g_optionMenuTimeoutPulseStart"
   ],
   "0x82ac60": [
-    5606600,
-    "g_unk0x0082ac60"
+    5589910,
+    "g_optionRefreshRequested"
   ],
   "0x82ac68": [
-    5601832,
+    5602272,
     "g_optionLayoutCoords"
   ],
   "0x82ace8": [
-    5629032,
-    "g_unk0x0082ace8"
+    5606800,
+    "g_optionLayoutStartPairs"
   ],
   "0x82ad70": [
-    5606204,
-    "g_unk0x0082ad70"
+    5599104,
+    "g_optionLayoutTargetPairs"
   ],
   "0x82adf0": [
-    5628420,
-    "g_unk0x0082adf0"
+    5606468,
+    "g_optionLayoutDeltaPairs"
   ],
   "0x82af70": [
-    5503216,
+    5503256,
     "g_controlsLine"
   ],
   "0x82af78": [
-    5629460,
-    "g_unk0x0082af78"
+    5607196,
+    "g_optionSlotBaseSelectors"
   ],
   "0x82af88": [
-    5629424,
-    "g_unk0x0082af88"
+    5590416,
+    "g_optionMenuCallbackBase"
   ],
   "0x82af8c": [
-    5630756,
-    "g_unk0x0082af8c"
+    5590488,
+    "g_optionMenuStartPending"
   ],
   "0x82af90": [
-    5629444,
-    "g_unk0x0082af90"
+    5603808,
+    "g_optionSlotSelectors"
   ],
   "0x82b0a0": [
-    5589892,
-    "g_unk0x0082b0a0"
+    5598328,
+    "g_optionMenuEnterDelta"
   ],
   "0x82b0a4": [
-    5589896,
-    "g_unk0x0082b0a4"
+    5629148,
+    "g_optionMenuStateStartDelta"
   ],
   "0x82b0a8": [
-    5606332,
+    5606936,
     "g_optionPlayerSlotOffset"
   ],
   "0x82b0ac": [
-    5576864,
-    "g_unk0x0082b0ac"
+    5599100,
+    "g_optionMenuRaceFinished"
   ],
   "0x82b1b0": [
-    5589956,
+    5590436,
     "g_optionMenuCamera"
   ],
   "0x82b1b4": [
-    5628324,
+    5629140,
     "g_optionMenuSceneRoot"
   ],
   "0x82b1b8": [
-    5576900,
-    "g_unk0x0082b1b8"
+    5590464,
+    "g_optionOverlayPulseColour"
   ],
   "0x82b1bc": [
-    5589916,
-    "g_unk0x0082b1bc"
+    5597824,
+    "g_optionRecordTransitionCount"
   ],
   "0x82b1c0": [
-    5630764,
+    5630772,
     "g_truncatedTextBuffer"
   ],
   "0x82b2c0": [
-    5598128,
+    5598424,
     "g_optionRecordTransitions"
   ],
   "0x82b488": [
-    5610304,
+    5610904,
     "g_advancedOptionsMenu"
   ],
   "0x82b668": [
-    5597552,
+    5597840,
     "g_controlSetupMenu"
   ],
   "0x82b848": [
-    5630256,
+    5630280,
     "g_valueSliderMenu"
   ],
   "0x82ba28": [
-    5607888,
+    5608496,
     "g_optionStatusMenu"
   ],
   "0x82bc08": [
-    5629488,
-    "g_unk0x0082bc08"
+    5589936,
+    "g_optionControlSetupMenu"
   ],
   "0x82bee8": [
-    5612888,
+    5613696,
     "g_optionCarSetups"
   ],
   "0x82bf20": [
-    5606072,
+    5606664,
     "g_optionColumnDirty"
   ],
   "0x82c040": [
-    5608856,
+    5609464,
     "g_playerOptionCache"
   ],
   "0x82c690": [
-    6045392,
+    6045368,
     "g_symbolArrowTexture"
   ],
   "0x82c694": [
-    5606008,
+    5606604,
     "g_optionPreviewPanelCount"
   ],
   "0x82c698": [
-    6053544,
+    6053628,
     "g_weatherChoices"
   ],
   "0x82c6bc": [
-    6045372,
+    6045344,
     "g_weatherChoiceCount"
   ],
   "0x82c6c0": [
-    5601824,
+    5602260,
     "g_unk0x0082c6c0"
   ],
   "0x82c6c8": [
-    5606608,
+    5607216,
     "g_optionPreviewPanels"
   ],
   "0x82c9e8": [
-    6045496,
-    "g_unk0x0082c9e8"
+    6052048,
+    "g_weatherMainMapTexture"
   ],
   "0x82c9ec": [
-    5629168,
+    5629724,
     "g_optionPreviewExpandedRect"
   ],
   "0x82c9f4": [
-    6044572,
+    6044564,
     "g_mapSrcRect"
   ],
   "0x82c9fc": [
-    6045316,
+    6045284,
     "g_unk0x0082c9fc"
   ],
   "0x82c9fe": [
-    6045318,
+    6045286,
     "g_unk0x0082c9fe"
   ],
   "0x82ca00": [
-    6055388,
-    "g_unk0x0082ca00"
+    6045560,
+    "g_weatherMapWidth"
   ],
   "0x82ca02": [
-    6055390,
-    "g_unk0x0082ca02"
+    6053660,
+    "g_weatherMapHeight"
   ],
   "0x82ca04": [
-    5591968,
+    5590976,
     "g_optionSlotTextureSets"
   ],
   "0x82ca18": [
-    5629392,
+    5629944,
     "g_unk0x0082ca18"
   ],
   "0x82ca1c": [
-    5606068,
+    5606660,
     "g_selectedOptionPreviewPanel"
   ],
   "0x82ca20": [
-    6044960,
+    6044932,
     "g_weatherSymbolTextures"
   ],
   "0x82cb44": [
-    5630760,
+    5630768,
     "g_unk0x0082cb44"
   ],
   "0x82cb48": [
-    6045320,
+    6045288,
     "g_weatherMaps"
   ],
   "0x82cb78": [
-    5601960,
+    5602400,
     "g_previewSceneRecords"
   ],
   "0x82d0b8": [
-    5629280,
+    5629832,
     "g_previewRotationAngles"
   ],
   "0x82d0d8": [
-    5599296,
+    5599728,
     "g_previewRotationDeltas"
   ],
   "0x82d0f8": [
-    5629184,
+    5629736,
     "g_previewRotationStartAngles"
   ],
   "0x82d118": [
-    5629240,
+    5629796,
     "g_previewPreviousAnimationTime"
   ],
   "0x82d120": [
-    5589936,
+    5590424,
     "g_previewDentPosition"
   ],
   "0x82d12c": [
-    5598288,
+    5598584,
     "g_previewDentNormal"
   ],
   "0x82d138": [
-    5629264,
+    5629816,
     "g_previewDentAxis"
   ],
   "0x82d144": [
-    5606004,
+    5606600,
     "g_previewDentAxisRadius"
   ],
   "0x82d148": [
-    5629256,
+    5629808,
     "g_previewDentStrength"
   ],
   "0x82d14c": [
-    5597528,
+    5597820,
     "g_previewDentMode"
   ],
   "0x82d150": [
-    8227724,
+    8227732,
     "g_previewDentRadius"
   ],
   "0x82d154": [
-    8248248,
+    8248460,
     "g_previewDentFalloff"
   ],
   "0x82d158": [
-    8229744,
+    8229536,
     "g_previewDentScale"
   ],
   "0x82d15c": [
-    5629328,
+    5629880,
     "g_previewWheelVariant"
   ],
   "0x82d19c": [
-    5610220,
+    5610824,
     "g_previewNormalModelBuffers"
   ],
   "0x82d1dc": [
-    5628344,
+    5629160,
     "g_previewOriginalNodeTypes"
   ],
   "0x82d220": [
-    5576904,
+    5576896,
     "g_previewMeshRecords"
   ],
   "0x82fce0": [
-    5591992,
+    5591000,
     "g_previewRotationTargets"
   ],
   "0x82fd00": [
-    5599328,
+    5599760,
     "g_previewDeformGeometry"
   ],
   "0x831080": [
-    5597256,
+    5596268,
     "g_previewRotationDuration"
   ],
   "0x831088": [
-    5589984,
-    "g_unk0x00831088"
+    5613488,
+    "g_previewCarFileRecords"
   ],
   "0x831148": [
-    5598044,
+    5598340,
     "g_previewRotationStartTimes"
   ],
   "0x831158": [
-    5628252,
+    5629068,
     "g_previewSixWheelModelBuffers"
   ],
   "0x831198": [
-    5603304,
+    5603744,
     "g_previewOriginalVertices"
   ],
   "0x8311d8": [
-    5612948,
+    5613756,
     "g_previewLowWheelModelBuffers"
   ],
   "0x831318": [
-    5628321,
+    5629136,
     "g_previewSessionRegistered"
   ],
   "0x83131c": [
-    5630248,
+    5630272,
     "g_previewRotationActive"
   ],
   "0x831360": [
-    5604992,
+    5605460,
     "g_symbolDanRedTexture"
   ],
   "0x831364": [
-    5629320,
+    5629872,
     "g_symbolDanOrangeTexture"
   ],
   "0x831368": [
-    5591484,
+    5590484,
     "g_symbolDanYellowTexture"
   ],
   "0x83137c": [
-    5606020,
+    5606612,
     "g_carPartTextures"
   ],
   "0x8313ac": [
-    5603848,
+    5604304,
     "g_symbolTickTexture"
   ],
   "0x8313b0": [
-    5597536,
+    5597828,
     "g_symbolBoxTexture"
   ],
   "0x8313c8": [
-    5604128,
+    5604592,
     "g_previewProjectedPartQuads"
   ],
   "0x831648": [
-    5589900,
+    5589884,
     "g_symbolCrossTexture"
   ],
   "0x831660": [
-    5629476,
+    5629988,
     "g_gameInfoDrawRect"
   ],
   "0x831668": [
-    5598040,
+    5598332,
     "g_countryBannerTexture"
   ],
   "0x83166c": [
-    5629228,
+    5629788,
     "g_arrow640ATexture"
   ],
   "0x831670": [
-    5629312,
+    5629864,
     "g_arrow640DTexture"
   ],
   "0x831674": [
-    5598032,
+    5598320,
     "g_symbolCircleTexture"
   ],
   "0x831778": [
-    5587848,
+    5587840,
     "g_pMenu0x00831778"
   ],
   "0x83177c": [
-    5576868,
+    5576856,
     "g_pMenu0x0083177c"
   ],
   "0x831880": [
-    5629224,
+    5629772,
     "g_optionLanguageText"
   ],
   "0x831884": [
-    5629324,
+    5629876,
     "g_optionLanguageTextInArchive"
   ],
   "0x831888": [
-    5576896,
-    "g_unk0x00831888"
+    5589904,
+    "g_optionMenuSoundBase"
   ],
   "0x83188c": [
-    5589928,
+    5589920,
     "g_unk0x0083188c"
   ],
   "0x831a90": [
-    5598300,
+    5598600,
     "g_optionCommonArchive"
   ],
   "0x831aa0": [
-    5629408,
+    5629952,
     "g_optionStageArchive"
   ],
   "0x831ab0": [
-    5610284,
+    5610888,
     "g_optionLanguageArchive"
   ],
   "0x831ac8": [
-    5629244,
-    "g_unk0x00831ac8"
+    5590480,
+    "g_binkMovieWidth"
   ],
   "0x831acc": [
-    5590180,
-    "g_unk0x00831acc"
+    5604312,
+    "g_binkMovieHeight"
   ],
   "0x831ad0": [
-    5605508,
+    5605980,
     "g_pUnk0x00831ad0"
   ],
   "0x831ad4": [
-    5606000,
+    5606596,
     "g_pUnk0x00831ad4"
   ],
   "0x831c54": [
-    5630232,
+    5630256,
     "g_pUnk0x00831c54"
   ],
   "0x831c58": [
-    5630752,
-    "g_unk0x00831c58"
+    5605456,
+    "g_movieRectLeft"
   ],
   "0x831c5c": [
-    5629232,
-    "g_unk0x00831c5c"
+    5613688,
+    "g_movieRectTop"
   ],
   "0x831c60": [
-    5630744,
-    "g_unk0x00831c60"
+    5629144,
+    "g_movieRectRight"
   ],
   "0x831c64": [
-    5630748,
-    "g_unk0x00831c64"
+    5629996,
+    "g_movieRectBottom"
   ],
   "0x831c68": [
-    5630736,
-    "g_unk0x00831c68"
+    5604308,
+    "g_movieIsOpen"
   ],
   "0x831c6c": [
-    5630740,
+    5630760,
     "g_pUnk0x00831c6c"
   ]
 }

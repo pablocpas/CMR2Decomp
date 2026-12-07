@@ -35,8 +35,8 @@ public:
     static unsigned int GetFrontendElapsedMilliseconds(void);
     static int GetFrontendTimestamp(void);
     static BYTE GetFrontendIntroFlag(void);
-    static BOOL IsTextureWidthSupported(unsigned int param_1);
-    static BOOL IsTextureHeightSupported(unsigned int param_1);
+    static BOOL IsTextureWidthSupported(unsigned int width);
+    static BOOL IsTextureHeightSupported(unsigned int height);
     static BOOL HasDXT1TextureSupport(void);
     static void LoadFrontendCarPreviewTextures(void);
     static bool LoadSplashScreens(bool param1);

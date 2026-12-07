@@ -62,15 +62,15 @@ int main() {
     static_assert(std::is_same<decltype(CFrontend::GetArchivePrimaryFlagEntry(0)),int>::value,"numeric flag return");
     static_assert(std::is_same<decltype(CFrontend::GetArchiveSecondaryFlagEntry(0)),int>::value,"numeric flag return");
     for(int i=0;i<28;i++) {
-        g_unk0x00516b40.ids[i]=static_cast<int>(0x81000000u+i*0x10101u);
-        g_unk0x00516b40.flags[i]=static_cast<int>(0x91000000u+i*0x11101u);
+        g_carModelTable.ids[i]=static_cast<int>(0x81000000u+i*0x10101u);
+        g_carModelTable.flags[i]=static_cast<int>(0x91000000u+i*0x11101u);
     }
     for(int i=0;i<28;i++) {
-        assert(CFrontend::GetArchivePrimaryIDEntry(i)==g_unk0x00516b40.ids[i]);
-        assert(CFrontend::GetArchivePrimaryFlagEntry(i)==g_unk0x00516b40.flags[i]);
+        assert(CFrontend::GetArchivePrimaryIDEntry(i)==g_carModelTable.ids[i]);
+        assert(CFrontend::GetArchivePrimaryFlagEntry(i)==g_carModelTable.flags[i]);
     }
-    for(int i=0;i<6;i++) assert(CFrontend::GetArchiveSecondaryIDEntry(i)==g_unk0x00516b40.ids[i+22]);
-    for(int i=0;i<14;i++) assert(CFrontend::GetArchiveSecondaryFlagEntry(i)==g_unk0x00516b40.flags[i+14]);
+    for(int i=0;i<6;i++) assert(CFrontend::GetArchiveSecondaryIDEntry(i)==g_carModelTable.ids[i+22]);
+    for(int i=0;i<14;i++) assert(CFrontend::GetArchiveSecondaryFlagEntry(i)==g_carModelTable.flags[i+14]);
     for(country=0;country<8;country++) for(nullResidue=-1;nullResidue<3;nullResidue++) {
         loads=0;OptionMenu_LoadPartTextures();assert(loads==22);
         Texture *values[22]={g_symbolDanRedTexture,g_symbolDanOrangeTexture,g_symbolDanYellowTexture,g_countryBannerTexture,
@@ -99,10 +99,10 @@ def main():
         definitions += matches
     definitions += re.findall(r'^Texture \*g_unk0x00831\w+(?:\[12\])?;', game, re.M)
     assert len(definitions) == len(strings) + 11
-    record = re.search(r'struct Unk0x00516b40 \{.*?\n\};', frontend, re.S).group()
+    record = re.search(r'struct CarModelTable \{.*?\n\};', frontend, re.S).group()
     getters = ('GetArchivePrimaryFlagEntry', 'GetArchiveSecondaryFlagEntry',
                'GetArchivePrimaryIDEntry', 'GetArchiveSecondaryIDEntry')
-    code = PRELUDE + '\n'.join(definitions) + record + '\nUnk0x00516b40 g_unk0x00516b40;\n'
+    code = PRELUDE + '\n'.join(definitions) + record + '\nCarModelTable g_carModelTable;\n'
     code += '\n'.join(body(frontend, 'CFrontend::' + name) for name in getters) + load + MAIN
     with tempfile.TemporaryDirectory(prefix='cmr2-native-option-records-') as directory:
         tmp = Path(directory)

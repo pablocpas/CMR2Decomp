@@ -989,7 +989,7 @@ BYTE g_shadowCylinderCount;         // used entries of g_shadowCylinders
 
 void Sound_NoOpMusicCallback(INT_PTR unused);
 int Scene_AttenuateSectorLight(int sector, int light);
-extern int g_unk0x005210c0;
+extern int g_lightingEnabled;
 
 // Lights every vertex of a mesh from its per-vertex light levels.
 #define MESH_LIGHT_VERTICES(m)                                                      \
@@ -1074,12 +1074,12 @@ void Scene_RelightSector(int sector)
                 force = 1;
         }
     }
-    if (((g_sceneShadowMeshes != NULL && g_sceneShadowMeshes[sector] != NULL && g_unk0x005210c0 != 0 &&
+    if (((g_sceneShadowMeshes != NULL && g_sceneShadowMeshes[sector] != NULL && g_lightingEnabled != 0 &&
           Scene_AttenuateSectorLight(sector, 1) != 0) ||
          force) &&
         (pShadow = g_sceneShadowMeshes[sector]) != NULL) {
         pLevel = pShadow->pLightLevels;
-        if (g_unk0x005210c0 != 0) {
+        if (g_lightingEnabled != 0) {
             pZone = &g_sceneLightZones[g_sceneSectorZone[sector]];
             pVertex = (BYTE *)pShadow->pVertexData;
             pZoneVertex = &pZone->pItems->vertexCount;
@@ -1114,7 +1114,7 @@ void Scene_RelightSector(int sector)
     }
 }
 
-int Scene_ApplyGroundLightToMeshTree(SceneNode *pNode, int param_2);
+int Scene_ApplyGroundLightToMeshTree(SceneNode *pNode, int nodeLightLevel);
 
 // Steps the red channel of the ambient colour of every sector light around
 // 0xf0 and relights the node list of each sector.
@@ -1601,16 +1601,17 @@ int Mesh_GetCornerLight(Mesh *pMesh, MeshTriangle *pTri, FixVector *pDir, int co
 DWORD Scene_GetGroundLight(FixVector *pPos, int *pLevel);
 
 // Applies the ground light to every mesh node of the tree hanging from pNode:
-// the light direction is the node's matrix (local when param_2 is -0x10000,
-// world otherwise) applied to the scene shadow direction, normalised, and each
-// triangle corner takes the light of its direction, clamped to the light level
-// of the node.
+// the light direction is the node's matrix (local when nodeLightLevel is
+// -0x10000, world otherwise) applied to the scene shadow direction, normalised,
+// and each triangle corner takes the light of its direction, clamped to the
+// light level of the node (nodeLightLevel; the ground light is blended toward
+// it when it differs by more than 0xccc).
 // match 75%: same logic; the diff is register allocation (the original keeps
 // the light level and the vector pointers in different registers) and the
 // abs() of the level difference, which MSVC compiles with a branch here
 // match 75%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004b50b0
-int Scene_ApplyGroundLightToMeshTree(SceneNode *pNode, int param_2)
+int Scene_ApplyGroundLightToMeshTree(SceneNode *pNode, int nodeLightLevel)
 {
     SceneNode *p;
     Mesh *pMesh;
@@ -1628,7 +1629,7 @@ int Scene_ApplyGroundLightToMeshTree(SceneNode *pNode, int param_2)
     do {
         if (p->type == SCENE_NODE_MESH && p->visible != 0 && (pMesh = (Mesh *)p->pObject) != NULL &&
             (pMesh->flags & 0x800) != 0) {
-            if (param_2 == -0x10000) {
+            if (nodeLightLevel == -0x10000) {
                 pMatrix = &p->current;
                 FixMatrix_InverseRotateVector(&dir, &g_sceneShadowDir, pMatrix);
                 FixMatrix_GetPosition(&pos, pMatrix);
@@ -1646,10 +1647,10 @@ int Scene_ApplyGroundLightToMeshTree(SceneNode *pNode, int param_2)
                 FixVecScaleRecip(&dir, &dir, i);
             }
             Scene_GetGroundLight(&pos, &level);
-            if (param_2 != -0x10000) {
-                diff = level - param_2;
+            if (nodeLightLevel != -0x10000) {
+                diff = level - nodeLightLevel;
                 if (FIX_ABS(diff) > 0xccc)
-                    level = FixMul(0x8000, diff) + param_2;
+                    level = FixMul(0x8000, diff) + nodeLightLevel;
             }
             for (j = 0; j < pMesh->triangleCount; j++) {
                 pTri = (MeshTriangle *)((BYTE *)pMesh->pTriangles + j * 0x4c);
@@ -1696,7 +1697,7 @@ void Scene_EndShadowBatch(void)
     }
 }
 
-void Scene_ProjectCasterIntoLightZone(LightZoneItem *pItem, ShadowCaster *pCaster, BYTE param3);
+void Scene_ProjectCasterIntoLightZone(LightZoneItem *pItem, ShadowCaster *pCaster, BYTE viewMask);
 
 // GLOBAL: CMR2 0x00511cf0
 extern const double g_double0_01f = 0.009999999776482582;
@@ -1713,7 +1714,7 @@ int FloatMatrix_InverseRotateVector(float *pOut, float *pV, float *pM);
 // and stack-slot allocation: MSVC 6 keeps minX on the FPU stack and spills
 // six more dwords (frame 0xac against our 0x90).
 // FUNCTION: CMR2 0x004b5770
-void Scene_ProjectCasterIntoLightZone(LightZoneItem *pItem, ShadowCaster *pCaster, BYTE param3)
+void Scene_ProjectCasterIntoLightZone(LightZoneItem *pItem, ShadowCaster *pCaster, BYTE viewMask)
 {
     StageObject *pLand;
     Mesh *pZone;
@@ -1808,21 +1809,21 @@ void Scene_ProjectCasterIntoLightZone(LightZoneItem *pItem, ShadowCaster *pCaste
     tex = pZone->pTriangles->textures[0];
     origin[2] = X87S_MUL(X87S_FILD(float, pLand->position.z), CGraphics::m_oneOver65536);
     if (g_shadowLastTexture == -1 || g_shadowLastFlags == -1) {
-        ((BYTE *)g_shadowBatch)[0xc] = param3;
+        ((BYTE *)g_shadowBatch)[0xc] = viewMask;
         g_shadowBatch[0] = g_shadowVertexCount;
         g_shadowBatch[2] = tex;
-        g_shadowLastFlags = param3;
+        g_shadowLastFlags = viewMask;
         g_shadowLastTexture = tex;
         g_shadowBatchCount++;
-    } else if (g_shadowLastTexture != tex || g_shadowLastFlags != param3) {
+    } else if (g_shadowLastTexture != tex || g_shadowLastFlags != viewMask) {
         g_shadowBatch[1] = g_shadowVertexCount - g_shadowBatch[0];
         g_shadowBatch += 4;
         g_shadowBatchCount++;
-        ((BYTE *)g_shadowBatch)[0xc] = param3;
+        ((BYTE *)g_shadowBatch)[0xc] = viewMask;
         g_shadowBatch[0] = g_shadowVertexCount;
         g_shadowBatch[2] = tex;
         g_shadowLastTexture = tex;
-        g_shadowLastFlags = param3;
+        g_shadowLastFlags = viewMask;
     }
     i = 0;
     if (pCaster2->partCount != 0) {
@@ -1914,7 +1915,7 @@ void Scene_ProjectCasterIntoLightZone(LightZoneItem *pItem, ShadowCaster *pCaste
     }
 }
 void Sector_GetGridDimensions(int *columns, int *rows);
-void Scene_EmitProjectedShadowMesh(ShadowPart *pPart, int param_2);
+void Scene_EmitProjectedShadowMesh(ShadowPart *pPart, int intensity);
 
 // Scale of the normal added to the vertex position when a shadow part is
 // projected (0x00511cec, 0.005f).
@@ -1977,7 +1978,7 @@ void Scene_ProjectDirtyShadowParts(ShadowCaster *pCaster, int intensity)
 // Marks the node's shadow caster and emits every light zone vertex collected by
 // Scene_CollectNearbyLightZones through the shadow geometry builder.
 // FUNCTION: CMR2 0x004b5ee0
-void Scene_EmitNodeShadowGeometry(SceneNode *pNode, int param2, BYTE param3)
+void Scene_EmitNodeShadowGeometry(SceneNode *pNode, int intensity, BYTE viewMask)
 {
     ShadowCaster *pCaster;
     int i;
@@ -2002,8 +2003,8 @@ void Scene_EmitNodeShadowGeometry(SceneNode *pNode, int param2, BYTE param3)
                 pCaster->meshDirty = 1;
                 if ((unsigned short)g_sceneZoneCount > 0) {
                     do {
-                        Scene_ProjectDirtyShadowParts(pCaster, param2);
-                        Scene_ProjectCasterIntoLightZone(g_sceneZoneList[i], pCaster, param3);
+                        Scene_ProjectDirtyShadowParts(pCaster, intensity);
+                        Scene_ProjectCasterIntoLightZone(g_sceneZoneList[i], pCaster, viewMask);
                         ++i;
                     } while (i < (g_sceneZoneCount & 0xffff));
                 }

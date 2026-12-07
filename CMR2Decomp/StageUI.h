@@ -12,9 +12,9 @@
 struct RaceCarSoundState;
 void StageUI_ApplySoundState(int channel, RaceCarSoundState *pState);
 
-void FormatGapToLeader(int iLeaderGap, unsigned int param_2, unsigned char param_3, int param_4, int param_5, void *param_6, unsigned int param_7, char *pcNegPosSymbol, int param_9);
+void FormatGapToLeader(int iLeaderGap, unsigned int fontIndex, unsigned char param_3, int x, int y, void *pColour, unsigned int flags, char *pcNegPosSymbol, int drawBox);
 
-void PrepareFormatGapToLeader(int iLeaderGap, unsigned char param_2, unsigned int param_3, unsigned char param_4, int param_5, int param_6, void *param_7, unsigned int param_8, BOOL bIsAhead, int param_10);
+void PrepareFormatGapToLeader(int iLeaderGap, unsigned char param_2, unsigned int fontIndex, unsigned char param_4, int x, int y, void *pColour, unsigned int flags, BOOL bIsAhead, int drawBox);
 
 void StageUI_ClearRaceEndLatch(void);
 void StageUI_SetRaceEndPending(void);

@@ -36,7 +36,7 @@ int *g_sectorEntryRaised,*g_movingObjectTypes;Mesh **g_movingObjectMeshes;
 SectorObjectEntry *g_movingSectorEntries,*g_staticSectorEntries,**g_sectorListEntriesA,**g_sectorListEntriesB;
 SectorObjectBounds *g_sectorObjectBounds;ObjectPointBounds *g_objectPointBounds;
 short *g_sectorListIndexA,*g_sectorListIndexB;unsigned short *g_sectorListCountA,*g_sectorListCountB;
-unsigned int g_unk0x0058ca6c;int g_unk0x0058c95c,g_unk0x0058c950,g_unk0x0058ca68,g_sectorCount=3,g_fixMatrixMultiplyCount;
+unsigned int g_unk0x0058ca6c;int g_staticSectorEntryCount,g_stageObjectMeshCountAfterModels,g_stageObjectMeshCountBeforeModels,g_sectorCount=3,g_fixMatrixMultiplyCount;
 int g_collisionSphereRadius,g_collisionRecordHeight;FixVector g_collisionSphereCentre;
 unsigned short g_sqrtTable[4096];int g_sinTable[4096];int g_physicsTimeStep=65536;
 double g_minus65536=-65536.0;
@@ -95,11 +95,11 @@ void put(uint32_t v){auto *p=(BYTE *)&v;output.insert(output.end(),p,p+4);}
 void bytes(const void *p,size_t n){if(!n)return;assert(p);auto *b=(const BYTE *)p;output.insert(output.end(),b,b+n);}
 int word(size_t at){int n;memcpy(&n,image+at,4);return n;}
 void canonical(int count){
- put(g_unk0x0058c95c);put(g_unk0x0058ca6c);put(g_movingObjects.meshCount);put(g_movingObjects.count);
+ put(g_staticSectorEntryCount);put(g_unk0x0058ca6c);put(g_movingObjects.meshCount);put(g_movingObjects.count);
  for(int moving=0;moving<2;moving++){
   auto *indexes=moving?g_sectorListIndexB:g_sectorListIndexA;auto *counts=moving?g_sectorListCountB:g_sectorListCountA;
   auto **spans=moving?g_sectorListEntriesB:g_sectorListEntriesA;auto *table=moving?g_movingSectorEntries:g_staticSectorEntries;
-  int total=moving?g_unk0x0058ca6c:g_unk0x0058c95c;
+  int total=moving?g_unk0x0058ca6c:g_staticSectorEntryCount;
   for(int sector=0;sector<3;sector++){int i=indexes[sector];put(i);put(i<0?0:counts[i]);put(i<0?0:spans[i]-table);}
   for(int i=0;i<total;i++){auto &e=table[i];assert((uintptr_t)e.pObject>UINT32_MAX && (uintptr_t)e.pBounds>UINT32_MAX);
    put(e.pObject-placements);put(e.pBounds-g_sectorObjectBounds);put(e.pBounds->radius);put(e.pBounds->pProjection!=nullptr);
@@ -130,7 +130,7 @@ int main(int argc,char **argv){
  static_assert(offsetof(MovingObject,sectorIndex)!=0x118 && offsetof(MovingObjects,meshCount)!=0x2e40,"native moving strides");
  assert((uintptr_t)placements>UINT32_MAX && (uintptr_t)&g_movingObjects>UINT32_MAX);
  assert(fread(image,1,sizeof(image),stdin)==sizeof(image));
- g_unk0x0058c950=count;
+ g_stageObjectMeshCountAfterModels=count;
  for(int s=0;s<3;s++){g_sectors[s]=&cells[s];cells[s].pObjects=s<count?&placements[s]:nullptr;}
  for(int i=0;i<count;i++){
   auto &p=placements[i];auto &m=meshes[i];size_t at=0x1000+i*0xa0;
@@ -153,7 +153,7 @@ int main(int argc,char **argv){
  int listsA=0,listsB=0;for(int i=0;i<3;i++){listsA+=g_sectorListIndexA[i]>=0;listsB+=g_sectorListIndexB[i]>=0;}
  if(listsA){alloc(listsA*sizeof(SectorObjectEntry *));alloc(listsA*2);}
  if(listsB){alloc(listsB*sizeof(SectorObjectEntry *));alloc(listsB*2);}
- if(g_unk0x0058c95c)alloc(g_unk0x0058c95c*sizeof(SectorObjectEntry));
+ if(g_staticSectorEntryCount)alloc(g_staticSectorEntryCount*sizeof(SectorObjectEntry));
  if(g_unk0x0058ca6c){alloc(g_unk0x0058ca6c*sizeof(SectorObjectEntry));alloc(g_unk0x0058ca6c);alloc(g_unk0x0058ca6c*4);}
  if(count)alloc(count*sizeof(ObjectPointBounds));alloc(g_unk0x0058ca6c*sizeof(Mesh *));
  if(g_unk0x0058ca6c)alloc(g_unk0x0058ca6c);if(g_movingObjects.meshCount)alloc(g_movingObjects.meshCount*4);

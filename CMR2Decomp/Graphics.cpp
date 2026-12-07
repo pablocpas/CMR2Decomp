@@ -46,26 +46,26 @@ D3DTextureManager *CGraphics::m_pTextureManager = &g_textureManager;
 
 char CGraphics::m_strSettingConfigurationToDefault[36] = "Setting configuration to defaults";
 
-BOOL CGraphics::m_unk0x00520b7c = TRUE;
-unsigned int CGraphics::m_unk0x0065fa2c;
+BOOL CGraphics::m_firstDeviceSetup = TRUE;
+unsigned int CGraphics::m_textureMemoryBytes;
 unsigned int CGraphics::m_textureCount;
 unsigned int CGraphics::m_lockedTextureCount;
 LockedTexture CGraphics::m_lockedTextures[5];
 Texture CGraphics::m_textureCache[64];
-unsigned int CGraphics::m_unk0x00520b2c = 0xff;
-unsigned int CGraphics::m_unk0x00520b30 = 0xff;
-int CGraphics::m_unk0x0065fa44;
-int CGraphics::m_unk0x0065fa48;
+unsigned int CGraphics::m_primaryColourByte = 0xff;
+unsigned int CGraphics::m_secondaryColourByte = 0xff;
+int CGraphics::m_primaryColourBrightness;
+int CGraphics::m_secondaryColourBrightness;
 float CGraphics::m_oneOver128 = 1.0f / 128.0f;
-float CGraphics::m_unk0x00520b34 = 1.0f;
-float CGraphics::m_unk0x00520b38 = 1.0f;
+float CGraphics::m_primaryColourContrast = 1.0f;
+float CGraphics::m_secondaryColourContrast = 1.0f;
 BYTE CGraphics::m_tgaPixel[4];
 float CGraphics::m_bumpScale = 1.0f;
 char CGraphics::m_ddsExtension[8] = ".DDS";
 char CGraphics::m_tgaExtension[8] = ".TGA";
 TGAImageInfo CGraphics::m_tgaImageInfo;
-int CGraphics::m_unk0x00816a80;
-int CGraphics::m_unk0x00816a84;
+int CGraphics::m_mipMapBaseWidth;
+int CGraphics::m_mipMapBaseHeight;
 IDirectDrawSurface7 *CGraphics::m_mipMapSurfaces[2];
 DWORD CGraphics::m_cubeMapSize = 64;
 int CGraphics::m_unk0x00520b14 = 1;
@@ -81,7 +81,7 @@ int CGraphics::m_zEnable;
 int CGraphics::m_textureAddressClamp;
 int CGraphics::m_zWriteEnable;
 int CGraphics::m_texCoordIndex[8];
-Unk0x006e0bb0 CGraphics::m_d3dDeviceDesc7;
+D3DDeviceCapsCache CGraphics::m_d3dDeviceDesc7;
 double CGraphics::m_oneOver65536 = 1.0 / 65536.0;
 double CGraphics::m_65536 = 65536.0;
 float CGraphics::m_projectionScale = 0.5f;
@@ -117,22 +117,22 @@ BOOL CGraphics::m_hasTexFormat32;
 BOOL CGraphics::m_hasTexFormatDXT5_32;
 BOOL CGraphics::m_hasTexFormatBump16;
 BOOL CGraphics::m_hasTexFormatBump32;
-unsigned int CGraphics::m_unk0x0065fa28;
-int CGraphics::m_unk0x006dd890;
-int CGraphics::m_unk0x00663b1c;
-Unk0x0065ff90 CGraphics::m_unk0x0065ff90[10];
-BOOL CGraphics::m_unk0x0081709c;
-DDDeviceEnumBuffer CGraphics::m_unk0x0065fd08;
+unsigned int CGraphics::m_cubeMapCount;
+int CGraphics::m_vertexBufferBytes;
+int CGraphics::m_selectedDisplayDriverIndex;
+RenderDeviceInfo CGraphics::m_renderDevices[10];
+BOOL CGraphics::m_displayDevicesProbed;
+DDDeviceEnumBuffer CGraphics::m_displayDriverDevices;
 DDDeviceEnumBuffer CGraphics::m_displayDevicePool;
 int CGraphics::m_lifetimeDisplayDeviceCount = 0;
 int CGraphics::m_totalPixelsForScreen = 0;
-Unk0x00660040 CGraphics::m_unk0x00660040[10];
-int CGraphics::m_unk0x00663b18 = 0;
-int CGraphics::m_unk0x00663b20 = 0;
-int CGraphics::m_unk0x00663b24 = 0;
+RenderDeviceSurfaceCaps CGraphics::m_renderDeviceCaps[10];
+int CGraphics::m_displayDriverCount = 0;
+int CGraphics::m_halDeviceFound = 0;
+int CGraphics::m_selectedRenderDeviceIndex = 0;
 int CGraphics::m_selectedDisplayDeviceIx = 0;
 DWORD CGraphics::m_displayCount = 0;
-Entry CGraphics::m_unk0x006634d8[10];
+Entry CGraphics::m_displayDriverNames[10];
 DisplayMode CGraphics::m_displays[10];
 int CGraphics::m_releaseSurfaceCallbackID;
 char CGraphics::m_direct3DHAL[13] = "Direct3D HAL";
@@ -217,7 +217,7 @@ void CGraphics::SetDefaults(void) {
 
 // FUNCTION: CMR2 0x004a78a0
 void CGraphics::RecreateGraphicsDeviceAndResources(unsigned int screenWidth, unsigned int screenHeight, unsigned int colourDepth, unsigned int param4, unsigned int param5) {
-    if (m_unk0x00520b7c == 0) {
+    if (m_firstDeviceSetup == 0) {
         CSound::CloseMusicStreamAndClearPath(TRUE);
         EvictManagedTextureResources(); // TODO: UNFINISHED
         ReleaseDirect3D();
@@ -242,7 +242,7 @@ BYTE CGraphics::EvictManagedTextureResources(void) {
     int face;
 
     m_pTextureManager->pDD->EvictManagedTextures();
-    m_unk0x0065fa2c = 0;
+    m_textureMemoryBytes = 0;
 
     index = 0;
     textureID = 0;
@@ -258,7 +258,7 @@ BYTE CGraphics::EvictManagedTextureResources(void) {
 
     ReleaseCachedTextureSurfaces();
 
-    for (index = 0; index < m_unk0x0065fa28; index++) {
+    for (index = 0; index < m_cubeMapCount; index++) {
         for (face = 5; face >= 0; face--) {
             RenderTexture *pCube = (RenderTexture *)m_pTextureManager->textureBuffer2[index];
             if (pCube->pZBuffers[face] != NULL && ((RenderTexture *)m_pTextureManager->textureBuffer2[index])->pZBuffers[face]->Release() == 0)
@@ -289,8 +289,10 @@ BOOL CGraphics::ReleaseDirect3D(void)
     return TRUE;
 }
 
+// Cache entries of m_textureCache whose surface exists; cleared together with
+// them by ReleaseCachedTextureSurfaces.
 // GLOBAL: CMR2 0x0065fa30
-unsigned int g_unk0x0065fa30;
+unsigned int g_cachedTextureSurfaceCount;
 
 // Releases the 64 cached surfaces held by m_textureCache.
 // FUNCTION: CMR2 0x004a5ba0
@@ -304,7 +306,7 @@ void CGraphics::ReleaseCachedTextureSurfaces(void)
                 m_textureCache[i].pSurface = NULL;
         }
     }
-    g_unk0x0065fa30 = 0;
+    g_cachedTextureSurfaceCount = 0;
 }
 
 // FUNCTION: CMR2 0x004b1de0
@@ -327,7 +329,7 @@ void CGraphics::ReleaseVertexBuffers(void) {
         index--;
     } while (index >= 0);
 
-    m_unk0x006dd890 = 0;
+    m_vertexBufferBytes = 0;
 }
 
 // FUNCTION: CMR2 0x004a8040
@@ -360,12 +362,12 @@ int CGraphics::ReleaseSurfaces(void) {
 
 // FUNCTION: CMR2 0x004a8bd0
 void CGraphics::SetSelectedDisplayDriverIndex(int param1) {
-    m_unk0x00663b1c = param1;
+    m_selectedDisplayDriverIndex = param1;
 }
 
 // FUNCTION: CMR2 0x004a8d90
 void CGraphics::SetSelectedRenderDeviceIndex(int param1) {
-    m_unk0x00663b24 = param1;
+    m_selectedRenderDeviceIndex = param1;
 }
 
 struct GraphicsStack
@@ -392,19 +394,19 @@ BOOL CGraphics::CreateSelectedDisplayAndRenderDevice(int screenWidth, int screen
     m_pTextureManager->textureInfo5 = NULL;
     m_pTextureManager->textureInfo1 = NULL;
 
-    EnumerateAndProbeDisplayDevices(&m_unk0x0065fd08,CMain::m_hWndList[CMain::m_hWndIx]);
-    tier = GetTextureFormatCap1(m_unk0x00663b1c);
+    EnumerateAndProbeDisplayDevices(&m_displayDriverDevices,CMain::m_hWndList[CMain::m_hWndIx]);
+    tier = GetTextureFormatCap1(m_selectedDisplayDriverIndex);
     while (tier == 0) {
-        if (m_unk0x00663b1c + 1 > m_unk0x0065fd08.count - 1) {
+        if (m_selectedDisplayDriverIndex + 1 > m_displayDriverDevices.count - 1) {
             return FALSE;
         }
 
-        SetSelectedDisplayDriverIndex(m_unk0x00663b1c + 1U);
-        tier = GetTextureFormatCap1(m_unk0x00663b1c);
+        SetSelectedDisplayDriverIndex(m_selectedDisplayDriverIndex + 1U);
+        tier = GetTextureFormatCap1(m_selectedDisplayDriverIndex);
     }
 
-    m_unk0x0065fd08.reserved = m_unk0x00663b1c;
-    DirectDrawCreateEx(m_unk0x0065fd08.entries[m_unk0x00663b1c].device.pGUID, (LPVOID*)&g_pGraphics->pDD, IID_IDirectDraw7, NULL);
+    m_displayDriverDevices.reserved = m_selectedDisplayDriverIndex;
+    DirectDrawCreateEx(m_displayDriverDevices.entries[m_selectedDisplayDriverIndex].device.pGUID, (LPVOID*)&g_pGraphics->pDD, IID_IDirectDraw7, NULL);
 
     g_pGraphics->pDD->QueryInterface(IID_IDirectDraw7, (LPVOID*)&g_pGraphics->pDD7);
     if (g_pGraphics->pDD != NULL && g_pGraphics->pDD->Release() == 0) {
@@ -424,7 +426,7 @@ BOOL CGraphics::CreateSelectedDisplayAndRenderDevice(int screenWidth, int screen
     if (tier == 0) {
         g_pGraphics->isFullscreen = 1;
         SetSelectedRenderDeviceIndex(0);
-        m_unk0x00660040[tier].surfaceCap = 1;
+        m_renderDeviceCaps[tier].surfaceCap = 1;
     }
 
     g_pGraphics->isFullscreen = 1;
@@ -466,8 +468,8 @@ BOOL CGraphics::CreateSelectedDisplayAndRenderDevice(int screenWidth, int screen
     // QueryInterface stores the IDirect3D7 there and m_pTextureManager keeps
     // pointing at g_textureManager.
     g_pGraphics->pDD7->QueryInterface(IID_IDirect3D7, (LPVOID*)&m_pTextureManager->pDD);
-    m_unk0x00663b18 = 0;
-    m_unk0x00663b20 = 0;
+    m_displayDriverCount = 0;
+    m_halDeviceFound = 0;
 
     DirectDrawEnumerateExA(&EnumerateDisplayDriverDescriptions, NULL, DDENUM_ATTACHEDSECONDARYDEVICES | DDENUM_DETACHEDSECONDARYDEVICES | DDENUM_NONDISPLAYDEVICES);
 
@@ -491,7 +493,7 @@ BOOL CGraphics::CreateSelectedDisplayAndRenderDevice(int screenWidth, int screen
 
     SelectMatchingDisplayMode(g_pGraphics->resX, g_pGraphics->resY, g_pGraphics->depth);
 
-    Unk0x0065ff90* deviceEntry = &m_unk0x0065ff90[m_unk0x00663b24];
+    RenderDeviceInfo* deviceEntry = &m_renderDevices[m_selectedRenderDeviceIndex];
     D3DTextureManager* textureManager = m_pTextureManager;
 
     textureManager->deviceGUID = deviceEntry->guid;
@@ -582,7 +584,7 @@ BOOL CGraphics::CreateSelectedDisplayAndRenderDevice(int screenWidth, int screen
     g_pGraphics->field295_0x13c = pField590AsDword[0];
     g_pGraphics->field296_0x140 = pField590AsDword[1];
     
-    if (m_unk0x00520b7c != 0) {
+    if (m_firstDeviceSetup != 0) {
         m_releaseSurfaceCallbackID = CGame::RegisterCallback(ReleaseSurfaces,NULL);
     }    
 
@@ -596,7 +598,7 @@ BOOL CGraphics::EnumerateAndProbeDisplayDevices(DDDeviceEnumBuffer* param1, HWND
     DDEnumDeviceBufferEntry* pEntry;
     int index = 0;
 
-    if (m_unk0x0081709c == FALSE)  {
+    if (m_displayDevicesProbed == FALSE)  {
         m_displayDevicePool.count = 0;
         memset(param1, 0, 0x288);
 
@@ -631,7 +633,7 @@ BOOL CGraphics::EnumerateAndProbeDisplayDevices(DDDeviceEnumBuffer* param1, HWND
 
         // this suggests that `m_displayDevicePool` isnt correct? or they're doing something gnarly
         memcpy((BYTE*)&m_displayDevicePool + 0x20, param1, sizeof(DDDeviceEnumBuffer));
-        m_unk0x0081709c = TRUE;
+        m_displayDevicesProbed = TRUE;
     }
     
     return TRUE;
@@ -748,17 +750,17 @@ HRESULT CGraphics::CollectRenderDeviceCapabilitiesCallback(LPSTR lpDeviceDescrip
 
 // FUNCTION: CMR2 0x004a96c0
 DWORD CGraphics::GetTextureFormatCap1(int param1) {
-    return m_unk0x0065fd08.entries[param1].capFlag1;
+    return m_displayDriverDevices.entries[param1].capFlag1;
 }
 
 // FUNCTION: CMR2 0x004a8bc0
 INT32 CGraphics::GetSelectedDisplayDriverIndex(void) {
-    return m_unk0x00663b1c;
+    return m_selectedDisplayDriverIndex;
 }
 
 // FUNCTION: CMR2 0x004a96e0
 DWORD CGraphics::GetTextureFormatCap80000(int param_1) {
-    return m_unk0x0065fd08.entries[param_1].capFlag80000;
+    return m_displayDriverDevices.entries[param_1].capFlag80000;
 }
 
 // FUNCTION: CMR2 0x004a8b30
@@ -773,9 +775,9 @@ BOOL CGraphics::EnumerateDisplayDriverDescriptions(GUID* lpGUID, LPSTR lpDriverD
             lplpDD = NULL;
     }
 
-    wsprintfA(m_unk0x006634d8[m_unk0x00663b18].unk_0x00, CRegKey::m_regKeyPathFormatValue, ddDeviceIdent.szDescription);
+    wsprintfA(m_displayDriverNames[m_displayDriverCount].description, CRegKey::m_regKeyPathFormatValue, ddDeviceIdent.szDescription);
 
-    m_unk0x00663b18++;
+    m_displayDriverCount++;
 
     return TRUE;
 }
@@ -816,7 +818,7 @@ HRESULT CGraphics::EnumerateCompatibleDisplayModes(DDSURFACEDESC2* lpDDSurfaceDe
 
 // FUNCTION: CMR2 0x004a96f0
 int CGraphics::DeviceCanRender16Bit(int param1) {
-    return CGraphics::m_unk0x0065fd08.entries[param1].capRender16Bit;
+    return CGraphics::m_displayDriverDevices.entries[param1].capRender16Bit;
 }
 
 // FUNCTION: CMR2 0x004bdd00
@@ -851,26 +853,26 @@ void CGraphics::SelectMatchingDisplayMode(int width, int height, int colourDepth
 
 // FUNCTION: CMR2 0x004a8d60
 DWORD CGraphics::GetSelectedRenderDeviceSurfaceCaps(void) {
-  return m_unk0x00660040[m_unk0x00663b24].surfaceCap;
+  return m_renderDeviceCaps[m_selectedRenderDeviceIndex].surfaceCap;
 }
 
 // FUNCTION: CMR2 0x004a8c30
 HRESULT CGraphics::EnumeratePreferredHalDevices(LPSTR lpDeviceDescription, LPSTR lpDeviceName, LPD3DDEVICEDESC7 lpD3DDeviceDesc, LPVOID lpUserArg) {
-    if (!strcmp(lpDeviceName, m_direct3DHAL) && m_unk0x00660040[0].surfaceCap != 2) {
-        m_unk0x0065ff90[0].guid = lpD3DDeviceDesc->deviceGUID;
-        m_unk0x00660040[0].surfaceCap = 1;
+    if (!strcmp(lpDeviceName, m_direct3DHAL) && m_renderDeviceCaps[0].surfaceCap != 2) {
+        m_renderDevices[0].guid = lpD3DDeviceDesc->deviceGUID;
+        m_renderDeviceCaps[0].surfaceCap = 1;
     } else if (!strcmp(lpDeviceName, m_direct3DTLHAL)) {
-        m_unk0x0065ff90[0].guid = lpD3DDeviceDesc->deviceGUID;
-        m_unk0x00660040[0].surfaceCap = 2;
+        m_renderDevices[0].guid = lpD3DDeviceDesc->deviceGUID;
+        m_renderDeviceCaps[0].surfaceCap = 2;
     } else {
         // neither HAL device: keep the description of the one already chosen
         return TRUE;
     }
 
-    ((int (__cdecl *)(char *, const char *, char *))wsprintfA)(m_unk0x0065ff90[0].deviceDesc, CRegKey::m_regKeyPathFormatValue, lpDeviceDescription);
-    ((int (__cdecl *)(char *, const char *, char *))wsprintfA)(m_unk0x0065ff90[0].deviceName, CRegKey::m_regKeyPathFormatValue, lpDeviceName);
+    ((int (__cdecl *)(char *, const char *, char *))wsprintfA)(m_renderDevices[0].deviceDesc, CRegKey::m_regKeyPathFormatValue, lpDeviceDescription);
+    ((int (__cdecl *)(char *, const char *, char *))wsprintfA)(m_renderDevices[0].deviceName, CRegKey::m_regKeyPathFormatValue, lpDeviceName);
 
-    m_unk0x00663b20 = 1;
+    m_halDeviceFound = 1;
 
     return TRUE;
 }
@@ -934,7 +936,7 @@ void CGraphics::RemapTextureAlpha(Texture *pTexture, WORD from0, WORD to0, WORD 
     if (m_textureCache[cacheSlot].pSurface == NULL) {
         CreateTextureSurface(&m_textureCache[cacheSlot], w, h, 9);
         m_textureCache[cacheSlot].pSurface->Blt(&rect, pTexture->pSurface, NULL, DDBLT_WAIT, NULL);
-        g_unk0x0065fa30++;
+        g_cachedTextureSurfaceCount++;
     }
     pTexture->pSurface->Lock(NULL, &desc, DDLOCK_WAIT, NULL);
     width = pTexture->width;
@@ -1159,8 +1161,8 @@ BOOL CGraphics::FreeTextureBuffers(void)
         if (m_pTextureManager->textureBuffer2[i] != NULL) {
             CFileBuffer::FreeGenericFileBuffer(m_pTextureManager->textureBuffer2[i]);
             m_pTextureManager->textureBuffer2[i] = NULL;
-            if (m_unk0x0065fa28 > 0)
-                m_unk0x0065fa28--;
+            if (m_cubeMapCount > 0)
+                m_cubeMapCount--;
         }
     }
     return TRUE;
@@ -1169,35 +1171,35 @@ BOOL CGraphics::FreeTextureBuffers(void)
 // FUNCTION: CMR2 0x004a5fe0
 unsigned int CGraphics::GetTextureMemoryKilobytes(void)
 {
-    return m_unk0x0065fa2c >> 10;
+    return m_textureMemoryBytes >> 10;
 }
 
 // FUNCTION: CMR2 0x004a5ff0
 void CGraphics::SetPrimaryColourByte(BYTE param1)
 {
     if (param1 <= 0xff)
-        m_unk0x00520b2c = param1;
+        m_primaryColourByte = param1;
 }
 
 // FUNCTION: CMR2 0x004a6040
 void CGraphics::SetPrimaryColourBias(BYTE param1)
 {
     if (param1 <= 0xff)
-        m_unk0x0065fa44 = param1 - 0x80;
+        m_primaryColourBrightness = param1 - 0x80;
 }
 
 // FUNCTION: CMR2 0x004a6060
 void CGraphics::SetSecondaryColourByte(BYTE param1)
 {
     if (param1 <= 0xff)
-        m_unk0x00520b30 = param1;
+        m_secondaryColourByte = param1;
 }
 
 // FUNCTION: CMR2 0x004a60b0
 void CGraphics::SetSecondaryColourBias(BYTE param1)
 {
     if (param1 <= 0xff)
-        m_unk0x0065fa48 = param1 - 0x80;
+        m_secondaryColourBrightness = param1 - 0x80;
 }
 
 // FUNCTION: CMR2 0x004a87c0
@@ -1218,20 +1220,20 @@ HRESULT CALLBACK CGraphics::CopyZBufferPixelFormat(DDPIXELFORMAT *pSrc, LPVOID l
 // FUNCTION: CMR2 0x004a8be0
 int CGraphics::GetDisplayDriverCount(void)
 {
-    return m_unk0x00663b18;
+    return m_displayDriverCount;
 }
 
 // FUNCTION: CMR2 0x004a8bf0
 void CGraphics::GetDisplayDeviceNames(int index, LPSTR description, LPSTR name)
 {
-    ((int (__cdecl *)(char *, const char *, char *))wsprintfA)(description, CRegKey::m_regKeyPathFormatValue, m_unk0x006634d8[index].unk_0x00);
-    ((int (__cdecl *)(char *, const char *, char *))wsprintfA)(name, CRegKey::m_regKeyPathFormatValue, m_unk0x006634d8[index].name);
+    ((int (__cdecl *)(char *, const char *, char *))wsprintfA)(description, CRegKey::m_regKeyPathFormatValue, m_displayDriverNames[index].description);
+    ((int (__cdecl *)(char *, const char *, char *))wsprintfA)(name, CRegKey::m_regKeyPathFormatValue, m_displayDriverNames[index].name);
 }
 
 // FUNCTION: CMR2 0x004a8d80
 int CGraphics::GetSelectedRenderDeviceIndex(void)
 {
-    return m_unk0x00663b24;
+    return m_selectedRenderDeviceIndex;
 }
 
 // FUNCTION: CMR2 0x004a8eb0
@@ -1257,21 +1259,21 @@ void CGraphics::GetDisplayMode(int index, DWORD *pWidth, DWORD *pHeight, DWORD *
 // FUNCTION: CMR2 0x004a96d0
 DWORD CGraphics::GetTextureFormatCap200(int param1)
 {
-    return m_unk0x0065fd08.entries[param1].capFlag200;
+    return m_displayDriverDevices.entries[param1].capFlag200;
 }
 
 // FUNCTION: CMR2 0x004a6010
 void CGraphics::SetPrimaryColourScale(BYTE param1)
 {
     if (param1 <= 0xff)
-        m_unk0x00520b34 = X87S_MUL((float)param1, m_oneOver128);
+        m_primaryColourContrast = X87S_MUL((float)param1, m_oneOver128);
 }
 
 // FUNCTION: CMR2 0x004a6080
 void CGraphics::SetSecondaryColourScale(BYTE param1)
 {
     if (param1 <= 0xff)
-        m_unk0x00520b38 = X87S_MUL((float)param1, m_oneOver128);
+        m_secondaryColourContrast = X87S_MUL((float)param1, m_oneOver128);
 }
 
 // Header of a .tga file (18 bytes).
@@ -1335,7 +1337,7 @@ void CGraphics::RestoreSurfaces(void)
                 m_pTextureManager->textureBuffer[i]->pSurface->Restore();
         }
 
-        for (i = 0; i < m_unk0x0065fa28; i++) {
+        for (i = 0; i < m_cubeMapCount; i++) {
             for (face = 0; face < 6; face++) {
                 if (RENDER_TEXTURE(i)->faces[face].pSurface != NULL) {
                     if (RENDER_TEXTURE(i)->faces[face].pSurface->IsLost() != 0)
@@ -1410,8 +1412,8 @@ int CGraphics::GetMipMapDataSize(Texture *pTexture)
     int i;
     int size;
 
-    width = m_unk0x00816a80;
-    height = m_unk0x00816a84;
+    width = m_mipMapBaseWidth;
+    height = m_mipMapBaseHeight;
     total = 0;
     levels = 0;
     for (i = 0; i < 2; i++) {
@@ -1440,8 +1442,8 @@ int CGraphics::GetMipMapPixelCount(Texture *pTexture)
     int total;
     int i;
 
-    width = m_unk0x00816a80;
-    height = m_unk0x00816a84;
+    width = m_mipMapBaseWidth;
+    height = m_mipMapBaseHeight;
     total = 0;
     levels = 0;
     for (i = 0; i < 2; i++) {
@@ -1920,20 +1922,20 @@ void CGraphics::AllocateSharedVertexBuffers(void)
     for (i = 0; i < 100; i++) {
         m_pTextureManager->pDD->CreateVertexBuffer(&desc, &m_pTextureManager->pVertexBuffers[i], 0);
         m_pTextureManager->vertexBufferFill[i] = 0;
-        m_unk0x006dd890 += 0x17700;
+        m_vertexBufferBytes += 0x17700;
     }
 
     desc.dwNumVertices = 0x1800;
     m_pTextureManager->pDD->CreateVertexBuffer(&desc, &m_pTextureManager->pVertexBuffer1, 0);
-    m_unk0x006dd890 += 0x48000;
+    m_vertexBufferBytes += 0x48000;
 
     desc.dwNumVertices = 0x7080;
     m_pTextureManager->pDD->CreateVertexBuffer(&desc, &m_pTextureManager->pVertexBuffer2, 0);
-    m_unk0x006dd890 += 0x151800;
+    m_vertexBufferBytes += 0x151800;
 
     desc.dwNumVertices = 1;
     m_pTextureManager->pDD->CreateVertexBuffer(&desc, &m_pTextureManager->pVertexBuffer3, 0);
-    m_unk0x006dd890 += 0x30;
+    m_vertexBufferBytes += 0x30;
 }
 
 // FUNCTION: CMR2 0x0049df90
@@ -1981,7 +1983,7 @@ BOOL CGraphics::CreateDirect3DDevice(int param1, int param2, int param3)
     DDSURFACEDESC2 zBufferDesc;
     DDSURFACEDESC2 displayMode;
 
-    if (m_unk0x00520b7c != 0) {
+    if (m_firstDeviceSetup != 0) {
         m_unk0x0072d56c = 0;
         CGame::RegisterCallback(ReleaseDirect3D, NULL);
         CGame::RegisterCallback(FreeTextureBuffers, NULL);
@@ -2044,9 +2046,9 @@ BOOL CGraphics::CreateDirect3DDevice(int param1, int param2, int param3)
 
     CacheRenderDeviceCapabilities();
     SelectTextureFormats();
-    ConfigureDefaultRenderStates(m_unk0x00520b7c, 1);
+    ConfigureDefaultRenderStates(m_firstDeviceSetup, 1);
     AllocateSharedVertexBuffers();
-    m_unk0x00520b7c = FALSE;
+    m_firstDeviceSetup = FALSE;
     return TRUE;
 }
 
@@ -2267,238 +2269,238 @@ void CGraphics::CreateTextureSurface(Texture *pTexture, int width, int height, u
 // Ported from upstream branch add/FUN_004a8450 (Matt Hadden)
 // FUNCTION: CMR2 0x004b74b0
 BOOL CGraphics::GetRasterCapabilityField84(void) {
-  return m_d3dDeviceDesc7.field0x84;
+  return m_d3dDeviceDesc7.capZBufferLessHSR;
 }
 
 // FUNCTION: CMR2 0x004b74c0
 DWORD Graphics_GetDeviceCaps90(void)
 {
-    return CGraphics::m_d3dDeviceDesc7.field0x90;
+    return CGraphics::m_d3dDeviceDesc7.capFogVertex;
 }
 
 // FUNCTION: CMR2 0x004b74d0
 DWORD Graphics_GetDeviceCaps94(void)
 {
-    return CGraphics::m_d3dDeviceDesc7.field0x94;
+    return CGraphics::m_d3dDeviceDesc7.capFogTable;
 }
 
 // FUNCTION: CMR2 0x004b74e0
 DWORD Graphics_GetDeviceCaps3C(void)
 {
-    return CGraphics::m_d3dDeviceDesc7.field0x3c;
+    return CGraphics::m_d3dDeviceDesc7.capBlendOneOne;
 }
 
 // FUNCTION: CMR2 0x004b74f0
 DWORD Graphics_GetDeviceCaps40(void)
 {
-    return CGraphics::m_d3dDeviceDesc7.field0x40;
+    return CGraphics::m_d3dDeviceDesc7.capBlendSrcColorOne;
 }
 
 // FUNCTION: CMR2 0x004b7500
 DWORD Graphics_GetDeviceCaps44(void)
 {
-    return CGraphics::m_d3dDeviceDesc7.field0x44;
+    return CGraphics::m_d3dDeviceDesc7.capBlendOneInvSrcColor;
 }
 
 // FUNCTION: CMR2 0x004b7510
 DWORD Graphics_GetDeviceCaps64(void)
 {
-    return CGraphics::m_d3dDeviceDesc7.field0x64;
+    return CGraphics::m_d3dDeviceDesc7.capAlphaCompareGreaterEqual;
 }
 
 // FUNCTION: CMR2 0x004b7530
 DWORD Graphics_GetDeviceCaps98(void)
 {
-    return CGraphics::m_d3dDeviceDesc7.field0x98;
+    return CGraphics::m_d3dDeviceDesc7.capSecondTextureStage;
 }
 
 // FUNCTION: CMR2 0x004b7540
 DWORD Graphics_GetDeviceCaps9C(void)
 {
-    return CGraphics::m_d3dDeviceDesc7.field0x9c;
+    return CGraphics::m_d3dDeviceDesc7.capBumpEnvMapLuminance;
 }
 
 // FUNCTION: CMR2 0x004b7550
 DWORD Graphics_GetDeviceCapsA4(void)
 {
-    return CGraphics::m_d3dDeviceDesc7.field0xa4;
+    return CGraphics::m_d3dDeviceDesc7.capCubeMap;
 }
 
 // FUNCTION: CMR2 0x004b7210
 void CGraphics::CacheRenderDeviceCapabilities(void) {
     D3DDEVICEDESC7 d3ddesc;
 
-    memset(&m_d3dDeviceDesc7, 0, sizeof(Unk0x006e0bb0));
+    memset(&m_d3dDeviceDesc7, 0, sizeof(D3DDeviceCapsCache));
     m_pTextureManager->pD3D->GetCaps(&d3ddesc);
 
     if ((d3ddesc.dwDevCaps & 0x100) != 0) {
-        m_d3dDeviceDesc7.flag100 = 1;
+        m_d3dDeviceDesc7.capTextureSystemMemory = 1;
     }
 
     if ((d3ddesc.dwDevCaps & 0x200) != 0) {
-        m_d3dDeviceDesc7.flag200 = 1;
+        m_d3dDeviceDesc7.capTextureVideoMemory = 1;
     }
 
     if ((d3ddesc.dwDevCaps & 0x1000) != 0) {
-        m_d3dDeviceDesc7.flag1000 = 1;
+        m_d3dDeviceDesc7.capTextureNonLocalVideoMemory = 1;
     }
 
-    m_d3dDeviceDesc7.field0x80 = d3ddesc.dwDeviceZBufferBitDepth;
+    m_d3dDeviceDesc7.zBufferBitDepth = d3ddesc.dwDeviceZBufferBitDepth;
     if ((d3ddesc.dpcTriCaps.dwRasterCaps & 0x8000) != 0) {
-        m_d3dDeviceDesc7.field0x84 = 1;
+        m_d3dDeviceDesc7.capZBufferLessHSR = 1;
     }
 
     if (((BYTE)d3ddesc.dpcTriCaps.dwZCmpCaps & 0x80) != 0) {
-        m_d3dDeviceDesc7.field0x88 = 1;
+        m_d3dDeviceDesc7.capDepthCompareAlways = 1;
     }
 
     if ((d3ddesc.wMaxSimultaneousTextures > 1) && (d3ddesc.dwTextureOpCaps & 8) != 0) {
-        m_d3dDeviceDesc7.field0x8c = 1;
+        m_d3dDeviceDesc7.capMultiTextureModulate = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwTextureAddressCaps & 4) != 0) {
-        m_d3dDeviceDesc7.field0x1c = 1;
+        m_d3dDeviceDesc7.capTextureAddressClamp = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwTextureFilterCaps & 1) != 0) {
-        m_d3dDeviceDesc7.field0x20 = 1;
+        m_d3dDeviceDesc7.capTextureFilterNearest = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwTextureFilterCaps & 2) != 0) {
-        m_d3dDeviceDesc7.field0x2c = 1;
+        m_d3dDeviceDesc7.capTextureFilterLinear = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwTextureFilterCaps & 0x20) != 0) {
-        m_d3dDeviceDesc7.field0x30 = 1;
+        m_d3dDeviceDesc7.capTextureFilterLinearMipLinear = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwTextureCaps & 1) != 0) {
-        m_d3dDeviceDesc7.field0x24 = 1;
+        m_d3dDeviceDesc7.capTexturePerspective = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwTextureCaps & 0x20) != 0) {
-        m_d3dDeviceDesc7.field0x28 = 1;
+        m_d3dDeviceDesc7.capTextureSquareOnly = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwTextureCaps & 8) != 0) {
-        m_d3dDeviceDesc7.field0x34 = 1;
+        m_d3dDeviceDesc7.capTextureTransparency = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwTextureBlendCaps & 0x80) != 0) {
-        m_d3dDeviceDesc7.field0x48 = 1;
+        m_d3dDeviceDesc7.capTextureBlendAdd = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwTextureBlendCaps & 0x40) != 0) {
-        m_d3dDeviceDesc7.field0x4c = 1;
+        m_d3dDeviceDesc7.capTextureBlendCopy = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwTextureBlendCaps & 1) != 0) {
-        m_d3dDeviceDesc7.field0x50 = 1;
+        m_d3dDeviceDesc7.capTextureBlendDecal = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwTextureBlendCaps & 4) != 0) {
-        m_d3dDeviceDesc7.field0x54 = 1;
+        m_d3dDeviceDesc7.capTextureBlendDecalAlpha = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwTextureBlendCaps & 2) != 0) {
-        m_d3dDeviceDesc7.field0x58 = 1;
+        m_d3dDeviceDesc7.capTextureBlendModulate = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwTextureBlendCaps & 8) != 0) {
-        m_d3dDeviceDesc7.field0x5c = 1;
+        m_d3dDeviceDesc7.capTextureBlendModulateAlpha = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwTextureBlendCaps & 0x20) != 0) {
-        m_d3dDeviceDesc7.field0x60 = 1;
+        m_d3dDeviceDesc7.capTextureBlendModulateMask = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwAlphaCmpCaps & 0x40) != 0) {
-        m_d3dDeviceDesc7.field0x64 = 1;
+        m_d3dDeviceDesc7.capAlphaCompareGreaterEqual = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwTextureCaps & 4) != 0) {
-        m_d3dDeviceDesc7.field0x68 = 1;
+        m_d3dDeviceDesc7.capTextureAlpha = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwRasterCaps & 0x200) != 0) {
-        m_d3dDeviceDesc7.field0x6c = 1;
+        m_d3dDeviceDesc7.capStipple = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwShadeCaps & 0x1000) != 0) {
-        m_d3dDeviceDesc7.field0x70 = 1;
+        m_d3dDeviceDesc7.capAlphaFlatBlend = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwShadeCaps & 0x2000) != 0) {
-        m_d3dDeviceDesc7.field0x74 = 1;
+        m_d3dDeviceDesc7.capAlphaFlatStippled = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwShadeCaps & 0x4000) != 0) {
-        m_d3dDeviceDesc7.field0x78 = 1;
+        m_d3dDeviceDesc7.capAlphaGouraudBlend = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwShadeCaps & 0x8000) != 0) {
-        m_d3dDeviceDesc7.field0x7c = 1;
+        m_d3dDeviceDesc7.capAlphaGouraudStippled = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwSrcBlendCaps & 0x10) != 0 &&
         (d3ddesc.dpcTriCaps.dwDestBlendCaps & 0x20) != 0) {
-        m_d3dDeviceDesc7.field0x38 = 1;
+        m_d3dDeviceDesc7.capBlendSrcAlphaInvSrcAlpha = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwSrcBlendCaps & 2) != 0 &&
         (d3ddesc.dpcTriCaps.dwDestBlendCaps & 2) != 0) {
-        m_d3dDeviceDesc7.field0x3c = 1;
+        m_d3dDeviceDesc7.capBlendOneOne = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwSrcBlendCaps & 4) != 0 &&
         (d3ddesc.dpcTriCaps.dwDestBlendCaps & 2) != 0) {
-        m_d3dDeviceDesc7.field0x40 = 1;
+        m_d3dDeviceDesc7.capBlendSrcColorOne = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwSrcBlendCaps & 2) != 0 &&
         (d3ddesc.dpcTriCaps.dwDestBlendCaps & 8) != 0) {
-        m_d3dDeviceDesc7.field0x44 = 1;
+        m_d3dDeviceDesc7.capBlendOneInvSrcColor = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwMiscCaps & 0x40) != 0) {
-        m_d3dDeviceDesc7.field0xc = 1;
+        m_d3dDeviceDesc7.capCullCcw = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwMiscCaps & 0x20) != 0) {
-        m_d3dDeviceDesc7.field0x8 = 1;
+        m_d3dDeviceDesc7.capCullCw = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwMiscCaps & 0x10) != 0) {
-        m_d3dDeviceDesc7.field0x4 = 1;
+        m_d3dDeviceDesc7.capCullNone = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwMiscCaps & 0x80) != 0) {
-        m_d3dDeviceDesc7.field0x90 = 1;
+        m_d3dDeviceDesc7.capFogVertex = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwRasterCaps & 0x100) != 0) {
-        m_d3dDeviceDesc7.field0x94 = 1;
+        m_d3dDeviceDesc7.capFogTable = 1;
     }
 
     if (d3ddesc.wMaxTextureBlendStages >= 2) {
-        m_d3dDeviceDesc7.field0x98 = 1;
+        m_d3dDeviceDesc7.capSecondTextureStage = 1;
     }
 
-    m_d3dDeviceDesc7.field0xa8 = 1;
+    m_d3dDeviceDesc7.capUnconditional = 1;
 
     if ((d3ddesc.dwTextureOpCaps & 0x400000) != 0) {
-        m_d3dDeviceDesc7.field0x9c = 1;
+        m_d3dDeviceDesc7.capBumpEnvMapLuminance = 1;
     }
 
     if (((d3ddesc.dwStencilCaps & 0x40) != 0) &&
         ((d3ddesc.dwStencilCaps & 0x80) != 0) &&
         ((d3ddesc.dwStencilCaps & 1) != 0) &&
         ((d3ddesc.dwStencilCaps & 4) != 0)) {
-        m_d3dDeviceDesc7.field0xa0 = 1;
+        m_d3dDeviceDesc7.capStencilTest = 1;
     }
 
     if ((d3ddesc.dpcTriCaps.dwTextureCaps & 0x800) != 0) {
-        m_d3dDeviceDesc7.field0xa4 = 1;
+        m_d3dDeviceDesc7.capCubeMap = 1;
     }
 
     m_d3dDeviceDesc7.minTextureWidth = d3ddesc.dwMinTextureWidth;
@@ -2574,7 +2576,7 @@ void Graphics_ReloadAllTextures(void)
             }
         }
     }
-    for (i = 0; i < CGraphics::m_unk0x0065fa28; i++)
+    for (i = 0; i < CGraphics::m_cubeMapCount; i++)
         CGraphics::CreateCubeMapSurfaces((RenderTexture *)CGraphics::m_pTextureManager->textureBuffer2[i]);
 }
 
@@ -2630,14 +2632,16 @@ void CGraphics::SetCullMode(int mode)
     }
 }
 
+// Alpha blend enable last written to D3DRENDERSTATE_ALPHABLENDENABLE;
+// Graphics_SwitchAlphaBlendAndTest skips the state change while it matches.
 // GLOBAL: CMR2 0x0059ce30
-int g_unk0x0059ce30;
+int g_alphaBlendEnabled;
 
 // Switches alpha blending; with alpha test support the reference value follows.
 // FUNCTION: CMR2 0x0049dcc0
 void Graphics_SwitchAlphaBlendAndTest(int enable)
 {
-    if (enable != g_unk0x0059ce30) {
+    if (enable != g_alphaBlendEnabled) {
         CGraphics::m_pTextureManager->pD3D->SetRenderState((D3DRENDERSTATETYPE)0x1b, enable);
         if (Graphics_GetDeviceCaps64()) {
             if (enable != 0) {
@@ -2645,11 +2649,11 @@ void Graphics_SwitchAlphaBlendAndTest(int enable)
             } else {
                 CGraphics::m_pTextureManager->pD3D->SetRenderState((D3DRENDERSTATETYPE)0x18, 0x80);
             }
-            g_unk0x0059ce30 = enable;
+            g_alphaBlendEnabled = enable;
             return;
         }
         CGraphics::m_pTextureManager->pD3D->SetRenderState((D3DRENDERSTATETYPE)0x1b, 1);
-        g_unk0x0059ce30 = enable;
+        g_alphaBlendEnabled = enable;
     }
 }
 
@@ -2721,7 +2725,7 @@ void Graphics_PresentFrameAndResetCounters(void)
     g_sceneStatClean = 0;
     g_sceneStatHidden = 0;
     g_fixMatrixMultiplyCount = 0;
-    CGraphics::m_unk0x0065fa24 = 0;
+    CGraphics::m_textureStageChangeCount = 0;
     if (g_pGraphics->isFullscreen == 0) {
         GetClientRect(CMain::m_hWndList[CMain::m_hWndIx], &rect);
         pt.x = rect.left;
@@ -3087,8 +3091,8 @@ Texture *CGraphics::LoadDDSTexture(DDSFile *pDDS, Texture *pTexture)
     if ((g_pGraphics->field913_0x3bc & 3) && (pTexture->flags & 0x10))
         GetMipMapSurfaces(pTexture);
     if ((g_pGraphics->field913_0x3bc & 3) && (pTexture->flags & 0x10))
-        m_unk0x0065fa2c += GetMipMapPixelCount(pTexture);
-    m_unk0x0065fa2c += pDDS->desc.dwHeight * pDDS->desc.dwWidth;
+        m_textureMemoryBytes += GetMipMapPixelCount(pTexture);
+    m_textureMemoryBytes += pDDS->desc.dwHeight * pDDS->desc.dwWidth;
     if ((g_pGraphics->field913_0x3bc & 3) && (pTexture->flags & 0x10))
         BltMipMaps(pTexture);
     if (!(pTexture->flags & 0x1000))
@@ -3096,14 +3100,25 @@ Texture *CGraphics::LoadDDSTexture(DDSFile *pDDS, Texture *pTexture)
     return pTexture;
 }
 
+// Texture index (into D3DTextureManager::textureBuffer) of the environment cube
+// map Graphics_ReserveCubeMapsAndLoadEnvironment loaded; -1 when there is none,
+// and both cube-mapped draw paths skip the mesh then.
 // GLOBAL: CMR2 0x005210b8
-int g_unk0x005210b8 = -1;
+int g_environmentTextureIndex = -1;
+// Non-zero while the second texture stage is changed along with the projected
+// environment map (set by Graphics_SetShadowGeometryState while cube map faces
+// and shadow geometry are rendered), zero during the normal scene pass.
 // GLOBAL: CMR2 0x005210bc
-int g_unk0x005210bc = 1;
+int g_shadowGeometryState = 1;
+// Non-zero while the object lights (1 and 2) may be on: Graphics_SetLightingMode
+// turns them off afterwards when it is clear, and SceneNode's shadow lighting
+// only applies the light zones' per-vertex levels when it is set.
 // GLOBAL: CMR2 0x005210c0
-int g_unk0x005210c0 = 1;
+int g_lightingEnabled = 1;
+// Mode last passed to Graphics_SetLightingMode (0/1 object light, 2/3 stage
+// ambient, 4/5 unlit); Graphics_GetGeometryStateValue returns it.
 // GLOBAL: CMR2 0x005210c4
-int g_unk0x005210c4 = 5;
+int g_lightingMode = 5;
 // One of the 32 interpolation timers (0x30 bytes): a value that moves from
 // start to end along a curve, one step every 16 ms.
 struct InterpolationTimer {
@@ -3174,7 +3189,7 @@ TimerPulseState g_timerPulseState = { {
 // FUNCTION: CMR2 0x004b2970
 void Graphics_SetShadowGeometryState(int value)
 {
-    g_unk0x005210bc = value;
+    g_shadowGeometryState = value;
 }
 
 // GLOBAL: CMR2 0x005210d0
@@ -3186,7 +3201,10 @@ FixMatrix *FloatMatrix_ToFix(FixMatrix *pOut, D3DMATRIX *pIn);
 D3DMATRIX *FixMatrix_ToFloat(D3DMATRIX *pOut, FixMatrix *pIn);
 void Frontend_SetObjectField118(struct Texture *pTexture, int value);
 extern unsigned int g_carReflectionCubeMaps[20];
-extern unsigned short g_unk0x006dd9bc[2000];
+// Index staging buffer for the texture runs of the cube-mapped draw paths: the
+// three vertex indices of every triangle of the current run are collected here
+// and passed to one DrawIndexedPrimitiveVB per texture.
+extern unsigned short g_textureRunIndices[2000];
 
 // Draws the triangles of a mesh in contiguous texture runs, with the reserved
 // cube map of the mesh projected on them: the inverse of the view * world
@@ -3236,7 +3254,7 @@ void Mesh_DrawEnvMapped(Mesh *pMesh)
             0xb);
         CGraphics::ApplyTextureStageChange(
             0, CGraphics::m_pTextureManager->textureBuffer2[g_carReflectionCubeMaps[(pMesh->flags >> 15) & 7]]);
-        if ((g_unk0x005210b8 >= 0 || (int)g_carReflectionCubeMaps[(pMesh->flags >> 15) & 7] >= 0) &&
+        if ((g_environmentTextureIndex >= 0 || (int)g_carReflectionCubeMaps[(pMesh->flags >> 15) & 7] >= 0) &&
             triangleCount > 0) {
             for (i = 0; i < triangleCount; i++) {
                 textureIndex = pMesh->pTriangles[i].field_0x30;
@@ -3245,22 +3263,22 @@ void Mesh_DrawEnvMapped(Mesh *pMesh)
                         CGraphics::m_pTextureManager->pD3D->DrawIndexedPrimitiveVB(
                             D3DPT_TRIANGLELIST,
                             CGraphics::m_pTextureManager->pVertexBuffers[pMesh->vertexBufferIndex],
-                            pMesh->vertexOffset, pMesh->field_0x10, g_unk0x006dd9bc, count, 0);
+                            pMesh->vertexOffset, pMesh->field_0x10, g_textureRunIndices, count, 0);
                     }
                     count = 0;
                     currentTexture = pMesh->pTriangles[i].textures[textureIndex];
                     if (currentTexture > -1) {
                         Frontend_SetObjectField118(
                             CGraphics::m_pTextureManager->textureBuffer[currentTexture], 5);
-                        if (g_unk0x005210bc != 0)
+                        if (g_shadowGeometryState != 0)
                             CGraphics::ApplyTextureStageChange(
                                 1, CGraphics::m_pTextureManager->textureBuffer[currentTexture]);
                     }
                 }
                 if (currentTexture > -1) {
-                    g_unk0x006dd9bc[count++] = pMesh->pTriangles[i].vertexIndex[0];
-                    g_unk0x006dd9bc[count++] = pMesh->pTriangles[i].vertexIndex[1];
-                    g_unk0x006dd9bc[count++] = pMesh->pTriangles[i].vertexIndex[2];
+                    g_textureRunIndices[count++] = pMesh->pTriangles[i].vertexIndex[0];
+                    g_textureRunIndices[count++] = pMesh->pTriangles[i].vertexIndex[1];
+                    g_textureRunIndices[count++] = pMesh->pTriangles[i].vertexIndex[2];
                     CGame::m_unk0x0059ce18++;
                 }
             }
@@ -3269,12 +3287,12 @@ void Mesh_DrawEnvMapped(Mesh *pMesh)
                 if (texture > -1) {
                     Frontend_SetObjectField118(
                         CGraphics::m_pTextureManager->textureBuffer[texture], 5);
-                    if (g_unk0x005210bc != 0)
+                    if (g_shadowGeometryState != 0)
                         CGraphics::ApplyTextureStageChange(1, CGraphics::m_pTextureManager->textureBuffer[texture]);
                     CGraphics::m_pTextureManager->pD3D->DrawIndexedPrimitiveVB(
                         D3DPT_TRIANGLELIST,
                         CGraphics::m_pTextureManager->pVertexBuffers[pMesh->vertexBufferIndex],
-                        pMesh->vertexOffset, pMesh->field_0x10, g_unk0x006dd9bc, count, 0);
+                        pMesh->vertexOffset, pMesh->field_0x10, g_textureRunIndices, count, 0);
                 }
             }
         }
@@ -3530,7 +3548,7 @@ int Scene_AttenuateSectorLight(int sector, int light)
 // FUNCTION: CMR2 0x004b6ef0
 void Graphics_SetGeometryStateValue(int value)
 {
-    g_unk0x005210c0 = value;
+    g_lightingEnabled = value;
 }
 
 extern DWORD g_sceneAmbientD3D;
@@ -3540,7 +3558,7 @@ DWORD g_defaultAmbientD3D;
 
 // Sets up Direct3D lighting for a rendering mode: 0/1 object lights (light 1
 // or 2), 2/3 stage ambient with light 0, 4/5 unlit. Lights 1 and 2 stay off
-// while g_unk0x005210c0 is clear.
+// while g_lightingEnabled is clear.
 // FUNCTION: CMR2 0x004b6f00
 void Graphics_SetLightingMode(int mode)
 {
@@ -3592,17 +3610,17 @@ void Graphics_SetLightingMode(int mode)
         CGraphics::m_pTextureManager->pD3D->LightEnable(2, FALSE);
         break;
     }
-    if (g_unk0x005210c0 == 0) {
+    if (g_lightingEnabled == 0) {
         CGraphics::m_pTextureManager->pD3D->LightEnable(1, FALSE);
         CGraphics::m_pTextureManager->pD3D->LightEnable(2, FALSE);
     }
-    g_unk0x005210c4 = mode;
+    g_lightingMode = mode;
 }
 
 // FUNCTION: CMR2 0x004b7200
 int Graphics_GetGeometryStateValue(void)
 {
-    return g_unk0x005210c4;
+    return g_lightingMode;
 }
 
 // FUNCTION: CMR2 0x004b98f0
@@ -3801,17 +3819,26 @@ void Graphics_StopRegisteredTimer(BYTE *p)
     g_timerPulseState.timers[*p].shape = 5;
 }
 
+// 1 once g_flareSampleTexture has a surface (Graphics_InitializeFlareTextureSurface);
+// Flare_SampleVisibility needs it to blit and lock the sampled area.
 // GLOBAL: CMR2 0x008164c8
-int g_unk0x008164c8;
+int g_flareSampleTextureReady;
+// Texture the lens flare's screen rectangle is blitted into for the visibility
+// test; stored as raw bytes because only its pSurface is used.
 // GLOBAL: CMR2 0x00816298
-BYTE g_unk0x00816298[0x230];
+BYTE g_flareSampleTexture[0x230];
 
+// State value the game sets through Graphics_SetFlareStateValue and reads back
+// with Graphics_GetFlareStateValue.
 // GLOBAL: CMR2 0x00816704
-int g_unk0x00816704;
+int g_flareStateValue;
+// Command line split by Args_Parse into GlobalAlloc copies (at most 20).
 // GLOBAL: CMR2 0x00816820
-char *g_unk0x00816820[20];
+char *g_args[20];
+// Number of valid entries in g_args; used as the loop bound by Args_Free and
+// Args_Has and returned by Args_Parse.
 // GLOBAL: CMR2 0x00816974
-unsigned int g_unk0x00816974;
+unsigned int g_argCount;
 
 // Slow pulsing level (0..0.3) eased near its ends, plus a free-running phase.
 // GLOBAL: CMR2 0x0081680c
@@ -3888,13 +3915,13 @@ void Pulse_Update(unsigned int dt)
 // FUNCTION: CMR2 0x004bcad0
 void Graphics_SetFlareStateValue(int value)
 {
-    g_unk0x00816704 = value;
+    g_flareStateValue = value;
 }
 
 // FUNCTION: CMR2 0x004bcae0
 int Graphics_GetFlareStateValue(void)
 {
-    return g_unk0x00816704;
+    return g_flareStateValue;
 }
 
 // FUNCTION: CMR2 0x004bcfe0
@@ -3902,9 +3929,9 @@ char *Graphics_GetBoundedStringEntry(unsigned int index)
 {
     if (index >= 20)
         return CMain::m_logFileBlankLine;
-    if (index >= g_unk0x00816974)
+    if (index >= g_argCount)
         return CMain::m_logFileBlankLine;
-    return g_unk0x00816820[index];
+    return g_args[index];
 }
 
 // GLOBAL: CMR2 0x00816970
@@ -3916,9 +3943,9 @@ int Args_Free(void)
 {
     unsigned int i;
 
-    for (i = 0; i < g_unk0x00816974; i++) {
-        GlobalUnlock(GlobalHandle(g_unk0x00816820[i]));
-        GlobalFree(GlobalHandle(g_unk0x00816820[i]));
+    for (i = 0; i < g_argCount; i++) {
+        GlobalUnlock(GlobalHandle(g_args[i]));
+        GlobalFree(GlobalHandle(g_args[i]));
     }
     return 1;
 }
@@ -3934,9 +3961,9 @@ int Args_Parse(char *pCommandLine)
     int i;
 
     last = 0;
-    g_unk0x00816974 = 0;
+    g_argCount = 0;
     for (i = 0; i < 20; i++)
-        g_unk0x00816820[i] = NULL;
+        g_args[i] = NULL;
     if (pCommandLine == NULL || *pCommandLine == '\0') {
         g_argsParsed = 1;
         return 0;
@@ -3953,13 +3980,13 @@ int Args_Parse(char *pCommandLine)
             }
             *pOut++ = *pCommandLine++;
         }
-        g_unk0x00816820[g_unk0x00816974] = (char *)GlobalLock(GlobalAlloc(GHND, lstrlenA(word) + 2));
-        lstrcpyA(g_unk0x00816820[g_unk0x00816974], word);
-        g_unk0x00816974++;
+        g_args[g_argCount] = (char *)GlobalLock(GlobalAlloc(GHND, lstrlenA(word) + 2));
+        lstrcpyA(g_args[g_argCount], word);
+        g_argCount++;
         if (last) {
             g_argsParsed = 1;
             CGame::RegisterCallback(Args_Free, NULL);
-            return g_unk0x00816974;
+            return g_argCount;
         }
     }
 }
@@ -3974,7 +4001,7 @@ int Args_Has(char *pArg)
 
     strcpy(wanted, pArg);
     _strlwr(wanted);
-    for (i = 0; i < g_unk0x00816974; i++) {
+    for (i = 0; i < g_argCount; i++) {
         strcpy(arg, Graphics_GetBoundedStringEntry(i));
         _strlwr(arg);
         if (strcmp(wanted, arg) == 0)
@@ -3986,7 +4013,7 @@ int Args_Has(char *pArg)
 // FUNCTION: CMR2 0x004bcac0
 int Graphics_ClearFlareTextureRegistration(void)
 {
-    g_unk0x008164c8 = 0;
+    g_flareSampleTextureReady = 0;
     return 1;
 }
 
@@ -4147,12 +4174,12 @@ int Graphics_HasLocalSuffix(char *pName)
 // FUNCTION: CMR2 0x004bca70
 void Graphics_InitializeFlareTextureSurface(short *param1)
 {
-    if (g_unk0x008164c8 != 0)
+    if (g_flareSampleTextureReady != 0)
         return;
     CGame::RegisterCallback(Graphics_ClearFlareTextureRegistration, NULL);
     if (param1[2] != 0 && param1[3] != 0) {
-        CGraphics::CreateTextureSurface((Texture *)g_unk0x00816298, param1[2], param1[3], 8);
-        g_unk0x008164c8 = 1;
+        CGraphics::CreateTextureSurface((Texture *)g_flareSampleTexture, param1[2], param1[3], 8);
+        g_flareSampleTextureReady = 1;
     }
 }
 
@@ -4228,11 +4255,11 @@ BYTE Flare_SampleVisibility(short *pRect, BYTE *pColour, BYTE tolerance)
     resX = (unsigned short)g_pGraphics->resX;
     resY = (unsigned short)g_pGraphics->resY;
     count = 0;
-    if (g_unk0x008164c8 == 0) {
+    if (g_flareSampleTextureReady == 0) {
         if (pRect == NULL)
             goto sample;
         Graphics_InitializeFlareTextureSurface(pRect);
-        if (g_unk0x008164c8 == 0)
+        if (g_flareSampleTextureReady == 0)
             return 0;
     }
     if (pRect != NULL && pColour != NULL) {
@@ -4304,10 +4331,10 @@ sample:
     dst.right = w;
     dst.bottom = h;
     desc.dwSize = 0x7c;
-    pSurface = ((Texture *)g_unk0x00816298)->pSurface;
+    pSurface = ((Texture *)g_flareSampleTexture)->pSurface;
     if (pSurface->Blt(&dst, g_pGraphics->pBackBufferSurface, &src, DDBLT_WAIT, NULL) != DD_OK)
         return 0;
-    pSurface = ((Texture *)g_unk0x00816298)->pSurface;
+    pSurface = ((Texture *)g_flareSampleTexture)->pSurface;
     pSurface->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_READONLY, NULL);
     MASK_SHIFT(desc.ddpfPixelFormat.dwRBitMask, rShift);
     MASK_SHIFT(desc.ddpfPixelFormat.dwGBitMask, gShift);
@@ -4353,12 +4380,18 @@ sample:
     return g_flareVisibility;
 }
 
+// Triangle-strip index table of the billboard quads (800 quads x 6 indices),
+// filled by Particle_BuildTriangleStripIndices and drawn in Billboard_Draw.
 // GLOBAL: CMR2 0x006db200
-unsigned short g_unk0x006db200[800 * 6];
+unsigned short g_billboardIndices[800 * 6];
+// Billboards queued by Billboard_Add for this frame (at most 800); reset by
+// Billboard_Reset and Billboard_Draw.
 // GLOBAL: CMR2 0x006dd784
-int g_unk0x006dd784;
+int g_billboardCount;
+// Texture runs in g_billboardRuns for this frame; incremented when Billboard_Add
+// starts a run with a new texture, reset with g_billboardCount.
 // GLOBAL: CMR2 0x006dd788
-int g_unk0x006dd788;
+int g_billboardRunCount;
 extern int g_billboardsEnabled;
 void Billboard_Reset(void);
 
@@ -4367,10 +4400,10 @@ void Billboard_Reset(void);
 // FUNCTION: CMR2 0x004b1150
 void Particle_BuildTriangleStripIndices(void)
 {
-    g_unk0x006dd784 = 0;
-    g_unk0x006dd788 = 0;
+    g_billboardCount = 0;
+    g_billboardRunCount = 0;
     int vertex = 3;
-    WORD *pIndex = g_unk0x006db200 + 1;
+    WORD *pIndex = g_billboardIndices + 1;
     int remaining = 800;
     do {
         int previous = vertex - 2;
@@ -4434,9 +4467,9 @@ void Billboard_Add(BillboardDef *pDef, Texture *pTexture)
             g_billboardsRequested = 1;
         return;
     }
-    if (pTexture == NULL || pDef == NULL || (unsigned int)g_unk0x006dd784 >= 800)
+    if (pTexture == NULL || pDef == NULL || (unsigned int)g_billboardCount >= 800)
         return;
-    pQuad = &g_billboards[g_unk0x006dd784];
+    pQuad = &g_billboards[g_billboardCount];
     left = X87S_MUL(X87S_FILD(float, pDef->left), CGraphics::m_oneOver65536);
     top = X87S_MUL(X87S_FILD(float, pDef->top), CGraphics::m_oneOver65536);
     right = X87S_MUL(X87S_FILD(float, pDef->right), CGraphics::m_oneOver65536);
@@ -4475,33 +4508,33 @@ void Billboard_Add(BillboardDef *pDef, Texture *pTexture)
     }
     pQuad->mirror = pDef->flags & 1;
     pQuad->field_0x54 = pDef->field_0x20;
-    if (g_unk0x006dd784 == 0) {
+    if (g_billboardCount == 0) {
         g_billboardRun = g_billboardRuns[0];
         g_billboardRuns[0][0] = 1;
         g_billboardRuns[0][1] = pQuad->texture;
-        g_unk0x006dd788 = 1;
-        g_unk0x006dd784++;
+        g_billboardRunCount = 1;
+        g_billboardCount++;
         return;
     }
     if (pQuad->texture != g_billboardRun[1]) {
         g_billboardRun += 2;
-        g_unk0x006dd788++;
+        g_billboardRunCount++;
         g_billboardRun[0] = 1;
         g_billboardRun[1] = pQuad->texture;
-        g_unk0x006dd784++;
+        g_billboardCount++;
         return;
     }
     g_billboardRun[0]++;
-    g_unk0x006dd784++;
+    g_billboardCount++;
 }
 
 // Release callback: empties the billboard queue and disables it.
 // FUNCTION: CMR2 0x004b1500
 void Billboard_Reset(void)
 {
-    g_unk0x006dd784 = 0;
+    g_billboardCount = 0;
     memset(g_billboards, 0, sizeof(g_billboards));
-    g_unk0x006dd788 = 0;
+    g_billboardRunCount = 0;
     g_billboardsEnabled = 0;
 }
 
@@ -4541,14 +4574,14 @@ void Billboard_Draw(SceneNode *pCamera)
     int first;
 
     first = 0;
-    if (g_billboardsEnabled == 0 || g_unk0x006dd784 == 0)
+    if (g_billboardsEnabled == 0 || g_billboardCount == 0)
         return;
     pVert = g_billboardVerts;
     FixMatrix_ToFloat(&view, &pCamera->world);
-    if (g_unk0x006dd784 != 0) {
-        n = g_unk0x006dd784;
+    if (g_billboardCount != 0) {
+        n = g_billboardCount;
         pQuad = g_billboards;
-        CGame::m_unk0x0059ce20 += g_unk0x006dd784 * 2;
+        CGame::m_unk0x0059ce20 += g_billboardCount * 2;
         do {
             pos = pQuad->pos;
             c0 = pQuad->corner[0];
@@ -4615,17 +4648,17 @@ void Billboard_Draw(SceneNode *pCamera)
     }
     CGraphics::SetZWriteEnable(0);
     g_billboardRun = g_billboardRuns[0];
-    for (i = 0; i < (unsigned int)g_unk0x006dd788; i++) {
+    for (i = 0; i < (unsigned int)g_billboardRunCount; i++) {
         CGraphics::ApplyTextureStageChange(0, CGraphics::m_pTextureManager->textureBuffer[g_billboardRun[1]]);
         CGraphics::m_pTextureManager->pD3D->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0x2d2, &g_billboardVerts[first * 4],
-                                                                 g_billboardRun[0] * 4, g_unk0x006db200,
+                                                                 g_billboardRun[0] * 4, g_billboardIndices,
                                                                  g_billboardRun[0] * 6, 0);
         first += g_billboardRun[0];
         g_billboardRun += 2;
     }
     CGraphics::SetZWriteEnable(1);
-    g_unk0x006dd784 = 0;
-    g_unk0x006dd788 = 0;
+    g_billboardCount = 0;
+    g_billboardRunCount = 0;
     Graphics_InvalidateTextureStageCache();
     CGraphics::InvalidateBlendStateCache();
 }
@@ -4823,7 +4856,7 @@ void Graphics_DrawProjectedQuad(GlowLight *pSurface, FixVector *pPoint, FixVecto
 // FUNCTION: CMR2 0x004b1970
 int CGraphics::GetSharedVertexMemoryKilobytes(void)
 {
-    return (unsigned int)m_unk0x006dd890 >> 10;
+    return (unsigned int)m_vertexBufferBytes >> 10;
 }
 // GLOBAL: CMR2 0x006a2a10
 Quad2DInputVertex g_layerQuad[4];
@@ -5203,7 +5236,7 @@ RenderTexture *Graphics_AllocateCubeMapTextureSlot(void)
 
     // The original passes the pool byte size as memset's fill value and 0 as
     // the count: the call is a no-op (kept so the code matches the original).
-    if (CGraphics::m_unk0x0065fa28 == 0)
+    if (CGraphics::m_cubeMapCount == 0)
         memset(CGraphics::m_pTextureManager->textureBuffer2, 0x9060, 0);
     for (i = 0; i < 0x14; i++) {
         if (CGraphics::m_pTextureManager->textureBuffer2[i] == NULL) {
@@ -5219,7 +5252,7 @@ RenderTexture *Graphics_AllocateCubeMapTextureSlot(void)
             }
             if (p == NULL)
                 return NULL;
-            CGraphics::m_unk0x0065fa28++;
+            CGraphics::m_cubeMapCount++;
             break;
         }
     }
@@ -5334,22 +5367,32 @@ int g_frameCount;
 int g_framesThisSecond;
 // GLOBAL: CMR2 0x006dd9b8
 unsigned int g_lastSecond;
+// Index staging buffer for the texture runs of Mesh_DrawEnvMapped and
+// Graphics_DrawCubeMappedShadowTriangles (2000 indices; one
+// DrawIndexedPrimitiveVB is issued per run of triangles sharing a texture).
 // GLOBAL: CMR2 0x006dd9bc
-unsigned short g_unk0x006dd9bc[2000];
+unsigned short g_textureRunIndices[2000];
 extern const float g_netFontInverseScale;
 
-// The four timestamps are guarded function statics in the original; modelled
-// here as real globals so the initialisation guard and its addresses are explicit.
+// The four timestamps below are guarded function statics in the original;
+// modelled here as real globals so the initialisation guard and its addresses
+// are explicit.
+// Bits 0..3 of the one-time initialisation of the timestamps below (1, 2, 4, 8).
 // GLOBAL: CMR2 0x006dd894
-static BYTE g_unk0x006dd894;
+static BYTE g_frameTimingInitFlags;
+// Frame time (ms, CMain::GetFrameTime) at which the current fps averaging window
+// started; Graphics_UpdateFrameStatistics averages over 3000 ms from it.
 // GLOBAL: CMR2 0x006dd8a0
-static unsigned int g_unk0x006dd8a0;
+static unsigned int g_fpsWindowStartTime;
+// Frame time (ms) of the frame being measured, refreshed at every update.
 // GLOBAL: CMR2 0x006dd8a4
-static unsigned int g_unk0x006dd8a4;
+static unsigned int g_frameTime;
+// Frame time (ms) of the previous frame; g_frameTime - it is the current dt.
 // GLOBAL: CMR2 0x006dd898
-static unsigned int g_unk0x006dd898;
+static unsigned int g_previousFrameTime;
+// Frame time (ms) the last one-second fps sample started at.
 // GLOBAL: CMR2 0x006dd89c
-static unsigned int g_unk0x006dd89c;
+static unsigned int g_secondStartTime;
 
 // Frame timing: average fps after a 3 s warm-up, fps of the last second and
 // the rate of the current frame (1000 / frame time in whole ms, infinite when
@@ -5359,50 +5402,50 @@ void Graphics_UpdateFrameStatistics(void)
 {
     double elapsed;
 
-    if ((g_unk0x006dd894 & 1) == 0) {
-        g_unk0x006dd894 |= 1;
-        g_unk0x006dd8a0 = CMain::GetFrameTime();
+    if ((g_frameTimingInitFlags & 1) == 0) {
+        g_frameTimingInitFlags |= 1;
+        g_fpsWindowStartTime = CMain::GetFrameTime();
     }
-    if ((g_unk0x006dd894 & 2) == 0) {
-        g_unk0x006dd894 |= 2;
-        g_unk0x006dd8a4 = CMain::GetFrameTime();
+    if ((g_frameTimingInitFlags & 2) == 0) {
+        g_frameTimingInitFlags |= 2;
+        g_frameTime = CMain::GetFrameTime();
     }
-    if ((g_unk0x006dd894 & 4) == 0) {
-        g_unk0x006dd894 |= 4;
-        g_unk0x006dd898 = CMain::GetFrameTime() - 40;
+    if ((g_frameTimingInitFlags & 4) == 0) {
+        g_frameTimingInitFlags |= 4;
+        g_previousFrameTime = CMain::GetFrameTime() - 40;
     }
-    if ((g_unk0x006dd894 & 8) == 0) {
-        g_unk0x006dd894 |= 8;
-        g_unk0x006dd89c = CMain::GetFrameTime();
+    if ((g_frameTimingInitFlags & 8) == 0) {
+        g_frameTimingInitFlags |= 8;
+        g_secondStartTime = CMain::GetFrameTime();
     }
 
-    g_unk0x006dd898 = g_unk0x006dd8a4;
-    g_unk0x006dd8a4 = CMain::GetFrameTime();
+    g_previousFrameTime = g_frameTime;
+    g_frameTime = CMain::GetFrameTime();
     g_frameCount++;
     g_framesThisSecond++;
     if (g_fpsWarmup != 0) {
-        if (g_unk0x006dd8a4 - g_unk0x006dd8a0 > 3000) {
+        if (g_frameTime - g_fpsWindowStartTime > 3000) {
             g_fpsWarmup = 0;
             g_averageFpsDone = 0;
-            g_unk0x006dd8a0 = g_unk0x006dd8a4;
+            g_fpsWindowStartTime = g_frameTime;
             g_frameCount = 0;
             g_averageFps = 0.0f;
         }
     } else {
-        if (g_averageFpsDone == 0 && g_unk0x006dd8a4 - g_unk0x006dd8a0 > 3000) {
+        if (g_averageFpsDone == 0 && g_frameTime - g_fpsWindowStartTime > 3000) {
             g_averageFpsDone = 1;
-            g_averageFps = X87S_DIV(X87S_MUL(X87S_FILD(float, g_frameCount), g_netFontInverseScale), (double)(g_unk0x006dd8a4 - g_unk0x006dd8a0));
+            g_averageFps = X87S_DIV(X87S_MUL(X87S_FILD(float, g_frameCount), g_netFontInverseScale), (double)(g_frameTime - g_fpsWindowStartTime));
         }
-        if (g_lastSecond != g_unk0x006dd8a4 / 1000) {
-            g_lastSecond = g_unk0x006dd8a4 / 1000;
-            elapsed = (double)(g_unk0x006dd8a4 - g_unk0x006dd89c);
-            g_unk0x006dd89c = g_unk0x006dd8a4;
+        if (g_lastSecond != g_frameTime / 1000) {
+            g_lastSecond = g_frameTime / 1000;
+            elapsed = (double)(g_frameTime - g_secondStartTime);
+            g_secondStartTime = g_frameTime;
             g_fps = X87S_DIV(X87S_MUL(X87S_FILD(float, g_framesThisSecond), g_netFontInverseScale), elapsed);
             g_framesThisSecond = 0;
         }
     }
     {
-        double dt = (double)(g_unk0x006dd8a4 - g_unk0x006dd898);
+        double dt = (double)(g_frameTime - g_previousFrameTime);
 
         g_frameRate2 = X87S_DIV(g_netFontInverseScale, dt);
         g_frameRate = X87S_DIV(g_netFontInverseScale, dt);
@@ -6254,11 +6297,13 @@ int Graphics_GetTriangleHeight(unsigned short *pHeightIndices, FixVector *pVerti
     return -65470464;
 }
 
-int CGraphics::m_unk0x00520b1c = 1;
-int CGraphics::m_unk0x00520b20 = 1;
+int CGraphics::m_cachedSrcBlend = 1;
+int CGraphics::m_cachedDestBlend = 1;
 
+// blendMode of the texture last applied by ConfigureTextureStageBlendMode; -1
+// forces the next stage change to rewrite the blend states.
 // GLOBAL: CMR2 0x00520b18
-int g_unk0x00520b18 = -1;
+int g_cachedTextureBlendMode = -1;
 
 // FUNCTION: CMR2 0x004a3dc0
 void Graphics_SetTextureStageState(int param1)
@@ -6269,29 +6314,29 @@ void Graphics_SetTextureStageState(int param1)
 // FUNCTION: CMR2 0x004a3dd0
 void Graphics_InvalidateTextureStageCache(void)
 {
-    g_unk0x00520b18 = -1;
+    g_cachedTextureBlendMode = -1;
 }
 
 // FUNCTION: CMR2 0x004a3de0
 void CGraphics::InvalidateBlendStateCache(void)
 {
-    m_unk0x00520b1c = 1;
-    m_unk0x00520b20 = 1;
+    m_cachedSrcBlend = 1;
+    m_cachedDestBlend = 1;
 }
-int CGraphics::m_unk0x00520b28 = -1;
-unsigned int CGraphics::m_unk0x0065fa24;
-Texture *CGraphics::m_unk0x0065fa38;
+int CGraphics::m_cachedTextureStage = -1;
+unsigned int CGraphics::m_textureStageChangeCount;
+Texture *CGraphics::m_cachedTexture;
 
 // Sets render states 0x13/0x14 when the pair changes.
 // FUNCTION: CMR2 0x004a3e40
 void CGraphics::SetCachedSourceDestinationBlend(int param1, int param2)
 {
-    if (param1 == m_unk0x00520b1c && param2 == m_unk0x00520b20)
+    if (param1 == m_cachedSrcBlend && param2 == m_cachedDestBlend)
         return;
     m_pTextureManager->pD3D->SetRenderState((D3DRENDERSTATETYPE)0x13, param1);
     m_pTextureManager->pD3D->SetRenderState((D3DRENDERSTATETYPE)0x14, param2);
-    m_unk0x00520b1c = param1;
-    m_unk0x00520b20 = param2;
+    m_cachedSrcBlend = param1;
+    m_cachedDestBlend = param2;
 }
 
 void Frontend_SetObjectField118(struct Texture *pTexture, int value);
@@ -6528,11 +6573,11 @@ Texture *CGraphics::LoadTGATexture(BYTE *pTGA, Texture *pTexture)
     }
 
     if ((g_pGraphics->field913_0x3bc & 3) && (pTexture->flags & 0x10))
-        m_unk0x0065fa2c += GetMipMapDataSize(pTexture);
+        m_textureMemoryBytes += GetMipMapDataSize(pTexture);
     if (bitCount == 16)
-        m_unk0x0065fa2c += height * width * 2;
+        m_textureMemoryBytes += height * width * 2;
     else
-        m_unk0x0065fa2c += height * width * 4;
+        m_textureMemoryBytes += height * width * 4;
     tmpTexture.pSurface->Unlock(NULL);
     if (g_pGraphics->field913_0x3bc & 0x10) {
         if (strncmp(pTexture->name + strlen(pTexture->name) - 6, m_strSuffixBU, 2) == 0)
@@ -6601,11 +6646,11 @@ BYTE *CGraphics::SampleTGAPixel(unsigned int x, unsigned int y, TGAImageInfo *pI
     if (pInfo->bytesPerPixel == 4)
         m_tgaPixel[3] = p[1];
     if (flags & 0x80) {
-        brightness = m_unk0x0065fa44;
-        contrast = m_unk0x00520b34;
+        brightness = m_primaryColourBrightness;
+        contrast = m_primaryColourContrast;
     } else if (flags & 0x100) {
-        brightness = m_unk0x0065fa48;
-        contrast = m_unk0x00520b38;
+        brightness = m_secondaryColourBrightness;
+        contrast = m_secondaryColourContrast;
     }
     if (!(flags & 0x80) && !(flags & 0x100))
         return m_tgaPixel;
@@ -6759,7 +6804,7 @@ void CGraphics::ConfigureTextureStageBlendMode(int stage, Texture *pTexture)
     float value;
 
     if (pTexture == NULL) {
-        g_unk0x00520b18 = -1;
+        g_cachedTextureBlendMode = -1;
         m_pTextureManager->pD3D->SetTextureStageState(stage, D3DTSS_COLORARG1, D3DTA_TEXTURE);
         m_pTextureManager->pD3D->SetTextureStageState(stage, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
         m_pTextureManager->pD3D->SetTextureStageState(stage, D3DTSS_COLOROP, D3DTOP_DISABLE);
@@ -6919,17 +6964,17 @@ void CGraphics::ConfigureTextureStageBlendMode(int stage, Texture *pTexture)
         SetTexCoordIndex(stage, 0);
         break;
     }
-    g_unk0x00520b18 = pTexture->blendMode;
+    g_cachedTextureBlendMode = pTexture->blendMode;
 }
 
 // Applies a texture stage change and forwards it to the render states.
 // FUNCTION: CMR2 0x004a4850
 void CGraphics::ApplyTextureStageChange(int stage, Texture *pTexture)
 {
-    if (m_unk0x0065fa38 == pTexture && m_unk0x00520b28 == stage)
+    if (m_cachedTexture == pTexture && m_cachedTextureStage == stage)
         return;
-    m_unk0x0065fa38 = pTexture;
-    m_unk0x00520b28 = stage;
+    m_cachedTexture = pTexture;
+    m_cachedTextureStage = stage;
     if (pTexture != NULL) {
         m_pTextureManager->pD3D->SetTexture((DWORD)stage, pTexture->pSurface);
         ConfigureTextureStageBlendMode(stage, pTexture);
@@ -6937,7 +6982,7 @@ void CGraphics::ApplyTextureStageChange(int stage, Texture *pTexture)
         m_pTextureManager->pD3D->SetTexture((DWORD)stage, NULL);
         ConfigureTextureStageBlendMode(stage, NULL);
     }
-    m_unk0x0065fa24++;
+    m_textureStageChangeCount++;
 }
 
 // GLOBAL: CMR2 0x0065ad18
@@ -7021,8 +7066,8 @@ int Graphics_ReserveCubeMapsAndLoadEnvironment(char *name, int count, GenericFil
     if (pTexture == NULL)
         return (int)pTexture;
     {
-        g_unk0x005210b8 = *pTexture;
-        Frontend_SetObjectField118(CGraphics::m_pTextureManager->textureBuffer[g_unk0x005210b8], 4);
+        g_environmentTextureIndex = *pTexture;
+        Frontend_SetObjectField118(CGraphics::m_pTextureManager->textureBuffer[g_environmentTextureIndex], 4);
         return 1;
     }
 }
@@ -7095,7 +7140,7 @@ void Graphics_DrawCubeMappedShadowTriangles(Mesh *pMesh)
     currentTexture = -1;
     Graphics_SwitchAlphaBlendAndTest(1);
     CGraphics::SetTextureAddressClamp(0);
-    if ((g_unk0x005210b8 < 0 && (int)g_carReflectionCubeMaps[(pMesh->flags >> 15) & 7] < 0) || triangleCount <= 0)
+    if ((g_environmentTextureIndex < 0 && (int)g_carReflectionCubeMaps[(pMesh->flags >> 15) & 7] < 0) || triangleCount <= 0)
         goto done;
     for (i = 0; i < triangleCount; i++) {
         textureIndex = pMesh->pTriangles[i].field_0x30;
@@ -7104,7 +7149,7 @@ void Graphics_DrawCubeMappedShadowTriangles(Mesh *pMesh)
                 CGraphics::m_pTextureManager->pD3D->DrawIndexedPrimitiveVB(
                     D3DPT_TRIANGLELIST,
                     CGraphics::m_pTextureManager->pVertexBuffers[pMesh->vertexBufferIndex],
-                    pMesh->vertexOffset, pMesh->field_0x10, g_unk0x006dd9bc, count, 0);
+                    pMesh->vertexOffset, pMesh->field_0x10, g_textureRunIndices, count, 0);
             }
             count = 0;
             currentTexture = pMesh->pTriangles[i].textures[textureIndex];
@@ -7112,22 +7157,22 @@ void Graphics_DrawCubeMappedShadowTriangles(Mesh *pMesh)
                 if ((g_pGraphics->field913_0x3bc & 0x10) != 0) {
                     Frontend_SetObjectField118(CGraphics::m_pTextureManager->textureBuffer[currentTexture], 8);
                     CGraphics::ApplyTextureStageChange(0, CGraphics::m_pTextureManager->textureBuffer[currentTexture]);
-                    Frontend_SetObjectField118(CGraphics::m_pTextureManager->textureBuffer[g_unk0x005210b8], 9);
-                    if (g_unk0x005210bc != 0)
-                        CGraphics::ApplyTextureStageChange(1, CGraphics::m_pTextureManager->textureBuffer[g_unk0x005210b8]);
+                    Frontend_SetObjectField118(CGraphics::m_pTextureManager->textureBuffer[g_environmentTextureIndex], 9);
+                    if (g_shadowGeometryState != 0)
+                        CGraphics::ApplyTextureStageChange(1, CGraphics::m_pTextureManager->textureBuffer[g_environmentTextureIndex]);
                 } else {
-                    Frontend_SetObjectField118(CGraphics::m_pTextureManager->textureBuffer[g_unk0x005210b8], 4);
-                    CGraphics::ApplyTextureStageChange(0, CGraphics::m_pTextureManager->textureBuffer[g_unk0x005210b8]);
+                    Frontend_SetObjectField118(CGraphics::m_pTextureManager->textureBuffer[g_environmentTextureIndex], 4);
+                    CGraphics::ApplyTextureStageChange(0, CGraphics::m_pTextureManager->textureBuffer[g_environmentTextureIndex]);
                     Frontend_SetObjectField118(CGraphics::m_pTextureManager->textureBuffer[currentTexture], 5);
-                    if (g_unk0x005210bc != 0)
+                    if (g_shadowGeometryState != 0)
                         CGraphics::ApplyTextureStageChange(1, CGraphics::m_pTextureManager->textureBuffer[currentTexture]);
                 }
             }
         }
         if (currentTexture > -1) {
-            g_unk0x006dd9bc[count++] = pMesh->pTriangles[i].vertexIndex[0];
-            g_unk0x006dd9bc[count++] = pMesh->pTriangles[i].vertexIndex[1];
-            g_unk0x006dd9bc[count++] = pMesh->pTriangles[i].vertexIndex[2];
+            g_textureRunIndices[count++] = pMesh->pTriangles[i].vertexIndex[0];
+            g_textureRunIndices[count++] = pMesh->pTriangles[i].vertexIndex[1];
+            g_textureRunIndices[count++] = pMesh->pTriangles[i].vertexIndex[2];
             CGame::m_unk0x0059ce18++;
         }
     }
@@ -7138,20 +7183,20 @@ void Graphics_DrawCubeMappedShadowTriangles(Mesh *pMesh)
         if ((g_pGraphics->field913_0x3bc & 0x10) != 0) {
             Frontend_SetObjectField118(CGraphics::m_pTextureManager->textureBuffer[texture], 8);
             CGraphics::ApplyTextureStageChange(0, CGraphics::m_pTextureManager->textureBuffer[texture]);
-            Frontend_SetObjectField118(CGraphics::m_pTextureManager->textureBuffer[g_unk0x005210b8], 9);
-            if (g_unk0x005210bc != 0)
-                CGraphics::ApplyTextureStageChange(1, CGraphics::m_pTextureManager->textureBuffer[g_unk0x005210b8]);
+            Frontend_SetObjectField118(CGraphics::m_pTextureManager->textureBuffer[g_environmentTextureIndex], 9);
+            if (g_shadowGeometryState != 0)
+                CGraphics::ApplyTextureStageChange(1, CGraphics::m_pTextureManager->textureBuffer[g_environmentTextureIndex]);
             } else {
-            Frontend_SetObjectField118(CGraphics::m_pTextureManager->textureBuffer[g_unk0x005210b8], 4);
-            CGraphics::ApplyTextureStageChange(0, CGraphics::m_pTextureManager->textureBuffer[g_unk0x005210b8]);
+            Frontend_SetObjectField118(CGraphics::m_pTextureManager->textureBuffer[g_environmentTextureIndex], 4);
+            CGraphics::ApplyTextureStageChange(0, CGraphics::m_pTextureManager->textureBuffer[g_environmentTextureIndex]);
             Frontend_SetObjectField118(CGraphics::m_pTextureManager->textureBuffer[texture], 5);
-            if (g_unk0x005210bc != 0)
+            if (g_shadowGeometryState != 0)
                 CGraphics::ApplyTextureStageChange(1, CGraphics::m_pTextureManager->textureBuffer[texture]);
         }
         CGraphics::m_pTextureManager->pD3D->DrawIndexedPrimitiveVB(
             D3DPT_TRIANGLELIST,
             CGraphics::m_pTextureManager->pVertexBuffers[pMesh->vertexBufferIndex],
-            pMesh->vertexOffset, pMesh->field_0x10, g_unk0x006dd9bc, count, 0);
+            pMesh->vertexOffset, pMesh->field_0x10, g_textureRunIndices, count, 0);
     }
 done:
     CGraphics::SetTextureAddressClamp(1);

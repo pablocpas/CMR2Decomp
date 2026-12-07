@@ -53,16 +53,18 @@ struct DeviceInfo {
     int repeatTime;         // next auto-repeat time
     int buttonCount;        // joystick buttons read (names in field_0x284)
     int joystickIndex;      // into CInput::m_joysticks, -1 without one
-    int field_0x1c;
+    int buttonMasks;        // 0x1c buttonMasks[n] = 1 << n, filled for buttonCount
+                            // buttons in SetupJoystick and indexed by the button
+                            // masks of ReadJoystick/ReadMouse (continues into pad2)
     BYTE pad2[92];
     char deviceInstanceName[MAX_PATH];
     char deviceProductName[MAX_PATH];
-    CHAR field_0x284[8][20];
+    CHAR field_0x284[8][20];    // names of the first eight buttons (SetupJoystick)
     BYTE pad4[240];
-    CHAR field_0x414[20];
-    CHAR field_0x425[20];
-    CHAR field_0x436[20];
-    CHAR field_0x447[20];
+    CHAR povLeftName[20];       // first POV hat's name + m_strL
+    CHAR povRightName[20];      // first POV hat's name + m_strR
+    CHAR povUpName[20];         // first POV hat's name + m_strU
+    CHAR povDownName[20];       // first POV hat's name + m_strD
     BOOL supportsForceFeedback; // GetCapabilities reports DIDC_FORCEFEEDBACK
     union {
         KeyboardInfo keyboard;
@@ -249,7 +251,9 @@ public:
     static CHAR m_strR[4];
     static CHAR m_strL[4];
     static InputFeedbackState m_feedbackState;
-    static BOOL m_unk0x00666ee8;
+    // RegisterCallback(ResetForceFeedbackEffectsAlt) has run (set by
+    // InitializeForceFeedbackDevice, cleared by ResetForceFeedbackEffectsAlt).
+    static BOOL m_forceFeedbackResetCallback;
 
     // GLOBAL: CMR2 0x00667000
     static char m_formatBuffer[512];
@@ -352,8 +356,10 @@ public:
 
     // GLOBAL: CMR2 0x00520868
     static unsigned int m_directionButtonMask;
+    // UpdateDevice ORs the auto-repeated direction bits into pDevice->pressed
+    // while it is set (TRUE); menus then see held directions as repeated presses.
     // GLOBAL: CMR2 0x0052086c
-    static BOOL m_unk0x0052086c;
+    static BOOL m_mergeRepeatedIntoPressed;
     // GLOBAL: CMR2 0x00665328
     static DIEFFECT m_forceFeedbackEffects[80];
     // GLOBAL: CMR2 0x006664a8

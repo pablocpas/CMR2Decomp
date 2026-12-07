@@ -84,25 +84,27 @@ void FormatGapToLeader(int iLeaderGap, unsigned int fontIndex, unsigned char par
 }
 
 // FUNCTION: CMR2 0x00415db0
-void PrepareFormatGapToLeader(int iLeaderGap, unsigned char param_2, unsigned int param_3, unsigned char param_4, int param_5, int param_6, void *param_7, unsigned int param_8, BOOL bIsAhead, int param_10)
+void PrepareFormatGapToLeader(int iLeaderGap, unsigned char param_2, unsigned int fontIndex, unsigned char param_4, int x, int y, void *pColour, unsigned int flags, BOOL bIsAhead, int drawBox)
 {
     if (bIsAhead)
     {
-        FormatGapToLeader(iLeaderGap, param_3, param_4, param_5, param_6, param_7, param_8, g_negativeSymbol, param_10);
+        FormatGapToLeader(iLeaderGap, fontIndex, param_4, x, y, pColour, flags, g_negativeSymbol, drawBox);
         return;
     }
 
-    FormatGapToLeader(iLeaderGap, param_3, param_4, param_5, param_6, param_7, param_8, g_positiveSymbol, param_10);
+    FormatGapToLeader(iLeaderGap, fontIndex, param_4, x, y, pColour, flags, g_positiveSymbol, drawBox);
 }
 
+// Set once StageSound_ResetRecordsAndRegisterCleanup has registered its release
+// callback; StageUI_ReleaseHUDResources clears it again.
 // GLOBAL: CMR2 0x00537dcc
-BYTE g_unk0x00537dcc;
+BYTE g_stageSoundCleanupRegistered;
 
 // Release callback of StageSound_ResetRecordsAndRegisterCleanup.
 // FUNCTION: CMR2 0x00418fe0
 int StageUI_ReleaseHUDResources(void)
 {
-    g_unk0x00537dcc = 0;
+    g_stageSoundCleanupRegistered = 0;
     return 1;
 }
 
@@ -135,9 +137,9 @@ void StageSound_ResetRecordsAndRegisterCleanup(void)
         g_carSoundStates[car].state = -1;
         g_carSoundStates[car].pattern = 0x19;
     }
-    if (g_unk0x00537dcc == 0) {
+    if (g_stageSoundCleanupRegistered == 0) {
         CGame::RegisterCallback(StageUI_ReleaseHUDResources, NULL);
-        g_unk0x00537dcc = 1;
+        g_stageSoundCleanupRegistered = 1;
     }
 }
 
@@ -1025,8 +1027,11 @@ void StageUI_UpdatePauseMenu(void)
 // Stage map layout: route extent, centre and scale.
 // GLOBAL: CMR2 0x00536bf0
 FixVector g_stageMapCentre;
+// Number of route segments the stage map is divided into: one per 100 route
+// nodes, at least one. Only written here in this tree (the map drawing that
+// reads it is not recovered yet).
 // GLOBAL: CMR2 0x00536c24
-int g_unk0x00536c24;
+int g_stageMapSegmentCount;
 // GLOBAL: CMR2 0x00536fe0
 int g_unk0x00536fe0;
 // GLOBAL: CMR2 0x0053705c
@@ -1051,9 +1056,9 @@ void StageUI_FitMapToRoute(void)
 
     g_unk0x00536fe0 = 0;
     if ((unsigned int)RallyData_GetRouteAvailabilityState() < 100)
-        g_unk0x00536c24 = 1;
+        g_stageMapSegmentCount = 1;
     else
-        g_unk0x00536c24 = (unsigned int)RallyData_GetRouteAvailabilityState() / 100 + 1;
+        g_stageMapSegmentCount = (unsigned int)RallyData_GetRouteAvailabilityState() / 100 + 1;
     for (i = 0; i < RallyData_GetRouteAvailabilityState(); i++) {
         RallyData_GetRouteNodeGroundPosition(i, point);
         if (point[0] > maxX)
@@ -1241,9 +1246,10 @@ extern int g_unk0x00537f78[];
 extern ptrdiff_t g_unk0x00537f0c[];
 
 // Bit `(country + 1) / 2` of each of the three event groups of the second game
-// info flag word, indexed by [stage * 4 + country / 2].
+// info flag word, indexed by [stage * 4 + country / 2]: the category award bit
+// StageUI_UpdateDriverEventAwards passes to RallyData_SetCategoryAwardBit.
 // GLOBAL: CMR2 0x00519198
-int g_unk0x00519198[12] = {
+int g_categoryAwardBitIndex[12] = {
     0x516034, 0x960000, 0xff, 0xacb49c, 7, 0x10, 0xf, 0x14, 0xc, 0x11, 0x13, 0x12
 };
 
@@ -1328,11 +1334,11 @@ void StageUI_UpdateDriverEventAwards(void)
                             goto setflag;
                     award:
                         if (bAward == 0 &&
-                            RallyData_SetCategoryAwardBit(i, g_unk0x00519198[
+                            RallyData_SetCategoryAwardBit(i, g_categoryAwardBitIndex[
                                 ((BYTE)RallyDataCountryIndex() >> 1) +
                                 CGameInfo::GetConfiguredDifficulty() * 4])) {
                             g_playerEventAwardFlags[i] |= 0x80;
-                            g_unk0x00537f78[i] = g_unk0x00519198[
+                            g_unk0x00537f78[i] = g_categoryAwardBitIndex[
                                 ((BYTE)RallyDataCountryIndex() >> 1) +
                                 CGameInfo::GetConfiguredDifficulty() * 4];
                         }

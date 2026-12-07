@@ -1117,24 +1117,27 @@ struct SplashColour {
     BYTE c2;
     BYTE c3;
 };
+// Splash colour of the player's car as set by CarEffects_SetSplashColour, its
+// copy brightened by half towards 0xff, and the average of the colour's first
+// three channels. The exe only writes them (0x45d1e7-0x45d247); no reader.
 // GLOBAL: CMR2 0x005435c0
-SplashColour g_unk0x005435c0;
+SplashColour g_splashColour;
 // GLOBAL: CMR2 0x005435cc
-SplashColour g_unk0x005435cc;
+SplashColour g_splashColourBright;
 // GLOBAL: CMR2 0x00543808
-BYTE g_unk0x00543808;
+BYTE g_splashColourBrightness;
 
 // Sets the splash colour of a player's car (and its average brightness).
 // FUNCTION: CMR2 0x0045d1e0
 void CarEffects_SetSplashColour(int player, BYTE *pColour)
 {
     if (player < 8) {
-        g_unk0x005435c0 = *(SplashColour *)pColour;
-        g_unk0x005435cc.c0 = (g_unk0x005435c0.c0 >> 1) + 0x7f;
-        g_unk0x005435cc.c1 = (g_unk0x005435c0.c1 >> 1) + 0x7f;
-        g_unk0x005435cc.c2 = (g_unk0x005435c0.c2 >> 1) + 0x7f;
-        g_unk0x005435cc.c3 = g_unk0x005435c0.c3;
-        g_unk0x00543808 = (BYTE)((pColour[0] + pColour[1] + pColour[2]) / 3);
+        g_splashColour = *(SplashColour *)pColour;
+        g_splashColourBright.c0 = (g_splashColour.c0 >> 1) + 0x7f;
+        g_splashColourBright.c1 = (g_splashColour.c1 >> 1) + 0x7f;
+        g_splashColourBright.c2 = (g_splashColour.c2 >> 1) + 0x7f;
+        g_splashColourBright.c3 = g_splashColour.c3;
+        g_splashColourBrightness = (BYTE)((pColour[0] + pColour[1] + pColour[2]) / 3);
     }
 }
 // Update callback: lifts the particle by half its size.

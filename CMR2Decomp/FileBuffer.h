@@ -12,12 +12,16 @@ public:
     static void *GetGenericFileBuffer(char *fileName, BOOL param2);
     static void FreeGenericFileBuffer(void *buffer);
 
+    // Mode string passed to gzopen ("rb"); never changed.
     // GLOBAL: CMR2 0x00520f1c
-    static char m_unk0x00520f1c[4];
+    static char m_gzOpenMode[4];
+    // Retry counter of the gzopen loop of GetGenericFileBuffer (gives up at 50).
     // GLOBAL: CMR2 0x0066461c
-    static int m_unk0x0066461c;
+    static int m_gzOpenRetries;
+    // Retry counter of the CreateFileA/ReadFile fallback of GetGenericFileBuffer
+    // (gives up at 50 reads).
     // GLOBAL: CMR2 0x00664620
-    static int m_unk0x00664620;
+    static int m_fileReadRetries;
 };
 
 #endif

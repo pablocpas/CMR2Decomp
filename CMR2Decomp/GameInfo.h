@@ -107,13 +107,16 @@ struct Unk0x0059fa20 {
     BYTE field_0x10;
 };
 
-// 0x14-byte entry of the table at 0x82b2c0.
-struct Unk0x0082b2c0 {
-    int field_0x0;
-    int field_0x4;
-    int field_0x8;
-    int field_0xc;
-    int field_0x10;
+// 0x14-byte entry of the table at 0x82b2c0 (g_optionRecordTransitions) used by
+// the option record fade/scale animations: StartOptionRecordTransition stores
+// the time and duration, OptionMenu_UpdateRecordTransitions turns them into
+// `value` and mode 2 means "finished".
+struct OptionRecordTransition {
+    int value;      // 0x00 16.16 transition value, 0..0x10000
+    int duration;   // 0x04 length of the transition in frames
+    int startTime;  // 0x08 frame delta the transition started at
+    int mode;       // 0x0c 0 = off, 1 = animating, 2 = at full scale
+    int curve;      // 0x10 0 = linear, 1 = squared (ease in), 2 = square root (ease out)
 };
 
 // 0x50-byte entry of the option panel table at 0x82c6c8 (g_optionPreviewPanels): a
@@ -174,7 +177,7 @@ public:
     static int GetActiveOptionSlot(void);
     static void StartOptionMenuTimeout(void);
     static int GetOptionMenuRemainingTime(void);
-    static void StartOptionRecordTransition(int index, int param2, int param3);
+    static void StartOptionRecordTransition(int index, int duration, int curve);
     static int IsOptionMenuTimeoutPulseOn(void);
     static int GetPreviewLayoutMode(void);
     static int SelectIdleOptionPreviewEntry(BYTE param1);
@@ -274,33 +277,36 @@ public:
     static GameInfo m_gameInfo;
 
     // GLOBAL: CMR2 0x0052ea52
-    static BYTE m_unk0x0052ea52;
+    static BYTE m_gameInfoSessionFlag;      // game info session flag (Get/SetGameInfoSessionFlag)
 
-    // cached copies of bitfield values, refreshed by SaveFrontendOptionSettings
     // GLOBAL: CMR2 0x0052af40
-    static unsigned char m_unk0x0052af40;   // byte flag, siblings are the cached bitfields below
+    static unsigned char m_inRaceMenuOpen;  // 1 while the in-race menu is open
+
+    // Cached copies of the frontend selections, refreshed by
+    // SaveFrontendOptionSettings and pushed back by
+    // GameInfo_RestoreFrontendOptionSettings.
     // GLOBAL: CMR2 0x0052af80
-    static unsigned int m_unk0x0052af80;
+    static unsigned int m_savedSecondarySelectionNibble;
     // GLOBAL: CMR2 0x0052af84
-    static unsigned int m_unk0x0052af84;
+    static unsigned int m_savedSelectionBits10To11;
     // GLOBAL: CMR2 0x0052af88
-    static unsigned int m_unk0x0052af88;
+    static unsigned int m_savedField14Bits27To30;
     // GLOBAL: CMR2 0x0052af8c
-    static unsigned int m_unk0x0052af8c;
+    static unsigned int m_savedSelectionBits12To13;
     // GLOBAL: CMR2 0x0052af94
-    static unsigned int m_unk0x0052af94;
+    static unsigned int m_savedGameMode;
     // GLOBAL: CMR2 0x0052af98
-    static unsigned int m_unk0x0052af98;
+    static unsigned int m_savedField14Bits23To26;
     // GLOBAL: CMR2 0x0052af9c
-    static unsigned int m_unk0x0052af9c;
+    static unsigned int m_savedDifficulty;
     // GLOBAL: CMR2 0x0052e93c
-    static unsigned int m_unk0x0052e93c;
+    static unsigned int m_savedSelectionBits16To19;
     // GLOBAL: CMR2 0x0052e940
-    static unsigned int m_unk0x0052e940;
+    static unsigned int m_savedCountryIndex;
     // GLOBAL: CMR2 0x0052ea44
-    static unsigned int m_unk0x0052ea44;
+    static unsigned int m_savedPlayerCount;
     // GLOBAL: CMR2 0x0052ea48
-    static unsigned int m_unk0x0052ea48;
+    static unsigned int m_savedStageIndex;
 
     // GLOBAL: CMR2 0x0052ea54
     static unsigned int m_gameRegion;
@@ -309,10 +315,10 @@ public:
     static char *m_gameRegionStrings[4];
 
     // GLOBAL: CMR2 0x00817574
-    static BYTE m_unk0x00817574;    
+    static BYTE m_frontendSessionFlag;      // frontend session flag (GameInfo_GetFrontendSessionFlag)
 
     // GLOBAL: CMR2 0x0081a754
-    static int m_unk0x0081a754;
+    static int m_regionLanguageCount;       // frontend languages of the region: 5 Europe, 3 USA, 1 Japan/Poland
 
     // GLOBAL: CMR2 0x00516184
     static char m_stringCMR[4];
@@ -324,11 +330,11 @@ public:
     static unsigned int m_fixedMenuKeys;
 
     // GLOBAL: CMR2 0x00520870
-    static unsigned int m_unk0x00520870;
+    static unsigned int m_inputPaused;      // input paused flag (SetInputPausedFlag)
 
     // GLOBAL: CMR2 0x0081777c
-    static void * m_unk0x0081777c;
-    
+    static void * m_frontendSessionBuffer;  // frontend session file buffer
+
     // GLOBAL: CMR2 0x00817678
     static BOOL m_unk0x00817678;
 

@@ -167,7 +167,7 @@ Texture* CFrontend::m_unk0x0081884c[22];
 // FUNCTION: CMR2 0x004b7520
 DWORD CFrontend::GetDeviceCapabilityFieldA8(void)
 {
-    return CGraphics::m_d3dDeviceDesc7.field0xa8;
+    return CGraphics::m_d3dDeviceDesc7.capUnconditional;
 }
 
 // FUNCTION: CMR2 0x004d21e0
@@ -245,19 +245,20 @@ void CFrontend::LoadFrontendResourceArchives(void)
     CGenericFileLoader::LoadIntoFileRecord(&m_unk0x00818260, m_stringDest);
 }
 
+// Whether the Direct3D device can hold a texture of the given width/height.
 // FUNCTION: CMR2 0x004b7560
-BOOL CFrontend::IsTextureWidthSupported(unsigned int param_1)
+BOOL CFrontend::IsTextureWidthSupported(unsigned int width)
 {
-    if (param_1 >= CGraphics::m_d3dDeviceDesc7.minTextureWidth && param_1 <= CGraphics::m_d3dDeviceDesc7.maxTextureWidth)
+    if (width >= CGraphics::m_d3dDeviceDesc7.minTextureWidth && width <= CGraphics::m_d3dDeviceDesc7.maxTextureWidth)
         return TRUE;
 
     return FALSE;
 }
 
 // FUNCTION: CMR2 0x004b7590
-BOOL CFrontend::IsTextureHeightSupported(unsigned int param_1)
+BOOL CFrontend::IsTextureHeightSupported(unsigned int height)
 {
-    if (param_1 >= CGraphics::m_d3dDeviceDesc7.minTextureHeight && param_1 <= CGraphics::m_d3dDeviceDesc7.maxTextureHeight)
+    if (height >= CGraphics::m_d3dDeviceDesc7.minTextureHeight && height <= CGraphics::m_d3dDeviceDesc7.maxTextureHeight)
         return TRUE;
 
     return FALSE;
@@ -753,8 +754,11 @@ void CFrontend::FreeLocalizedTextStrings(void)
     }
 }
 
+// Arcade group (0..2) of the record being written, from RallyData selection
+// bits 10-11; it indexes arcadeStageTimes[group][stage] and
+// arcadeResults[group][difficulty].
 // GLOBAL: CMR2 0x00817404
-int g_unk0x00817404;
+int g_frontendRecordGroup;
 // GLOBAL: CMR2 0x008173fc
 int g_frontendRecordStage;
 
@@ -765,7 +769,7 @@ unsigned int CFrontend::GetCurrentRecordOptionValue(void)
     int index;
 
     pInfo = CGameInfo::GetGameInfoFieldA4Address();
-    index = g_unk0x00817404 * 3 + g_frontendRecordStage;
+    index = g_frontendRecordGroup * 3 + g_frontendRecordStage;
     return (pInfo->arcadeRecordTimes[index].value >> 7) & 0xffff;
 }
 
@@ -789,21 +793,27 @@ char *CFrontend::GetModeSpecificStageText(int offset)
     return NULL;
 }
 
-// One entry of the input state block (0x817420): two one-shot flags, the bit
-// mask of the keys held and a counter of the frames each key has been held.
+// One entry of the input state block (0x817420), 10 bytes each: four one-shot
+// bytes, the bit mask of the keys held and a counter of the frames each key has
+// been held. The same ten bytes also exist once at 0x817410 (g_unk0x00817410 ..
+// g_unk0x00817418), outside the per-player loop, and are cleared and counted with
+// them.
 struct InputKeyState {
     BYTE field_0x0[2];
     BYTE field_0x2;
     BYTE field_0x3;
-    short field_0x4;
-    short field_0x6;
-    short field_0x8;
+    short keyMask;      // 0x4 one bit per key (0..10) of the device
+    short buttonMask;   // 0x6 one bit per button (0..7) of the device
+    short heldFrames;   // 0x8 iterations a bit was set, see Frontend_AccumulateDeviceKeyCounters
 };
 
+// Player count and game mode cached by ResetFrontendPlayerInputState; the loops
+// over the per-player records and Frontend_MergeMenuKeysIntoPlayerState use
+// them instead of calling CGameInfo again.
 // GLOBAL: CMR2 0x008173f0
-int g_unk0x008173f0;
+int g_frontendPlayerCount;
 // GLOBAL: CMR2 0x008173f4
-int g_unk0x008173f4;
+int g_frontendGameMode;
 // GLOBAL: CMR2 0x00817400
 int g_frontendRecordDifficulty;
 // Per-player input state, at most 4 players; the split-time arrays at
@@ -835,15 +845,15 @@ void CFrontend::ResetFrontendPlayerInputState(void)
     InputKeyState *pState;
     int i;
 
-    g_unk0x008173f0 = CGameInfo::GetConfiguredPlayerCount() & 0xff;
-    g_unk0x008173f4 = CGameInfo::GetConfiguredGameMode() & 0xff;
+    g_frontendPlayerCount = CGameInfo::GetConfiguredPlayerCount() & 0xff;
+    g_frontendGameMode = CGameInfo::GetConfiguredGameMode() & 0xff;
     g_frontendRecordDifficulty = CGameInfo::GetConfiguredDifficulty() & 0xff;
     Frontend_StoreCurrentCountryStageSelection();
     pState = (InputKeyState *)g_playerKeyStates;
-    for (i = 0; i < g_unk0x008173f0; i++) {
-        pState->field_0x8 = 0;
-        pState->field_0x4 = 0;
-        pState->field_0x6 = 0;
+    for (i = 0; i < g_frontendPlayerCount; i++) {
+        pState->heldFrames = 0;
+        pState->keyMask = 0;
+        pState->buttonMask = 0;
         pState->field_0x0[0] = 0;
         pState->field_0x0[1] = 0;
         pState->field_0x2 = 0;
@@ -865,7 +875,7 @@ void CFrontend::ClearFrontendPlayerInputCounters(void)
     int i;
     BYTE index;
 
-    for (i = 0; i < g_unk0x008173f0; i++) {
+    for (i = 0; i < g_frontendPlayerCount; i++) {
         g_playerKeyStates[i * 0xa] = 0;
         index = RallyDataStageIndex();
         if (index == 0)
@@ -889,10 +899,10 @@ void Frontend_AccumulateDeviceKeyCounters(void)
     int j;
 
     for (i = 0; i < 0xb; i++) {
-        for (j = 0; j < g_unk0x008173f0; j++) {
+        for (j = 0; j < g_frontendPlayerCount; j++) {
             pState = (InputKeyState *)(g_playerKeyStates + j * 0xa);
-            if ((1 << i) & pState->field_0x4) {
-                pState->field_0x8++;
+            if ((1 << i) & pState->keyMask) {
+                pState->heldFrames++;
                 RallyData_IncrementCategoryCounter10(j);
             }
         }
@@ -902,10 +912,10 @@ void Frontend_AccumulateDeviceKeyCounters(void)
         }
     }
     for (i = 0; i < 8; i++) {
-        for (j = 0; j < g_unk0x008173f0; j++) {
+        for (j = 0; j < g_frontendPlayerCount; j++) {
             pState = (InputKeyState *)(g_playerKeyStates + j * 0xa);
-            if ((1 << i) & pState->field_0x6) {
-                pState->field_0x8++;
+            if ((1 << i) & pState->buttonMask) {
+                pState->heldFrames++;
                 RallyData_IncrementCategoryCounter10(j);
             }
         }
@@ -914,14 +924,14 @@ void Frontend_AccumulateDeviceKeyCounters(void)
             CGame::SetStartupFlag();
         }
     }
-    for (j = 0; j < g_unk0x008173f0; j++) {
+    for (j = 0; j < g_frontendPlayerCount; j++) {
         pState = (InputKeyState *)(g_playerKeyStates + j * 0xa);
         if (pState->field_0x2 != 0) {
-            pState->field_0x8++;
+            pState->heldFrames++;
             RallyData_IncrementCategoryCounter10(j);
         }
         if (pState->field_0x3 != 0) {
-            pState->field_0x8++;
+            pState->heldFrames++;
             RallyData_IncrementCategoryCounter10(j);
         }
     }
@@ -945,23 +955,28 @@ void Frontend_StoreCurrentCountryStageSelection(void)
     g_frontendRecordCountry = RallyDataCountryIndex() & 0xff;
     if ((BYTE)RallyData_GetFlag24() != 0) {
         g_frontendRecordStage = RallyData_GetSelectionBits12To13() & 0xff;
-        g_unk0x00817404 = RallyData_GetSelectionBits10To11() & 0xff;
+        g_frontendRecordGroup = RallyData_GetSelectionBits10To11() & 0xff;
         return;
     }
     g_frontendRecordStage = RallyDataStageIndex() & 0xff;
 }
 
+// Per car model, in the order of the frontend car list: ids[i] is its class
+// (0..13, the index of the car setup block and of the class text), dirs[i] its
+// directory name under Cars\\ and flags[i] / flags[i + 14] its two option flags
+// (Car_FileCar: 0xb7c = secondary, 0xb80 = primary). ids[22..27] are the models
+// of the first six classes (GetArchiveSecondaryIDEntry).
 // Indexed by id. A mix of small integers (car/stage index and 0/1 option
 // flags) and pointers to the CFrontend car directory names, so it cannot be a
 // uniform pointer array. Size derived from the 0x516c78 boundary (next known
 // global), so it may cover further undeclared values.
-struct Unk0x00516b40 {
+struct CarModelTable {
     int ids[28];           // 0x00 car/stage index
     const char *dirs[22];  // 0x70 car directory name
     int flags[28];         // 0xc8 option flag
 };
 // GLOBAL: CMR2 0x00516b40
-Unk0x00516b40 g_unk0x00516b40 = {
+CarModelTable g_carModelTable = {
     { 0, 0, 0, 0, 1, 1, 1, 1, 2, 3, 4, 5, 6, 6, 6, 7, 8, 9, 10, 11, 12, 13, 0, 4, 8, 9, 10, 11 },
     {
         CFrontend::m_strFoc, CFrontend::m_strF99Short, CFrontend::m_strFA1, CFrontend::m_strFA2,
@@ -977,31 +992,31 @@ Unk0x00516b40 g_unk0x00516b40 = {
 // FUNCTION: CMR2 0x0040ee60
 void *CFrontend::GetArchiveDirectoryEntry(int index)
 {
-    return (void *)g_unk0x00516b40.dirs[index];
+    return (void *)g_carModelTable.dirs[index];
 }
 
 // FUNCTION: CMR2 0x0040ee70
 int CFrontend::GetArchivePrimaryFlagEntry(int index)
 {
-    return g_unk0x00516b40.flags[index];
+    return g_carModelTable.flags[index];
 }
 
 // FUNCTION: CMR2 0x0040ee80
 int CFrontend::GetArchiveSecondaryFlagEntry(int index)
 {
-    return g_unk0x00516b40.flags[index + 14];
+    return g_carModelTable.flags[index + 14];
 }
 
 // FUNCTION: CMR2 0x0040ee90
 int CFrontend::GetArchivePrimaryIDEntry(int index)
 {
-    return g_unk0x00516b40.ids[index];
+    return g_carModelTable.ids[index];
 }
 
 // FUNCTION: CMR2 0x0040eea0
 int CFrontend::GetArchiveSecondaryIDEntry(int index)
 {
-    return g_unk0x00516b40.ids[index + 22];
+    return g_carModelTable.ids[index + 22];
 }
 
 // FUNCTION: CMR2 0x004a3e20
@@ -1039,24 +1054,24 @@ void Frontend_MergeMenuKeysIntoPlayerState(void)
     int i;
 
     if ((BYTE)RallyData_GetFlag30()) {
-        for (i = 0; i < g_unk0x008173f0; i++) {
+        for (i = 0; i < g_frontendPlayerCount; i++) {
             pState = (InputKeyState *)(g_playerKeyStates + i * 0xa);
-            pState->field_0x4 |= (short)(pState->field_0x0[0] << RallyDataStageIndex());
+            pState->keyMask |= (short)(pState->field_0x0[0] << RallyDataStageIndex());
         }
         g_unk0x00817414 |= (short)(g_unk0x00817410 << RallyDataStageIndex());
     }
     if ((BYTE)RallyData_GetFlag24()) {
-        for (i = 0; i < g_unk0x008173f0; i++) {
+        for (i = 0; i < g_frontendPlayerCount; i++) {
             pState = (InputKeyState *)(g_playerKeyStates + i * 0xa);
-            pState->field_0x4 |= (short)(StageTiming_GetFinishStateEntry(i) << RallyData_GetSelectionBits12To13());
+            pState->keyMask |= (short)(StageTiming_GetFinishStateEntry(i) << RallyData_GetSelectionBits12To13());
         }
         g_unk0x00817414 |= (short)(StageTiming_GetFinishStateByte() << RallyData_GetSelectionBits12To13());
     }
     stage = RallyData_GetModeStageGroup(RallyDataCountryIndex(), (char)CGameInfo::GetConfiguredDifficulty());
     if (RallyDataStageIndex() == stage) {
-        for (i = 0; i < g_unk0x008173f0; i++) {
+        for (i = 0; i < g_frontendPlayerCount; i++) {
             pState = (InputKeyState *)(g_playerKeyStates + i * 0xa);
-            pState->field_0x6 |= (short)(pState->field_0x0[1] << RallyDataStageIndex());
+            pState->buttonMask |= (short)(pState->field_0x0[1] << RallyDataStageIndex());
         }
         g_unk0x00817416 |= (short)(g_unk0x00817411 << RallyDataStageIndex());
     }
@@ -1323,7 +1338,7 @@ BYTE Frontend_MergeBestArcadeStageTime(int index)
 
     base = RallyData_GetDriverBestResults(index);
     pDevice = &RallyData_GetDriverEventResults(index)->arcadeStageTime;
-    pEntry = &base->arcadeStageTimes[g_unk0x00817404][g_frontendRecordStage].header;
+    pEntry = &base->arcadeStageTimes[g_frontendRecordGroup][g_frontendRecordStage].header;
     pValue = pEntry + 1;
     if (pDevice != NULL && (*pDevice < *pValue || (*pEntry & 0x80) == 0)) {
         *pEntry |= 0x80;
@@ -1348,7 +1363,7 @@ BYTE Frontend_MergeBestArcadeResult(int index, CategoryBestResults *pBlock)
     BOOL better;
 
     pValue = (RecordResult *)&RallyData_GetDriverEventResults(index)->arcadeResult;
-    pEntry = (RecordEntry *)&pBlock->arcadeResults[g_unk0x00817404][g_frontendRecordDifficulty];
+    pEntry = (RecordEntry *)&pBlock->arcadeResults[g_frontendRecordGroup][g_frontendRecordDifficulty];
     better = FALSE;
     if (pValue != NULL) {
         if (pValue->level < pEntry->result.level)
@@ -1370,12 +1385,12 @@ BYTE Frontend_MergeBestArcadeResult(int index, CategoryBestResults *pBlock)
 
 // Keeps the lowest option value of a device in the running minimum.
 // FUNCTION: CMR2 0x004cf9d0
-int Frontend_AccumulateMinimumRallyStageTime(int param_1, int param_2)
+int Frontend_AccumulateMinimumRallyStageTime(int player, int driver)
 {
     unsigned int *pOption;
 
-    RallyData_GetDriverEventResults(param_2);
-    pOption = (unsigned int *)Frontend_GetEventRallyStageTime(param_2);
+    RallyData_GetDriverEventResults(driver);
+    pOption = (unsigned int *)Frontend_GetEventRallyStageTime(driver);
     if (pOption != NULL && *pOption < (unsigned int)g_lowestSplitValue) {
         g_lowestSplitValue = *pOption;
         return 1;
@@ -1388,7 +1403,7 @@ int Frontend_AccumulateMinimumRallyStageTime(int param_1, int param_2)
 // match 70%: register allocation and the stack frame differ (the original uses
 // push ecx where we allocate two slots); the code is the same.
 // FUNCTION: CMR2 0x004cfa10
-int Frontend_CopyImprovedStageRecordAndSplits(int param_1, int param_2, char *pName)
+int Frontend_CopyImprovedStageRecordAndSplits(int player, int driver, char *pName)
 {
     GameInfo0xa4 *pInfo;
     GameInfo0xa4SubStruct8 *pRecord;
@@ -1397,8 +1412,8 @@ int Frontend_CopyImprovedStageRecordAndSplits(int param_1, int param_2, char *pN
     int index;
     int i;
 
-    RallyData_GetDriverEventResults(param_2);
-    pOption = (unsigned int *)Frontend_GetEventRallyStageTime(param_2);
+    RallyData_GetDriverEventResults(driver);
+    pOption = (unsigned int *)Frontend_GetEventRallyStageTime(driver);
     pInfo = CGameInfo::GetGameInfoFieldA4Address();
     index = g_frontendRecordStage + g_frontendRecordCountry * 0xb;
     pSplits = pInfo->rallyStageRecordSplits[index];
@@ -1406,11 +1421,11 @@ int Frontend_CopyImprovedStageRecordAndSplits(int param_1, int param_2, char *pN
     if (pOption == NULL || *pOption >= pRecord->bits.time)
         return 0;
     strcpy(pRecord->ident, pName);
-    pRecord->bits.car = RallyData_GetDriverRecordSelectionValue((BYTE)param_2);
-    pRecord->bits.automatic = RallyData_GetDriverAutomaticGearbox((BYTE)param_2);
+    pRecord->bits.car = RallyData_GetDriverRecordSelectionValue((BYTE)driver);
+    pRecord->bits.automatic = RallyData_GetDriverAutomaticGearbox((BYTE)driver);
     pRecord->bits.time = *pOption;
     for (i = 0; i < 10; i++) {
-        unsigned short value = (unsigned short)StageTiming_GetDriverSplitClock(param_1, i);
+        unsigned short value = (unsigned short)StageTiming_GetDriverSplitClock(player, i);
         pSplits[i] = value;
         g_loadedSplitTimes[i] = value;
     }
@@ -1560,7 +1575,7 @@ int FrontendRecords_CopyArcadeSplitMirror(int param_1, int param_2)
     pOption = RallyData_GetDriverEventResults(param_2);
     pInfo = CGameInfo::GetGameInfoFieldA4Address();
     stage = g_frontendRecordStage;
-    group = g_unk0x00817404;
+    group = g_frontendRecordGroup;
     StageTiming_GetCheckpointField2(param_1);
     strcpy(placeholder, g_str0x00523bb4);
     pSplits = pInfo->arcadeRecordSplits[stage + group * 3];
@@ -1608,7 +1623,7 @@ char FrontendRecords_InsertArcadeDeviceRecord(int param1, int index, char *pName
     pInfo = (unsigned char *)CGameInfo::GetGameInfoFieldA4Address();
     better = 0;
     slot = 0;
-    pInfo += (g_frontendRecordDifficulty + g_unk0x00817404 * 3) * 0x3c;
+    pInfo += (g_frontendRecordDifficulty + g_frontendRecordGroup * 3) * 0x3c;
     pWords = (unsigned int *)(pInfo + 0xff8);
     for (;;) {
         pRecord = (GameInfo0xa4SubStruct12 *)(pWords - 1);
@@ -1663,7 +1678,7 @@ void Frontend_LoadSplitTimeMirror(void)
         pDest = g_loadedSplitTimes;
         do {
             if ((BYTE)RallyData_GetFlag24()) {
-                index = g_frontendRecordStage + g_unk0x00817404 * 3;
+                index = g_frontendRecordStage + g_frontendRecordGroup * 3;
                 *pDest = ((unsigned short *)pInfo->arcadeRecordSplits[index])[i];
             } else {
                 index = g_frontendRecordStage + g_frontendRecordCountry * 0xb;
@@ -1693,7 +1708,7 @@ BYTE *Frontend_GetEventRallyStageTime(int index)
 {
     ProfileEventResults *pDevice = RallyData_GetDriverEventResults(index);
 
-    switch (g_unk0x008173f4) {
+    switch (g_frontendGameMode) {
     case 0:
     case 1:
     case 2:
@@ -1713,7 +1728,7 @@ BYTE *Frontend_GetEventRallyResult(int index)
 {
     ProfileEventResults *pDevice = RallyData_GetDriverEventResults(index);
 
-    if (g_unk0x008173f4 >= 0 && (g_unk0x008173f4 <= 1 || g_unk0x008173f4 == 8))
+    if (g_frontendGameMode >= 0 && (g_frontendGameMode <= 1 || g_frontendGameMode == 8))
         return (BYTE *)pDevice->rallyResult;
     return NULL;
 }

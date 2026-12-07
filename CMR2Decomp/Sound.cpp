@@ -14,19 +14,19 @@
 #include "FileBuffer.h"
 
 SoundSlot *CSound::m_soundSlots[32];
-BOOL CSound::m_unk0x006e0eec;
+BOOL CSound::m_soundSystemReady;
 SoundSlot *CSound::m_soundSlotsEnd;
 
-BOOL CSound::m_unk0x005a2728;
-BOOL CSound::m_unk0x005a272c;
-BOOL CSound::m_unk0x005a2730;
+BOOL CSound::m_musicFileOpen;
+BOOL CSound::m_musicBufferCreated;
+BOOL CSound::m_musicStreamReady;
 MMIOData *CSound::m_pMMIO;
 IDirectSoundBuffer* CSound::m_pDirectSoundBuffer;
-HACMSTREAM CSound::m_unk0x00816a7c;
-BOOL CSound::m_unk0x005a2720;
-BOOL CSound::m_unk0x005a2724;
-BOOL CSound::m_unk0x005a2734 = FALSE;
-char CSound::m_unk0x005a2738[256];
+HACMSTREAM CSound::m_adpcmStream;
+BOOL CSound::m_musicRestartPending;
+BOOL CSound::m_musicPaused;
+BOOL CSound::m_musicCloseCallbackRegistered = FALSE;
+char CSound::m_musicPath[256];
 
 // GLOBAL: CMR2 0x00520a3c
 char g_strCouldNotCreateStreamingBuffer[36] = "Could not create streaming buffer";
@@ -38,20 +38,20 @@ char g_strCouldNotOpenMusicFile[28] = "Could not open music file";
 BOOL Sound_CreateMusicStreamingBuffer(void);
 BOOL Sound_OpenADPCMDecoder(void);
 void Sound_NoOpMusicCallback(INT_PTR unused);
-HRESULT Sound_StartLoopingMusicStream(int param1);
+HRESULT Sound_StartLoopingMusicStream(int unused);
 
 // Opens a music file (.wav with Microsoft ADPCM data) and prepares it for
 // streaming: creates the streaming buffer and the ACM decoder; on failure the
-// music is stopped again. The name is remembered in m_unk0x005a2738.
+// music is stopped again. The name is remembered in m_musicPath.
 // match 74%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004a28d0
 void CSound::OpenStreamingMusicFile(char *path) {
-    if (m_unk0x006e0eec == 0)
+    if (m_soundSystemReady == 0)
         return;
 
-    m_unk0x005a2728 = FALSE;
-    m_unk0x005a272c = FALSE;
-    m_unk0x005a2730 = FALSE;
+    m_musicFileOpen = FALSE;
+    m_musicBufferCreated = FALSE;
+    m_musicStreamReady = FALSE;
     if (m_pMMIO != NULL) {
         CloseMMIO(m_pMMIO);
         if (m_pMMIO != NULL) {
@@ -66,15 +66,15 @@ void CSound::OpenStreamingMusicFile(char *path) {
     if (m_pMMIO->Open(path) != 0) {
         Sound_NoOpMusicCallback((INT_PTR)g_strCouldNotOpenMusicFile);
     } else {
-        m_unk0x005a2728 = TRUE;
+        m_musicFileOpen = TRUE;
         if (IsSoundCallSuccessful(Sound_CreateMusicStreamingBuffer()) != 0) {
-            m_unk0x005a272c = TRUE;
-            if (m_unk0x005a2734 == FALSE)
+            m_musicBufferCreated = TRUE;
+            if (m_musicCloseCallbackRegistered == FALSE)
                 CGame::RegisterCallback((void *)CloseMusicStreamResources, NULL);
             if (Sound_OpenADPCMDecoder() == 1) {
-                m_unk0x005a2730 = TRUE;
-                m_unk0x005a2734 = TRUE;
-                strcpy(m_unk0x005a2738, path);
+                m_musicStreamReady = TRUE;
+                m_musicCloseCallbackRegistered = TRUE;
+                strcpy(m_musicPath, path);
             } else {
                 Sound_NoOpMusicCallback((INT_PTR)g_strCouldNotOpenAdpcm);
             }
@@ -82,15 +82,15 @@ void CSound::OpenStreamingMusicFile(char *path) {
             Sound_NoOpMusicCallback((INT_PTR)g_strCouldNotCreateStreamingBuffer);
         }
     }
-    if (m_unk0x005a2730 == FALSE)
+    if (m_musicStreamReady == FALSE)
         CloseMusicStreamAndClearPath(FALSE);
 }
 // FUNCTION: CMR2 0x004a2b50
-void CSound::CloseMusicStreamAndClearPath(BOOL param1) {
+void CSound::CloseMusicStreamAndClearPath(BOOL clearPath) {
     CloseMusicStreamResources();
-    if (param1 == 0) {
-        m_unk0x005a2734 = FALSE;
-        strcpy(m_unk0x005a2738, CMain::m_logFileBlankLine);
+    if (clearPath == 0) {
+        m_musicCloseCallbackRegistered = FALSE;
+        strcpy(m_musicPath, CMain::m_logFileBlankLine);
     }
 }
 
@@ -98,12 +98,12 @@ void CSound::CloseMusicStreamAndClearPath(BOOL param1) {
 BOOL __fastcall CSound::CloseMusicStreamResources(void) {
     MMIOData* pvVar1;
 
-    if (m_unk0x005a2728 != 0) {
-        if (m_unk0x005a2730 != 0) {
+    if (m_musicFileOpen != 0) {
+        if (m_musicStreamReady != 0) {
             CloseADPCMDecoder();
         }
 
-        if (m_unk0x005a272c != 0) {
+        if (m_musicBufferCreated != 0) {
             StopDirectSoundBuffer();
             if (m_pDirectSoundBuffer != NULL) {
                 m_pDirectSoundBuffer->Release();
@@ -121,9 +121,9 @@ BOOL __fastcall CSound::CloseMusicStreamResources(void) {
         }
 
         m_pMMIO = NULL;
-        m_unk0x005a2728 = FALSE;
-        m_unk0x005a272c = FALSE;
-        m_unk0x005a2730 = FALSE;
+        m_musicFileOpen = FALSE;
+        m_musicBufferCreated = FALSE;
+        m_musicStreamReady = FALSE;
     }
 
     return TRUE;
@@ -141,28 +141,28 @@ BOOL Sound_DecodeADPCMBlock(BYTE *pSrc, BYTE *pDst)
     header.cbSrcLength = 0x4000;
     header.pbDst = pDst;
     header.cbDstLength = 0xfe80;
-    if (acmStreamPrepareHeader(CSound::m_unk0x00816a7c, &header, 0) != 0)
+    if (acmStreamPrepareHeader(CSound::m_adpcmStream, &header, 0) != 0)
         return FALSE;
-    return acmStreamConvert(CSound::m_unk0x00816a7c, &header, 0) == 0;
+    return acmStreamConvert(CSound::m_adpcmStream, &header, 0) == 0;
 }
 
 // FUNCTION: CMR2 0x004bd230
 bool CSound::CloseADPCMDecoder(void) {
-    return acmStreamClose(m_unk0x00816a7c, 0) == 0;
+    return acmStreamClose(m_adpcmStream, 0) == 0;
 }
 
 // FUNCTION: CMR2 0x004a2f00
 HRESULT CSound::StopDirectSoundBuffer(void) {
     DWORD status;
 
-    if (m_unk0x005a2730 != 0) {
+    if (m_musicStreamReady != 0) {
         if (m_pDirectSoundBuffer != NULL) {
             m_pDirectSoundBuffer->GetStatus(&status);
             if ((status & DSBSTATUS_PLAYING) != 0)
                 IsSoundCallSuccessful(m_pDirectSoundBuffer->Stop());
         }
 
-        m_unk0x005a2720 = FALSE;
+        m_musicRestartPending = FALSE;
     }
 
     return 0;
@@ -170,8 +170,8 @@ HRESULT CSound::StopDirectSoundBuffer(void) {
 
 
 // FUNCTION: CMR2 0x004a3250
-BOOL CSound::IsSoundCallSuccessful(HRESULT param_1) {
-    return param_1 >= 0;
+BOOL CSound::IsSoundCallSuccessful(HRESULT hr) {
+    return hr >= 0;
 }
 
 // FUNCTION: CMR2 0x004bd960
@@ -195,7 +195,7 @@ void CSound::SetMusicStreamVolume(int volume)
 {
     LONG vol;
 
-    if (m_unk0x005a2730 != 0) {
+    if (m_musicStreamReady != 0) {
         if (volume == 0)
             vol = DSBVOLUME_MIN;
         else
@@ -524,11 +524,11 @@ void CSound::UpdateFinishedSoundSlot(SoundSlot *pSlot)
         IsSoundCallSuccessful(pBuffer->GetStatus(&status));
         if (status & 1)
             return;
-        if (pSlot->field_0x30 != 0) {
+        if (pSlot->looping != 0) {
             EnsureBufferPlaying(pSlot->pLoopBuffer, 1);
             return;
         }
-        if (pSlot->field_0x2c != 0) {
+        if (pSlot->ownsBuffer != 0) {
             pBuffer = pSlot->pBuffer;
             if (pBuffer != NULL && pBuffer->Release() == 0)
                 pSlot->pBuffer = NULL;
@@ -554,17 +554,19 @@ void CSound::StopSharedMusicBuffer(void)
 {
     DWORD status;
 
-    if (m_unk0x005a2728 != 0 && m_pDirectSoundBuffer != NULL) {
+    if (m_musicFileOpen != 0 && m_pDirectSoundBuffer != NULL) {
         m_pDirectSoundBuffer->GetStatus(&status);
         if (status & 1) {
             IsSoundCallSuccessful(m_pDirectSoundBuffer->Stop());
-            m_unk0x005a2720 = 1;
+            m_musicRestartPending = 1;
         }
     }
 }
 
+// ACM driver id of the Microsoft ADPCM codec, found by Sound_FindADPCMDriver
+// (format tag 2) and opened by Sound_OpenADPCMDecoder.
 // GLOBAL: CMR2 0x00816978
-HACMDRIVERID g_unk0x00816978;
+HACMDRIVERID g_adpcmDriverId;
 
 // FUNCTION: CMR2 0x004bd100
 BOOL Sound_FindADPCMDriver(void)
@@ -572,7 +574,7 @@ BOOL Sound_FindADPCMDriver(void)
     HACMDRIVERID id;
 
     id = AcmFindDriver(2);
-    g_unk0x00816978 = id;
+    g_adpcmDriverId = id;
     return id != NULL;
 }
 
@@ -586,34 +588,39 @@ BOOL Sound_OpenADPCMDecoder(void)
     WAVEFORMATEX *pDst;
     HACMDRIVER had;
 
-    CSound::m_unk0x00816a7c = 0;
-    pSrc = AcmGetDriverFormat(g_unk0x00816978, 2);
+    CSound::m_adpcmStream = 0;
+    pSrc = AcmGetDriverFormat(g_adpcmDriverId, 2);
     if (pSrc == NULL)
         return FALSE;
-    pDst = AcmGetDriverFormat(g_unk0x00816978, 1);
+    pDst = AcmGetDriverFormat(g_adpcmDriverId, 1);
     if (pDst == NULL)
         return FALSE;
     had = 0;
-    if (acmDriverOpen(&had, g_unk0x00816978, 0) != 0)
+    if (acmDriverOpen(&had, g_adpcmDriverId, 0) != 0)
         return FALSE;
-    return acmStreamOpen(&CSound::m_unk0x00816a7c, had, pSrc, pDst, NULL, 0, 0, ACM_STREAMOPENF_NONREALTIME) == 0;
+    return acmStreamOpen(&CSound::m_adpcmStream, had, pSrc, pDst, NULL, 0, 0, ACM_STREAMOPENF_NONREALTIME) == 0;
 }
 
 // FUNCTION: CMR2 0x004a3160
 void CSound::PauseMusicStreaming(void)
 {
-    if (m_unk0x005a2730 != 0) {
-        m_unk0x005a2724 = 1;
+    if (m_musicStreamReady != 0) {
+        m_musicPaused = 1;
         StopSharedMusicBuffer();
     }
 }
 
+// Ring buffer of the music stream: 8 blocks of 0xfe80 PCM bytes each.
+// Block the DirectSound play cursor is in (0..7), lo/0xfe80.
 // GLOBAL: CMR2 0x005a2710
-int g_unk0x005a2710;
+int g_musicPlaybackBlock;
+// Block Sound_DecodeMusicBlocks writes next (0..7, wraps after 8); also the
+// unit of the Lock offset in Sound_RefillMusicBufferRegions.
 // GLOBAL: CMR2 0x005a2714
-int g_unk0x005a2714;
+int g_musicDecodeBlock;
+// Blocks between the decode and playback cursors, i.e. how many can be refilled.
 // GLOBAL: CMR2 0x005a2718
-int g_unk0x005a2718;
+int g_musicRefillBlockCount;
 
 typedef HRESULT (__stdcall *DPSoundMethod2)(void *pThis, void *a1, void *a2);
 
@@ -626,16 +633,16 @@ void Sound_UpdateMusicRingBufferCursor(void)
     CSound::IsSoundCallSuccessful(((DPSoundMethod2)(*(void ***)CSound::m_pDirectSoundBuffer)[0x10 / 4])(
         CSound::m_pDirectSoundBuffer, &lo, &hi));
     v = (unsigned int)lo / 0xfe80u;
-    g_unk0x005a2710 = (int)v;
-    v -= g_unk0x005a2714;
+    g_musicPlaybackBlock = (int)v;
+    v -= g_musicDecodeBlock;
     if ((int)v > 0)
-        g_unk0x005a2718 = (int)v;
+        g_musicRefillBlockCount = (int)v;
     else
-        g_unk0x005a2718 = (int)v + 8;
-    g_unk0x005a2718--;
+        g_musicRefillBlockCount = (int)v + 8;
+    g_musicRefillBlockCount--;
 }
 
-extern int g_unk0x005a271c;
+extern int g_musicStreamBufferBytes;
 
 // Decodes `count` 16 KB blocks of the music file into pDst (0xfe80 bytes of
 // PCM each). At the end of the file the block is padded to the ADPCM block size
@@ -673,9 +680,9 @@ HRESULT Sound_DecodeMusicBlocks(BYTE *pDst, int count)
         } else {
             Sound_DecodeADPCMBlock(buffer, pOut);
         }
-        g_unk0x005a2714++;
-        if (g_unk0x005a2714 == 8)
-            g_unk0x005a2714 = 0;
+        g_musicDecodeBlock++;
+        if (g_musicDecodeBlock == 8)
+            g_musicDecodeBlock = 0;
     }
     return 0;
 }
@@ -694,7 +701,7 @@ HRESULT Sound_RewindAndFillMusicBuffer(int unused)
     CSound::m_pMMIO->StartDataRead();
     CSound::m_pDirectSoundBuffer->SetCurrentPosition(0);
     Sound_UpdateMusicRingBufferCursor();
-    CSound::IsSoundCallSuccessful(CSound::m_pDirectSoundBuffer->Lock(0, g_unk0x005a271c, &pAudio1, &bytes1, &pAudio2, &bytes2, 0));
+    CSound::IsSoundCallSuccessful(CSound::m_pDirectSoundBuffer->Lock(0, g_musicStreamBufferBytes, &pAudio1, &bytes1, &pAudio2, &bytes2, 0));
     CSound::IsSoundCallSuccessful(Sound_DecodeMusicBlocks((BYTE *)pAudio1, 8));
     CSound::IsSoundCallSuccessful(CSound::m_pDirectSoundBuffer->Unlock(pAudio1, bytes1, pAudio2, bytes2));
     return 0;
@@ -704,7 +711,7 @@ HRESULT Sound_RewindAndFillMusicBuffer(int unused)
 // FUNCTION: CMR2 0x004a2f50
 int Sound_RestartOpenedMusicStream(void)
 {
-    if (CSound::m_unk0x005a2730 != 0) {
+    if (CSound::m_musicStreamReady != 0) {
         CSound::StopDirectSoundBuffer();
         Sound_StartLoopingMusicStream(1);
     }
@@ -713,7 +720,7 @@ int Sound_RestartOpenedMusicStream(void)
 
 // Restores the streaming buffer if it was lost, then refills it.
 // FUNCTION: CMR2 0x004a2f70
-HRESULT Sound_RestoreLostMusicBuffer(int param1)
+HRESULT Sound_RestoreLostMusicBuffer(int unused)
 {
     DWORD status;
     HRESULT hr;
@@ -727,7 +734,7 @@ HRESULT Sound_RestoreLostMusicBuffer(int param1)
                 if (CSound::m_pDirectSoundBuffer->Restore() == DSERR_BUFFERLOST)
                     Sleep(10);
             } while (CSound::m_pDirectSoundBuffer->Restore() != 0);
-            hr = Sound_RewindAndFillMusicBuffer(param1);
+            hr = Sound_RewindAndFillMusicBuffer(unused);
             if (hr < 0)
                 return hr;
         }
@@ -746,18 +753,18 @@ void Sound_NoOpMusicCallback(INT_PTR unused);
 
 // Starts playing the opened music from the beginning, looping.
 // FUNCTION: CMR2 0x004a2bd0
-HRESULT Sound_StartLoopingMusicStream(int param1)
+HRESULT Sound_StartLoopingMusicStream(int unused)
 {
-    if (CSound::m_unk0x005a2730 != 0) {
-        g_unk0x005a2710 = 0;
-        g_unk0x005a2714 = 0;
-        CSound::m_unk0x005a2720 = FALSE;
-        CSound::m_unk0x005a2724 = FALSE;
+    if (CSound::m_musicStreamReady != 0) {
+        g_musicPlaybackBlock = 0;
+        g_musicDecodeBlock = 0;
+        CSound::m_musicRestartPending = FALSE;
+        CSound::m_musicPaused = FALSE;
         if (CSound::m_pDirectSoundBuffer == NULL)
             return E_FAIL;
-        if (CSound::IsSoundCallSuccessful(Sound_RestoreLostMusicBuffer(param1)) == 0)
+        if (CSound::IsSoundCallSuccessful(Sound_RestoreLostMusicBuffer(unused)) == 0)
             Sound_NoOpMusicCallback((INT_PTR)g_strCouldNotRestoreMusicBuffer);
-        if (CSound::IsSoundCallSuccessful(Sound_RewindAndFillMusicBuffer(param1)) == 0)
+        if (CSound::IsSoundCallSuccessful(Sound_RewindAndFillMusicBuffer(unused)) == 0)
             Sound_NoOpMusicCallback((INT_PTR)g_strCouldNotFillMusicBuffer);
         if (CSound::IsSoundCallSuccessful(CSound::m_pDirectSoundBuffer->Play(0, 0, DSBPLAY_LOOPING)) == 0)
             Sound_NoOpMusicCallback((INT_PTR)g_strCouldNotPlayMusicFile);
@@ -780,8 +787,8 @@ HRESULT Sound_RefillMusicBufferRegions(int unused)
     DWORD bytes1;
 
     Sound_UpdateMusicRingBufferCursor();
-    if (g_unk0x005a2718 > 0) {
-        if (CSound::m_pDirectSoundBuffer->Lock(g_unk0x005a2714 * 0xfe80, g_unk0x005a2718 * 0xfe80,
+    if (g_musicRefillBlockCount > 0) {
+        if (CSound::m_pDirectSoundBuffer->Lock(g_musicDecodeBlock * 0xfe80, g_musicRefillBlockCount * 0xfe80,
                                                &pAudio1, &bytes1, &pAudio2, &bytes2, 0) == 0) {
             if (pAudio1 != NULL) {
                 UINT n1 = FTOI(UINT, X87S_MUL(X87S_LOAD(bytes1), g_floatOneOver65152));
@@ -804,18 +811,18 @@ void Sound_UpdateMusicStreaming(void)
 {
     DWORD status;
 
-    if (CSound::m_unk0x005a2724 == 0 && CSound::m_unk0x005a2730 != 0) {
-        if (CSound::m_unk0x005a2720 == 0) {
+    if (CSound::m_musicPaused == 0 && CSound::m_musicStreamReady != 0) {
+        if (CSound::m_musicRestartPending == 0) {
             CSound::m_pDirectSoundBuffer->GetStatus(&status);
             if (status & DSBSTATUS_PLAYING) {
                 Sound_RefillMusicBufferRegions(1);
-                CSound::m_unk0x005a2720 = FALSE;
+                CSound::m_musicRestartPending = FALSE;
                 return;
             }
         } else {
             CSound::IsSoundCallSuccessful(CSound::m_pDirectSoundBuffer->Play(0, 0, DSBPLAY_LOOPING));
         }
-        CSound::m_unk0x005a2720 = FALSE;
+        CSound::m_musicRestartPending = FALSE;
     }
 }
 
@@ -831,7 +838,7 @@ int Sound_IsSlotPlayingOrPending(SoundSlot *pSlot)
         CSound::IsSoundCallSuccessful(pSlot->pLoopBuffer->GetStatus(&status2));
     result = 1;
     if ((status1 & 1) == 0) {
-        if (pSlot->field_0x30 == 0)
+        if (pSlot->looping == 0)
             result = 0;
     }
     return result;
@@ -842,10 +849,12 @@ int Sound_IsSlotPlayingOrPending(SoundSlot *pSlot)
 IDirectSound3DBuffer *g_sound3DBuffers[200];
 // GLOBAL: CMR2 0x005a23ec
 IDirectSoundBuffer *g_soundBuffers[200];
+// Non-zero selects DSBCAPS_LOCHARDWARE for the primary buffer and
+// DSBCAPS_LOCDEFER for 3D sample buffers (Sound_InitDevice).
 // GLOBAL: CMR2 0x005a283c
-BOOL g_unk0x005a283c;
+BOOL g_soundUseHardwareBuffers;
 
-extern IDirectSound *g_unk0x005a2844;
+extern IDirectSound *g_pDirectSound;
 void Sound_ApplySlotFrequency(SoundSlot *pSlot);
 BOOL Sound_IsModernWindowsVersion(void);
 int Sound_GetMasterVolume(void);
@@ -862,8 +871,8 @@ BOOL g_sound3DEnabled;
 // GLOBAL: CMR2 0x00520890
 DWORD g_soundSpeakerConfig = DSSPEAKER_STEREO;
 
-extern IDirectSoundBuffer *g_unk0x005a2848;
-extern int g_unk0x005a284c;
+extern IDirectSoundBuffer *g_pPrimary3DListener;
+extern int g_sound3DListenerReady;
 BOOL Sound_FindADPCMDriver(void);
 
 // Creates the DirectSound device and sets the format of the primary buffer
@@ -876,19 +885,19 @@ BOOL Sound_InitDevice(int sampleRate, int channels, int bits, int unused)
     WAVEFORMATEX format;
     DSBUFFERDESC desc;
 
-    if (!CSound::IsSoundCallSuccessful(DirectSoundCreate(NULL, &g_unk0x005a2844, NULL)))
+    if (!CSound::IsSoundCallSuccessful(DirectSoundCreate(NULL, &g_pDirectSound, NULL)))
         return FALSE;
-    if (!CSound::IsSoundCallSuccessful(g_unk0x005a2844->SetCooperativeLevel(CMain::m_hWndList[CMain::m_hWndIx], DSSCL_PRIORITY)))
+    if (!CSound::IsSoundCallSuccessful(g_pDirectSound->SetCooperativeLevel(CMain::m_hWndList[CMain::m_hWndIx], DSSCL_PRIORITY)))
         return FALSE;
 
-    if (Sound_IsModernWindowsVersion() && (g_unk0x005a2844->GetSpeakerConfig(&g_soundSpeakerConfig), (BYTE)g_soundSpeakerConfig == DSSPEAKER_MONO))
+    if (Sound_IsModernWindowsVersion() && (g_pDirectSound->GetSpeakerConfig(&g_soundSpeakerConfig), (BYTE)g_soundSpeakerConfig == DSSPEAKER_MONO))
         channels = 1;
     if (channels == 1)
         g_sound3DEnabled = FALSE;
 
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(desc);
-    desc.dwFlags = g_unk0x005a283c ? DSBCAPS_PRIMARYBUFFER | DSBCAPS_LOCHARDWARE : DSBCAPS_PRIMARYBUFFER | DSBCAPS_LOCSOFTWARE;
+    desc.dwFlags = g_soundUseHardwareBuffers ? DSBCAPS_PRIMARYBUFFER | DSBCAPS_LOCHARDWARE : DSBCAPS_PRIMARYBUFFER | DSBCAPS_LOCSOFTWARE;
     if (g_sound3DEnabled)
         desc.dwFlags |= DSBCAPS_CTRL3D;
     desc.dwBufferBytes = 0;
@@ -902,19 +911,19 @@ BOOL Sound_InitDevice(int sampleRate, int channels, int bits, int unused)
     format.nBlockAlign = (WORD)(channels * 2);
     format.nAvgBytesPerSec = format.nBlockAlign * sampleRate;
 
-    if (!CSound::IsSoundCallSuccessful(g_unk0x005a2844->CreateSoundBuffer(&desc, &pPrimary, NULL)))
+    if (!CSound::IsSoundCallSuccessful(g_pDirectSound->CreateSoundBuffer(&desc, &pPrimary, NULL)))
         return FALSE;
     if (!CSound::IsSoundCallSuccessful(pPrimary->SetFormat(&format)))
         return FALSE;
     if (g_sound3DEnabled) {
-        if (!CSound::IsSoundCallSuccessful(pPrimary->QueryInterface(IID_IDirectSound3DListener, (LPVOID *)&g_unk0x005a2848)))
+        if (!CSound::IsSoundCallSuccessful(pPrimary->QueryInterface(IID_IDirectSound3DListener, (LPVOID *)&g_pPrimary3DListener)))
             return FALSE;
-        g_unk0x005a284c = 1;
+        g_sound3DListenerReady = 1;
     }
 
     Sound_FindADPCMDriver();
-    CSound::m_unk0x005a2734 = FALSE;
-    strcpy(CSound::m_unk0x005a2738, CMain::m_logFileBlankLine);
+    CSound::m_musicCloseCallbackRegistered = FALSE;
+    strcpy(CSound::m_musicPath, CMain::m_logFileBlankLine);
     CSound::m_pMMIO = NULL;
     if (pPrimary != NULL)
         pPrimary->Release();
@@ -952,12 +961,12 @@ BOOL Sound_LoadWave(char *name, BYTE flags, GenericFile *pFile)
         bits = pWave->bitsPerSample;
         pData = (BYTE *)(pWave + 1);
         if ((flags & 1) == 0 || !g_sound3DEnabled) {
-            if (!Sound_CreatePcmSampleBuffer(g_unk0x005a2844, &g_soundBuffers[Sound_GetLoadedSampleCount()], rate, bits, channels, 0,
+            if (!Sound_CreatePcmSampleBuffer(g_pDirectSound, &g_soundBuffers[Sound_GetLoadedSampleCount()], rate, bits, channels, 0,
                               pWave->dataSize))
                 return FALSE;
             Sound_CopyBufferData(g_soundBuffers[Sound_GetLoadedSampleCount()], 0, pData, pWave->dataSize);
         } else {
-            if (!Sound_CreatePcmSampleBuffer(g_unk0x005a2844, &g_soundBuffers[Sound_GetLoadedSampleCount()], rate, bits, channels, 1,
+            if (!Sound_CreatePcmSampleBuffer(g_pDirectSound, &g_soundBuffers[Sound_GetLoadedSampleCount()], rate, bits, channels, 1,
                               pWave->dataSize))
                 return FALSE;
             if (CSound::IsSoundCallSuccessful(g_soundBuffers[Sound_GetLoadedSampleCount()]->QueryInterface(IID_IDirectSound3DBuffer,
@@ -999,7 +1008,7 @@ BOOL Sound_CreatePcmSampleBuffer(IDirectSound *pDS, IDirectSoundBuffer **ppBuffe
     memset(&desc, 0, sizeof(desc));
     format.wBitsPerSample = bits;
     desc.dwSize = sizeof(desc);
-    if (g_unk0x005a283c && is3D)
+    if (g_soundUseHardwareBuffers && is3D)
         desc.dwFlags = DSBCAPS_LOCDEFER | DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFREQUENCY;
     else
         desc.dwFlags = DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFREQUENCY | DSBCAPS_LOCSOFTWARE;
@@ -1056,13 +1065,13 @@ void Sound_BuildSlotLoopBuffer(SoundSlot *pSlot)
     CSound::IsSoundCallSuccessful(pSlot->pBuffer->GetCaps(&caps));
     CSound::IsSoundCallSuccessful(pSlot->pBuffer->GetFormat(&format, sizeof(format), NULL));
     CSound::IsSoundCallSuccessful(pSlot->pBuffer->Lock(0, caps.dwBufferBytes, &p1, &n1, &p2, &n2, 0));
-    if (Sound_CreatePcmSampleBuffer(g_unk0x005a2844, &pSlot->pLoopBuffer, format.nSamplesPerSec, format.wBitsPerSample,
-                     format.nChannels, pSlot->field_0x14, n1 - pSlot->field_0x18))
-        Sound_CopyBufferData(pSlot->pLoopBuffer, 0, (BYTE *)p1 + pSlot->field_0x18, n1 - pSlot->field_0x18);
+    if (Sound_CreatePcmSampleBuffer(g_pDirectSound, &pSlot->pLoopBuffer, format.nSamplesPerSec, format.wBitsPerSample,
+                     format.nChannels, pSlot->is3D, n1 - pSlot->loopStart))
+        Sound_CopyBufferData(pSlot->pLoopBuffer, 0, (BYTE *)p1 + pSlot->loopStart, n1 - pSlot->loopStart);
     CSound::IsSoundCallSuccessful(pSlot->pBuffer->Unlock(p1, n1, p2, n2));
-    if (pSlot->field_0x14 != 0 &&
-        CSound::IsSoundCallSuccessful(pSlot->pLoopBuffer->QueryInterface(IID_IDirectSound3DBuffer, (void **)&pSlot->field_0x28)))
-        ((IDirectSound3DBuffer *)pSlot->field_0x28)->SetMode(DS3DMODE_NORMAL, DS3D_DEFERRED);
+    if (pSlot->is3D != 0 &&
+        CSound::IsSoundCallSuccessful(pSlot->pLoopBuffer->QueryInterface(IID_IDirectSound3DBuffer, (void **)&pSlot->pLoop3DBuffer)))
+        ((IDirectSound3DBuffer *)pSlot->pLoop3DBuffer)->SetMode(DS3DMODE_NORMAL, DS3D_DEFERRED);
 }
 
 // The scale factors of the logarithmic attenuation, from the original's block.
@@ -1081,7 +1090,7 @@ void Sound_ApplySlotVolumeAttenuation(SoundSlot *pSlot)
     int volume;
     int attenuation;
 
-    volume = FTOI(int, X87S_MUL(X87S_MUL(X87S_FILD(float, Sound_GetMasterVolume()), X87S_LOAD(pSlot->field_0xc)), g_floatOneOver65536));
+    volume = FTOI(int, X87S_MUL(X87S_MUL(X87S_FILD(float, Sound_GetMasterVolume()), X87S_LOAD(pSlot->volume)), g_floatOneOver65536));
     attenuation = DSBVOLUME_MIN -
                   FTOI(int, X87S_MUL(log((double)volume), g_doubleMinus10)) * abs(10000) / FTOI(int, X87S_MUL(log(CGraphics::m_65536), g_double10));
     CSound::IsSoundCallSuccessful(pSlot->pBuffer->SetVolume(attenuation));
@@ -1107,7 +1116,7 @@ int Sound_StartSlotBuffer(SoundSlot *pSlot)
     pSource = g_soundBuffers[pSlot->sampleId];
     if (pSource == NULL)
         return 0;
-    if (pSlot->field_0x10 != 0 && pSlot->field_0x18 == 0)
+    if (pSlot->loopCount != 0 && pSlot->loopStart == 0)
         flags = DSBPLAY_LOOPING;
     CSound::IsSoundCallSuccessful(pSource->GetStatus(&status));
     shared = 0;
@@ -1119,18 +1128,18 @@ int Sound_StartSlotBuffer(SoundSlot *pSlot)
         }
     }
     if ((status & DSBSTATUS_PLAYING) || shared) {
-        CSound::IsSoundCallSuccessful(g_unk0x005a2844->DuplicateSoundBuffer(g_soundBuffers[pSlot->sampleId], &pSlot->pBuffer));
-        pSlot->field_0x2c = 1;
+        CSound::IsSoundCallSuccessful(g_pDirectSound->DuplicateSoundBuffer(g_soundBuffers[pSlot->sampleId], &pSlot->pBuffer));
+        pSlot->ownsBuffer = 1;
     } else {
         pSlot->pBuffer = g_soundBuffers[pSlot->sampleId];
     }
-    if (pSlot->field_0x14 != 0) {
-        if (pSlot->field_0x2c != 0)
-            pSlot->pBuffer->QueryInterface(IID_IDirectSound3DBuffer, (void **)&pSlot->field_0x20);
+    if (pSlot->is3D != 0) {
+        if (pSlot->ownsBuffer != 0)
+            pSlot->pBuffer->QueryInterface(IID_IDirectSound3DBuffer, (void **)&pSlot->p3DBuffer);
         else
-            pSlot->field_0x20 = (IDirectSoundBuffer *)g_sound3DBuffers[pSlot->sampleId];
+            pSlot->p3DBuffer = (IDirectSoundBuffer *)g_sound3DBuffers[pSlot->sampleId];
     }
-    if (pSlot->field_0x10 != 0 && pSlot->field_0x18 != 0)
+    if (pSlot->loopCount != 0 && pSlot->loopStart != 0)
         Sound_BuildSlotLoopBuffer(pSlot);
     Sound_ApplySlotVolumeAttenuation(pSlot);
     Sound_ApplySlotFrequency(pSlot);
@@ -1141,19 +1150,23 @@ int Sound_StartSlotBuffer(SoundSlot *pSlot)
 // FUNCTION: CMR2 0x004a2690
 void Sound_ApplySlotFrequency(SoundSlot *pSlot)
 {
-    if (pSlot->field_0xa < 100)
-        pSlot->field_0xa = 100;
-    if (pSlot->field_0xa > 100000)
-        pSlot->field_0xa = 34464;
-    CSound::IsSoundCallSuccessful(pSlot->pBuffer->SetFrequency(pSlot->field_0xa));
+    if (pSlot->frequency < 100)
+        pSlot->frequency = 100;
+    if (pSlot->frequency > 100000)
+        pSlot->frequency = 34464;
+    CSound::IsSoundCallSuccessful(pSlot->pBuffer->SetFrequency(pSlot->frequency));
     if (pSlot->pLoopBuffer != NULL)
-        CSound::IsSoundCallSuccessful(pSlot->pLoopBuffer->SetFrequency(pSlot->field_0xa));
+        CSound::IsSoundCallSuccessful(pSlot->pLoopBuffer->SetFrequency(pSlot->frequency));
 }
 
+// Size in bytes of the music streaming buffer (0x7f400 = 8 * 0xfe80), set by
+// Sound_CreateMusicStreamingBuffer and used as the Lock length.
 // GLOBAL: CMR2 0x005a271c
-int g_unk0x005a271c;
+int g_musicStreamBufferBytes;
+// The DirectSound device created by Sound_InitDevice; every sound buffer of
+// the game is created from it.
 // GLOBAL: CMR2 0x005a2844
-IDirectSound *g_unk0x005a2844;
+IDirectSound *g_pDirectSound;
 
 
 // Stops the slot's buffers and releases the looping ones.
@@ -1164,7 +1177,7 @@ void Sound_StopSlotBuffers(SoundSlot *pSlot)
 
     if (pSlot->pBuffer == NULL)
         return;
-    if (pSlot->field_0x30 != 0) {
+    if (pSlot->looping != 0) {
         CSound::IsSoundCallSuccessful(pSlot->pLoopBuffer->Stop());
         status = 0;
         pSlot->pLoopBuffer->GetStatus(&status);
@@ -1175,18 +1188,18 @@ void Sound_StopSlotBuffers(SoundSlot *pSlot)
     }
     CSound::IsSoundCallSuccessful(pSlot->pBuffer->Stop());
     CSound::IsSoundCallSuccessful(pSlot->pBuffer->SetCurrentPosition(0));
-    if (pSlot->field_0x2c != 0 && pSlot->pBuffer != NULL) {
+    if (pSlot->ownsBuffer != 0 && pSlot->pBuffer != NULL) {
         if (pSlot->pBuffer->Release() == 0)
             pSlot->pBuffer = NULL;
     }
-    if (pSlot->field_0x14 != 0) {
-        if (pSlot->field_0x2c != 0 && pSlot->field_0x20 != NULL) {
-            if (pSlot->field_0x20->Release() == 0)
-                pSlot->field_0x20 = NULL;
+    if (pSlot->is3D != 0) {
+        if (pSlot->ownsBuffer != 0 && pSlot->p3DBuffer != NULL) {
+            if (pSlot->p3DBuffer->Release() == 0)
+                pSlot->p3DBuffer = NULL;
         }
-        if (pSlot->field_0x28 != NULL) {
-            if (pSlot->field_0x28->Release() == 0)
-                pSlot->field_0x28 = NULL;
+        if (pSlot->pLoop3DBuffer != NULL) {
+            if (pSlot->pLoop3DBuffer->Release() == 0)
+                pSlot->pLoop3DBuffer = NULL;
         }
     }
 }
@@ -1216,8 +1229,8 @@ void Sound_SetPlayingSlotVolume(unsigned int handle, int volume)
     int index;
 
     index = Sound_FindHandle(handle);
-    if (index != -1 && CSound::m_soundSlots[index]->field_0xc != volume) {
-        CSound::m_soundSlots[index]->field_0xc = volume;
+    if (index != -1 && CSound::m_soundSlots[index]->volume != volume) {
+        CSound::m_soundSlots[index]->volume = volume;
         Sound_ApplySlotVolumeAttenuation(CSound::m_soundSlots[index]);
     }
 }
@@ -1239,12 +1252,12 @@ int Sound_PlaySampleWithParameters(unsigned short id, int volume, int frequency,
     CSound::m_soundSlots[index]->sampleId = id;
     CSound::m_soundSlots[index]->id = index;
     CSound::m_soundSlots[index]->handle = handle;
-    CSound::m_soundSlots[index]->field_0x10 = loops;
-    CSound::m_soundSlots[index]->field_0x14 = is3D;
-    CSound::m_soundSlots[index]->field_0x18 = loopStart;
-    CSound::m_soundSlots[index]->field_0x30 = loopStart != 0;
-    CSound::m_soundSlots[index]->field_0xc = volume;
-    CSound::m_soundSlots[index]->field_0xa = frequency;
+    CSound::m_soundSlots[index]->loopCount = loops;
+    CSound::m_soundSlots[index]->is3D = is3D;
+    CSound::m_soundSlots[index]->loopStart = loopStart;
+    CSound::m_soundSlots[index]->looping = loopStart != 0;
+    CSound::m_soundSlots[index]->volume = volume;
+    CSound::m_soundSlots[index]->frequency = frequency;
     if (!Sound_StartSlotBuffer(CSound::m_soundSlots[index])) {
         CFileBuffer::FreeGenericFileBuffer(CSound::m_soundSlots[index]);
         CSound::m_soundSlots[index] = NULL;
@@ -1287,7 +1300,7 @@ BOOL Sound_Init(int sampleRate, int channels, int bits, int unused)
 {
     int i;
 
-    if (CSound::m_unk0x006e0eec != 0)
+    if (CSound::m_soundSystemReady != 0)
         return FALSE;
     g_soundMasterVolume = 0x10000;
     for (i = 0; i < 32; i++)
@@ -1295,7 +1308,7 @@ BOOL Sound_Init(int sampleRate, int channels, int bits, int unused)
     if (!Sound_InitDevice(sampleRate, channels, bits, unused))
         return FALSE;
     CGame::RegisterCallback(Sound_ShutdownSystem, NULL);
-    CSound::m_unk0x006e0eec = 1;
+    CSound::m_soundSystemReady = 1;
     return TRUE;
 }
 
@@ -1305,7 +1318,7 @@ BOOL Sound_LoadSample(char *name, BYTE flags, GenericFile *pFile)
 {
     char message[260];
 
-    if (CSound::m_unk0x006e0eec == 0 || (unsigned int)g_soundSampleCount >= 200)
+    if (CSound::m_soundSystemReady == 0 || (unsigned int)g_soundSampleCount >= 200)
         return FALSE;
     if (Sound_LoadWave(name, flags, pFile)) {
         g_soundSampleCount++;
@@ -1321,7 +1334,7 @@ void Sound_FreeSamplesFromIndex(int first)
 {
     int count = g_soundSampleCount;
 
-    if (CSound::m_unk0x006e0eec) {
+    if (CSound::m_soundSystemReady) {
         Sound_FreeAll();
         for (; first < g_soundSampleCount; first++) {
             Sound_ReleaseSampleBuffers(first);
@@ -1389,7 +1402,7 @@ void Sound_SetPan(unsigned int handle, int pan)
 {
     int index = Sound_FindHandle(handle);
     if (index != -1) {
-        CSound::m_soundSlots[index]->field_0xa = pan;
+        CSound::m_soundSlots[index]->frequency = pan;
         Sound_ApplySlotFrequency(CSound::m_soundSlots[index]);
     }
 }
@@ -1399,7 +1412,7 @@ int Sound_GetVolume(unsigned int handle)
 {
     int index = Sound_FindHandle(handle);
     if (index != -1)
-        return CSound::m_soundSlots[index]->field_0xc;
+        return CSound::m_soundSlots[index]->volume;
     return 0;
 }
 
@@ -1434,14 +1447,14 @@ int Sound_FindHandle(unsigned int handle)
 // FUNCTION: CMR2 0x004a1d00
 IDirectSound *Sound_GetSampleTableState(void)
 {
-    return g_unk0x005a2844;
+    return g_pDirectSound;
 }
 
 // FUNCTION: CMR2 0x004a3180
 void Sound_ClearMusicPauseFlag(void)
 {
-    if (CSound::m_unk0x005a2730 != 0)
-        CSound::m_unk0x005a2724 = 0;
+    if (CSound::m_musicStreamReady != 0)
+        CSound::m_musicPaused = 0;
 }
 
 // FUNCTION: CMR2 0x004a3240
@@ -1480,10 +1493,14 @@ void Sound_ReleaseSampleBuffers(int sample)
     }
 }
 
+// IDirectSound3DListener of the primary buffer (QueryInterface), stored as a
+// buffer pointer; released by Sound_ReleaseDirectSoundResources.
 // GLOBAL: CMR2 0x005a2848
-IDirectSoundBuffer *g_unk0x005a2848;
+IDirectSoundBuffer *g_pPrimary3DListener;
+// The primary buffer's 3D listener exists (set in Sound_InitDevice, cleared
+// when the DirectSound resources are released).
 // GLOBAL: CMR2 0x005a284c
-int g_unk0x005a284c;
+int g_sound3DListenerReady;
 
 int Sound_GetLoadedSampleCount(void);
 
@@ -1499,11 +1516,11 @@ void Sound_ReleaseDirectSoundResources(void)
         if (g_sound3DBuffers[i] != NULL && g_sound3DBuffers[i]->Release() == 0)
             g_sound3DBuffers[i] = NULL;
     }
-    if (g_unk0x005a2848 != NULL && g_unk0x005a2848->Release() == 0)
-        g_unk0x005a2848 = NULL;
-    if (g_unk0x005a2844 != NULL && g_unk0x005a2844->Release() == 0)
-        g_unk0x005a2844 = NULL;
-    g_unk0x005a284c = 0;
+    if (g_pPrimary3DListener != NULL && g_pPrimary3DListener->Release() == 0)
+        g_pPrimary3DListener = NULL;
+    if (g_pDirectSound != NULL && g_pDirectSound->Release() == 0)
+        g_pDirectSound = NULL;
+    g_sound3DListenerReady = 0;
 }
 
 // Creates the shared 16-bit stereo 44.1 kHz streaming buffer.
@@ -1513,7 +1530,7 @@ BOOL Sound_CreateMusicStreamingBuffer(void)
     WAVEFORMATEX format;
     DSBUFFERDESC desc;
 
-    g_unk0x005a271c = 0x7f400;
+    g_musicStreamBufferBytes = 0x7f400;
     memset(&desc, 0, sizeof(desc));
     format.cbSize = 0;
     desc.lpwfxFormat = &format;
@@ -1526,7 +1543,7 @@ BOOL Sound_CreateMusicStreamingBuffer(void)
     format.nBlockAlign = 4;
     format.nAvgBytesPerSec = 176400;
     format.wBitsPerSample = 16;
-    return CSound::IsSoundCallSuccessful(g_unk0x005a2844->CreateSoundBuffer(&desc, &CSound::m_pDirectSoundBuffer, NULL)) != 0;
+    return CSound::IsSoundCallSuccessful(g_pDirectSound->CreateSoundBuffer(&desc, &CSound::m_pDirectSoundBuffer, NULL)) != 0;
 }
 
 void Sound_ReleaseDirectSoundResources(void);
@@ -1539,17 +1556,17 @@ int Sound_ShutdownSystem(void)
     Sound_SetMasterVolume(0);
     Sound_ReleaseDirectSoundResources();
     g_soundSampleCount = 0;
-    CSound::m_unk0x006e0eec = 0;
+    CSound::m_soundSystemReady = 0;
     return 1;
 }
 
 // Restarts the music stream after the Direct3D device is created: reopens
-// the file at 0x5a2738, re-applies the music volume and starts playback.
+// the file at m_musicPath, re-applies the music volume and starts playback.
 // FUNCTION: CMR2 0x004a2ba0
 void Sound_RestartMusicAfterDeviceCreation(void)
 {
-    if (CSound::m_unk0x005a2734) {
-        CSound::OpenStreamingMusicFile(CSound::m_unk0x005a2738);
+    if (CSound::m_musicCloseCallbackRegistered) {
+        CSound::OpenStreamingMusicFile(CSound::m_musicPath);
         CSound::SetMusicStreamVolume(CGameInfo::GetMasterSoundVolume());
         Sound_StartLoopingMusicStream(1);
     }
