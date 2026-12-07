@@ -23,10 +23,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 from pathlib import Path
 
-ARCHIVE = "https://archive.org/download/ms-technet-tnsb9908/TNSB9908.iso/VSTUDIO%2FSP3%2F"
+ISO = "https://archive.org/download/ms-technet-tnsb9908/TNSB9908.iso"
+ISO_PATH = "VSTUDIO/SP3/"
+ARCHIVE = ISO + "/VSTUDIO%2FSP3%2F"
 PARTS = {
     "VS6SP3_1.EXE": "00e25cbb652960a5dd6e9370248054ffcf0f275d1c929387442ea92265745b0a",
     "VS6SP3_5.EXE": "dfaad8de57fc29253c3c14269b4a33743df71578aa0066bda1267be9787d58d3",
@@ -61,14 +64,72 @@ def extractor():
     sys.exit("fetch_vc6sp3: install 7-Zip (7z) or cabextract to unpack the SP3 cabinets")
 
 
+def fetch(url, start=None, length=None, tries=4):
+    """GET url (or `length` bytes from `start`), retrying transient failures."""
+    request = urllib.request.Request(url, headers={"User-Agent": "fetch_vc6sp3"})
+    if start is not None:
+        request.add_header("Range", f"bytes={start}-{start + length - 1}")
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                data = response.read()
+            if start is not None and (response.status != 206 or len(data) != length):
+                raise OSError(f"range request answered {response.status} with {len(data)} bytes")
+            return data
+        except OSError as error:   # URLError and HTTPError are OSErrors
+            if attempt == tries - 1:
+                raise
+            print(f"  {error}; retrying")
+            time.sleep(10 * (attempt + 1))
+
+
+def iso_file(path):
+    """Read one file out of the TechNet ISO with range requests.
+
+    archive.org serves a file inside an ISO (ARCHIVE) through a separate
+    service that is sometimes down (HTTP 503) while the ISO itself downloads
+    fine. Only the ISO 9660 directories on the way and the file itself are
+    fetched, a few megabytes of the 594 MB disc."""
+    def sectors(lba, size):
+        return fetch(ISO, lba * 2048, size)
+
+    def entries(lba, size):
+        data = sectors(lba, size)
+        pos = 0
+        while pos < len(data):
+            length = data[pos]
+            if length == 0:   # records do not cross sectors: go to the next one
+                pos = (pos // 2048 + 1) * 2048
+                continue
+            record = data[pos:pos + length]
+            name = record[33:33 + record[32]].decode("ascii", "replace").split(";")[0]
+            yield name.upper(), int.from_bytes(record[2:6], "little"), int.from_bytes(record[10:14], "little")
+            pos += length
+
+    pvd = sectors(16, 2048)
+    if pvd[1:6] != b"CD001":
+        raise OSError("not an ISO 9660 image")
+    lba, size = int.from_bytes(pvd[158:162], "little"), int.from_bytes(pvd[166:170], "little")
+    for part in path.upper().split("/"):
+        found = [(l, s) for name, l, s in entries(lba, size) if name == part]
+        if not found:
+            raise OSError(f"{path} not found in the ISO")
+        lba, size = found[0]
+    return sectors(lba, size)
+
+
 def download(cache):
     cache.mkdir(parents=True, exist_ok=True)
     for name, digest in PARTS.items():
         path = cache / name
         if not path.is_file() or sha256(path) != digest:
             print("downloading", name)
-            with urllib.request.urlopen(ARCHIVE + name) as response, open(path, "wb") as out:
-                shutil.copyfileobj(response, out)
+            try:
+                data = fetch(ARCHIVE + name)
+            except OSError as error:
+                print(f"  {error}; reading it from the ISO instead")
+                data = iso_file(ISO_PATH + name)
+            path.write_bytes(data)
         if sha256(path) != digest:
             sys.exit(f"fetch_vc6sp3: {name} does not match its published SHA-256")
 
