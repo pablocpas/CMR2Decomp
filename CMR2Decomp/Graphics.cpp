@@ -1016,15 +1016,22 @@ void CGraphics::BlendPixel(Texture *pTexture, unsigned int x, unsigned int y, BY
     unsigned int i;
     int stride;
     int r, g, b;
+    // The source colour stays in bytes: the blend multiplies the byte channels
+    // and writes the int results to r/g/b, which hold the unblended channels
+    // until then.
+    BYTE cr, cg, cb;
     float f, inv;
     BYTE px;
     BYTE dst[3];
     WORD *p16;
     DWORD *p32;
 
-    g = pColour[1];
-    r = pColour[0];
-    b = pColour[2];
+    cr = pColour[0];
+    cb = pColour[2];
+    cg = pColour[1];
+    r = cr;
+    b = cb;
+    g = cg;
     if (x >= (unsigned int)pTexture->width || y >= (unsigned int)pTexture->height)
         return;
     for (i = 0; i < m_lockedTextureCount; i++) {
@@ -1038,14 +1045,14 @@ void CGraphics::BlendPixel(Texture *pTexture, unsigned int x, unsigned int y, BY
         p16 = (WORD *)m_lockedTextures[i].desc.lpSurface + ((m_lockedTextures[i].desc.dwWidth + stride) * y + x);
         if (pColour[3] != 0xff) {
             px = *(BYTE *)p16;
-            dst[0] = (BYTE)((BYTE)m_lockedTextures[i].masks[0] & px) >> (BYTE)m_lockedTextures[i].depths[0];
-            dst[1] = (BYTE)((BYTE)m_lockedTextures[i].masks[1] & px) << (BYTE)m_lockedTextures[i].depths[1];
-            dst[2] = (BYTE)((BYTE)m_lockedTextures[i].masks[2] & px) << (BYTE)-m_lockedTextures[i].depths[2];
+            dst[0] = (BYTE)((BYTE)m_lockedTextures[i].masks[0] & px) >> (short)m_lockedTextures[i].depths[0];
+            dst[1] = (BYTE)((BYTE)m_lockedTextures[i].masks[1] & px) << (short)m_lockedTextures[i].depths[1];
+            dst[2] = (BYTE)((BYTE)m_lockedTextures[i].masks[2] & px) << -(short)m_lockedTextures[i].depths[2];
             f = X87S_MUL((float)pColour[3], g_floatOneOver255);
             inv = g_netOne - f;
-            r = (int)FTOI(__int64, X87S_ADD(X87S_MUL(X87S_FILD(float, r), f), X87S_MUL((float)dst[0], inv)));
-            g = (int)FTOI(__int64, X87S_ADD(X87S_MUL(X87S_FILD(float, g), f), X87S_MUL((float)dst[1], inv)));
-            b = (int)FTOI(__int64, X87S_ADD(X87S_MUL(X87S_FILD(float, b), f), X87S_MUL((float)dst[2], inv)));
+            r = (int)FTOI(__int64, X87S_ADD(X87S_MUL(X87S_FILD(float, cr), f), X87S_MUL((float)dst[0], inv)));
+            g = (int)FTOI(__int64, X87S_ADD(X87S_MUL(X87S_FILD(float, cg), f), X87S_MUL((float)dst[1], inv)));
+            b = (int)FTOI(__int64, X87S_ADD(X87S_MUL(X87S_FILD(float, cb), f), X87S_MUL((float)dst[2], inv)));
         }
         *p16 = (WORD)(PACK_CHANNEL(m_lockedTextures[i].masks[3], (short)m_lockedTextures[i].depths[3], 0xff) |
                       PACK_CHANNEL(m_lockedTextures[i].masks[0], (short)m_lockedTextures[i].depths[0], r) |
@@ -1059,9 +1066,9 @@ void CGraphics::BlendPixel(Texture *pTexture, unsigned int x, unsigned int y, BY
             dst[2] = *(BYTE *)p32;
             f = X87S_MUL((float)pColour[3], g_floatOneOver255);
             inv = g_netOne - f;
-            r = (int)FTOI(__int64, X87S_ADD(X87S_MUL(X87S_FILD(float, r), f), g_netZero * inv));
-            g = (int)FTOI(__int64, X87S_ADD(X87S_MUL(X87S_FILD(float, g), f), g_netZero * inv));
-            b = (int)FTOI(__int64, X87S_ADD(X87S_MUL(X87S_FILD(float, b), f), X87S_MUL((float)dst[2], inv)));
+            r = (int)FTOI(__int64, X87S_ADD(X87S_MUL(X87S_FILD(float, cr), f), g_netZero * inv));
+            g = (int)FTOI(__int64, X87S_ADD(X87S_MUL(X87S_FILD(float, cg), f), g_netZero * inv));
+            b = (int)FTOI(__int64, X87S_ADD(X87S_MUL(X87S_FILD(float, cb), f), X87S_MUL((float)dst[2], inv)));
         }
         *p32 = RGBA_MAKE(r, g, b, 0xff);
     }
@@ -4230,10 +4237,7 @@ BYTE Flare_SampleVisibility(short *pRect, BYTE *pColour, BYTE tolerance)
     IDirectDrawSurface7 *pSurface;
     unsigned short resX;
     unsigned short resY;
-    short x;
-    int y;
-    int w;
-    short h;
+    short clip[4];
     short rLo;
     short rHi;
     short gLo;
@@ -4247,14 +4251,16 @@ BYTE Flare_SampleVisibility(short *pRect, BYTE *pColour, BYTE tolerance)
     int gShift;
     int bShift;
     int rBits;
-    int gBits;
-    int bBits;
+    // MSVC6 orders equal-use frame slots by the variables' names; n and k are
+    // the names that reproduce the original slots (scripts/rename_search.py).
+    int n;      // green bit count
+    int k;      // blue bit count
     unsigned int v;
     unsigned int pixel;
     unsigned short row;
     unsigned short col;
-    int k;
-    int n;
+    int unusedBits2;
+    int unusedBits1;
 
     resX = (unsigned short)g_pGraphics->resX;
     resY = (unsigned short)g_pGraphics->resY;
@@ -4288,52 +4294,52 @@ sample:
     if (area == 0)
         return 0;
 
-    // Clip the rectangle to the screen.
-    x = g_flareRect[0];
-    y = g_flareRect[1];
-    w = g_flareRect[2];
-    h = g_flareRect[3];
-    if (x < 0) {
-        if (w > -x) {
-            w += x;
-            x = 0;
+    // Clip the rectangle to the screen. The four shorts are four adjacent
+    // locals in the original and it copies them from the flare rectangle as
+    // two dwords, so keep them in one array and copy them the same way.
+    ((DWORD *)clip)[0] = ((DWORD *)g_flareRect)[0];
+    ((DWORD *)clip)[1] = ((DWORD *)g_flareRect)[1];
+    if (clip[0] < 0) {
+        if (clip[2] > -clip[0]) {
+            clip[2] += clip[0];
+            clip[0] = 0;
         } else {
-            w = 0;
-            x = 0;
+            clip[2] = 0;
+            clip[0] = 0;
         }
     }
-    if (y < 0) {
-        if (h > -y) {
-            h += y;
-            y = 0;
+    if (clip[1] < 0) {
+        if (clip[3] > -clip[1]) {
+            clip[3] += clip[1];
+            clip[1] = 0;
         } else {
-            h = 0;
-            y = 0;
+            clip[3] = 0;
+            clip[1] = 0;
         }
     }
-    if (x >= (int)resX) {
-        w = 0;
-        x = 0;
+    if (clip[0] >= (int)resX) {
+        clip[2] = 0;
+        clip[0] = 0;
     }
-    if (y >= (int)resY) {
-        h = 0;
-        y = 0;
+    if (clip[1] >= (int)resY) {
+        clip[3] = 0;
+        clip[1] = 0;
     }
-    if (x + w >= (int)resX)
-        w = resX - x;
-    if (y + h >= (int)resY)
-        h = resY - y;
-    if (w == 0 || h == 0)
+    if (clip[0] + clip[2] >= (int)resX)
+        clip[2] = resX - clip[0];
+    if (clip[1] + clip[3] >= (int)resY)
+        clip[3] = resY - clip[1];
+    if (clip[2] == 0 || clip[3] == 0)
         return 0;
 
-    src.left = x;
-    src.top = y;
-    src.right = x + w;
-    src.bottom = y + h;
+    src.left = clip[0];
+    src.top = clip[1];
+    src.right = clip[0] + clip[2];
+    src.bottom = clip[1] + clip[3];
     dst.left = 0;
     dst.top = 0;
-    dst.right = w;
-    dst.bottom = h;
+    dst.right = clip[2];
+    dst.bottom = clip[3];
     desc.dwSize = 0x7c;
     pSurface = ((Texture *)g_flareSampleTexture)->pSurface;
     if (pSurface->Blt(&dst, g_pGraphics->pBackBufferSurface, &src, DDBLT_WAIT, NULL) != DD_OK)
@@ -4344,27 +4350,27 @@ sample:
     MASK_SHIFT(desc.ddpfPixelFormat.dwGBitMask, gShift);
     MASK_SHIFT(desc.ddpfPixelFormat.dwBBitMask, bShift);
     MASK_BITS(desc.ddpfPixelFormat.dwRBitMask, rBits);
-    MASK_BITS(desc.ddpfPixelFormat.dwGBitMask, gBits);
-    MASK_BITS(desc.ddpfPixelFormat.dwBBitMask, bBits);
+    MASK_BITS(desc.ddpfPixelFormat.dwGBitMask, n);
+    MASK_BITS(desc.ddpfPixelFormat.dwBBitMask, k);
     if (desc.ddpfPixelFormat.dwRGBBitCount == 16) {
-        for (row = 0; row < h; row++) {
-            for (col = 0; col < w; col++) {
+        for (row = 0; row < clip[3]; row++) {
+            for (col = 0; col < clip[2]; col++) {
                 pixel = ((unsigned short *)desc.lpSurface)[(row * desc.lPitch) / 2 + col];
                 c = (BYTE)(((pixel & desc.ddpfPixelFormat.dwRBitMask) >> rShift) << (8 - rBits));
                 if (c < rLo || c > rHi)
                     continue;
-                c = (BYTE)(((pixel & desc.ddpfPixelFormat.dwGBitMask) >> gShift) << (8 - gBits));
+                c = (BYTE)(((pixel & desc.ddpfPixelFormat.dwGBitMask) >> gShift) << (8 - n));
                 if (c < gLo || c > gHi)
                     continue;
-                c = (BYTE)(((pixel & desc.ddpfPixelFormat.dwBBitMask) >> bShift) << (8 - bBits));
+                c = (BYTE)(((pixel & desc.ddpfPixelFormat.dwBBitMask) >> bShift) << (8 - k));
                 if (bLo > c || c > bHi)
                     continue;
                 count++;
             }
         }
     } else if (desc.ddpfPixelFormat.dwRGBBitCount == 32) {
-        for (row = 0; row < h; row++) {
-            for (col = 0; col < w; col++) {
+        for (row = 0; row < clip[3]; row++) {
+            for (col = 0; col < clip[2]; col++) {
                 pixel = ((DWORD *)desc.lpSurface)[(row * desc.lPitch) / 4 + col];
                 c = (BYTE)((pixel & desc.ddpfPixelFormat.dwRBitMask) >> rShift);
                 if (c < rLo || c > rHi)
@@ -6497,19 +6503,22 @@ Texture *CGraphics::LoadTGATexture(BYTE *pTGA, Texture *pTexture)
     gMask = lockDesc.ddpfPixelFormat.dwGBitMask;
     bMask = lockDesc.ddpfPixelFormat.dwBBitMask;
     aMask = lockDesc.ddpfPixelFormat.dwRGBAlphaBitMask;
-    for (i = 0, mask = rMask; i < 32 && !(mask & 1); i++)
+    mask = rMask;
+    for (i = 0; i < 32 && !(mask & 1); i++)
         mask >>= 1;
     rShift = (BYTE)i;
-    for (i = 0, mask = gMask; i < 32 && !(mask & 1); i++)
+    mask = gMask;
+    for (i = 0; i < 32 && !(mask & 1); i++)
         mask >>= 1;
     gShift = (BYTE)i;
-    for (i = 0, mask = bMask; i < 32 && !(mask & 1); i++)
+    mask = bMask;
+    for (i = 0; i < 32 && !(mask & 1); i++)
         mask >>= 1;
     bShift = (BYTE)i;
-    for (i = 0, mask = aMask; i < 32 && !(mask & 1); i++)
+    mask = aMask;
+    for (i = 0; i < 32 && !(mask & 1); i++)
         mask >>= 1;
-    aShift = (BYTE)i;
-    for (i = 0, mask = rMask; i < 32 && mask != 0; i++)
+    aShift = (BYTE)i;    for (i = 0, mask = rMask; i < 32 && mask != 0; i++)
         mask >>= 1;
     rDepth = (BYTE)i - 8;
     for (i = 0, mask = gMask; i < 32 && mask != 0; i++)
@@ -6529,9 +6538,9 @@ Texture *CGraphics::LoadTGATexture(BYTE *pTGA, Texture *pTexture)
         for (y = 0; y < height; y++) {
             for (x = 0; x < width; x++) {
                 p = SampleTGAPixel(x, y, pInfo, pTexture->flags);
+                b = p[2];
                 r = p[0];
                 g = p[1];
-                b = p[2];
                 if (aShift < pInfo->bytesPerPixel * 8)
                     a = p[3];
                 else

@@ -4451,8 +4451,8 @@ void Car_FollowGround(void)
     FixVector n;
     FixVector oldNormal;
     FixVector dn;
-    FixVector rel;
     FixVector corner;
+    FixVector rel;
     FixVector p;
     FixVector d;
     FixVector t;
@@ -4522,15 +4522,15 @@ void Car_FollowGround(void)
     t.x = -g_pCurrentCar->groundNormal.x;
     t.y = -g_pCurrentCar->groundNormal.y;
     t.z = -g_pCurrentCar->groundNormal.z;
-    FixMatrix_InverseRotateVector(&rel, &t, g_pCurrentCar->pWorld);
+    FixMatrix_InverseRotateVector(&corner, &t, g_pCurrentCar->pWorld);
     t.x = g_pCurrentCar->halfExtents.x;
     t.y = -g_pCurrentCar->halfExtents.y;
     t.z = g_pCurrentCar->halfExtents.z;
-    if (rel.y >= 0)
+    if (corner.y >= 0)
         t.y = g_pCurrentCar->halfExtents.y;
-    if (rel.x < 0)
+    if (corner.x < 0)
         t.x = -g_pCurrentCar->halfExtents.x;
-    if (rel.z < 0)
+    if (corner.z < 0)
         t.z = -g_pCurrentCar->halfExtents.z;
     FixMatrix_RotateVector(&p, &t, g_pCurrentCar->pWorld);
     p.x += g_pCurrentCar->position.x;
@@ -4593,22 +4593,22 @@ void Car_FollowGround(void)
         g_pCurrentCar->baseForce.y = -FixMul(g_pCurrentCar->mass, FixMul(0x8000, g_gravityScale));
         g_pCurrentCar->baseForce.z = 0;
     }
-    if (h < -0xcccc) {
-        if (g_pCurrentCar->field_0xb74 != 0) {
-            // Tip over with the change of the ground normal.
-            FixMatrix_InverseRotateVector(&corner, &dn, g_pCurrentCar->pWorld);
-            corner.y = 0;
-            len = FixVecLength(&corner);
-            if (len > 10000)
-                FixVecScale(&corner, &corner, FixDiv(10000, len));
-            k = -FixMul(g_pCurrentCar->halfExtents.y, FixMul(0x4ccc, g_physicsTimeStep));
-            g_pCurrentCar->angularVelocity.x -= FixMul(corner.z, k);
-            g_pCurrentCar->angularVelocity.z += FixMul(corner.x, k);
-        }
-        g_pCurrentCar->field_0xb74 = 0;
+    if (h >= -0xcccc) {
+        g_pCurrentCar->field_0xb74 = 1;
         return;
     }
-    g_pCurrentCar->field_0xb74 = 1;
+    if (g_pCurrentCar->field_0xb74 != 0) {
+        // Tip over with the change of the ground normal.
+        FixMatrix_InverseRotateVector(&rel, &dn, g_pCurrentCar->pWorld);
+        rel.y = 0;
+        len = FixVecLength(&rel);
+        if (len > 10000)
+            FixVecScale(&rel, &rel, FixDiv(10000, len));
+        k = -FixMul(g_pCurrentCar->halfExtents.y, FixMul(0x4ccc, g_physicsTimeStep));
+        g_pCurrentCar->angularVelocity.x -= FixMul(rel.z, k);
+        g_pCurrentCar->angularVelocity.z += FixMul(rel.x, k);
+    }
+    g_pCurrentCar->field_0xb74 = 0;
 }
 
 // Switches the car to the tumbling (eight corner) model and stores the
@@ -8287,45 +8287,45 @@ void View_UpdateCamera(BYTE view)
     Camera_Update(pActive);
     g_viewCameraSwitchedPrev[index] = g_viewCameraSwitched[index];
     g_viewCameraSwitched[index] = 0;
-    if (*pTimer < 0) {
-        CameraState_Copy(VIEW_STATE(index), pActive);
-        return;
-    }
-    pNext = VIEW_RECORD(next);
-    Camera_Update(pNext);
-    if (*pTimer - g_physicsTimeStep > 0) {
-        typeA = pActive->type;
-        if (typeA == 4 || typeA == 5 || typeA == 10)
-            activeFree = 1;
-        else
-            activeFree = 0;
-        if (typeA == 1 || typeA == 2)
-            activeTracked = 1;
-        else
-            activeTracked = 0;
-        typeB = pNext->type;
-        if (typeB == 4 || typeB == 5 || typeB == 10)
-            nextFree = 1;
-        else
-            nextFree = 0;
-        nextTracked = 0;
-        if (typeB == 1 || typeB == 2)
-            nextTracked = 1;
-        t = 0x10000 - FixMul(VIEW_EASE(*pTimer), VIEW_EASE(*pTimer));
-        CameraState_Interpolate(VIEW_STATE(index), pActive, pNext, t);
-        if ((activeFree && nextTracked) || (activeTracked && nextFree))
-            VIEW_STATE(index)->matrix.position.y +=
-                FixMul(g_sinTable[(short)(int)FTOI(__int64, X87S_MUL((double)(t * 180), g_fixedDegreesToAngle12)) & 0xfff], 0x10000);
-        g_viewStates[index].type = 8;
+    if (*pTimer >= 0) {
+        pNext = VIEW_RECORD(next);
+        Camera_Update(pNext);
+        if (*pTimer - g_physicsTimeStep > 0) {
+            typeA = g_viewRecords[active].type;
+            if (typeA == 4 || typeA == 5 || typeA == 10)
+                activeFree = 1;
+            else
+                activeFree = 0;
+            if (typeA == 1 || typeA == 2)
+                activeTracked = 1;
+            else
+                activeTracked = 0;
+            typeB = g_viewRecords[next].type;
+            if (typeB == 4 || typeB == 5 || typeB == 10)
+                nextFree = 1;
+            else
+                nextFree = 0;
+            nextTracked = 0;
+            if (typeB == 1 || typeB == 2)
+                nextTracked = 1;
+            t = 0x10000 - FixMul(VIEW_EASE(*pTimer), VIEW_EASE(*pTimer));
+            CameraState_Interpolate(VIEW_STATE(index), pActive, pNext, t);
+            if ((activeFree && nextTracked) || (activeTracked && nextFree))
+                VIEW_STATE(index)->matrix.position.y +=
+                    FixMul(g_sinTable[(short)(int)FTOI(__int64, X87S_MUL((double)(t * 180), g_fixedDegreesToAngle12)) & 0xfff], 0x10000);
+            *pTimer -= g_physicsTimeStep;
+            g_viewStates[index].type = 8;
+            return;
+        }
+        Camera_EndLeave(pActive, pNext);
+        Camera_EndEnter(pNext, pActive);
+        Camera_AfterLeave(pActive);
+        CameraState_Copy(VIEW_STATE(index), pNext);
+        g_activeViewRecord[index] = 1 - g_activeViewRecord[index];
         *pTimer -= g_physicsTimeStep;
-        return;
+    } else {
+        CameraState_Copy(VIEW_STATE(index), pActive);
     }
-    Camera_EndLeave(pActive, pNext);
-    Camera_EndEnter(pNext, pActive);
-    Camera_AfterLeave(pActive);
-    CameraState_Copy(VIEW_STATE(index), pNext);
-    g_activeViewRecord[index] = 1 - g_activeViewRecord[index];
-    *pTimer -= g_physicsTimeStep;
 }
 
 // Resets the cameras of a view to their records (after a restart).

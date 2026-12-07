@@ -10701,7 +10701,7 @@ void OptionMenu_RevertRallyRecordGroup(int slot, int group)
     case 6:
         {
             int any = 0;
-            int changed = 0;
+            BYTE changed = 0;
             int has104 = 0;
 
             if (pDest->damage.intensity[17] != 0 || pDest->damage.intensity[18] != 0 || pDest->damage.intensity[19] != 0 ||

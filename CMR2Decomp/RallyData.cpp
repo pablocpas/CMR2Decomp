@@ -288,36 +288,30 @@ void RallyData_InitKnockoutBracket(void)
     case 1: matches = 1; g_knockout.bits.round = 4; break;
     }
     participants = CGameInfo::GetConfiguredPlayerCount() & 0xff;
-    p = g_knockout.round1;
-    do {
-        p->bits.played = 0;
-        p->time1 = 0;
-        p->time2 = 0;
-        p->bits.winner = 0;
-        p->bits.first = 31;
-        p->bits.second = 31;
-        p++;
-    } while ((INT_PTR)p < (INT_PTR)&g_knockout.round1[8]);
-    p = g_knockout.quarters;
-    do {
-        p->bits.played = 0;
-        p->time1 = 0;
-        p->time2 = 0;
-        p->bits.winner = 0;
-        p->bits.first = 31;
-        p->bits.second = 31;
-        p++;
-    } while ((INT_PTR)p < (INT_PTR)&g_knockout.quarters[4]);
-    p = g_knockout.semis;
-    do {
-        p->bits.played = 0;
-        p->time1 = 0;
-        p->time2 = 0;
-        p->bits.winner = 0;
-        p->bits.first = 31;
-        p->bits.second = 31;
-        p++;
-    } while ((INT_PTR)p < (INT_PTR)&g_knockout.semis[2]);
+    for (i = 0; i < 8; i++) {
+        g_knockout.round1[i].bits.played = 0;
+        g_knockout.round1[i].time1 = 0;
+        g_knockout.round1[i].time2 = 0;
+        g_knockout.round1[i].bits.winner = 0;
+        g_knockout.round1[i].bits.first = 31;
+        g_knockout.round1[i].bits.second = 31;
+    }
+    for (i = 0; i < 4; i++) {
+        g_knockout.quarters[i].bits.played = 0;
+        g_knockout.quarters[i].time1 = 0;
+        g_knockout.quarters[i].time2 = 0;
+        g_knockout.quarters[i].bits.winner = 0;
+        g_knockout.quarters[i].bits.first = 31;
+        g_knockout.quarters[i].bits.second = 31;
+    }
+    for (i = 0; i < 2; i++) {
+        g_knockout.semis[i].bits.played = 0;
+        g_knockout.semis[i].time1 = 0;
+        g_knockout.semis[i].time2 = 0;
+        g_knockout.semis[i].bits.winner = 0;
+        g_knockout.semis[i].bits.first = 31;
+        g_knockout.semis[i].bits.second = 31;
+    }
     g_knockout.final.bits.played = 0;
     g_knockout.final.time1 = 0;
     g_knockout.final.time2 = 0;
@@ -6236,7 +6230,7 @@ void RallyData_UpdateViewFrameAndDebugOverlay(CallbackStateMachine *param1, int 
     SceneNode *pNode;
 
     int view = param2;
-    int maskedView = param2 & 0xff;
+    int maskedView;
 
     if ((BYTE)view == 0) {
         g_viewShadowStreamed = 0;
@@ -6247,6 +6241,7 @@ void RallyData_UpdateViewFrameAndDebugOverlay(CallbackStateMachine *param1, int 
             CGame::SetGameInputFocusState(0);
         }
     }
+    maskedView = param2 & 0xff;
     pOrder = Car_GetOrder();
     orderCount = Car_GetOrderCount();
     RallyData_ClearStageDepthBuffer();

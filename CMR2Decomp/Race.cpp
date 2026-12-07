@@ -4650,7 +4650,6 @@ void Race_UpdateCarRouteAndWrongWayState(int player)
     FixVector dir;
     Car *pCar;
     unsigned int flags;
-    RaceCallRecord *pRec;
 
     if (RallyData_GetRouteAvailabilityState() == 0)
         return;
@@ -4786,12 +4785,11 @@ void Race_UpdateCarRouteAndWrongWayState(int player)
         }
     }
     if ((BYTE)g_raceCallRecords[player * 5].flags == 0) {
-        pRec = &g_raceCallRecords[player * 5];
         for (i = 0; i < 4; i++)
-            pRec[i] = pRec[i + 1];
-        pRec[4].flags &= 0xfffffc00;
-        pRec[4].primaryCallId = 0;
-        pRec[4].secondaryCallId = 0;
+            g_raceCallRecords[player * 5 + i] = g_raceCallRecords[player * 5 + i + 1];
+        g_raceCallRecords[player * 5 + 4].flags &= 0xfffffc00;
+        g_raceCallRecords[player * 5 + 4].primaryCallId = 0;
+        g_raceCallRecords[player * 5 + 4].secondaryCallId = 0;
     }
 }
 

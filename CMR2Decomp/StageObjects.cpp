@@ -5054,8 +5054,12 @@ void StageObject_SetLighting(const StageLightPreset *pPrimary, const StageLightP
     Stage_InitLightMeshes();
     g_stageLighting.lightningSector = 0xffff;
     int *pWeatherPair = RallyData_GetDriverSettingPair(RallyDataStageIndex());
-    g_stageLighting.primary.intensity = g_stageWeatherIntensity[pWeatherPair[0]];
-    g_stageLighting.secondary.intensity = g_stageWeatherIntensity[pWeatherPair[1]];
+    {
+        int primaryIntensity = g_stageWeatherIntensity[pWeatherPair[0]];
+        int secondaryIntensity = g_stageWeatherIntensity[pWeatherPair[1]];
+        g_stageLighting.primary.intensity = primaryIntensity;
+        g_stageLighting.secondary.intensity = secondaryIntensity;
+    }
     if (pPrimary != NULL && pSecondary != NULL) {
         g_stageLighting.primary.meshHeightParameters.x = pPrimary->meshHeightParameters.x;
         g_stageLighting.primary.meshHeightParameters.y = pPrimary->meshHeightParameters.y;

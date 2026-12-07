@@ -1530,7 +1530,7 @@ int FrontendControls_MultiplyScaledPercent(int a, int b);
 
 // Draws the calibration bar of an axis centred on (x, y): the bar, the
 // deadzone and saturation marks and the current position.
-// match 62%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
+// match 80%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004ff0f0
 void FrontendControls_DrawAxisCalibrationBar(short x, short y, DWORD colour, JoystickBinding *pAxis)
 {
@@ -1549,23 +1549,28 @@ void FrontendControls_DrawAxisCalibrationBar(short x, short y, DWORD colour, Joy
     if (pAxis != NULL) {
         half = (short)(FrontendControls_MultiplyScaledPercent(pAxis->deadzone, (int)(g_pGraphics->resX * 200) / 640) / 2);
         deadzone[0] = x - half;
-        deadzone[2] = 2;
         deadzone[1] = y - (short)((int)(g_pGraphics->resY * 10) / 480 / 2) - 2;
+        deadzone[2] = 2;
         deadzone[3] = (int)(g_pGraphics->resY * 10) / 480 + 4;
         Sprite_FillRect(&g_pGraphics->field309_0x150, deadzone, g_colourWhite0x00524968, 1);
         v = FrontendControls_MultiplyScaledPercent(pAxis->saturation, (int)(g_pGraphics->resX * 200) / 640);
-        saturation[2] = deadzone[2];
-        saturation[1] = deadzone[1];
-        saturation[0] = x - (short)(v / 2);
-        saturation[3] = deadzone[3];
         deadzone[0] = half + x;
-        position[3] = deadzone[3];
+        // The mark is centred on x. The original reaches x from the bar's left
+        // edge and half the bar, (x - half the bar) + half the bar; the two
+        // half-bar terms cancel, but MSVC6 still emits the first division (the
+        // original has 7 bar-width divisions here, 5 without the cancelling
+        // terms). See docs/structure-recovery/code-recovery-round-2/05-frontend.md
+        saturation[0] = x - (int)(g_pGraphics->resX * 200) / 640 / 2 + (int)(g_pGraphics->resX * 200) / 640 / 2 - (short)(v / 2);
+        saturation[1] = deadzone[1];
+        saturation[2] = deadzone[2];
+        saturation[3] = deadzone[3];
         position[0] = (short)((int)(g_pGraphics->resX * 200) / 640 * pAxis->position / 2 / 0x10000) + x;
         position[1] = deadzone[1];
         position[2] = deadzone[2];
+        position[3] = deadzone[3];
         Sprite_FillRect(&g_pGraphics->field309_0x150, deadzone, g_colourWhite0x00524968, 1);
         Sprite_FillRect(&g_pGraphics->field309_0x150, saturation, g_colourWhite0x00524968, 1);
-        saturation[0] = (short)(v / 2) + x;
+        saturation[0] = x - (int)(g_pGraphics->resX * 200) / 640 / 2 + (int)(g_pGraphics->resX * 200) / 640 / 2 + (short)(v / 2);
         Sprite_FillRect(&g_pGraphics->field309_0x150, saturation, g_colourWhite0x00524968, 1);
         Sprite_FillRect(&g_pGraphics->field309_0x150, position, g_colourWhite0x00524968, 1);
     }
