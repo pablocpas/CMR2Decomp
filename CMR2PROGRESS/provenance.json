@@ -1,6 +1,6 @@
 {
   "build": {
-    "commit": "0778d88eb33919cbe875fbd09e37a5a99fc7ea1a",
+    "commit": "f13f702f82948f3af490cd65e020e1c9024246ca",
     "source_changed": true,
     "windowed": false,
     "flags": [
@@ -100,7 +100,7 @@
       "CMR2Decomp/GameConnections.cpp": "c9034f5c8d5de0e88a5e107895406e2c2a444c211ce6b1dd0e422a1e0751f4f7",
       "CMR2Decomp/GameInfo.cpp": "7af896b7daa625fe821d94c92d4a091eb585649c3970a5aaf6cba7e4cfa5d280",
       "CMR2Decomp/GameInfo.h": "2f0feec3732e18b363f2ce22942aa7310d2ef7baddd636cd4df977672fcfce3e",
-      "CMR2Decomp/GameMenus.cpp": "13bf7fe89fbd2f20baf09046fa9f442781cbd1d375ca1b20c4362edad28b79dc",
+      "CMR2Decomp/GameMenus.cpp": "a5d34a08e65974c0d50548f55fb6ab95d768a7d897612fa17c7284b293c650bf",
       "CMR2Decomp/GameMenus.h": "22a20f4835ce55e9d25b117d0d8ef54390367344081e3aee85042cf63ce14fe8",
       "CMR2Decomp/GameNetwork.cpp": "e4162b9288f4fd3b48d47ecbf7b79328455dafbd04afb997b4e2f427a22f3b57",
       "CMR2Decomp/GenericFileLoader.cpp": "b939804fa88d5ffe167280890232cc585fd8d4c946df2bf689955e9ac006d6ce",
@@ -223,18 +223,18 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "9d09bd9271b4068f46fc210125020005a0a61afef848938bb159e939fba562be",
-    "pdb_sha256": "80cf93092334c3cbd47753a87a489d4b29ba0dffb44d4ecb158acb0085a2fd4a"
+    "exe_sha256": "81809c07400b03a3ced517226443d58677fcbc8cc96f098147923a42fbad24df",
+    "pdb_sha256": "083f33cec9c8bb212abb2b4a40063f3036746eeb1d087cc37d6468ed8a05a149"
   },
-  "perfect_match_percent": 56.63,
+  "perfect_match_percent": 56.76,
   "fuzzy_match_percent": 94.94,
   "original_sha256": "21b2dd13798724bcfe0c64b44216fb3e772c86addd330e821e53d5962fca3817",
   "inventory_entries": 3649,
   "measured_functions": 3368,
-  "reccmp_exact": 2738,
+  "reccmp_exact": 2739,
   "audited_source_functions": 3364,
-  "relocated_byte_exact": 2935,
-  "nonmatching_source_functions": 429,
+  "relocated_byte_exact": 2936,
+  "nonmatching_source_functions": 428,
   "unresolved_source_functions": [
     "0x496e00",
     "0x5062d0",

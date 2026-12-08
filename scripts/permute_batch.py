@@ -808,9 +808,33 @@ def store_move_forms(body):
     return out
 
 
+_INT_TYPES = ["int", "short", "char", "unsigned int", "unsigned short", "BYTE", "long", "DWORD", "WORD", "unsigned char"]
+_INT_DECL = re.compile(r"^(\s+)(" + "|".join(sorted((re.escape(t) for t in _INT_TYPES), key=len, reverse=True))
+                       + r")(\s+)([A-Za-z_]\w*)\s*(=[^;]*)?;\s*$")
+
+
+def local_type_forms(body):
+    """Another integer type for one local (GameMenu_DrawStagePenalties: `short
+    lines` and `int lines` give the same instructions but C2 orders a sum's
+    terms differently). Only exact results can be trusted as the original's
+    behaviour, as with every family here."""
+    lines = body.split("\n")
+    out = []
+    for n, line in enumerate(lines):
+        m = _INT_DECL.match(line)
+        if not m:
+            continue
+        for t in _INT_TYPES:
+            if t == m[2]:
+                continue
+            out.append(("local-type", f"{m[4]}:{t}", "\n".join(lines[:n] + [m[1] + t + " " + m[4] + (" " + m[5] if m[5] else "") + ";"] + lines[n + 1:])))
+    return out
+
+
 def candidate_forms(body, signature=""):
     return (mutations(body, signature) + forms(body) + layout_forms(body) + inline_forms(body, signature)
-        + case_split_forms(body) + hoist_forms(body) + store_move_forms(body))
+        + case_split_forms(body) + hoist_forms(body) + store_move_forms(body)
+        + local_type_forms(body))
 
 
 def packed_plan(variants):
@@ -1205,7 +1229,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     enabled_kinds = set(args.mutation_kinds.split(",")) if args.mutation_kinds else set()
-    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move"}
+    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move", "local-type"}
     if enabled_kinds - known_kinds:
         parser.error("Unknown mutation families: " + str(enabled_kinds - known_kinds))
     if (

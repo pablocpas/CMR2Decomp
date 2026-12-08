@@ -1874,7 +1874,7 @@ void GameMenu_DrawStagePenalties(Menu *pMenu)
 {
     int x;
     int y;
-    short lines;
+    int lines;
     int i;
 
     x = (int)(g_pGraphics->resX * 30) / 640;

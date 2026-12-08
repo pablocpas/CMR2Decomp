@@ -405,7 +405,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4d39a0	FrontendDraw_RallyEntryList	FrontendDraw.cpp	1246	0.9824561403508771	0.9824561403508771
 0x48ce80	View_RestartTracksideCameraDolly	StageObjects.cpp	617	0.9848484848484849	0.98989898989899
 0x4bc110	Timer_GetValue	Graphics.cpp	357	0.9849624060150376	0.984
-0x452be0	GameMenu_DrawStagePenalties	GameMenus.cpp	1265	0.9853300733496333	0.9853300733496333
 0x4f28c0	FrontendMenu_EnterCheats	FrontendScreens.cpp	168	0.9855072463768116	0.9855072463768116
 0x4b35b0	Scene_SetLightPosition	SceneNode.cpp	387	0.9858156028368794	0.9858156028368794
 0x491d40	Stage_SetHeightColours	TrackCollision.cpp	910	0.9863945578231292	0.9863945578231292

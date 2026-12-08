@@ -13402,9 +13402,9 @@
   },
   "0x452be0": {
     "n": "GameMenu_DrawStagePenalties",
-    "s": 0.9853300733496333,
-    "x": false,
-    "fz": 0.9999,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameMenus.cpp",
     "symbol_name": "GameMenu_DrawStagePenalties"
