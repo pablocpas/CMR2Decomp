@@ -81,22 +81,34 @@ Automated search (on a snapshot, writes a patch to review and `patch -p1`):
 
 ## Register-only differences
 
-Tested on the 17 functions that differ only in registers (2026-12-08): their
-register and operand choices did not change with the earlier functions of
-the TU removed, with any other optimisation or CPU flag (all worse), with
-random names for the globals, parameters, callees and struct types they use,
-or with about 600 permute_batch variants and many hand-written forms.
+Register ties (eax or ecx, esi or edi, the operand order of a cmp or of a
+sum) are decided by C2 from the IL that C1XX gives it, not from hidden
+state. Removing earlier functions of the TU, other compiler options and
+random names for the symbols a function uses never changed them (tested
+2026-12-08 on 17 functions). What does change them, each one found on a
+real function:
+- Use counts. eax goes to the value with the most uses, and C2 merges
+  identical blocks only after choosing registers: `case 1: case 10: f(p);`
+  and two separate `f(p); return;` blocks give the same layout but different
+  registers (Camera_EndEnter, Camera_SnapTo; also a switch whose default
+  repeats a case, CGraphics::ProbeDisplayDriverCapabilities).
+- A call result in a local: `f(i, g(h(i)))` and `v = g(h(i)); f(i, v);`
+  (StageTiming_ResetOrderedCarRoadBooks, View_UpdateTracksideAimTarget).
+- Where a store sits: a store moved after the last use of what it indexes
+  keeps that value live longer (RallyData_SetDriverCategoryOption).
+- The type of a local: `short lines` and `int lines` give the same
+  instructions, but C2 put the terms of a sum in another order
+  (GameMenu_DrawStagePenalties).
+permute_batch has a family for each: case-split, hoist, store-move,
+local-type. Still not understood: the base/index order of an address
+(CarPart_ResetAttachedNodes, CGraphics::EvictManagedTextureResources) and
+the operand order of `cmp r8, r8` (StageObject_AssignMatchingCarClassSlots).
 
-What does move them (found by running C1XX and C2 separately, 2026-12-08):
-- Use counts. The register allocator gives eax to the value with the most
-  uses, and C2 merges identical switch blocks only after it has chosen
-  registers. So `case 1: case 10: f(p);` and two separate `f(p); return;`
-  blocks give the same layout but different registers (Camera_EndEnter,
-  Camera_SnapTo). permute_batch's `case-split` family tries this.
-- Global order. C1XX writes the TU's globals to C2 in its own hash order;
-  a global's name only moves its place in that list, and C2's choices can
-  depend on the place (the m_unk0x005a02c0 case: one place out of ~260
-  passes). Patching a same-length name into C1's output changes nothing.
+Name sensitivity is the order of globals: C1XX writes the TU's globals to
+C2 in its own hash order, a global's name only moves its place in that
+list, and C2's choices can depend on the place (m_unk0x005a02c0: one place
+out of ~260 passes). Patching a same-length name into C1's output changes
+nothing.
 
 ## Reading MSVC6 output
 
