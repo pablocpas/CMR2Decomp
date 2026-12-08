@@ -72,7 +72,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x5062d0	OptionPreview_LoadStageGeometryRecord	GameInfo.cpp	1100	0.6362252663622526	0.6379821958456974
 0x41b460	StageUI_UpdateDriverEventAwards	StageUI.cpp	2709	0.6366559485530546	0.6124338624338624
 0x462aa0	StageObject_AverageWheelGroundLighting	StageObjects.cpp	518	0.6386554621848739	0.6267806267806267
-0x423900	Camera_EndEnter	Game.cpp	71	0.6388888888888888	0.4583333333333333
 0x428bf0	View_SelectVisibleCars	Car.cpp	1734	0.6401414677276747	0.5681818181818182
 0x425c40	NetRace_DecodeReceivedCarState	NetRace.cpp	1922	0.6410714285714286	0.614019520851819
 0x403890	InRaceMenu_DrawSliderRows	GameInfo.cpp	1625	0.6416819012797075	0.6455122393472348

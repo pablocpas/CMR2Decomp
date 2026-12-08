@@ -2808,8 +2808,9 @@ void CarCamera_SetFullCarLift(CameraRecord *pRecord, CameraRecord *pOther);
 void InteriorCamera_EndEnter(CameraRecord *pRecord);
 void TracksideCamera_EndEnter(CameraRecord *pRecord, CameraRecord *pOther);
 
-// Dispatches by the camera type.
-// match 64%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
+// Dispatches by the camera type. Cases 10 and 1 are separate blocks in the source:
+// the compiler merges the identical blocks only after it has chosen registers,
+// and the extra use of pRecord is what puts it in eax.
 // FUNCTION: CMR2 0x00423900
 void Camera_EndEnter(CameraRecord *pRecord, CameraRecord *pOther)
 {
@@ -2817,11 +2818,13 @@ void Camera_EndEnter(CameraRecord *pRecord, CameraRecord *pOther)
     case 3:
         InteriorCamera_EndEnter(pRecord);
         return;
+    case 10:
+        CarCamera_EndEnter(pRecord, pOther);
+        return;
     case 2:
         CarCamera_SetFullCarLift(pRecord, pOther);
         return;
     case 1:
-    case 10:
         CarCamera_EndEnter(pRecord, pOther);
         return;
     case 7:

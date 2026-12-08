@@ -8823,9 +8823,9 @@
   },
   "0x423900": {
     "n": "Camera_EndEnter",
-    "s": 0.4583333333333333,
-    "x": false,
-    "fz": 0.9999,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Game.cpp",
     "symbol_name": "Camera_EndEnter"
