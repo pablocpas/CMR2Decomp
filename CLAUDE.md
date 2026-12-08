@@ -27,11 +27,24 @@ the repo: reccmp scans the whole tree as source and the results change.
     python3 scripts/match.py --changed                                     # gate before commit
     python3 scripts/helper_hints.py [--file X.cpp]                         # inline-helper mismatches
     python3 scripts/entropy.py run --seeds 0-29                            # entropy builds, ~4 min
+    python3 scripts/diagnose.py 0xADDR | --tu X.cpp | --all --summary       # kind + source line of each difference
+    python3 scripts/diagnose.py --gaps                                     # .text not covered by functions.tsv
 
 `entropy.py` builds every TU under random force-included headers of unused
 declarations (isledecomp's entropy builds). Fragile functions are exact only by
 luck of the compiler's hidden state; recoverable ones are exact under some seed,
 so their code is already right.
+
+`diagnose.py` names the kind of every difference (registers, reload,
+extra-reload, missing-store, extra-store, call, args, branch, constant,
+constant-reg, offset, stack-slot, frame, x87, copy, order, mixed) and the source
+line of ours it falls on, from the compiler's /FAsc listing (the listing's own
+copy of the line text can be wrong: the tool reads the file). It also flags
+original code that no jump reaches and functions where only one side keeps 0 in
+a register. First full run (2026-12-08, 425 functions): the largest kinds are
+re-reads of memory (extra-reload 15% of differing instructions, reload 12%),
+then stack slots, x87, calls and kept constants; no function had unreachable
+original code inside its size.
 
 `match.py` compiles the TU once, byte-compares every function in it against the
 baseline and prints new exact matches, score changes, regressions (exit 1) and the
