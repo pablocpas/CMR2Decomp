@@ -9264,7 +9264,6 @@ void StageWeather_DistributeViewParticles(void)
 {
     int views;
     int view;
-    SceneNode **ppNode;
     ViewWeatherState *pView;
     short *pSlot;
     int *pValue;
@@ -9278,7 +9277,7 @@ void StageWeather_DistributeViewParticles(void)
 
     views = g_weatherViewCount;
     g_precipitation.particleScale = FixDiv(views << 16, 0x1900000);
-    for (view = 0, ppNode = g_viewNodes; view < views; view++, ppNode++) {
+    for (view = 0; view < views; view++) {
         pView = &g_viewWeather[view];
         pSlot = pView->groundTriangles;
         pValue = pView->relativeGroundHeights;
@@ -9304,8 +9303,8 @@ void StageWeather_DistributeViewParticles(void)
         pView->velocity.x = 0;
         pView->velocity.y = 0;
         pView->velocity.z = 0;
-        FixMatrix_GetPosition(&pView->centre, &(*ppNode)->current);
-        FixMatrix_GetForward(&forward, &(*ppNode)->current);
+        FixMatrix_GetPosition(&pView->centre, &(g_viewNodes[view])->current);
+        FixMatrix_GetForward(&forward, &(g_viewNodes[view])->current);
         FixVecScale(&forward, &forward, 0xe0000);
         pView->centre.x += forward.x;
         pView->centre.y += forward.y;

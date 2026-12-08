@@ -28852,9 +28852,9 @@
   },
   "0x45eed0": {
     "n": "StageWeather_DistributeViewParticles",
-    "s": 0.9773584905660377,
-    "x": false,
-    "fz": 0.9849056603773585,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageWeather_DistributeViewParticles"
@@ -28951,9 +28951,9 @@
   },
   "0x418ff0": {
     "n": "StageSound_LoadSurfaceVariations",
-    "s": 0.9681528662420382,
-    "x": false,
-    "fz": 0.9681528662420382,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageUI.cpp",
     "symbol_name": "StageSound_LoadSurfaceVariations"

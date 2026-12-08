@@ -933,99 +933,117 @@ def reroll_forms(body):
     return out
 
 
+def _unwalk_rewrite(body, ptr, base, k):
+    """Every use of ptr written through base[k]; None when a use does not fit."""
+    word = r"(?<![\w.>])" + ptr + r"\b"
+    B = base
+    m = re.fullmatch(r"&\s*([\w.>\-]+(?:\[[^\]]*\])*)\[0\]", base)
+    if m:
+        B = m.group(1)
+    elif base.startswith("&") or base.startswith("("):
+        B = "(" + base + ")"
+    t = body
+    # end tests against the array's end
+    end = r"(?:\(\s*\w+\s*\)\s*)?&\s*" + re.escape(B.strip("()")) + r"\[([^\]]+)\]"
+    t = re.sub(r"(?:\(\s*\w+\s*\)\s*)?" + word + r"\s*(<|!=|<=)\s*" + end,
+               lambda m: f"{k} {m.group(1)} {m.group(2)}", t)
+    t = re.sub(r"\*\s*" + ptr + r"\s*\+\+", f"{B}[{k}++]", t)
+    t = re.sub(r"\*\s*\+\+\s*" + ptr + r"\b", f"{B}[++{k}]", t)
+    t = re.sub(word + r"\s*\+\+", f"{k}++", t)
+    t = re.sub(r"\+\+\s*" + ptr + r"\b", f"++{k}", t)
+    t = re.sub(word + r"\s*(\+=|-=)\s*(\w+)", lambda m: f"{k} {m.group(1)} {m.group(2)}", t)
+    t = re.sub(word + r"\s*->\s*", f"{B}[{k}].", t)
+    t = re.sub(word + r"\s*\[([^\[\]]+)\]", lambda m: f"{B}[{k} + {m.group(1)}]", t)
+
+    def deref(m):
+        before = t2[:m.start()].rstrip()
+        if before and (before[-1].isalnum() or before[-1] in "_)]"):
+            return m.group(0)
+        return f"{B}[{k}]"
+    t2 = t
+    t = re.sub(r"\*\s*" + ptr + r"\b(?!\s*(?:\+\+|--|\[|->))", deref, t2)
+    t = re.sub(word, f"&{B}[{k}]", t)
+    if re.search(r"&\s*" + re.escape(f"&{B}[{k}]"), t):
+        return None
+    return t
+
+
 def unwalk_forms(body):
-    """A pointer stepped through an array alongside an index, `p = base; do {
-    p->x = 0; ... i++; p++; } while (i < 8);`, written as `base[i].x`: the
-    original indexes, and MSVC6 schedules stores through the indexed form
-    differently (FrontendMenu_EnterCheats). Only when the pointer is set once
-    from a side-effect-free base, stepped once per pass together with the
-    index (which starts at 0 and is otherwise unchanged in the loop), and not
-    used after the loop."""
+    """A pointer set once to an array and only stepped (p++, p += c), written
+    through an index instead: `p->x` as `base[k].x`, `*p++` as `base[k++]`,
+    `p < &base[8]` as `k < 8`. The original often indexes, and MSVC6
+    schedules indexed stores differently (FrontendMenu_EnterCheats,
+    StageTiming_PairPlayerOpponentSlots). Two variants: a new int counter,
+    and an existing int counter that starts and steps with the pointer."""
     lines = body.split("\n")
     out = []
-    for decl in re.finditer(r"^\s*(?:struct\s+)?\w+\s*\*\s*(\w+)\s*;", body, re.M):
-        ptr = decl.group(1)
-        word = re.compile(r"(?<![\w.>])" + ptr + r"\b")
-        sets = [n for n, l in enumerate(lines) if re.match(r"^\s*" + ptr + r"\s*=(?!=)", l)]
+    taken = set(re.findall(r"\w+", body))
+    k = next(n for n in ["k", "n", "slot", "index"] + [f"k{x}" for x in range(2, 100)] if n not in taken)
+    for decl in re.finditer(r"^(\s*)(?:const\s+)?(?:struct\s+)?(\w+)\s*\*+\s*(\w+)\s*(?:=\s*([^;]+))?;\s*$", body, re.M):
+        ptype, ptr, init = decl.group(2), decl.group(3), decl.group(4)
+        if ptype in ("return", "delete", "else") or ptype == "void":
+            continue
+        word = r"(?<![\w.>])" + ptr + r"\b"
+        if re.search(r"&\s*" + ptr + r"\b", body):
+            continue
+        sets = [m for m in re.finditer(word + r"\s*=(?!=)\s*([^;,)]+)", body)
+                if not decl.start() <= m.start() < decl.end() and not body[:m.start()].rstrip().endswith("*")]
+        if init is not None:
+            sets = [None] + sets
         if len(sets) != 1:
             continue
-        d = sets[0]
-        m = re.match(r"^\s*" + ptr + r"\s*=\s*(.+?);\s*$", lines[d])
-        if not m:
+        base = (init if init is not None else sets[0].group(1)).strip()
+        if re.search(r"\b\w+\s*\(|\+\+|--|=", re.sub(r"^\(\s*[\w\s]+\*\s*\)", "", base)) or re.search(word, base):
             continue
-        base = m.group(1).strip()
-        if re.search(r"\(|\+\+|--|=", base) or word.search(base):
+        if re.search(word + r"\s*(?:--|-=)|--\s*" + ptr + r"\b", body):
+            pass
+        steps = re.findall(word + r"\s*(?:\+\+|\+=|-=)|\+\+\s*" + ptr + r"\b", body)
+        if not steps:
             continue
-        if base.startswith("&") and base.endswith("[0]"):
-            base = base[1:-3].strip()
-        steps = [n for n, l in enumerate(lines) if re.search(r"\b" + ptr + r"\s*\+\+|\+\+\s*" + ptr + r"\b", l)]
-        if len(steps) != 1 or re.search(r"\b" + ptr + r"\s*(?:\+=|-=|--)|--\s*" + ptr + r"\b", body):
+        root = re.match(r"(?:\(\s*[\w\s]+\*\s*\)\s*)?&?\s*(\w+)", base)
+        if root and re.search(r"(?<![\w.>])" + root.group(1) + r"\s*(?:=(?!=)|\+=|-=|\+\+|--)|(?:\+\+|--)\s*" + root.group(1) + r"\b", body):
             continue
-        st = steps[0]
-        step_line = lines[st]
-        header = re.match(r"^\s*for\s*\((.*);(.*);(.*)\)\s*\{?\s*$", step_line)
-        if header:
-            inc = [x.strip() for x in header.group(3).split(",")]
-            idx = [re.match(r"(\w+)\s*\+\+$|\+\+\s*(\w+)$", x) for x in inc]
-            idx = [x.group(1) or x.group(2) for x in idx if x and (x.group(1) or x.group(2)) != ptr]
-            if len(idx) != 1:
-                continue
-            i = idx[0]
-            init = [x.strip() for x in header.group(1).split(",")]
-            loop_start = st
+        # the set becomes k = 0, the declaration an int counter
+        if init is not None:
+            t = body[:decl.start()] + f"{decl.group(1)}int {k} = 0;" + body[decl.end():]
         else:
-            if not re.fullmatch(r"\s*(?:" + ptr + r"\+\+|\+\+" + ptr + r");\s*", step_line):
+            t = body[:decl.start()] + f"{decl.group(1)}int {k};" + body[decl.end():]
+            t = re.sub(r"(?<![\w.>*])" + ptr + r"\b\s*=(?!=)\s*" + re.escape(base), f"{k} = 0", t, count=1)
+        t = _unwalk_rewrite(t, ptr, base, k)
+        if t is None or re.search(word, t):
+            continue
+        out.append(("unwalk", f"{ptr}@{k}", t))
+        # reuse a counter that starts and steps with the pointer
+        tl = t.split("\n")
+        kset = [n for n, l in enumerate(tl) if re.search(r"\b" + k + r"\s*=\s*0\b", l)]
+        ksteps = [n for n, l in enumerate(tl) if re.search(r"\b" + k + r"\s*(?:\+\+|\+=)|\+\+\s*" + k + r"\b", l)]
+        if len(kset) != 1 or not ksteps or init is not None:
+            continue
+        for i in re.findall(r"^\s*int\s+(\w+)\s*;", body, re.M):
+            if i == k:
                 continue
-            near = [n for n in (st - 1, st + 1) if 0 <= n < len(lines) and re.fullmatch(r"\s*(\w+)\+\+;\s*", lines[n])]
-            if len(near) != 1:
+            mods = [(n, m.group(0)) for n, l in enumerate(tl)
+                    for m in re.finditer(r"(?<![\w.>])" + i + r"\s*(?:=(?!=)\s*\w+|\+=|-=|\+\+|--)|(?:\+\+|--)\s*" + i + r"\b", l)]
+            zero = [n for n, x in mods if re.fullmatch(i + r"\s*=\s*0", x)]
+            inc = [n for n, x in mods if re.fullmatch(i + r"\s*\+\+|\+\+\s*" + i, x)]
+            if len(mods) != len(zero) + len(inc) or len(zero) != 1 or len(inc) != len(ksteps):
                 continue
-            i = re.fullmatch(r"\s*(\w+)\+\+;\s*", lines[near[0]]).group(1)
-            init = []
-            loop_start = None
-            for n in range(st - 1, d, -1):
-                if re.match(r"^\s*(?:do|for|while)\b", lines[n]) and _loop_end(lines, n) is not None and _loop_end(lines, n) >= st:
-                    loop_start = n
-                    break
-            if loop_start is None:
+            if abs(zero[0] - kset[0]) > 2 or any(min(abs(a - b) for b in inc) > 1 for a in ksteps):
                 continue
-        end = _loop_end(lines, loop_start)
-        if end is None or not (d < loop_start):
-            continue
-        # the index starts at 0 when the loop is entered
-        between = "\n".join(lines[d + 1:loop_start])
-        if not (any(re.fullmatch(i + r"\s*=\s*0", x) for x in init) or
-                re.search(r"^\s*" + i + r"\s*=\s*0;", "\n".join(lines[max(0, d - 2):loop_start]), re.M)):
-            continue
-        if re.search(r"\b" + i + r"\b", between.replace(f"{i} = 0;", "")):
-            continue
-        region = "\n".join(lines[loop_start:end + 1])
-        changes = len(re.findall(r"\b" + i + r"\s*(?:=(?!=)|\+=|-=|\+\+|--)|(?:\+\+|--)\s*" + i + r"\b",
-                                 "\n".join(lines[loop_start + 1:end + 1]) if header else region))
-        if changes != (0 if header else 1):
-            continue
-        if any(word.search(l) for l in lines[end + 1:]) or any(word.search(l) for l in lines[d + 1:loop_start]):
-            continue
-        if re.search(r"&\s*" + ptr + r"\b|\b" + ptr + r"\s*\[", region):
-            continue
-        elem = f"{base}[{i}]"
-        new = []
-        decl_line = body[:decl.start(1)].count("\n")
-        for n, l in enumerate(lines):
-            if n == d or n == decl_line:
+            if re.search(r"\b" + k + r"\s*\+\+", "\n".join(tl[n] for n in ksteps)) is None:
                 continue
-            if n == st and not header:
-                continue
-            if loop_start <= n <= end:
-                if n == st and header:
-                    parts = [x for x in (y.strip() for y in header.group(3).split(",")) if not re.fullmatch(r"(?:" + ptr + r"\+\+|\+\+" + ptr + r")", x)]
-                    ini = [x for x in init if not re.fullmatch(ptr + r"\s*=.*", x)]
-                    l = l[:l.index("for")] + f"for ({', '.join(ini)};{header.group(2)}; {', '.join(parts)})" + (" {" if l.rstrip().endswith("{") else "")
-                else:
-                    l = re.sub(r"(?<![\w.>])" + ptr + r"\s*->", elem + ".", l)
-                    l = re.sub(r"\*\s*" + ptr + r"\b", elem, l)
-                    l = word.sub("&" + elem, l)
-            new.append(l)
-        out.append(("unwalk", f"{ptr}@{d}", "\n".join(new)))
+            u = "\n".join(tl)
+            u = re.sub(r"^\s*int " + k + r";\n", "", u, count=1, flags=re.M)
+            u = re.sub(r"^\s*" + k + r" = 0;\n", "", u, flags=re.M)
+            u = re.sub(r",\s*" + k + r" = 0\b|\b" + k + r" = 0\s*,\s*", "", u)
+            u = re.sub(r"^\s*" + k + r"\+\+;\n", "", u, flags=re.M)
+            u = re.sub(r",\s*" + k + r"\+\+|\b" + k + r"\+\+\s*,\s*", "", u)
+            u = re.sub(r"\[" + k + r"\+\+\]", f"[{i}]", u)
+            if re.search(r"\b" + k + r"\b", re.sub(r"\[" + k + r"\]", "", u).replace(f"[{k} + ", "[")):
+                pass
+            u = re.sub(r"\b" + k + r"\b", i, u)
+            out.append(("unwalk", f"{ptr}@{i}", u))
+            break
     return out
 
 

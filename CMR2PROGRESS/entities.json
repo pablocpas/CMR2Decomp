@@ -280,23 +280,23 @@
     "InRaceMenu_GetCurtainTexture"
   ],
   "0x405620": [
-    5269934,
+    5269950,
     "MSVCRT.dll::sprintf"
   ],
   "0x405626": [
-    5270180,
+    5270196,
     "_WinMainCRTStartup"
   ],
   "0x405784": [
-    5270536,
+    5270552,
     "MSVCRT.dll::_XcptFilter"
   ],
   "0x40578a": [
-    5270096,
+    5270112,
     "MSVCRT.dll::exit"
   ],
   "0x405790": [
-    5270548,
+    5270564,
     "MSVCRT.dll::_initterm"
   ],
   "0x405796": [
@@ -312,11 +312,11 @@
     "Game_NoOpInitializationCallback"
   ],
   "0x4057b0": [
-    5270662,
+    5270678,
     "MSVCRT.dll::_except_handler3"
   ],
   "0x4057b6": [
-    5269946,
+    5269962,
     "MSVCRT.dll::_controlfp"
   ],
   "0x4057c0": [
@@ -1748,7 +1748,7 @@
     "RallyTiming_GetOverallTimeCentiseconds"
   ],
   "0x40d3f0": [
-    5212512,
+    5212528,
     "RallyTiming_SetOverallTimeRaw"
   ],
   "0x40d410": [
@@ -1760,11 +1760,11 @@
     "RallyTiming_GetPointsForPosition"
   ],
   "0x40d480": [
-    5212464,
+    5212480,
     "ConvertRawTimeToCentiseconds"
   ],
   "0x40d4b0": [
-    5212544,
+    5212560,
     "Timing_CentisecondsToFixedSeconds"
   ],
   "0x40d520": [
@@ -2260,7 +2260,7 @@
     "PrepareFormatGapToLeader"
   ],
   "0x415e30": [
-    5197088,
+    5197104,
     "StageUI_FitMapToRoute"
   ],
   "0x415f40": [
@@ -2268,11 +2268,11 @@
     "StageUI_NoOpMapRelease"
   ],
   "0x415f50": [
-    5197360,
+    5197376,
     "StageUI_DrawHudRouteMap"
   ],
   "0x4165e0": [
-    5196816,
+    5196832,
     "StageUI_LoadCoDriverArrows"
   ],
   "0x416670": [
@@ -2424,7 +2424,7 @@
     "StageSound_LoadSurfaceVariations"
   ],
   "0x419200": [
-    5191968,
+    5191984,
     "StageUI_ApplySoundState"
   ],
   "0x419b50": [
@@ -2476,47 +2476,47 @@
     "CGame::UpdateInRaceCallbackMachine"
   ],
   "0x41b300": [
-    5194352,
+    5194368,
     "StageUI_ClearRaceEndLatch"
   ],
   "0x41b310": [
-    5194368,
+    5194384,
     "StageUI_SetRaceEndPending"
   ],
   "0x41b320": [
-    5194384,
+    5194400,
     "StageUI_GetRaceEndState"
   ],
   "0x41b330": [
-    5194400,
+    5194416,
     "StageUI_ClearRaceEndState"
   ],
   "0x41b340": [
-    5194416,
+    5194432,
     "StageUI_RecordRaceEndEvent"
   ],
   "0x41b360": [
-    5194448,
+    5194464,
     "StageUI_ResetRaceEndEventCount"
   ],
   "0x41b370": [
-    5194464,
+    5194480,
     "StageUI_GetRaceEndEventCount"
   ],
   "0x41b380": [
-    5194480,
+    5194496,
     "StageUI_GetRaceResultValue"
   ],
   "0x41b390": [
-    5194496,
+    5194512,
     "StageUI_GetRaceResultTable"
   ],
   "0x41b3a0": [
-    5194512,
+    5194528,
     "StageUI_PublishNetworkRaceWins"
   ],
   "0x41b460": [
-    5199040,
+    5199056,
     "StageUI_UpdateDriverEventAwards"
   ],
   "0x41bf50": [
@@ -4796,7 +4796,7 @@
     "CarEffects_UpdateParticleAtCarPosition"
   ],
   "0x45def0": [
-    5234736,
+    5234752,
     "WheelTrail_Update"
   ],
   "0x45e560": [
@@ -5740,27 +5740,27 @@
     "Knockout_AreCurrentDriversKnown"
   ],
   "0x473360": [
-    5194720,
+    5194736,
     "StageUI_BuildPauseMenus"
   ],
   "0x473450": [
-    5194960,
+    5194976,
     "StageUI_NoOpPauseItemEvent"
   ],
   "0x473460": [
-    5194976,
+    5194992,
     "StageUI_RequestPauseMenuExit"
   ],
   "0x473470": [
-    5196960,
+    5196976,
     "StageUI_UpdatePauseMenu"
   ],
   "0x4734f0": [
-    5196640,
+    5196656,
     "StageUI_RetireFromRace"
   ],
   "0x473540": [
-    5196720,
+    5196736,
     "StageUI_ReleaseSceneAndFadeStage"
   ],
   "0x4735a0": [
@@ -5832,11 +5832,11 @@
     "StageObject_ClearAndDrawSplitPositions"
   ],
   "0x475a40": [
-    5194704,
+    5194720,
     "StageUI_GetCurrentPauseMenu"
   ],
   "0x475a50": [
-    5194992,
+    5195008,
     "StageUI_DrawChampionshipBar"
   ],
   "0x475f00": [
@@ -5956,7 +5956,7 @@
     "CarLight_InvalidateAppliedLevels"
   ],
   "0x477f70": [
-    5196192,
+    5196208,
     "StageUI_DrawStageGrid"
   ],
   "0x478130": [
@@ -5980,11 +5980,11 @@
     "StageObject_GetCarSoundElapsedTime"
   ],
   "0x4781d0": [
-    5201904,
+    5201920,
     "Car_UpdateSurfaceParams"
   ],
   "0x4786b0": [
-    5210912,
+    5210928,
     "Surface_BlendWheelContactParameters"
   ],
   "0x4789b0": [
@@ -5992,23 +5992,23 @@
     "StageObject_CopyCarSurfaceNoiseTarget"
   ],
   "0x4789d0": [
-    5203200,
+    5203216,
     "Surface_GetTransitionBlend"
   ],
   "0x478a10": [
-    5201840,
+    5201856,
     "Surface_GetMappedIndex"
   ],
   "0x478a20": [
-    5210672,
+    5210688,
     "SurfaceText_LoadRegionalStringTable"
   ],
   "0x478b20": [
-    5201856,
+    5201872,
     "Surface_FreeTextureData"
   ],
   "0x478b50": [
-    5203152,
+    5203168,
     "Surface_LoadStageFonts"
   ],
   "0x478b80": [
@@ -6016,51 +6016,51 @@
     "StageObject_LoadStageMenuSounds"
   ],
   "0x478be0": [
-    5210576,
+    5210592,
     "Surface_ConfigureMenuInput"
   ],
   "0x478c40": [
-    5211680,
+    5211696,
     "Surface_StopAndFreeSounds"
   ],
   "0x478dc0": [
-    5203264,
+    5203280,
     "SurfaceSound_ResetPlayerParameters"
   ],
   "0x478f30": [
-    5203632,
+    5203648,
     "Surface_ReleaseStageSounds"
   ],
   "0x478f50": [
-    5203696,
+    5203712,
     "Surface_LoadCarEngineSounds"
   ],
   "0x4792a0": [
-    5203664,
+    5203680,
     "Surface_LoadArchiveSample"
   ],
   "0x4792c0": [
-    5204544,
+    5204560,
     "Surface_StopFirstOneShotSound"
   ],
   "0x479310": [
-    5208752,
+    5208768,
     "Surface_StopSecondOneShotSound"
   ],
   "0x479360": [
-    5204624,
+    5204640,
     "Surface_UpdatePlayerEngineSounds"
   ],
   "0x47a380": [
-    5210496,
+    5210512,
     "Surface_SmoothPlayerSoundLevel"
   ],
   "0x47a3d0": [
-    5209664,
+    5209680,
     "Surface_UpdatePlayerSkidSound"
   ],
   "0x47a710": [
-    5208832,
+    5208848,
     "SurfaceSound_UpdatePlayerLoops"
   ],
   "0x47aa60": [
@@ -6320,11 +6320,11 @@
     "CarPart_IntegrateSwingAndDrag"
   ],
   "0x482ac0": [
-    5230640,
+    5230656,
     "Vehicle_UpdateMotion"
   ],
   "0x482f30": [
-    5231936,
+    5231952,
     "VehiclePhysics_TestMotionCorrectionCollision"
   ],
   "0x483010": [
@@ -6640,35 +6640,35 @@
     "StageObject_IsCarOutsideCollisionHeightInterval"
   ],
   "0x48f470": [
-    5227280,
+    5227296,
     "CarPhysics_ApplyImpulse"
   ],
   "0x48fb80": [
-    5232160,
+    5232176,
     "Collision_ResolveSectorEdgeContact"
   ],
   "0x490570": [
-    5229088,
+    5229104,
     "VehiclePhysics_SelectParallelCollisionSide"
   ],
   "0x490640": [
-    5229296,
+    5229312,
     "VehiclePhysics_TestBehindFaceCollision"
   ],
   "0x490720": [
-    5229520,
+    5229536,
     "Collision_ClassifyFaceVertices"
   ],
   "0x490b90": [
-    5231776,
+    5231792,
     "VehiclePhysics_ClassifyCandidateFace"
   ],
   "0x490c30": [
-    5217760,
+    5217776,
     "TrackCollision_LoadFinishRecords"
   ],
   "0x490c90": [
-    5217856,
+    5217872,
     "Track_GetGroundHeight"
   ],
   "0x490d50": [
@@ -6676,23 +6676,23 @@
     "StageTiming_IndexSerializedStageTables"
   ],
   "0x490e00": [
-    5215312,
+    5215328,
     "Track_GetTriangle"
   ],
   "0x490f20": [
-    5215600,
+    5215616,
     "Track_PointInTriangle"
   ],
   "0x4910f0": [
-    5216064,
+    5216080,
     "Track_GetHeight"
   ],
   "0x491550": [
-    5217424,
+    5217440,
     "Track_FindTriangle"
   ],
   "0x4916a0": [
-    5217184,
+    5217200,
     "Track_FindNearestTriangle"
   ],
   "0x491790": [
@@ -6712,11 +6712,11 @@
     "StageTiming_CreateWhiteStageLight"
   ],
   "0x4919a0": [
-    5219472,
+    5219488,
     "Stage_InitLightMeshes"
   ],
   "0x491d40": [
-    5220384,
+    5220400,
     "Stage_SetHeightColours"
   ],
   "0x4920d0": [
@@ -6728,19 +6728,19 @@
     "StageObject_ColourObjectMeshReferencePoint"
   ],
   "0x4923d0": [
-    5226784,
+    5226800,
     "TrackLighting_SetLightMeshDiffuseColour"
   ],
   "0x492470": [
-    5226944,
+    5226960,
     "TrackLighting_SetMesh5DiffuseColour"
   ],
   "0x492520": [
-    5227120,
+    5227136,
     "TrackLighting_SetSkyDiffuseColour"
   ],
   "0x4925c0": [
-    5223760,
+    5223776,
     "Track_ShiftMeshAndAmbientHeights"
   ],
   "0x4926f0": [
@@ -6784,11 +6784,11 @@
     "StageObject_SetUnboostedStageLight"
   ],
   "0x492e60": [
-    5221440,
+    5221456,
     "TrackLighting_SetAmbientRGB"
   ],
   "0x492f10": [
-    5221616,
+    5221632,
     "TrackLighting_PushRecolouredMeshVertices"
   ],
   "0x492fd0": [
@@ -6796,7 +6796,7 @@
     "StageObject_SetForwardedFlareState"
   ],
   "0x492fe0": [
-    5222032,
+    5222048,
     "Track_SetFogAndSkyAlpha"
   ],
   "0x4930b0": [
@@ -6808,59 +6808,59 @@
     "StageObject_UpdateCarCornerGroundHeights"
   ],
   "0x4932b0": [
-    5218048,
+    5218064,
     "Track_GetGroundHeightSurface"
   ],
   "0x4932f0": [
-    5224064,
+    5224080,
     "AutoGear_ApplyShiftBodyNudge"
   ],
   "0x493520": [
-    5225904,
+    5225920,
     "AutoGear_UpdateCarGearState"
   ],
   "0x493890": [
-    5218112,
+    5218128,
     "AutoGear_RequestAdjacentGear"
   ],
   "0x493a40": [
-    5222912,
+    5222928,
     "AutoGear_UpdateBestGearFlag"
   ],
   "0x493b30": [
-    5218544,
+    5218560,
     "Car_UpdateAutomaticGear"
   ],
   "0x493ed0": [
-    5224624,
+    5224640,
     "AutoGear_FollowAnalogSteering"
   ],
   "0x494110": [
-    5225200,
+    5225216,
     "AutoGear_IntegrateDigitalSteering"
   ],
   "0x4943d0": [
-    5223152,
+    5223168,
     "AutoGear_UpdateSteeringScale"
   ],
   "0x494540": [
-    5221296,
+    5221312,
     "AutoGear_RampDirectionState"
   ],
   "0x4945d0": [
-    5223520,
+    5223536,
     "AutoGear_ComputeSteeringTorque"
   ],
   "0x4946c0": [
-    5222240,
+    5222256,
     "AutoGear_RampDigitalThrottle"
   ],
   "0x494880": [
-    5222688,
+    5222704,
     "AutoGear_RampDigitalBrake"
   ],
   "0x494960": [
-    5221808,
+    5221824,
     "AutoGear_UpdateSecondarySwing"
   ],
   "0x494a40": [
@@ -7032,7 +7032,7 @@
     "CGame::UnwindCallbacks"
   ],
   "0x49c130": [
-    5269152,
+    5269168,
     "CMain::UnwindGameCallbacks"
   ],
   "0x49c140": [
@@ -8008,11 +8008,11 @@
     "CGraphics::ReleaseSurfaces"
   ],
   "0x4a8140": [
-    5268256,
+    5268272,
     "CMain::CreateGameWindow"
   ],
   "0x4a8270": [
-    5268176,
+    5268192,
     "Main_DestroyGameWindow"
   ],
   "0x4a82c0": [
@@ -8124,11 +8124,11 @@
     "CFrontend::HasDXT1TextureSupport"
   ],
   "0x4a9720": [
-    5267776,
+    5267792,
     "CMain::Initialize"
   ],
   "0x4a98b0": [
-    5268560,
+    5268576,
     "CMain::MessageHandler"
   ],
   "0x4a9a40": [
@@ -8136,7 +8136,7 @@
     "CGame::SetShouldExit"
   ],
   "0x4a9a50": [
-    5268960,
+    5268976,
     "CMain::SetGameActiveState"
   ],
   "0x4a9b00": [
@@ -8152,27 +8152,27 @@
     "CGame::GetGameInputFocusState"
   ],
   "0x4a9b30": [
-    5269184,
+    5269200,
     "Main_InitD3DX"
   ],
   "0x4a9b50": [
-    5269168,
+    5269184,
     "Main_ShutdownD3DX"
   ],
   "0x4a9b60": [
-    5269216,
+    5269232,
     "CMain::GetFrameTime"
   ],
   "0x4a9b70": [
-    5269232,
+    5269248,
     "CMain::UpdateFrameTime"
   ],
   "0x4a9b80": [
-    5269264,
+    5269280,
     "CMain::GetFrameDelta"
   ],
   "0x4a9c20": [
-    5269248,
+    5269264,
     "CMain::ResetFrameDelta"
   ],
   "0x4a9c30": [
@@ -8196,11 +8196,11 @@
     "CGenericFileLoader::FindFile"
   ],
   "0x4a9e60": [
-    5212128,
+    5212144,
     "CTexture::FindLoadTexture"
   ],
   "0x4a9f50": [
-    5212064,
+    5212080,
     "Texture_GetPathStem"
   ],
   "0x4a9f90": [
@@ -8760,7 +8760,7 @@
     "Graphics_UpdateFrameStatistics"
   ],
   "0x4b2390": [
-    5269136,
+    5269152,
     "CMain::ResetFpsWarmup"
   ],
   "0x4b23a0": [
@@ -9600,199 +9600,199 @@
     "CGraphics::CollectRenderDeviceCapabilitiesCallback"
   ],
   "0x4bdee0": [
-    5244240,
+    5244256,
     "gzopen"
   ],
   "0x4bdf00": [
-    5244272,
+    5244288,
     "gz_open"
   ],
   "0x4be160": [
-    5245056,
+    5245072,
     "check_header"
   ],
   "0x4be520": [
-    5246016,
+    5246032,
     "get_byte"
   ],
   "0x4be5a0": [
-    5246144,
+    5246160,
     "destroy"
   ],
   "0x4be660": [
-    5246336,
+    5246352,
     "gzread"
   ],
   "0x4bebb0": [
-    5248224,
+    5248240,
     "do_flush"
   ],
   "0x4bec70": [
-    5249024,
+    5249040,
     "gzclose"
   ],
   "0x4becf0": [
-    5256224,
+    5256240,
     "inflateReset"
   ],
   "0x4bed40": [
-    5256304,
+    5256320,
     "inflateEnd"
   ],
   "0x4bed90": [
-    5256384,
+    5256400,
     "inflateInit2_"
   ],
   "0x4bef00": [
-    5256784,
+    5256800,
     "inflate"
   ],
   "0x4bf340": [
-    5237088,
+    5237104,
     "deflateInit2_"
   ],
   "0x4bf640": [
-    5238592,
+    5238608,
     "deflate"
   ],
   "0x4bfab0": [
-    5239728,
+    5239744,
     "deflateEnd"
   ],
   "0x4bfb50": [
-    5240320,
+    5240336,
     "deflate_stored"
   ],
   "0x4bfdf0": [
-    5240992,
+    5241008,
     "fill_window"
   ],
   "0x4bff90": [
-    5241408,
+    5241424,
     "deflate_fast"
   ],
   "0x4c03b0": [
-    5242464,
+    5242480,
     "longest_match"
   ],
   "0x4c0530": [
-    5242848,
+    5242864,
     "deflate_slow"
   ],
   "0x4c0aa0": [
-    5236720,
+    5236736,
     "crc32"
   ],
   "0x4c0be0": [
-    5267696,
+    5267712,
     "zcalloc"
   ],
   "0x4c0c00": [
-    5267728,
+    5267744,
     "zcfree"
   ],
   "0x4c0c10": [
-    5249440,
+    5249456,
     "inflate_blocks_reset"
   ],
   "0x4c0c90": [
-    5249568,
+    5249584,
     "inflate_blocks_new"
   ],
   "0x4c0d50": [
-    5249760,
+    5249776,
     "inflate_blocks"
   ],
   "0x4c1a20": [
-    5253040,
+    5253056,
     "inflate_blocks_free"
   ],
   "0x4c1aa0": [
-    5236384,
+    5236400,
     "adler32"
   ],
   "0x4c1be0": [
-    5260432,
+    5260448,
     "_tr_init"
   ],
   "0x4c1ca0": [
-    5260624,
+    5260640,
     "_tr_stored_block"
   ],
   "0x4c1e00": [
-    5260976,
+    5260992,
     "_tr_align"
   ],
   "0x4c2160": [
-    5261840,
+    5261856,
     "_tr_flush_block"
   ],
   "0x4c26c0": [
-    5263216,
+    5263232,
     "build_tree"
   ],
   "0x4c2b50": [
-    5264384,
+    5264400,
     "pqdownheap"
   ],
   "0x4c2c30": [
-    5264608,
+    5264624,
     "scan_tree"
   ],
   "0x4c2d20": [
-    5264848,
+    5264864,
     "send_tree"
   ],
   "0x4c32a0": [
-    5266432,
+    5266448,
     "compress_block"
   ],
   "0x4c36e0": [
-    5267520,
+    5267536,
     "bi_windup"
   ],
   "0x4c3760": [
-    5253248,
+    5253264,
     "inflate_codes_new"
   ],
   "0x4c37a0": [
-    5253312,
+    5253328,
     "inflate_codes"
   ],
   "0x4c3f40": [
-    5255264,
+    5255280,
     "inflate_codes_free"
   ],
   "0x4c3f60": [
-    5258288,
+    5258304,
     "inflate_trees_bits"
   ],
   "0x4c4000": [
-    5258448,
+    5258464,
     "huft_build"
   ],
   "0x4c44e0": [
-    5259696,
+    5259712,
     "inflate_trees_dynamic"
   ],
   "0x4c4660": [
-    5260080,
+    5260096,
     "inflate_trees_fixed"
   ],
   "0x4c4690": [
-    5260128,
+    5260144,
     "inflate_flush"
   ],
   "0x4c47c0": [
-    5255296,
+    5255312,
     "inflate_fast"
   ],
   "0x4c4b60": [
-    5269790,
+    5269806,
     "DDRAW.dll::DirectDrawCreateEx"
   ],
   "0x4c4b66": [
-    5269796,
+    5269812,
     "DDRAW.dll::DirectDrawEnumerateExA"
   ],
   "0x4c4b80": [
@@ -9808,159 +9808,159 @@
     "g_dataFormatJoystick2"
   ],
   "0x4c6670": [
-    5269784,
+    5269800,
     "DINPUT.dll::DirectInputCreateEx"
   ],
   "0x4c6676": [
-    5269916,
+    5269932,
     "MSVCRT.dll::rand"
   ],
   "0x4c667c": [
-    5269964,
+    5269980,
     "MSVCRT.dll::qsort"
   ],
   "0x4c6682": [
-    5269952,
+    5269968,
     "MSVCRT.dll::srand"
   ],
   "0x4c6688": [
-    5269982,
+    5269998,
     "MSVCRT.dll::puts"
   ],
   "0x4c668e": [
-    5270006,
+    5270022,
     "MSVCRT.dll::_stricmp"
   ],
   "0x4c6694": [
-    5269904,
+    5269920,
     "MSVCRT.dll::strncpy"
   ],
   "0x4c669a": [
-    5269910,
+    5269926,
     "MSVCRT.dll::strncmp"
   ],
   "0x4c66a0": [
-    5270138,
+    5270154,
     "MSVCRT.dll::fclose"
   ],
   "0x4c66a6": [
-    5270120,
+    5270136,
     "MSVCRT.dll::fopen"
   ],
   "0x4c66ac": [
-    5270126,
+    5270142,
     "MSVCRT.dll::fwrite"
   ],
   "0x4c66b2": [
-    5269940,
+    5269956,
     "MSVCRT.dll::strchr"
   ],
   "0x4c66b8": [
-    5270000,
+    5270016,
     "MSVCRT.dll::_splitpath"
   ],
   "0x4c66be": [
-    5269970,
+    5269986,
     "MSVCRT.dll::free"
   ],
   "0x4c66c4": [
-    5270024,
+    5270040,
     "MSVCRT.dll::??2@YAPAXI@Z"
   ],
   "0x4c66ca": [
-    5269922,
+    5269938,
     "MSVCRT.dll::??3@YAXPAX@Z"
   ],
   "0x4c66d0": [
-    5270030,
+    5270046,
     "MSVCRT.dll::__CxxFrameHandler"
   ],
   "0x4c6710": [
-    5269988,
+    5270004,
     "MSVCRT.dll::_strlwr"
   ],
   "0x4c6716": [
-    5269994,
+    5270010,
     "MSVCRT.dll::strrchr"
   ],
   "0x4c671c": [
-    5270018,
+    5270034,
     "MSVCRT.dll::_CIasin"
   ],
   "0x4c6722": [
-    5270036,
+    5270052,
     "MSVCRT.dll::malloc"
   ],
   "0x4c6728": [
-    5270102,
+    5270118,
     "MSVCRT.dll::ftell"
   ],
   "0x4c672e": [
-    5270108,
+    5270124,
     "MSVCRT.dll::fprintf"
   ],
   "0x4c6734": [
-    5270114,
+    5270130,
     "MSVCRT.dll::_fdopen"
   ],
   "0x4c673a": [
-    5270132,
+    5270148,
     "MSVCRT.dll::fread"
   ],
   "0x4c6740": [
-    5270168,
+    5270184,
     "MSVCRT.dll::fputc"
   ],
   "0x4c6746": [
-    5270174,
+    5270190,
     "MSVCRT.dll::calloc"
   ],
   "0x4c674c": [
-    5281809,
+    5281825,
     "_D3DXColorAdjustContrast@12"
   ],
   "0x4c6794": [
-    5282038,
+    5282054,
     "_D3DXInitialize@0"
   ],
   "0x4c686d": [
-    5282255,
+    5282271,
     "_D3DXUninitialize@0"
   ],
   "0x4cf026": [
-    5269712,
+    5269728,
     "MSACM32.dll::acmStreamOpen"
   ],
   "0x4cf02c": [
-    5269700,
+    5269716,
     "MSACM32.dll::acmDriverOpen"
   ],
   "0x4cf032": [
-    5269664,
+    5269680,
     "MSACM32.dll::acmStreamConvert"
   ],
   "0x4cf038": [
-    5269670,
+    5269686,
     "MSACM32.dll::acmStreamPrepareHeader"
   ],
   "0x4cf03e": [
-    5269676,
+    5269692,
     "MSACM32.dll::acmStreamClose"
   ],
   "0x4cf044": [
-    5269682,
+    5269698,
     "MSACM32.dll::acmDriverClose"
   ],
   "0x4cf04a": [
-    5269688,
+    5269704,
     "MSACM32.dll::acmFormatEnumA"
   ],
   "0x4cf050": [
-    5269694,
+    5269710,
     "MSACM32.dll::acmMetrics"
   ],
   "0x4cf056": [
-    5269706,
+    5269722,
     "MSACM32.dll::acmDriverEnum"
   ],
   "0x4cf060": [
@@ -10516,11 +10516,11 @@
     "FrontendMenu_DrawNetworkSessionSetup"
   ],
   "0x4de170": [
-    5212368,
+    5212384,
     "FormatCentisecondsAsMinSecMSec"
   ],
   "0x4de1d0": [
-    5212656,
+    5212672,
     "FrontendDraw_DrawStageTimes"
   ],
   "0x4dec30": [
@@ -13660,35 +13660,35 @@
     "type_info::DeleteWithFlags"
   ],
   "0x5105bc": [
-    5349492,
+    5349508,
     "MSVCRT.dll::_CxxThrowException"
   ],
   "0x5105c8": [
-    5349538,
+    5349554,
     "MSVCRT.dll::realloc"
   ],
   "0x5105ce": [
-    5349544,
+    5349560,
     "MSVCRT.dll::_ftol"
   ],
   "0x5105d4": [
-    5349550,
+    5349566,
     "MSVCRT.dll::floor"
   ],
   "0x5105da": [
-    5349556,
+    5349572,
     "MSVCRT.dll::memmove"
   ],
   "0x5105e0": [
-    5269958,
+    5269974,
     "MSVCRT.dll::time"
   ],
   "0x5105e6": [
-    5269976,
+    5269992,
     "MSVCRT.dll::_access"
   ],
   "0x5105ec": [
-    5269928,
+    5269944,
     "MSVCRT.dll::??1type_info@@UAE@XZ"
   ],
   "0x511000": [

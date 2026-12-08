@@ -365,7 +365,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x46bb40	StageObject_RebuildOrderedWheelVisibility	StageObjects.cpp	452	0.9497206703910615	0.9447852760736196
 0x44d790	GameMenu_DrawStageWinner	GameMenus.cpp	464	0.9506172839506173	0.9506172839506173
 0x4248a0	ForceFeedback_ComputeConditionCoefficients	StageTiming.cpp	584	0.9513513513513514	0.9513513513513514
-0x418ff0	StageSound_LoadSurfaceVariations	StageUI.cpp	513	0.9517684887459807	0.9681528662420382
 0x4ba440	FixMatrix_Invert	FixedPoint.cpp	1062	0.952	0.952
 0x48ae90	Collision_ResolveCarContactImpulse	Collision2D.cpp	3970	0.9530309112806102	0.9199359487590072
 0x429810	Car_UpdateViewNodes	Car.cpp	1797	0.9553903345724907	0.8923933209647495
@@ -391,7 +390,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x484f40	CarPart_ResolveLocalPointGroundContact	StageTiming.cpp	1142	0.975	0.9038701622971286
 0x40a980	NetPlayers_UpdateOverallStandings	NetPlayers.cpp	386	0.9754098360655737	0.9754098360655737
 0x434140	Car_UpdateSteering	Car.cpp	1911	0.9767441860465116	0.9767441860465116
-0x45eed0	StageWeather_DistributeViewParticles	StageTiming.cpp	870	0.9773584905660377	0.9773584905660377
 0x5040f0	RallyData_SetupWeatherTextureEntries	RallyData.cpp	699	0.9782608695652174	0.9782608695652174
 0x4a5be0	CGraphics::EvictManagedTextureResources	Graphics.cpp	289	0.979381443298969	0.979381443298969
 0x501780	OptionMenu_FadeBackgroundToGrey	GameInfo.cpp	401	0.9800796812749004	0.9879518072289156
