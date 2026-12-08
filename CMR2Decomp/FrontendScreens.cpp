@@ -1624,8 +1624,18 @@ void FrontendMenu_BuildPagesAndSelectInitial(BYTE param1, BYTE back)
         return;
     }
     switch (CGameInfo::GetConfiguredGameMode()) {
-    case 0:
     case 1:
+        FrontendMenu_GetRallyModes()->cursor = CGameInfo::GetConfiguredGameMode();
+        FrontendMenu_GetMain()->cursor = 1;
+        FrontendScroller_SetSelection(1);
+        FrontendMenu_GetArcade()->cursor = 1;
+        CFrontend::CacheCarClassTextLabels();
+        return;
+    case 10:
+        FrontendMenu_GetMain()->cursor = 3;
+        FrontendScroller_SetSelection(3);
+        break;
+    case 0:
     case 2:
     case 3:
     case 4:
@@ -1646,7 +1656,6 @@ void FrontendMenu_BuildPagesAndSelectInitial(BYTE param1, BYTE back)
         return;
     case 8:
     case 9:
-    case 10:
     case 11:
     case 12:
         FrontendMenu_GetMain()->cursor = 3;

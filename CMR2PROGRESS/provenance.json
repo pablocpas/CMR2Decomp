@@ -1,6 +1,6 @@
 {
   "build": {
-    "commit": "70fa7f2c388a7904cd6a9ae8480442bc299d0b4a",
+    "commit": "81f5788b722aa352823a1a9f51409f62fd6d4627",
     "source_changed": true,
     "windowed": false,
     "flags": [
@@ -57,7 +57,7 @@
       "CMR2Decomp/CameraRecord.h": "bbd648cd2f1beef839cf3ec385cf72947134902e8e230e35d4b50153c3815b2d",
       "CMR2Decomp/Car.cpp": "9777171231d284f5cf3b6ac339398d1d5a9a51a0b4810c01b7381a73f0aa233e",
       "CMR2Decomp/Car.h": "2982c3f378998a9c88e440c102cb354252a0e567dc01070f4dca9f19e28cf87f",
-      "CMR2Decomp/CarEffects.cpp": "5224cc6f36ebf1f775f4e1eed2d167882f302f86828c5bd92d5a2d8c322f379c",
+      "CMR2Decomp/CarEffects.cpp": "73228110e7e35b295876d688f07f32420fc2797aadba2d43752b170467325b56",
       "CMR2Decomp/CarExhaust.h": "2f51d0a245b1da6a98dc0a1152098b0c9dce08b33b29d0459feb77328a9207dc",
       "CMR2Decomp/CarImpact.h": "1800bc27ccd9f5c0ea2398977c5ae92c33ff8ad44084d687cb711e0a67c795db",
       "CMR2Decomp/CarInfo.h": "3c677f96cb8c0c97bf56c33151505283e3453be93448f64c77e99f463f6d456a",
@@ -93,14 +93,14 @@
       "CMR2Decomp/FrontendMenus.cpp": "7af20fe9bd3efd16f5075c2dfd6ea7b22a26311e949bb7bee45fdbfe364afb41",
       "CMR2Decomp/FrontendMenus.h": "9e939bcac4e5a1e48d37a53da8f48ef41cef726361f47ea3a8a6b336093a2859",
       "CMR2Decomp/FrontendNetworkRally.cpp": "91797ac2797508a43e7ffc7941d97ec6c5b8a4f8612ef9d957fe70589712591c",
-      "CMR2Decomp/FrontendScreens.cpp": "7c826c72ceef38be2816f6c9864aa368822989eb17df3b80046e6cf815d97314",
+      "CMR2Decomp/FrontendScreens.cpp": "98c095bd58bfc79c74b6a67a4b67c04c85b3ca0dd01e1588f1db11f9c136de30",
       "CMR2Decomp/FrontendStubs.cpp": "553691030d808295c83da06d764b85ab0b30583d3638632a3394ce4f112a2101",
       "CMR2Decomp/Game.cpp": "89f6426c91e1d39fccb2ab6b2531c17828c0bbd003fc14facce0d9eb36484060",
       "CMR2Decomp/Game.h": "595ee9b19f47bc17365bbc9b780b32cee28901fc7c632bd5a59b460f22fc6f32",
       "CMR2Decomp/GameConnections.cpp": "c9034f5c8d5de0e88a5e107895406e2c2a444c211ce6b1dd0e422a1e0751f4f7",
       "CMR2Decomp/GameInfo.cpp": "7af896b7daa625fe821d94c92d4a091eb585649c3970a5aaf6cba7e4cfa5d280",
       "CMR2Decomp/GameInfo.h": "2f0feec3732e18b363f2ce22942aa7310d2ef7baddd636cd4df977672fcfce3e",
-      "CMR2Decomp/GameMenus.cpp": "09b379930d773c5b739ed749e11977e2c1d98669bd01f14d2f5c26131e6718c7",
+      "CMR2Decomp/GameMenus.cpp": "13bf7fe89fbd2f20baf09046fa9f442781cbd1d375ca1b20c4362edad28b79dc",
       "CMR2Decomp/GameMenus.h": "22a20f4835ce55e9d25b117d0d8ef54390367344081e3aee85042cf63ce14fe8",
       "CMR2Decomp/GameNetwork.cpp": "e4162b9288f4fd3b48d47ecbf7b79328455dafbd04afb997b4e2f427a22f3b57",
       "CMR2Decomp/GenericFileLoader.cpp": "b939804fa88d5ffe167280890232cc585fd8d4c946df2bf689955e9ac006d6ce",
@@ -137,7 +137,7 @@
       "CMR2Decomp/PcmWaveHeader.h": "e7e0f18ffbe11e9c8391a911f556728790f347cd80a6f14fc886fb6e81424b3e",
       "CMR2Decomp/PrecipitationQuad.h": "c96e38658a320049bb9500e3e48e3f5002d0dbdd87cd72a47db6d4cd225247c6",
       "CMR2Decomp/ProfileEventResults.h": "78ccc7f0196b01ec711d818658db48623372d682fd76fe4d6f919a1019a76a7b",
-      "CMR2Decomp/Race.cpp": "a5383d188429cf4c75c0220656444f415e569c4c64c5998c040ef0d60b72a12f",
+      "CMR2Decomp/Race.cpp": "a1b9f69b1b2485c830ae5736276a249ca1d97338c971fd3e105419f96b4142d0",
       "CMR2Decomp/RaceCallRecord.h": "e2418ff397371fd73fc5d83fbba8de474bc0f895eb1dfac5792127d8e6afd8c2",
       "CMR2Decomp/RaceCallbackStorage.h": "d540cbe431446daef4724e15b0f10f3702e8e50b8c87bcd04ff5bc1dd3a8d593",
       "CMR2Decomp/RaceRecord.h": "c86bd8aa45d6828375fee1fd908f60608b85e9b48a7416f8208b209fe98c3453",
@@ -223,11 +223,11 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "4e0df062cd6bbb05e457628ffeddfe56be7b39f45805c6660c0088e0e7901085",
-    "pdb_sha256": "5c37e41f6786e11a0300c7a1c7c274b8f7747ff465754fd84088cfad62644598"
+    "exe_sha256": "93e61108f717fda8ae5b1c3e557711a5955a3c17597e8949bc7c99251338479f",
+    "pdb_sha256": "d179151c45005edb80e9e6254320b58fe62cdc48fe8dc304cdd100dafdcb4ad6"
   },
   "perfect_match_percent": 56.59,
-  "fuzzy_match_percent": 94.93,
+  "fuzzy_match_percent": 94.94,
   "original_sha256": "21b2dd13798724bcfe0c64b44216fb3e772c86addd330e821e53d5962fca3817",
   "inventory_entries": 3649,
   "measured_functions": 3368,

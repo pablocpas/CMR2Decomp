@@ -557,8 +557,107 @@ def inline_forms(body, signature=""):
     return out
 
 
+_CASE_LABEL = re.compile(r"^\s*(case\b[^:]*(?:::[^:]*)*|default)\s*:\s*$")
+_CASE_END = re.compile(r"^\s*(return\b[^;]*|break|continue|goto\s+\w+)\s*;\s*(//.*)?$")
+
+
+def _switch_blocks(lines, open_line):
+    """Split the switch whose '{' ends lines[open_line] into blocks of
+    (labels, code lines). Returns (blocks, close_line) or None when a label
+    shares its line with code or the layout is not one label per line."""
+    depth, blocks, i = 1, [], open_line + 1
+    while i < len(lines):
+        line = lines[i]
+        bare = re.sub(r'"(?:\\.|[^"\\])*"|//.*', "", line)
+        if depth == 1 and _CASE_LABEL.match(line):
+            if blocks and not blocks[-1][1]:
+                blocks[-1][0].append(i)
+            else:
+                blocks.append([[i], []])
+        elif depth == 1 and re.match(r"^\s*(case\b|default\s*:)", line):
+            return None
+        else:
+            new = depth + bare.count("{") - bare.count("}")
+            if new <= 0:
+                return blocks, i
+            if not blocks:
+                if line.strip():
+                    return None
+            else:
+                blocks[-1][1].append(i)
+            depth = new
+        i += 1
+    return None
+
+
+def case_split_forms(body):
+    """MSVC6 merges identical switch blocks only after register allocation:
+    `case 1: case 10: f(); return;` and two separate `f(); return;` blocks
+    compile to the same layout but with different registers (Camera_EndEnter,
+    Camera_SnapTo). Split one label of a grouped case into its own copy of the
+    block and try it at every position of the switch."""
+    lines = body.split("\n")
+    out = []
+    for open_line, line in enumerate(lines):
+        if not re.search(r"\bswitch\s*\(.*\)\s*\{\s*$", line):
+            continue
+        parsed = _switch_blocks(lines, open_line)
+        if not parsed:
+            continue
+        blocks, close_line = parsed
+        if len(blocks) < 2:
+            continue
+        ends = []
+        for labels, code in blocks:
+            last = next((lines[k] for k in reversed(code) if lines[k].strip()), "")
+            ends.append(bool(_CASE_END.match(last)))
+        if not all(ends[:-1]):
+            continue
+        indent = re.match(r"\s*", lines[blocks[-1][1][0]] if blocks[-1][1] else lines[open_line] + "    ")[0]
+        def render(order):
+            text = []
+            for n, (labels, code, terminated) in enumerate(order):
+                text += labels + code
+                if n < len(order) - 1 and not terminated:
+                    text.append(indent + "break;")
+            return lines[:open_line + 1] + text + lines[close_line:]
+        base = [([lines[k] for k in b[0]], [lines[k] for k in b[1]], ends[n]) for n, b in enumerate(blocks)]
+        def split(block):
+            labels, code, terminated = block
+            cases = [l for l in labels if not l.strip().startswith("default")]
+            if len(cases) < 2 or not code:
+                return [block]
+            rest = [l for l in labels if l not in cases]
+            return [([l], code, terminated) for l in cases[:-1]] + [(rest + [cases[-1]], code, terminated)]
+        grouped = [g for g, b in enumerate(base) if len(split(b)) > 1]
+        if grouped:
+            out.append(("case-split", "all", "\n".join(render([p for b in base for p in split(b)]))))
+            if len(grouped) > 1:
+                for g in grouped:
+                    out.append(("case-split", f"group{g}", "\n".join(render([p for n, b in enumerate(base) for p in (split(b) if n == g else [b])]))))
+        for g, (labels, code, terminated) in enumerate(base):
+            cases = [l for l in labels if not l.strip().startswith("default")]
+            if len(cases) < 2 or not code:
+                continue
+            for label in cases:
+                rest = [l for l in labels if l is not label]
+                piece = ([label], code, terminated)
+                kept = base[:g] + [(rest, code, terminated)] + base[g + 1:]
+                for pos in range(len(kept) + 1):
+                    order = kept[:pos] + [piece] + kept[pos:]
+                    name = label.strip().rstrip(":")
+                    out.append(("case-split", f"{name}@{pos}", "\n".join(render(order))))
+    seen, unique = {body}, []
+    for item in out:
+        if item[2] not in seen:
+            seen.add(item[2])
+            unique.append(item)
+    return unique
+
+
 def candidate_forms(body, signature=""):
-    return mutations(body, signature) + forms(body) + layout_forms(body) + inline_forms(body, signature)
+    return (mutations(body, signature) + forms(body) + layout_forms(body) + inline_forms(body, signature)
+        + case_split_forms(body))
 
 
 def packed_plan(variants):
@@ -823,11 +922,7 @@ def search(addr, pool, max_rounds, max_neutral):
     for rnd in range(max_rounds):
         candidates = []
         for body in frontier:
-            for kind, detail, t in mutations(
-                body, text[text.rfind("// FUNCTION:", 0, a) : a]
-            ) + forms(body) + layout_forms(body) + inline_forms(
-                body, text[text.rfind("// FUNCTION:", 0, a) : a]
-            ):
+            for kind, detail, t in candidate_forms(body, text[text.rfind("// FUNCTION:", 0, a) : a]):
                 if enabled_kinds and kind not in enabled_kinds:
                     continue
                 if t in seen:
@@ -957,7 +1052,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     enabled_kinds = set(args.mutation_kinds.split(",")) if args.mutation_kinds else set()
-    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline"}
+    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split"}
     if enabled_kinds - known_kinds:
         parser.error("Unknown mutation families: " + str(enabled_kinds - known_kinds))
     if (

@@ -85,10 +85,18 @@ Tested on the 17 functions that differ only in registers (2026-12-08): their
 register and operand choices did not change with the earlier functions of
 the TU removed, with any other optimisation or CPU flag (all worse), with
 random names for the globals, parameters, callees and struct types they use,
-or with about 600 permute_batch variants and many hand-written forms. The
-tie is decided by something in the function's own source that none of these
-reach (types are the untested candidate); do not spend more brute force on
-them without a new idea.
+or with about 600 permute_batch variants and many hand-written forms.
+
+What does move them (found by running C1XX and C2 separately, 2026-12-08):
+- Use counts. The register allocator gives eax to the value with the most
+  uses, and C2 merges identical switch blocks only after it has chosen
+  registers. So `case 1: case 10: f(p);` and two separate `f(p); return;`
+  blocks give the same layout but different registers (Camera_EndEnter,
+  Camera_SnapTo). permute_batch's `case-split` family tries this.
+- Global order. C1XX writes the TU's globals to C2 in its own hash order;
+  a global's name only moves its place in that list, and C2's choices can
+  depend on the place (the m_unk0x005a02c0 case: one place out of ~260
+  passes). Patching a same-length name into C1's output changes nothing.
 
 ## Reading MSVC6 output
 

@@ -3259,6 +3259,11 @@ void GameMenu_SetupStageResults(int fromNetworkResults)
     if ((BYTE)RallyData_GetSelectionFlag28() != 0 && (BYTE)CGameInfo::GetSoundOptionBit30() != 0 && stageFlag != 0)
         Replay_SetControlStateByte(0);
     switch ((BYTE)CGameInfo::GetConfiguredGameMode()) {
+    case 11:
+        GameMenu_BuildTimeTrialResultsMenu(0, &g_menu0x0053e2d8);
+        g_menu0x0053e2d8.items[0].pSubMenu = &g_menu0x005416e0;
+        result = 0x23;
+        break;
     case 0:
     case 1:
         pMenu = &g_menu0x0053f008;
@@ -3494,7 +3499,6 @@ void GameMenu_SetupStageResults(int fromNetworkResults)
         g_menu0x005406b8.pParent = &g_menu0x00541218;
         result = 0x23;
         break;
-    case 11:
     case 12:
         GameMenu_BuildTimeTrialResultsMenu(0, &g_menu0x0053e2d8);
         g_menu0x0053e2d8.items[0].pSubMenu = &g_menu0x005416e0;

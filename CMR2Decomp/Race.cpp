@@ -3614,6 +3614,14 @@ L_teardown:
         return;
     }
     switch (StageUI_GetRaceResultValue()) {
+    case 2:
+        for (i = 0; i < pPlayers->count; i++) {
+            if (Knockout_GetRoundActiveFlag() == 0)
+                CGame::PromoteCallbackEntryByRule(pPlayers, i, 0, 2);
+        }
+        if (CGameInfo::GetConfiguredGameMode() == 4)
+            Knockout_ClearRoundActiveFlag();
+        break;
     case 0:
         switch (CGameInfo::GetConfiguredGameMode()) {
         case 0:
@@ -3741,7 +3749,6 @@ L_teardown:
             break;
         }
         break;
-    case 2:
     case 3:
         for (i = 0; i < pPlayers->count; i++) {
             if (Knockout_GetRoundActiveFlag() == 0)

@@ -1432,9 +1432,9 @@
   },
   "0x49b0d0": {
     "n": "WheelSpray_GetEffect",
-    "s": 0.6782608695652174,
+    "s": 0.8117154811715481,
     "x": false,
-    "fz": 0.782608695652174,
+    "fz": 0.9037656903765691,
     "unknown": [],
     "f": "CarEffects.cpp",
     "symbol_name": "WheelSpray_GetEffect"
@@ -5286,9 +5286,9 @@
   },
   "0x4e9f70": {
     "n": "FrontendMenu_BuildPagesAndSelectInitial",
-    "s": 0.8768,
+    "s": 0.8849270664505673,
     "x": false,
-    "fz": 0.9536,
+    "fz": 0.9627228525121556,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_BuildPagesAndSelectInitial"
@@ -13537,9 +13537,9 @@
   },
   "0x44a1b0": {
     "n": "GameMenu_SetupStageResults",
-    "s": 0.7374429223744292,
+    "s": 0.7531428571428571,
     "x": false,
-    "fz": 0.8744292237442922,
+    "fz": 0.8822857142857143,
     "unknown": [],
     "f": "GameMenus.cpp",
     "symbol_name": "GameMenu_SetupStageResults"
@@ -19028,9 +19028,9 @@
   },
   "0x41e8d0": {
     "n": "Race_HandleStageReplayViewTransitions",
-    "s": 0.7272727272727273,
+    "s": 0.7386363636363636,
     "x": false,
-    "fz": 0.9295774647887324,
+    "fz": 0.9166666666666666,
     "unknown": [],
     "f": "Race.cpp",
     "symbol_name": "Race_HandleStageReplayViewTransitions"

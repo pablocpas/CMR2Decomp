@@ -832,7 +832,6 @@ int WheelSpray_GetEffect(int surface)
             case 3:
                 g_sprayEffect = 6;
                 break;
-            case 4:
             case 6:
                 g_sprayEffect = 7;
                 break;
@@ -853,6 +852,9 @@ int WheelSpray_GetEffect(int surface)
                 break;
             case 0x1b:
                 g_sprayEffect = 1;
+                break;
+            case 4:
+                g_sprayEffect = 7;
                 break;
             }
             break;
