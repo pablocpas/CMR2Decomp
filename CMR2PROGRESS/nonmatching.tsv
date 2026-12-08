@@ -42,7 +42,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4b1530	Billboard_Draw	Graphics.cpp	1078	0.5723684210526315	0.5886287625418061
 0x418f20	StageSound_ResetRecordsAndRegisterCleanup	StageUI.cpp	185	0.574468085106383	0.6041666666666666
 0x429f20	FixBasis_Rotate	FixedPoint.cpp	4129	0.5796703296703297	0.6013698630136987
-0x4581d0	StageTiming_ResetOrderedCarRoadBooks	StageTiming.cpp	84	0.5833333333333334	0.5833333333333334
 0x4a6710	CGraphics::LoadTGATexture	Graphics.cpp	1816	0.5895316804407713	0.5888689407540395
 0x424f20	NetRace_PackCarState	NetRace.cpp	2496	0.5904059040590406	0.5649303008070433
 0x47b640	CarInput_UpdateWaitingStartSlot	StageObjects.cpp	354	0.5942857142857143	0.5930232558139535

@@ -5630,14 +5630,17 @@ void StageTiming_ResetOrderedCarRoadBooks(void)
 {
     int count = Car_GetOrderCount();
     int i;
+    int checkpoint;
 
     for (i = 0; i < count; i++) {
         g_playerCheckpointRecords[i].positionChanged = 0;
         g_playerCheckpointRecords[i].splitCrossed = 0;
         g_playerCheckpointRecords[i].lapCompleted = 0;
         g_playerCheckpointRecords[i].finishCrossed = 0;
-        if (g_playerCheckpointRecords[i].atTargetPosition == 0)
-            StageTiming_AdvanceCrossedCheckpoints(i, Stage_GetPreviousCheckpoint(RallyData_GetActiveCarRaceRecordField14(Car_Get(i)) & 0xffff));
+        if (g_playerCheckpointRecords[i].atTargetPosition == 0) {
+            checkpoint = Stage_GetPreviousCheckpoint(RallyData_GetActiveCarRaceRecordField14(Car_Get(i)) & 0xffff);
+            StageTiming_AdvanceCrossedCheckpoints(i, checkpoint);
+        }
     }
 }
 
