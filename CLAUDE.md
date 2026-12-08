@@ -75,6 +75,11 @@ Automated search (on a snapshot, writes a patch to review and `patch -p1`):
   reads `pSpot->field`s ahead of stores into a local whose address is passed
   on, that code sat in an inline helper taking pSpot as a parameter
   (View_PlaceTracksideCameraAtSpot, View_RestartTracksideCameraDolly).
+- Runs of stores that differ only in a constant index can be a loop MSVC6
+  unrolled; the unrolled stores are scheduled differently from written-out
+  ones (SurfaceSound_ResetPlayerParameters, Stage_InitLightMeshes).
+  permute_batch family `reroll`. A read-modify-write loop (`a[i] |= b`) is
+  not unrolled, so such runs stay written out.
 - MSVC6 lays out a TU's globals by name (hash order), not by declaration. A
   BYTE or short global that ends up 4-aligned in our object is read as
   `mov r, dword ptr [g]; and r, 0xff`; the original's `xor r, r; mov rl, byte
