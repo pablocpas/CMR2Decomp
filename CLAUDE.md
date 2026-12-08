@@ -65,6 +65,16 @@ Automated search (on a snapshot, writes a patch to review and `patch -p1`):
 - The original's inline helper rather than equivalent C: `FixMul(a, b) >> 16`
   vs `FixMulShift32`, `FixVecLength`, `FixVecDot`, `FixVecScaleRecip`, and
   `FixMul` operand order. `helper_hints.py` lists where the counts differ.
+- A clamp after an assignment as a min() of a temporary, `t = e; x = t < k ? t : k;`
+  rather than `x = e; if (x >= k) x = k;`: only then MSVC6 compares the stack
+  copy of x directly (FrontendMenu_DrawRallySummary/Report). permute_batch
+  family `clamp`.
+- MSVC6 lays out a TU's globals by name (hash order), not by declaration. A
+  BYTE or short global that ends up 4-aligned in our object is read as
+  `mov r, dword ptr [g]; and r, 0xff`; the original's `xor r, r; mov rl, byte
+  ptr [g]` needs an extern or an unaligned definition. Move such a global's
+  definition to SharedData.cpp (Stage_SetHeightColours); diagnose.py reports
+  these.
 - `c ? 0xff : 0` for the `setcc/dec/and` pattern, case order and shared tails
   in switches, statement order for stores.
 - Editing one function can shift register allocation in later functions of the
