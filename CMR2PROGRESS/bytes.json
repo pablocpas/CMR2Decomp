@@ -6852,9 +6852,9 @@
   },
   "0x4f28c0": {
     "n": "FrontendMenu_EnterCheats",
-    "s": 0.9855072463768116,
-    "x": false,
-    "fz": 0.9855072463768116,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_EnterCheats"

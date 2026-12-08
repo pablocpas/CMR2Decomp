@@ -5479,35 +5479,30 @@ void GameInfo_SetConfiguredCheat(int bit, int value);
 // FUNCTION: CMR2 0x004f28c0
 void FrontendMenu_EnterCheats(Menu *pMenu, int param)
 {
-    MenuItem *pItem;
     bool cheat;
     int i;
 
     GameInfo_SaveConfiguredCheats();
-    i = 0;
-    pItem = pMenu->items;
-    do {
-        pItem->enabled = 0;
-        pItem->visible = 1;
-        pItem->max = 0;
+    for (i = 0; i < 8; i++) {
+        pMenu->items[i].enabled = 0;
+        pMenu->items[i].visible = 1;
+        pMenu->items[i].max = 0;
         if (i % 2 != 0) {
             cheat = CGameInfo::IsRecordFlagSet(i / 2 + 8);
             if (CGameInfo::GetUnlockFlagMask(i) != 0 || cheat) {
-                pItem->enabled = 1;
+                pMenu->items[i].enabled = 1;
                 if (CGameInfo::IsConfiguredCheatEnabled(i))
-                    pItem->max = 1;
+                    pMenu->items[i].max = 1;
             }
         } else {
             cheat = CGameInfo::IsRecordFlagSet(i / 2 + 4);
             if (CGameInfo::GetUnlockFlagMask(i) != 0 || cheat) {
-                pItem->enabled = 1;
+                pMenu->items[i].enabled = 1;
                 if (CGameInfo::IsConfiguredCheatEnabled(i))
-                    pItem->max = 1;
+                    pMenu->items[i].max = 1;
             }
         }
-        i++;
-        pItem++;
-    } while (i < 8);
+    }
 }
 
 // Leaving the cheats menu: stores the on/off state of each cheat (back:

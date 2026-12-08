@@ -933,10 +933,106 @@ def reroll_forms(body):
     return out
 
 
+def unwalk_forms(body):
+    """A pointer stepped through an array alongside an index, `p = base; do {
+    p->x = 0; ... i++; p++; } while (i < 8);`, written as `base[i].x`: the
+    original indexes, and MSVC6 schedules stores through the indexed form
+    differently (FrontendMenu_EnterCheats). Only when the pointer is set once
+    from a side-effect-free base, stepped once per pass together with the
+    index (which starts at 0 and is otherwise unchanged in the loop), and not
+    used after the loop."""
+    lines = body.split("\n")
+    out = []
+    for decl in re.finditer(r"^\s*(?:struct\s+)?\w+\s*\*\s*(\w+)\s*;", body, re.M):
+        ptr = decl.group(1)
+        word = re.compile(r"(?<![\w.>])" + ptr + r"\b")
+        sets = [n for n, l in enumerate(lines) if re.match(r"^\s*" + ptr + r"\s*=(?!=)", l)]
+        if len(sets) != 1:
+            continue
+        d = sets[0]
+        m = re.match(r"^\s*" + ptr + r"\s*=\s*(.+?);\s*$", lines[d])
+        if not m:
+            continue
+        base = m.group(1).strip()
+        if re.search(r"\(|\+\+|--|=", base) or word.search(base):
+            continue
+        if base.startswith("&") and base.endswith("[0]"):
+            base = base[1:-3].strip()
+        steps = [n for n, l in enumerate(lines) if re.search(r"\b" + ptr + r"\s*\+\+|\+\+\s*" + ptr + r"\b", l)]
+        if len(steps) != 1 or re.search(r"\b" + ptr + r"\s*(?:\+=|-=|--)|--\s*" + ptr + r"\b", body):
+            continue
+        st = steps[0]
+        step_line = lines[st]
+        header = re.match(r"^\s*for\s*\((.*);(.*);(.*)\)\s*\{?\s*$", step_line)
+        if header:
+            inc = [x.strip() for x in header.group(3).split(",")]
+            idx = [re.match(r"(\w+)\s*\+\+$|\+\+\s*(\w+)$", x) for x in inc]
+            idx = [x.group(1) or x.group(2) for x in idx if x and (x.group(1) or x.group(2)) != ptr]
+            if len(idx) != 1:
+                continue
+            i = idx[0]
+            init = [x.strip() for x in header.group(1).split(",")]
+            loop_start = st
+        else:
+            if not re.fullmatch(r"\s*(?:" + ptr + r"\+\+|\+\+" + ptr + r");\s*", step_line):
+                continue
+            near = [n for n in (st - 1, st + 1) if 0 <= n < len(lines) and re.fullmatch(r"\s*(\w+)\+\+;\s*", lines[n])]
+            if len(near) != 1:
+                continue
+            i = re.fullmatch(r"\s*(\w+)\+\+;\s*", lines[near[0]]).group(1)
+            init = []
+            loop_start = None
+            for n in range(st - 1, d, -1):
+                if re.match(r"^\s*(?:do|for|while)\b", lines[n]) and _loop_end(lines, n) is not None and _loop_end(lines, n) >= st:
+                    loop_start = n
+                    break
+            if loop_start is None:
+                continue
+        end = _loop_end(lines, loop_start)
+        if end is None or not (d < loop_start):
+            continue
+        # the index starts at 0 when the loop is entered
+        between = "\n".join(lines[d + 1:loop_start])
+        if not (any(re.fullmatch(i + r"\s*=\s*0", x) for x in init) or
+                re.search(r"^\s*" + i + r"\s*=\s*0;", "\n".join(lines[max(0, d - 2):loop_start]), re.M)):
+            continue
+        if re.search(r"\b" + i + r"\b", between.replace(f"{i} = 0;", "")):
+            continue
+        region = "\n".join(lines[loop_start:end + 1])
+        changes = len(re.findall(r"\b" + i + r"\s*(?:=(?!=)|\+=|-=|\+\+|--)|(?:\+\+|--)\s*" + i + r"\b",
+                                 "\n".join(lines[loop_start + 1:end + 1]) if header else region))
+        if changes != (0 if header else 1):
+            continue
+        if any(word.search(l) for l in lines[end + 1:]) or any(word.search(l) for l in lines[d + 1:loop_start]):
+            continue
+        if re.search(r"&\s*" + ptr + r"\b|\b" + ptr + r"\s*\[", region):
+            continue
+        elem = f"{base}[{i}]"
+        new = []
+        decl_line = body[:decl.start(1)].count("\n")
+        for n, l in enumerate(lines):
+            if n == d or n == decl_line:
+                continue
+            if n == st and not header:
+                continue
+            if loop_start <= n <= end:
+                if n == st and header:
+                    parts = [x for x in (y.strip() for y in header.group(3).split(",")) if not re.fullmatch(r"(?:" + ptr + r"\+\+|\+\+" + ptr + r")", x)]
+                    ini = [x for x in init if not re.fullmatch(ptr + r"\s*=.*", x)]
+                    l = l[:l.index("for")] + f"for ({', '.join(ini)};{header.group(2)}; {', '.join(parts)})" + (" {" if l.rstrip().endswith("{") else "")
+                else:
+                    l = re.sub(r"(?<![\w.>])" + ptr + r"\s*->", elem + ".", l)
+                    l = re.sub(r"\*\s*" + ptr + r"\b", elem, l)
+                    l = word.sub("&" + elem, l)
+            new.append(l)
+        out.append(("unwalk", f"{ptr}@{d}", "\n".join(new)))
+    return out
+
+
 def candidate_forms(body, signature=""):
     return (mutations(body, signature) + forms(body) + layout_forms(body) + inline_forms(body, signature)
         + case_split_forms(body) + hoist_forms(body) + store_move_forms(body)
-        + local_type_forms(body) + clamp_forms(body) + reroll_forms(body))
+        + local_type_forms(body) + clamp_forms(body) + reroll_forms(body) + unwalk_forms(body))
 
 
 def packed_plan(variants):
@@ -1331,7 +1427,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     enabled_kinds = set(args.mutation_kinds.split(",")) if args.mutation_kinds else set()
-    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move", "local-type", "clamp", "reroll"}
+    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move", "local-type", "clamp", "reroll", "unwalk"}
     if enabled_kinds - known_kinds:
         parser.error("Unknown mutation families: " + str(enabled_kinds - known_kinds))
     if (
