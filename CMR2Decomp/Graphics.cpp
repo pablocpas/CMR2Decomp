@@ -5051,7 +5051,6 @@ void Glow_Draw(SceneNode *pCamera, BYTE view)
     FixVector toLight;
     FixVector toCamera;
     BYTE mask;
-    int len;
     int d;
     int m;
     int degrees;
@@ -5147,20 +5146,24 @@ void Glow_Draw(SceneNode *pCamera, BYTE view)
         toCamera.x = camPos.x - pos.x;
         toCamera.y = camPos.y - pos.y;
         toCamera.z = camPos.z - pos.z;
-        len = FixVecLength(&toCamera);
-        if (len >= 0x10000) {
-            len = FixDiv(0x10000, len);
-            FixVecScale(&toCamera, &toCamera, len);
+        d = FixVecLength(&toCamera);
+        if (d >= 0x10000) {
+            d = FixDiv(0x10000, d);
+            FixVecScale(&toCamera, &toCamera, d);
             g_glowBillboard.pos.x += toCamera.x;
             g_glowBillboard.pos.y += toCamera.y;
             g_glowBillboard.pos.z += toCamera.z;
-            len = 0x10000 - len;
-            g_glowBillboard.bottom = FixMul(g_glowBillboard.bottom, len);
-            d = g_glowBillboard.right;
-            g_glowBillboard.right = FixMul(d, len);
-            g_glowBillboard.top = FixMul(g_glowBillboard.top, len);
-            d = g_glowBillboard.left;
-            g_glowBillboard.left = FixMul(d, len);
+            d = 0x10000 - d;
+            g_glowBillboard.bottom = FixMul(g_glowBillboard.bottom, d);
+            {
+                int t = g_glowBillboard.right;
+                g_glowBillboard.right = FixMul(t, d);
+            }
+            g_glowBillboard.top = FixMul(g_glowBillboard.top, d);
+            {
+                int t = g_glowBillboard.left;
+                g_glowBillboard.left = FixMul(t, d);
+            }
         }
         Billboard_Add(&g_glowBillboard, pLight->pTexture);
         if (pLight->layerIntensity != 0)

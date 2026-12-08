@@ -1,6 +1,6 @@
 {
   "build": {
-    "commit": "7d09aab839b0caafbec3610b7bee3d8bde05e258",
+    "commit": "743c5187bb6da80e0c302119584aba38a84ff0cd",
     "source_changed": true,
     "windowed": false,
     "flags": [
@@ -106,7 +106,7 @@
       "CMR2Decomp/GenericFileLoader.cpp": "b939804fa88d5ffe167280890232cc585fd8d4c946df2bf689955e9ac006d6ce",
       "CMR2Decomp/GenericFileLoader.h": "5d6070c8817d1be15f3b0c6bfb2a7932e47ede28dc7a6ee8e0f8120691152e01",
       "CMR2Decomp/Glow.h": "3578d2d56f4b05aff49532c1f67c83942688b7190ea44fb6ba38c3f110792e8b",
-      "CMR2Decomp/Graphics.cpp": "51c18aefbfbdddf930dc2a74cd641ab1b4da4c50f04719fad39e41d6909a8ced",
+      "CMR2Decomp/Graphics.cpp": "bb35e4745b756e4a8aaebf531157c4b342afed630dca7af80fc5a873ac6f5564",
       "CMR2Decomp/Graphics.h": "7e19012a88876f8634202e480710efa0b7b00bbb93f4125df315f824ddf186e6",
       "CMR2Decomp/HudDash.cpp": "fcc1075a00ea8226edb8978dff2b4679b9650760d1b77d27df0715a25b5189d8",
       "CMR2Decomp/Input.cpp": "f9262295c8df2ce5bba76c5c0a5ae99c169ec7f149b2b8f3e851e9849d7a3937",
@@ -223,18 +223,18 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "0d72c90235f35c9ae208e359bfd9493a8f1161cc13c23e0c7f85a9bb41bf8f3a",
-    "pdb_sha256": "96f1b023c13c53ee8c03b3a3ba5d0d77114912a416a5b55394cf6c386f5fb4d3"
+    "exe_sha256": "a5c563fd6d89c53f54a1e8c72288db7922ccefe20461b0e337a7c622c12803a4",
+    "pdb_sha256": "b10a9c58d8d7b4af1370a8b50db29113dd69d38e8733cf33fc3f8665bb6febb8"
   },
-  "perfect_match_percent": 58.13,
+  "perfect_match_percent": 58.34,
   "fuzzy_match_percent": 95.03,
   "original_sha256": "21b2dd13798724bcfe0c64b44216fb3e772c86addd330e821e53d5962fca3817",
   "inventory_entries": 3649,
   "measured_functions": 3368,
   "reccmp_exact": 2752,
   "audited_source_functions": 3364,
-  "relocated_byte_exact": 2955,
-  "nonmatching_source_functions": 409,
+  "relocated_byte_exact": 2956,
+  "nonmatching_source_functions": 408,
   "unresolved_source_functions": [
     "0x496e00",
     "0x5062d0",

@@ -378,7 +378,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x463fe0	CarLight_BuildPointGlows	StageObjects.cpp	1026	0.9673202614379085	0.9673202614379085
 0x46f330	StageObject_PositionSplitViewNodes	StageObjects.cpp	353	0.9674418604651163	0.9014084507042254
 0x49f0e0	CInput::SetupKeyboard	Input.cpp	517	0.968503937007874	0.9669421487603306
-0x4af120	Glow_Draw	Graphics.cpp	2078	0.9690140845070423	0.9746478873239437
 0x4a5880	CGraphics::GenerateBumpMap	Graphics.cpp	786	0.969811320754717	0.969811320754717
 0x448920	StageTiming_HandleCarSplitCrossing	StageTiming.cpp	706	0.9701492537313433	0.9751243781094527
 0x456960	StageTiming_AccumulateSplitDeltas	StageTiming.cpp	90	0.972972972972973	0.972972972972973

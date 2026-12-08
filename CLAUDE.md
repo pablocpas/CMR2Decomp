@@ -262,6 +262,10 @@ nothing.
 - `T s = {0};` stores the first member and zero-fills the rest from its end;
   dword stores that cover the whole struct from offset 0 are `memset(&s, 0,
   sizeof(s))` (Sound_CreatePcmSampleBuffer).
+- A copy into a block-scoped local (`{ int t = g.right; g.right = FixMul(t, d); }`)
+  lands in the same frame slot as the compiler's own temporary homes, where a
+  function-level local gets a slot of its own (Glow_Draw: the original homes
+  right and left in the slot of an earlier FixMul argument).
 - A frame 4+ bytes larger than the original, where an array of the original
   shares its slot with a spill temp of an earlier loop, means the array is
   declared in the block that uses it (`if (drawScene) { short rect[4]; ... }`,

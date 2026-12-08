@@ -15045,9 +15045,9 @@
   },
   "0x4af120": {
     "n": "Glow_Draw",
-    "s": 0.9746478873239437,
-    "x": false,
-    "fz": 0.9774647887323944,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Graphics.cpp",
     "symbol_name": "Glow_Draw"
