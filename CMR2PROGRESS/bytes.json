@@ -91,9 +91,9 @@
   },
   "0x428a00": {
     "n": "Car_MarkHiddenFromCameras",
-    "s": 0.6308724832214765,
-    "x": false,
-    "fz": 0.9261744966442953,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_MarkHiddenFromCameras"
@@ -23297,9 +23297,9 @@
   },
   "0x4bb2b0": {
     "n": "ScreenLine2D_Draw",
-    "s": 0.6572769953051644,
+    "s": 0.7605633802816901,
     "x": false,
-    "fz": 0.6572769953051644,
+    "fz": 0.7887323943661971,
     "unknown": [],
     "f": "Sprite.cpp",
     "symbol_name": "ScreenLine2D_Draw"

@@ -3767,7 +3767,7 @@ void CarDamage_UpdateOrderedCarsOffRoadState(short *pOrder, short count, int *pV
         p = pOrder + i;
         pCar = Car_Get(*p);
         if (pCar->isGhost == 0 &&
-            (&pCar->firstCameraBlocked)[view] == 0) {
+            pCar->cameraBlocked[view] == 0) {
             if (Race_IsMultiplayerRecordMode10() != 0) {
                 if ((char)RallyData_GetSelectionFlag27() || (char)RallyData_GetSelectionFlag26() ||
                     (unsigned int)i == (View_GetActiveCameraFlags(1) & 0xff))
@@ -12895,7 +12895,7 @@ void StageObject_DrawListedCarLightBeams(short *pOrder, short count, int view)
         car = pOrder[i];
         g_partCar = (Car *)Car_Get(car);
         if (g_partCar->isGhost != 0 || (inCar != 0 && self == car) ||
-            (&g_partCar->firstCameraBlocked)[view] != 0)
+            g_partCar->cameraBlocked[view] != 0)
             continue;
         Scene_GetLightColour((DWORD *)colour, g_partCar->lightLevel);
         g_frameColourGainRed = FixMul(colour[0] << 16, 0x106);

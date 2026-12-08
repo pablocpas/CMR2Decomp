@@ -305,8 +305,7 @@ struct Car {
     int reversing;                     // 0xb5c  current gear ratio is negative
     int standingStill;                  // 0xb60
     int skipGroundContact;                  // 0xb64
-    int firstCameraBlocked;            // 0xb68  rejection flag for the first camera
-    int field_0xb6c;
+    int cameraBlocked[2];              // 0xb68  per-view camera rejection flags
     int hiddenFromAllCameras;
     int contactUpright;                  // 0xb74
     int revLimiterActive;              // 0xb78  rev limiter active

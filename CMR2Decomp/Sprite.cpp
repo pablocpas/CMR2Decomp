@@ -498,31 +498,30 @@ struct Line2DVertex {
 void ScreenLine2D_Draw(int layer)
 {
     D3DTLVERTEX v[2];
-    ScreenLine2D *p;
     unsigned int i;
 
     if (g_screenLine2DCount == 0 || layer == 4)
         return;
     CGraphics::m_pTextureManager->pD3D->SetRenderState(D3DRENDERSTATE_CLIPPING, FALSE);
     CGraphics::ApplyTextureStageChange(0, 0);
-    for (i = 0, p = g_screenLine2D; i < (unsigned int)g_screenLine2DCount; i++, p++) {
-        if (layer != p->layer)
+    for (i = 0; i < (unsigned int)g_screenLine2DCount; i++) {
+        if (layer != g_screenLine2D[i].layer)
             continue;
-        v[0].sx = X87S_MUL(X87S_FILD(float, p->a[0]), CGraphics::m_oneOver65536);
-        v[0].color = RGBA_MAKE(p->colourA[0], p->colourA[1], p->colourA[2], p->colourA[3]);
+        v[0].sx = X87S_MUL(X87S_FILD(float, g_screenLine2D[i].a[0]), CGraphics::m_oneOver65536);
+        v[0].color = RGBA_MAKE(g_screenLine2D[i].colourA[0], g_screenLine2D[i].colourA[1], g_screenLine2D[i].colourA[2], g_screenLine2D[i].colourA[3]);
         v[0].rhw = 1.0f;
-        v[0].sy = X87S_MUL(X87S_FILD(float, p->a[1]), CGraphics::m_oneOver65536);
-        v[0].specular = RGBA_MAKE(p->colourB[0], p->colourB[1], p->colourB[2], p->colourB[3]);
-        v[0].sz = X87S_MUL(X87S_FILD(float, p->a[2]), CGraphics::m_oneOver65536);
+        v[0].sy = X87S_MUL(X87S_FILD(float, g_screenLine2D[i].a[1]), CGraphics::m_oneOver65536);
+        v[0].specular = RGBA_MAKE(g_screenLine2D[i].colourB[0], g_screenLine2D[i].colourB[1], g_screenLine2D[i].colourB[2], g_screenLine2D[i].colourB[3]);
+        v[0].sz = X87S_MUL(X87S_FILD(float, g_screenLine2D[i].a[2]), CGraphics::m_oneOver65536);
         v[0].tv = 0.0f;
         v[0].tu = 0.0f;
-        v[1].color = RGBA_MAKE(p->colourB[0], p->colourB[1], p->colourB[2], p->colourB[3]);
-        v[1].sx = X87S_MUL(X87S_FILD(float, p->b[0]), CGraphics::m_oneOver65536);
+        v[1].color = RGBA_MAKE(g_screenLine2D[i].colourB[0], g_screenLine2D[i].colourB[1], g_screenLine2D[i].colourB[2], g_screenLine2D[i].colourB[3]);
+        v[1].sx = X87S_MUL(X87S_FILD(float, g_screenLine2D[i].b[0]), CGraphics::m_oneOver65536);
         v[1].rhw = 1.0f;
         v[1].tv = 0.0f;
         v[1].tu = 0.0f;
-        v[1].sy = X87S_MUL(X87S_FILD(float, p->b[1]), CGraphics::m_oneOver65536);
-        v[1].sz = X87S_MUL(X87S_FILD(float, p->b[2]), CGraphics::m_oneOver65536);
+        v[1].sy = X87S_MUL(X87S_FILD(float, g_screenLine2D[i].b[1]), CGraphics::m_oneOver65536);
+        v[1].sz = X87S_MUL(X87S_FILD(float, g_screenLine2D[i].b[2]), CGraphics::m_oneOver65536);
         CGraphics::m_pTextureManager->pD3D->DrawPrimitive(D3DPT_LINELIST, D3DFVF_TLVERTEX, v, 2, 0);
     }
     if (layer == 1)

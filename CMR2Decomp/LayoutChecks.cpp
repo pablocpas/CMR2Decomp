@@ -133,7 +133,7 @@ CMR2_LAYOUT_CHECK(CarContactSurfaceSizeCheck, sizeof(((Car *)0)->contactSurfaces
 CMR2_LAYOUT_CHECK(CarObjectContactSizeCheck, sizeof(((Car *)0)->objectContactState) == 32);
 CMR2_LAYOUT_CHECK(CarWheelLoadOffsetCheck, offsetof(Car, wheelLoad) == 0x860);
 CMR2_LAYOUT_CHECK(CarIndexOffsetCheck, offsetof(Car, index) == 0xb1a);
-CMR2_LAYOUT_CHECK(CarCameraRejectionOffsetCheck, offsetof(Car, firstCameraBlocked) == 0xb68);
+CMR2_LAYOUT_CHECK(CarCameraRejectionOffsetCheck, offsetof(Car, cameraBlocked) == 0xb68);
 CMR2_LAYOUT_CHECK(CarRemoteFlagOffsetCheck, offsetof(Car, networkControlled) == 0xc1c);
 CMR2_LAYOUT_CHECK(CallbackStateRecordSizeCheck, sizeof(CallbackStateRecord) == 8);
 CMR2_LAYOUT_CHECK(CallbackStateTimerOffsetCheck, offsetof(CallbackStateRecord, elapsedTicks) == 4);
@@ -250,7 +250,7 @@ CMR2_LAYOUT_CHECK(CarRecovered_groundRightDot, offsetof(Car, groundRightDot) == 
 CMR2_LAYOUT_CHECK(CarRecovered_groundUpDot, offsetof(Car, groundUpDot) == 0x920);
 CMR2_LAYOUT_CHECK(CarRecovered_groundForwardDot, offsetof(Car, groundForwardDot) == 0x924);
 CMR2_LAYOUT_CHECK(CarRecovered_deepestCorner, offsetof(Car, deepestCorner) == 0xb2b);
-CMR2_LAYOUT_CHECK(CarRecovered_firstCameraBlocked, offsetof(Car, firstCameraBlocked) == 0xb68);
+CMR2_LAYOUT_CHECK(CarRecovered_cameraBlocked, offsetof(Car, cameraBlocked) == 0xb68);
 CMR2_LAYOUT_CHECK(CarRecovered_steeringAccumulator, offsetof(Car, steeringAccumulator) == 0x81c);
 CMR2_LAYOUT_CHECK(CarRecovered_steeringReturnRate, offsetof(Car, steeringReturnRate) == 0x820);
 CMR2_LAYOUT_CHECK(CarRecovered_wheelSteeringAngle, offsetof(Car, wheelSteeringAngle) == 0xb10);

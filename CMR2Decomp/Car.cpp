@@ -184,8 +184,8 @@ void Car_BuildViewOrder(void)
         do {
             pCar = g_carBuffer + *p;
             pCar->hiddenFromAllCameras = 0;
-            pCar->field_0xb6c = 0;
-            pCar->firstCameraBlocked = 0;
+            pCar->cameraBlocked[1] = 0;
+            pCar->cameraBlocked[0] = 0;
             if (pCar->remoteControlled == 0) {
                 if (pCar->simulationStepsRemaining > 0) {
                     g_simulatedCarList[g_simulatedCarCount] = *p;
@@ -226,12 +226,9 @@ BYTE *StageUI_GetRaceResultTable(void);
 
 // Marks which player camera records are too far from, or face away from, the
 // car. The fourth word is set when every active camera has been rejected.
-// match 43%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00428a00
 void Car_MarkHiddenFromCameras(Car *pCar)
 {
-    int *pRejected;
-    FixMatrix *pView;
     FixVector position;
     FixVector forward;
     FixVector delta;
@@ -239,33 +236,30 @@ void Car_MarkHiddenFromCameras(Car *pCar)
     int rejected;
     int i;
 
-    pRejected = &pCar->firstCameraBlocked;
     pCar->hiddenFromAllCameras = 0;
-    pCar->field_0xb6c = 0;
-    *pRejected = 0;
+    pCar->cameraBlocked[1] = 0;
+    pCar->cameraBlocked[0] = 0;
     if ((char)RallyData_GetSelectionFlag26() != 0 && (char)((CallbackStateMachine *)StageUI_GetRaceResultTable())->records[0].packedState != '\n' &&
         (char)((CallbackStateMachine *)StageUI_GetRaceResultTable())->records[0].packedState != '\t' && (char)((CallbackStateMachine *)StageUI_GetRaceResultTable())->records[0].packedState != '\r') {
         rejected = 0;
         count = RallyDataState() & 0xff;
-        pView = &g_viewStates[0].matrix;
-        for (i = 0; i < count; i++, pView = (FixMatrix *)((BYTE *)pView + 100)) {
-            FixMatrix_GetPosition(&position, pView);
-            FixMatrix_GetForward(&forward, pView);
-            if (*pRejected == 0) {
+        for (i = 0; i < count; i++) {
+            FixMatrix_GetPosition(&position, &g_viewStates[i].matrix);
+            FixMatrix_GetForward(&forward, &g_viewStates[i].matrix);
+            if (pCar->cameraBlocked[i] == 0) {
                 delta.x = pCar->position.x - position.x;
                 delta.y = pCar->position.y - position.y;
                 delta.z = pCar->position.z - position.z;
                 if (FIX_ABS(delta.x) > 0x3c0000 || FIX_ABS(delta.y) > 0x3c0000 ||
                     FIX_ABS(delta.z) > 0x3c0000)
-                    *pRejected = 1;
+                    pCar->cameraBlocked[i] = 1;
                 else if (FixVecDot(&delta, &delta) > 0xe100000)
-                    *pRejected = 1;
-                if (*pRejected == 0 && FixVecDot(&forward, &delta) < 0)
-                    *pRejected = 1;
+                    pCar->cameraBlocked[i] = 1;
+                if (pCar->cameraBlocked[i] == 0 && FixVecDot(&delta, &forward) < 0)
+                    pCar->cameraBlocked[i] = 1;
             }
-            if (*pRejected != 0)
+            if (pCar->cameraBlocked[i] != 0)
                 rejected++;
-            pRejected++;
         }
         if (rejected == count)
             pCar->hiddenFromAllCameras = 1;
