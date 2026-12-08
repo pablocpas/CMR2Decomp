@@ -375,8 +375,190 @@ def layout_forms(body):
     return result
 
 
+_INLINE_DECL = re.compile(
+    r"^\s*((?:(?:unsigned|signed|const)\s+)*[A-Za-z_]\w*(?:::\w+)*)(\s+\**\s*|\s*\*+\s*)(\w+)\s*(?:=\s*(.+?))?;\s*$"
+)
+_INLINE_NOT_TYPES = {"return", "delete", "goto", "else", "case", "new", "throw", "typedef", "using"}
+_INLINE_INDEX = r"\[[\w\s+*-]+\]"
+# A read with no side effects: a name, then members and simple indexes.
+_INLINE_READ = re.compile(
+    r"&?\s*[A-Za-z_]\w*(?:::\w+)*(?:\s*(?:->|\.)\s*[A-Za-z_]\w*|\s*" + _INLINE_INDEX + r")*"
+)
+_INLINE_SCALARS = {"int", "short", "char", "long", "BYTE", "WORD", "DWORD", "UINT", "bool", "BOOL",
+                   "unsigned", "signed", "unsigned int", "unsigned short", "unsigned char",
+                   "signed char", "unsigned long"}
+_INLINE_FLOW = re.compile(r"\b(?:goto|case|default)\b|^\s*\w+:\s*$")
+_INLINE_LOOP = re.compile(r"^\s*(?:\}\s*)?(?:for|while|do)\b")
+
+
+def _named_root(text):
+    """The variable a named access starts from (g_table in g_table[i].x),
+    or None when it goes through a pointer."""
+    text = text.strip()
+    if text.startswith("*") or "->" in text:
+        return None
+    m = re.match(r"([A-Za-z_]\w*(?:::\w+)*)", text)
+    return m.group(1) if m else None
+
+
+def _inline_store(line, names, root=None):
+    """The statement may write memory or one of names. With root (the named
+    global an expression reads), a store into another named variable is
+    harmless: two named objects never overlap."""
+    code = re.sub(r"//.*", "", line)
+    lhs = P._lhs(code)
+    if lhs is not None:
+        target = _named_root(lhs)
+        if root and target and target != root and not set(P._ID.findall(lhs)) & names:
+            pass
+        elif P._mem(lhs) or re.match(r"\s*(?:g_|m_|\w+::)", lhs) or set(P._ID.findall(lhs)) & names:
+            return True
+    for m in re.finditer(r"(\+\+|--)\s*([\w>.\-\[\]]+)|([\w\]\)]+(?:(?:->|\.)\w+)*)\s*(\+\+|--)", code):
+        target = m.group(2) or m.group(3)
+        if re.search(r"->|\.|\[|\]|\bg_|\bm_", target) or set(P._ID.findall(target)) & names:
+            return True
+    return False
+
+
+def _loop_end(lines, start):
+    """Last line of the loop starting at lines[start] (its body and, for
+    do/while, the closing condition); None when the shape is unclear."""
+    code = re.sub(r"//.*", "", lines[start])
+    if code.count("{") - code.count("}") != 1:
+        return None
+    end = P._block_end(lines, start) if not code.lstrip().startswith("}") else None
+    if end is None:
+        return None
+    if re.match(r"^\s*do\b", code):
+        return end if re.search(r"\bwhile\b", lines[end]) else None
+    return end
+
+
+def _inline_calls(text):
+    return [c for c in (c.rstrip(" (") for c in P._calls(text)) if c not in pure]
+
+
+def inline_forms(body, signature=""):
+    """Replace a local that caches a memory read (or an address) by the read
+    itself at its uses: the original often re-reads `p->field` where the
+    decompiled code keeps a copy, which shows as fewer loads and register
+    copies in our build. Only single-assignment locals whose value cannot
+    change between the assignment and the uses: no calls, memory stores,
+    loops, labels or case entries in between; the declared type is kept with
+    a cast. Two variants: every use (dropping the assignment) and the first use."""
+    if re.search(r"\bvolatile\b|\b__asm\b|\bgoto\b", body):
+        return []
+    lines = body.split("\n")
+    types = {}
+    for line in lines[1:]:
+        m = _INLINE_DECL.match(re.sub(r"//.*", "", line))
+        if m and m.group(1) not in _INLINE_NOT_TYPES:
+            types[m.group(3)] = (m.group(1), m.group(2).strip())
+    out = []
+    for name, (base_type, stars) in types.items():
+        if not stars and base_type not in _INLINE_SCALARS:
+            continue
+        if re.search(r"&\s*" + name + r"\b|\b" + name + r"\s*(?:\+\+|--)|(?:\+\+|--)\s*" + name + r"\b", body):
+            continue
+        defs = []
+        for i, line in enumerate(lines):
+            code = re.sub(r"//.*", "", line)
+            m = _INLINE_DECL.match(code)
+            if m and m.group(1) not in _INLINE_NOT_TYPES and m.group(3) == name:
+                if m.group(4) is not None:
+                    defs.append((i, m.group(4).strip(), True))
+                continue
+            if P._lhs(code) is not None and P._lhs(code).strip() == name:
+                rhs = re.match(r"^\s*" + name + r"\s*(=)(?!=)\s*(.+?);\s*$", code)
+                defs.append((i, rhs.group(2).strip() if rhs else None, False))
+        if len(defs) != 1 or defs[0][1] is None:
+            continue
+        d, expr, declared = defs[0]
+        if not _INLINE_READ.fullmatch(expr) or re.search(r"\b" + name + r"\b", expr):
+            continue
+        use_re = re.compile(r"(?<![\w.>:])" + name + r"\b")
+        uses = [i for i, line in enumerate(lines) if i != d and use_re.search(re.sub(r"//.*", "", line))]
+        if not uses or uses[0] < d:
+            continue
+        ids = set(P._ID.findall(expr))
+        # A loop entered after the assignment runs its whole body again
+        # before the next use: check up to the end of every such loop.
+        end = uses[-1]
+        i = d + 1
+        while i <= end:
+            if _INLINE_LOOP.match(lines[i]):
+                close = _loop_end(lines, i)
+                if close is None:
+                    end = -1
+                    break
+                end = max(end, close)
+            i += 1
+        if end < 0:
+            continue
+        # An address made of locals (&g_table[i], &pRec->up) only needs
+        # those locals unchanged; a memory read also needs no store or call
+        # before the last use. The last use may itself store or call, after
+        # its operands are read, unless a loop runs the region again.
+        address_only = expr.startswith("&") and "->" not in expr.split("->", 1)[-1] \
+            and not re.search(r"\[[^\]]*(?:->|\.|\bg_|\bm_)", expr)
+        if address_only and any(re.search(r"&\s*" + v + r"\b", body) for v in ids):
+            continue
+        exempt = uses[-1] if end == uses[-1] else None
+        # A named global (not a local: its stores are not tracked here) read
+        # by name can stay valid across stores into other named variables.
+        root = _named_root(expr)
+        if not root or root in types or not re.match(r"(?:g_|m_|\w+::)", root) or "->" in expr:
+            root = None
+        depth, ok = 0, True
+        for i in range(d, end + 1):
+            code = re.sub(r"//.*", "", lines[i])
+            if i > d:
+                if _INLINE_FLOW.search(code):
+                    ok = False
+                    break
+                if address_only:
+                    changed = _inline_store(code, ids) and P._lhs(code) is not None and \
+                        set(P._ID.findall(P._lhs(code))) & ids and not P._mem(P._lhs(code))
+                    if changed or re.search(r"(?:\+\+|--)\s*(?:" + "|".join(ids) + r")\b|\b(?:"
+                                            + "|".join(ids) + r")\s*(?:\+\+|--)", code):
+                        ok = False
+                        break
+                elif i != exempt and (_inline_calls(code) or _inline_store(code, ids, root)):
+                    ok = False
+                    break
+                elif i == exempt and len(_inline_calls(code)) > 1:
+                    ok = False
+                    break
+            depth += code.count("{") - code.count("}")
+            if depth < 0:
+                ok = False
+                break
+        if not ok:
+            continue
+        scalar = not stars
+        cast = f"(({base_type}){expr})" if scalar else expr
+
+        def rewrite(line):
+            if expr.startswith("&") and not scalar:
+                line = re.sub(r"(?<![\w.>:])" + name + r"\s*->", expr[1:].strip() + ".", line)
+                return use_re.sub(lambda _: f"({expr})", line)
+            return use_re.sub(lambda _: cast, line)
+
+        all_uses = list(lines)
+        for i in uses:
+            all_uses[i] = rewrite(lines[i])
+        indent = re.match(r"\s*", lines[d]).group(0)
+        all_uses[d] = f"{indent}{base_type} {stars}{name};" if declared else ""
+        out.append(("inline", f"{name}:all", "\n".join(all_uses)))
+        if len(uses) > 1:
+            first = list(lines)
+            first[uses[0]] = rewrite(lines[uses[0]])
+            out.append(("inline", f"{name}:first", "\n".join(first)))
+    return out
+
+
 def candidate_forms(body, signature=""):
-    return mutations(body, signature) + forms(body) + layout_forms(body)
+    return mutations(body, signature) + forms(body) + layout_forms(body) + inline_forms(body, signature)
 
 
 def packed_plan(variants):
@@ -643,7 +825,9 @@ def search(addr, pool, max_rounds, max_neutral):
         for body in frontier:
             for kind, detail, t in mutations(
                 body, text[text.rfind("// FUNCTION:", 0, a) : a]
-            ) + forms(body) + layout_forms(body):
+            ) + forms(body) + layout_forms(body) + inline_forms(
+                body, text[text.rfind("// FUNCTION:", 0, a) : a]
+            ):
                 if enabled_kinds and kind not in enabled_kinds:
                     continue
                 if t in seen:
@@ -773,7 +957,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     enabled_kinds = set(args.mutation_kinds.split(",")) if args.mutation_kinds else set()
-    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout"}
+    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline"}
     if enabled_kinds - known_kinds:
         parser.error("Unknown mutation families: " + str(enabled_kinds - known_kinds))
     if (

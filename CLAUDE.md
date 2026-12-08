@@ -121,6 +121,11 @@ Automated search (on a snapshot, writes a patch to review and `patch -p1`):
 - A load placed above a loop's own guard (`mov` before `test n; jle`) comes
   from a plain `for (i = 0; i < n; i++) p[i * k] = ...` loop; an explicit
   `if (n > 0)` around a pointer loop keeps the load inside.
+- Caching a read in a local changes nothing by itself: MSVC6 reuses a loaded
+  value until the next store or call (`permute_batch.py`'s `inline` family
+  tried every provable case on all non-exact functions, with no change). The
+  original's extra loads are re-reads after a store or call, so the local
+  must go exactly there; that is not provable syntactically, so do it by hand.
 - Stores through a pointer cannot move past loads of other globals; stores to
   a global by name can. When the original schedules a store early, write it
   to the global directly (`g_order[i] = a;`, not `p[0] = a;`), and keep
