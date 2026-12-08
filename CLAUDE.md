@@ -83,6 +83,15 @@ Automated search (on a snapshot, writes a patch to review and `patch -p1`):
 - Indexing vs stepping a pointer: `pMenu->items[i].x` and `table[pair][0]`
   are scheduled differently from `pItem->x; pItem++` (FrontendMenu_EnterCheats,
   StageTiming_PairPlayerOpponentSlots). permute_batch family `unwalk`.
+  Pointers that step together only match once all of them are indexed
+  (FrontendScroller_InitRallyStageSelection), and an array hidden behind two
+  struct fields is one array (`Car::cameraBlocked[2]`,
+  Car_MarkHiddenFromCameras). The compiler's own strength reduction shows
+  as an end test on a field address (`&p->pMenu < &g_menuScrollers[12].pMenu`)
+  or as `if (n > 0) { p = base; do ... while (--n); }`: both are plain
+  `for (i = 0; i < n; i++) base[i]...` loops (FrontendScroller_RecomputeAllAttached,
+  Race_TeardownStage). A walk down from `&a[n - 1]` with a separate count is
+  `for (i = n - 1; i >= 0; i--)`.
 - A zeroing loop, even when MSVC6 turns it into rep stosd, sets up its
   registers in another order than memset (CarDamage_SetupOrderedCarParts,
   FrontendRecords_ResetEventPoints). permute_batch family `memset-loop`.
