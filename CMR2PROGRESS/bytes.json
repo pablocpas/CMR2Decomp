@@ -29221,9 +29221,9 @@
   },
   "0x478dc0": {
     "n": "SurfaceSound_ResetPlayerParameters",
-    "s": 0.9868421052631579,
-    "x": false,
-    "fz": 0.9868421052631579,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "SurfaceTypes.cpp",
     "symbol_name": "SurfaceSound_ResetPlayerParameters"

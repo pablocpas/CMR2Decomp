@@ -659,8 +659,8 @@ void SurfaceSound_ResetPlayerParameters(void)
         g_surfaceSoundState[i] = 0;
         g_oneShotSoundActive[i] = 0;
     }
-    g_nearestEngineSoundHandles[0] = -1;
-    g_nearestEngineSoundHandles[1] = -1;
+    for (i = 0; i < 2; i++)
+        g_nearestEngineSoundHandles[i] = -1;
     g_engineSoundCurve.pSamples = g_enginePitchSamples;
     g_engineSoundCurve.pBytes = g_engineVolumeBytes;
     g_engineLoadSoundCurve.pSamples = g_engineLoadPitchSamples;

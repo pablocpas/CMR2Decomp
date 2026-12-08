@@ -871,10 +871,72 @@ def clamp_forms(body):
     return out
 
 
+_REROLL_INDEX = re.compile(r"\[(\d+)\]")
+
+
+def _reroll_key(line):
+    """The line with its bracketed literals replaced by a slot, and the
+    literals; None unless all of them are equal."""
+    nums = _REROLL_INDEX.findall(line)
+    if not nums or len(set(nums)) != 1:
+        return None
+    return _REROLL_INDEX.sub("[@]", line), int(nums[0])
+
+
+def reroll_forms(body):
+    """Consecutive statements that differ only in one array index,
+    `a[0] = -1; a[1] = -1;`, as the loop MSVC6 unrolls: `for (i = 0; i < 2;
+    i++) a[i] = -1;`. The unrolled loop is scheduled differently from the
+    written-out statements (SurfaceSound_ResetPlayerParameters). The loop
+    variable is an int local whose value is dead afterwards (next use is an
+    assignment) or a new block-scoped one."""
+    lines = body.split("\n")
+    out = []
+    ints = [m.group(1) for m in re.finditer(r"^\s*int\s+(\w+)\s*;", body, re.M)]
+    taken = set(re.findall(r"\w+", body))
+    fresh = next(n for n in ["k", "n", "slot", "index"] + [f"k{x}" for x in range(2, 100)] if n not in taken)
+    n = 0
+    while n < len(lines):
+        first = lines[n]
+        key = _reroll_key(first)
+        code = first.strip()
+        if not key or not code.endswith(";") or code.startswith(("return", "case", "if", "for", "while", "//")) or "++" in code or "--" in code:
+            n += 1
+            continue
+        m = n + 1
+        while m < len(lines):
+            k2 = _reroll_key(lines[m])
+            if not k2 or k2[0] != key[0] or k2[1] != key[1] + (m - n):
+                break
+            m += 1
+        count = m - n
+        if count < 2:
+            n += 1
+            continue
+        indent = re.match(r"\s*", first)[0]
+        start, end = key[1], key[1] + count
+        stmt = key[0].strip()
+        rest = "\n".join(lines[m:])
+        for v in ints:
+            if re.search(r"\b" + v + r"\b", stmt):
+                continue
+            nxt = re.search(r"\b" + v + r"\b.*", rest)
+            if nxt and not re.match(v + r"\s*=(?!=)", nxt.group(0)) and not re.search(r"for\s*\(\s*" + v + r"\s*=", rest[max(0, nxt.start() - 6):nxt.end()]):
+                continue
+            loop = [f"{indent}for ({v} = {start}; {v} < {end}; {v}++)", indent + "    " + stmt.replace("[@]", f"[{v}]")]
+            out.append(("reroll", f"{v}@{n}", "\n".join(lines[:n] + loop + lines[m:])))
+            break
+        loop = [indent + "{", f"{indent}    int {fresh};", f"{indent}    for ({fresh} = {start}; {fresh} < {end}; {fresh}++)",
+                indent + "        " + stmt.replace("[@]", f"[{fresh}]"), indent + "}"]
+        out.append(("reroll", f"{fresh}@{n}", "\n".join(lines[:n] + loop + lines[m:])))
+        n = m
+    return out
+
+
 def candidate_forms(body, signature=""):
     return (mutations(body, signature) + forms(body) + layout_forms(body) + inline_forms(body, signature)
         + case_split_forms(body) + hoist_forms(body) + store_move_forms(body)
-        + local_type_forms(body) + clamp_forms(body))
+        + local_type_forms(body) + clamp_forms(body) + reroll_forms(body))
 
 
 def packed_plan(variants):
@@ -1269,7 +1331,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     enabled_kinds = set(args.mutation_kinds.split(",")) if args.mutation_kinds else set()
-    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move", "local-type", "clamp"}
+    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move", "local-type", "clamp", "reroll"}
     if enabled_kinds - known_kinds:
         parser.error("Unknown mutation families: " + str(enabled_kinds - known_kinds))
     if (
