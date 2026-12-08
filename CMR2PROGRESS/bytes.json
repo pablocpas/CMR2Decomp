@@ -28744,9 +28744,9 @@
   },
   "0x4669f0": {
     "n": "CarDamage_SetupOrderedCarParts",
-    "s": 0.977491961414791,
-    "x": false,
-    "fz": 0.9967845659163987,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "CarDamage_SetupOrderedCarParts"

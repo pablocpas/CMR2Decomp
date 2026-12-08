@@ -393,7 +393,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x40a980	NetPlayers_UpdateOverallStandings	NetPlayers.cpp	386	0.9754098360655737	0.9754098360655737
 0x434140	Car_UpdateSteering	Car.cpp	1911	0.9767441860465116	0.9767441860465116
 0x45eed0	StageWeather_DistributeViewParticles	StageTiming.cpp	870	0.9773584905660377	0.9773584905660377
-0x4669f0	CarDamage_SetupOrderedCarParts	StageTiming.cpp	1169	0.977491961414791	0.977491961414791
 0x5040f0	RallyData_SetupWeatherTextureEntries	RallyData.cpp	699	0.9782608695652174	0.9782608695652174
 0x4a5be0	CGraphics::EvictManagedTextureResources	Graphics.cpp	289	0.979381443298969	0.979381443298969
 0x501780	OptionMenu_FadeBackgroundToGrey	GameInfo.cpp	401	0.9800796812749004	0.9879518072289156

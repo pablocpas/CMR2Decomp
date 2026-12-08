@@ -8545,8 +8545,8 @@ void CarDamage_SetupOrderedCarParts(int lock, int keep, short *pOrder, short cou
                 pParts->maxX = 0;
                 if ((BYTE)(pCar->pBodyNode)->flags != 0x14)
                     StageTiming_RegisterSlotMeshNode(pCar->pBodyNode, pParts);
-                for (pChild = (pCar->pBodyNode)->pFirstChild; pChild != NULL; pChild = pChild->pNext) {
-                    for (pNode = pChild; pNode != NULL && (BYTE)pNode->flags != 0x14;
+                for (pNode = (pCar->pBodyNode)->pFirstChild; pNode != NULL; pNode = pChild->pNext) {
+                    for (pChild = pNode; pNode != NULL && (BYTE)pNode->flags != 0x14;
                          pNode = pNode->pFirstChild)
                         StageTiming_RegisterSlotMeshNode(pNode, pParts);
                 }
@@ -8575,7 +8575,9 @@ void CarDamage_SetupOrderedCarParts(int lock, int keep, short *pOrder, short cou
                 pParts->breakPartIndex[3] = 2;
                 pParts->breakPartIndex[4] = 8;
                 pParts->breakPartIndex[5] = 9;
-                memset(&pParts->damageGrid, 0, sizeof(pParts->damageGrid));
+                for (j = 0; j < 3; j++)
+                    for (k = 0; k < 3; k++)
+                        pParts->damageGrid[j][k] = 0;
                 pParts->glassCooldown = 0;
                 pParts->glassDebrisEmitted = 0;
                 for (i = 0; i < 0x22; i++) {

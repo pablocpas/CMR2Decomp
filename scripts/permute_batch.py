@@ -1029,10 +1029,43 @@ def unwalk_forms(body):
     return out
 
 
+_MEMSET = re.compile(r"^(\s*)memset\((.+), (0|0x0), (.+)\);\s*$")
+
+
+def memset_loop_forms(body):
+    """`memset(p, 0, n)` as the zeroing loop the original wrote: MSVC6 turns
+    both into rep stosd but sets up the registers in another order
+    (CarDamage_SetupOrderedCarParts). A byte loop always; an int loop when n
+    is a literal multiple of 4."""
+    lines = body.split("\n")
+    taken = set(re.findall(r"\w+", body))
+    v = next(n for n in ["k", "n", "slot", "index"] + [f"k{x}" for x in range(2, 100)] if n not in taken)
+    out = []
+    for n, line in enumerate(lines):
+        m = _MEMSET.match(line)
+        if not m:
+            continue
+        indent, dst, _, size = m.groups()
+        if dst.count("(") != dst.count(")") or size.count("(") != size.count(")"):
+            continue
+        loops = [("BYTE", f"({size})")]
+        try:
+            literal = int(size, 0)
+        except ValueError:
+            literal = None
+        if literal is not None and literal % 4 == 0:
+            loops.insert(0, ("int", str(literal // 4)))
+        for ctype, count in loops:
+            new = [indent + "{", f"{indent}    int {v};", f"{indent}    for ({v} = 0; {v} < {count}; {v}++)",
+                   f"{indent}        (({ctype} *)({dst}))[{v}] = 0;", indent + "}"]
+            out.append(("memset-loop", f"{ctype}@{n}", "\n".join(lines[:n] + new + lines[n + 1:])))
+    return out
+
+
 def candidate_forms(body, signature=""):
     return (mutations(body, signature) + forms(body) + layout_forms(body) + inline_forms(body, signature)
         + case_split_forms(body) + hoist_forms(body) + store_move_forms(body)
-        + local_type_forms(body) + clamp_forms(body) + reroll_forms(body) + unwalk_forms(body))
+        + local_type_forms(body) + clamp_forms(body) + reroll_forms(body) + unwalk_forms(body) + memset_loop_forms(body))
 
 
 def packed_plan(variants):
@@ -1427,7 +1460,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     enabled_kinds = set(args.mutation_kinds.split(",")) if args.mutation_kinds else set()
-    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move", "local-type", "clamp", "reroll", "unwalk"}
+    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move", "local-type", "clamp", "reroll", "unwalk", "memset-loop"}
     if enabled_kinds - known_kinds:
         parser.error("Unknown mutation families: " + str(enabled_kinds - known_kinds))
     if (
