@@ -968,82 +968,117 @@ def _unwalk_rewrite(body, ptr, base, k):
     return t
 
 
+_UNWALK_DECL = re.compile(r"^(\s*)(?:const\s+)?(?:struct\s+)?(\w+)\s*\*+\s*(\w+)\s*(?:=\s*([^;]+))?;\s*$", re.M)
+
+
+def _unwalk_one(body, decl, k):
+    """Pointer `decl` rewritten through counter k, plus the variant that reuses
+    an int counter stepping with it: (new_counter_text, reused_text), each
+    None when it does not apply. Every set must use the same base; each set
+    becomes k = 0."""
+    ptype, ptr, init = decl.group(2), decl.group(3), decl.group(4)
+    if ptype in ("return", "delete", "else", "void"):
+        return None, None
+    word = r"(?<![\w.>])" + ptr + r"\b"
+    if re.search(r"&\s*" + ptr + r"\b", body):
+        return None, None
+    sets = [m for m in re.finditer(word + r"\s*=(?!=)\s*([^;,)]+)", body)
+            if not decl.start() <= m.start() < decl.end() and not body[:m.start()].rstrip().endswith("*")]
+    bases = {m.group(1).strip() for m in sets} | ({init.strip()} if init is not None else set())
+    if len(bases) != 1 or (init is not None and sets):
+        return None, None
+    base = bases.pop()
+    if re.search(r"\b\w+\s*\(|\+\+|--|=", re.sub(r"^\(\s*[\w\s]+\*\s*\)", "", base)) or re.search(word, base):
+        return None, None
+    if not re.search(word + r"\s*(?:\+\+|\+=|-=)|\+\+\s*" + ptr + r"\b", body):
+        return None, None
+    root = re.match(r"(?:\(\s*[\w\s]+\*\s*\)\s*)?&?\s*(\w+)", base)
+    if root:
+        rmods = list(re.finditer(r"(?<![\w.>])" + root.group(1) + r"\s*(?:=(?!=)|\+=|-=|\+\+|--)|(?:\+\+|--)\s*" + root.group(1) + r"\b", body))
+        # a base local assigned once, before the pointer is first set, is fine
+        if rmods and (len(rmods) > 1 or init is not None or not sets
+                      or not re.match(r"(?<![\w.>])" + root.group(1) + r"\s*=(?!=)", rmods[0].group(0))
+                      or rmods[0].start() > sets[0].start()):
+            return None, None
+    if init is not None:
+        t = body[:decl.start()] + f"{decl.group(1)}int {k} = 0;" + body[decl.end():]
+    else:
+        t = body[:decl.start()] + f"{decl.group(1)}int {k};" + body[decl.end():]
+        t = re.sub(r"(?<![\w.>*])" + ptr + r"\b\s*=(?!=)\s*" + re.escape(base), f"{k} = 0", t)
+    t = _unwalk_rewrite(t, ptr, base, k)
+    if t is None or re.search(word, t):
+        return None, None
+    if init is not None:
+        return t, None
+    tl = t.split("\n")
+    kset = [n for n, l in enumerate(tl) if re.search(r"\b" + k + r"\s*=\s*0\b", l)]
+    ksteps = [n for n, l in enumerate(tl) if re.search(r"\b" + k + r"\s*(?:\+\+|\+=)|\+\+\s*" + k + r"\b", l)]
+    if not kset or not ksteps or any(not re.search(r"\b" + k + r"\s*\+\+", tl[n]) for n in ksteps):
+        return t, None
+    for i in re.findall(r"^\s*(?:unsigned\s+)?int\s+(\w+)\s*;", body, re.M):
+        if i == k:
+            continue
+        # only i's changes where k is live count: from its first set to its last use
+        klines = [n for n, l in enumerate(tl) if re.search(r"\b" + k + r"\b", l)]
+        lo, hi = min(kset) - 2, max(klines) + 1
+        mods = [(n, m.group(0)) for n, l in enumerate(tl) if lo <= n <= hi
+                for m in re.finditer(r"(?<![\w.>])" + i + r"\s*(?:=(?!=)\s*\w+|\+=|-=|\+\+|--)|(?:\+\+|--)\s*" + i + r"\b", l)]
+        zero = [n for n, x in mods if re.fullmatch(i + r"\s*=\s*0", x)]
+        inc = [n for n, x in mods if re.fullmatch(i + r"\s*\+\+|\+\+\s*" + i, x)]
+        if len(mods) != len(zero) + len(inc) or len(zero) != len(kset) or len(inc) != len(ksteps):
+            continue
+        if any(re.search(r"(?<![\w.>])" + i + r"\b", tl[n]) is None for n in range(min(kset), min(kset) + 1)) and \
+                not any(abs(z - min(kset)) <= 2 for z in zero):
+            continue
+        if any(min(abs(a - b) for b in zero) > 2 for a in kset) or any(min(abs(a - b) for b in inc) > 1 for a in ksteps):
+            continue
+        u = t
+        u = re.sub(r"^\s*int " + k + r";\n", "", u, count=1, flags=re.M)
+        u = re.sub(r"^\s*" + k + r" = 0;\n", "", u, flags=re.M)
+        u = re.sub(r",\s*" + k + r" = 0\b|\b" + k + r" = 0\s*,\s*", "", u)
+        u = re.sub(r"^\s*" + k + r"\+\+;\n", "", u, flags=re.M)
+        u = re.sub(r",\s*" + k + r"\+\+|\b" + k + r"\+\+\s*,\s*", "", u)
+        u = re.sub(r"\[" + k + r"\+\+\]", f"[{i}]", u)
+        u = re.sub(r"\b" + k + r"\b", i, u)
+        return t, u
+    return t, None
+
+
 def unwalk_forms(body):
-    """A pointer set once to an array and only stepped (p++, p += c), written
+    """A pointer only ever set to one array and stepped (p++, p += c), written
     through an index instead: `p->x` as `base[k].x`, `*p++` as `base[k++]`,
     `p < &base[8]` as `k < 8`. The original often indexes, and MSVC6
-    schedules indexed stores differently (FrontendMenu_EnterCheats,
-    StageTiming_PairPlayerOpponentSlots). Two variants: a new int counter,
-    and an existing int counter that starts and steps with the pointer."""
-    lines = body.split("\n")
+    schedules indexed code differently (FrontendMenu_EnterCheats,
+    StageTiming_PairPlayerOpponentSlots). Per pointer: a new int counter,
+    and an existing int counter that starts and steps with it. Then every
+    walking pointer at once, since pointers stepped together only match
+    when all are indexed (FrontendScroller_InitRallyStageSelection)."""
     out = []
     taken = set(re.findall(r"\w+", body))
-    k = next(n for n in ["k", "n", "slot", "index"] + [f"k{x}" for x in range(2, 100)] if n not in taken)
-    for decl in re.finditer(r"^(\s*)(?:const\s+)?(?:struct\s+)?(\w+)\s*\*+\s*(\w+)\s*(?:=\s*([^;]+))?;\s*$", body, re.M):
-        ptype, ptr, init = decl.group(2), decl.group(3), decl.group(4)
-        if ptype in ("return", "delete", "else") or ptype == "void":
-            continue
-        word = r"(?<![\w.>])" + ptr + r"\b"
-        if re.search(r"&\s*" + ptr + r"\b", body):
-            continue
-        sets = [m for m in re.finditer(word + r"\s*=(?!=)\s*([^;,)]+)", body)
-                if not decl.start() <= m.start() < decl.end() and not body[:m.start()].rstrip().endswith("*")]
-        if init is not None:
-            sets = [None] + sets
-        if len(sets) != 1:
-            continue
-        base = (init if init is not None else sets[0].group(1)).strip()
-        if re.search(r"\b\w+\s*\(|\+\+|--|=", re.sub(r"^\(\s*[\w\s]+\*\s*\)", "", base)) or re.search(word, base):
-            continue
-        if re.search(word + r"\s*(?:--|-=)|--\s*" + ptr + r"\b", body):
-            pass
-        steps = re.findall(word + r"\s*(?:\+\+|\+=|-=)|\+\+\s*" + ptr + r"\b", body)
-        if not steps:
-            continue
-        root = re.match(r"(?:\(\s*[\w\s]+\*\s*\)\s*)?&?\s*(\w+)", base)
-        if root and re.search(r"(?<![\w.>])" + root.group(1) + r"\s*(?:=(?!=)|\+=|-=|\+\+|--)|(?:\+\+|--)\s*" + root.group(1) + r"\b", body):
-            continue
-        # the set becomes k = 0, the declaration an int counter
-        if init is not None:
-            t = body[:decl.start()] + f"{decl.group(1)}int {k} = 0;" + body[decl.end():]
+    names = [n for n in ["k", "n", "slot", "index"] + [f"k{x}" for x in range(2, 100)] if n not in taken]
+    for decl in _UNWALK_DECL.finditer(body):
+        t, u = _unwalk_one(body, decl, names[0])
+        if t:
+            out.append(("unwalk", f"{decl.group(3)}@new", t))
+        if u:
+            out.append(("unwalk", f"{decl.group(3)}@reuse", u))
+    # all at once, preferring a reused counter
+    cur, done, used = body, 0, 0
+    while True:
+        for decl in _UNWALK_DECL.finditer(cur):
+            t, u = _unwalk_one(cur, decl, names[used])
+            if t:
+                if u:
+                    cur = u
+                else:
+                    cur = t
+                    used += 1
+                done += 1
+                break
         else:
-            t = body[:decl.start()] + f"{decl.group(1)}int {k};" + body[decl.end():]
-            t = re.sub(r"(?<![\w.>*])" + ptr + r"\b\s*=(?!=)\s*" + re.escape(base), f"{k} = 0", t, count=1)
-        t = _unwalk_rewrite(t, ptr, base, k)
-        if t is None or re.search(word, t):
-            continue
-        out.append(("unwalk", f"{ptr}@{k}", t))
-        # reuse a counter that starts and steps with the pointer
-        tl = t.split("\n")
-        kset = [n for n, l in enumerate(tl) if re.search(r"\b" + k + r"\s*=\s*0\b", l)]
-        ksteps = [n for n, l in enumerate(tl) if re.search(r"\b" + k + r"\s*(?:\+\+|\+=)|\+\+\s*" + k + r"\b", l)]
-        if len(kset) != 1 or not ksteps or init is not None:
-            continue
-        for i in re.findall(r"^\s*int\s+(\w+)\s*;", body, re.M):
-            if i == k:
-                continue
-            mods = [(n, m.group(0)) for n, l in enumerate(tl)
-                    for m in re.finditer(r"(?<![\w.>])" + i + r"\s*(?:=(?!=)\s*\w+|\+=|-=|\+\+|--)|(?:\+\+|--)\s*" + i + r"\b", l)]
-            zero = [n for n, x in mods if re.fullmatch(i + r"\s*=\s*0", x)]
-            inc = [n for n, x in mods if re.fullmatch(i + r"\s*\+\+|\+\+\s*" + i, x)]
-            if len(mods) != len(zero) + len(inc) or len(zero) != 1 or len(inc) != len(ksteps):
-                continue
-            if abs(zero[0] - kset[0]) > 2 or any(min(abs(a - b) for b in inc) > 1 for a in ksteps):
-                continue
-            if re.search(r"\b" + k + r"\s*\+\+", "\n".join(tl[n] for n in ksteps)) is None:
-                continue
-            u = "\n".join(tl)
-            u = re.sub(r"^\s*int " + k + r";\n", "", u, count=1, flags=re.M)
-            u = re.sub(r"^\s*" + k + r" = 0;\n", "", u, flags=re.M)
-            u = re.sub(r",\s*" + k + r" = 0\b|\b" + k + r" = 0\s*,\s*", "", u)
-            u = re.sub(r"^\s*" + k + r"\+\+;\n", "", u, flags=re.M)
-            u = re.sub(r",\s*" + k + r"\+\+|\b" + k + r"\+\+\s*,\s*", "", u)
-            u = re.sub(r"\[" + k + r"\+\+\]", f"[{i}]", u)
-            if re.search(r"\b" + k + r"\b", re.sub(r"\[" + k + r"\]", "", u).replace(f"[{k} + ", "[")):
-                pass
-            u = re.sub(r"\b" + k + r"\b", i, u)
-            out.append(("unwalk", f"{ptr}@{i}", u))
             break
+    if done > 1:
+        out.append(("unwalk", f"all{done}", cur))
     return out
 
 

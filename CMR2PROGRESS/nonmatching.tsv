@@ -91,7 +91,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x5051c0	RallyData_DrawCarSplitTimePanels	RallyData.cpp	965	0.6755407653910149	0.6897689768976898
 0x434f50	Car_UpdateCornerVelocities	Car.cpp	1307	0.6759358288770053	0.6759358288770053
 0x4760a0	StageObject_LoadAndAttachCarInterior	StageObjects.cpp	866	0.676056338028169	0.8037825059101655
-0x49ab90	CarEffects_InitDebris	CarEffects.cpp	905	0.6784452296819788	0.6492146596858639
 0x471bf0	RallyData_ApplyPlayerFlagsToObjects	RallyData.cpp	204	0.6785714285714286	0.6851851851851852
 0x415480	RallyData_DrawNetworkStandingsPanel	RallyData.cpp	711	0.6814159292035398	0.700218818380744
 0x413610	RallyData_RecordStageStartAndGhostSplit	RallyData.cpp	455	0.6829268292682927	0.6613545816733067
@@ -242,6 +241,7 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x468520	CarDamage_AllocateImpactDeformRecord	StageTiming.cpp	908	0.8455008488964346	0.7269681742043551
 0x426fc0	NetRace_ExtrapolateOrderedCarPoses	FixedPoint.cpp	1466	0.8459915611814346	0.821917808219178
 0x467e90	StageDeform_ApplyPlanarDent	StageTiming.cpp	1666	0.8505106778087279	0.8051948051948052
+0x49ab90	CarEffects_InitDebris	CarEffects.cpp	905	0.8516579406631762	0.8104347826086956
 0x4abaf0	Mesh_CloneInto	Mesh.cpp	1616	0.8517179023508138	0.7732610659439928
 0x402c90	InRaceMenu_RebuildMainPage	GameInfo.cpp	487	0.8525641025641025	0.8480565371024735
 0x4a8890	CGraphics::SetProjection	Graphics.cpp	661	0.8527131782945736	0.8527131782945736

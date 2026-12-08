@@ -664,8 +664,8 @@ void Debris_Draw(Particle *p, ParticleType *pType, SceneNode *pView)
 // FUNCTION: CMR2 0x0049ab90
 void CarEffects_InitDebris(void)
 {
-    FixVector *pShape;
-    FixVector *pV;
+    int shape;
+    int k;
     FixVector mid;
     FixVector c;
     int len;
@@ -677,43 +677,39 @@ void CarEffects_InitDebris(void)
     g_debrisTri[2].u = 0x10000;
     g_debrisTri[2].v = 0x10000;
     g_debrisTri[0].u = 0x8000;
-    pShape = g_debrisShapes[0];
-    do {
-        pShape[0].x = EFFECT_RAND();
-        pShape[0].y = EFFECT_RAND();
-        pShape[0].z = EFFECT_RAND();
-        pShape[1].x = EFFECT_RAND();
-        pShape[1].y = EFFECT_RAND();
-        pShape[1].z = EFFECT_RAND();
-        pShape[2].x = EFFECT_RAND();
-        pShape[2].y = EFFECT_RAND();
-        pShape[2].z = EFFECT_RAND();
-        mid.y = pShape[1].y - pShape[0].y;
-        mid.x = pShape[1].x - pShape[0].x;
-        mid.z = pShape[1].z - pShape[0].z;
+    for (shape = 0; shape < 30; shape++) {
+        g_debrisShapes[shape][0].x = EFFECT_RAND();
+        g_debrisShapes[shape][0].y = EFFECT_RAND();
+        g_debrisShapes[shape][0].z = EFFECT_RAND();
+        g_debrisShapes[shape][1].x = EFFECT_RAND();
+        g_debrisShapes[shape][1].y = EFFECT_RAND();
+        g_debrisShapes[shape][1].z = EFFECT_RAND();
+        g_debrisShapes[shape][2].x = EFFECT_RAND();
+        g_debrisShapes[shape][2].y = EFFECT_RAND();
+        g_debrisShapes[shape][2].z = EFFECT_RAND();
+        mid.y = g_debrisShapes[shape][1].y - g_debrisShapes[shape][0].y;
+        mid.x = g_debrisShapes[shape][1].x - g_debrisShapes[shape][0].x;
+        mid.z = g_debrisShapes[shape][1].z - g_debrisShapes[shape][0].z;
         FixVecScale(&mid, &mid, 0x8000);
-        mid.z += pShape[0].z;
-        mid.x += pShape[0].x;
-        c.x = pShape[2].x - mid.x;
-        mid.y += pShape[0].y;
-        c.y = pShape[2].y - mid.y;
-        c.z = pShape[2].z - mid.z;
+        mid.z += g_debrisShapes[shape][0].z;
+        mid.x += g_debrisShapes[shape][0].x;
+        c.x = g_debrisShapes[shape][2].x - mid.x;
+        mid.y += g_debrisShapes[shape][0].y;
+        c.y = g_debrisShapes[shape][2].y - mid.y;
+        c.z = g_debrisShapes[shape][2].z - mid.z;
         FixVecScale(&c, &c, 0x8000);
         c.y += mid.y;
         c.x += mid.x;
         c.z += mid.z;
-        pV = pShape;
-        for (i = 3; i != 0; i--) {
-            pV->x -= c.x;
-            pV->y -= c.y;
-            pV->z -= c.z;
-            len = FixVecLength(pV);
+        for (k = 0; k < 3; k++) {
+            g_debrisShapes[shape][k].x -= c.x;
+            g_debrisShapes[shape][k].y -= c.y;
+            g_debrisShapes[shape][k].z -= c.z;
+            len = FixVecLength(&g_debrisShapes[shape][k]);
             if (len > 0x1999)
-                FixVecScale(pV, pV, FixDiv(0x1999, len));
-            pV++;
+                FixVecScale(&g_debrisShapes[shape][k], &g_debrisShapes[shape][k], FixDiv(0x1999, len));
         }
-        pShape += 3;
-    } while (pShape < g_debrisShapes[30]);
+    }
 }
 
 TyreWear *RallyData_GetDriverTyreWear(BYTE index);

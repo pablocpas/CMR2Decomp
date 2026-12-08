@@ -1,6 +1,6 @@
 {
   "build": {
-    "commit": "492e91157a4f4bc1c499de3cfc6d047fd7e1eef7",
+    "commit": "42689be72377f73d3df3bdf7a747f26eacba7f43",
     "source_changed": true,
     "windowed": false,
     "flags": [
@@ -57,7 +57,7 @@
       "CMR2Decomp/CameraRecord.h": "bbd648cd2f1beef839cf3ec385cf72947134902e8e230e35d4b50153c3815b2d",
       "CMR2Decomp/Car.cpp": "5764cc1195773e92565703d8027e94f2fc36e3b051fc36ef69ce3aa0557935c0",
       "CMR2Decomp/Car.h": "c4b1062f1a94b1889ab40a524ac389b8fb12b2dd60f5972a683ff983e418f669",
-      "CMR2Decomp/CarEffects.cpp": "7af5f4bee102d6f6ad0b388f320a8b3fd47d63bec3b3607a7973d2d0b2b2b458",
+      "CMR2Decomp/CarEffects.cpp": "c659e527869d61b34f6b28f0a60435a6ec4e19b2e33e90de374cf4321ecb06bf",
       "CMR2Decomp/CarExhaust.h": "2f51d0a245b1da6a98dc0a1152098b0c9dce08b33b29d0459feb77328a9207dc",
       "CMR2Decomp/CarImpact.h": "1800bc27ccd9f5c0ea2398977c5ae92c33ff8ad44084d687cb711e0a67c795db",
       "CMR2Decomp/CarInfo.h": "3c677f96cb8c0c97bf56c33151505283e3453be93448f64c77e99f463f6d456a",
@@ -223,11 +223,11 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "a079edb11e568fe5df21f83a49f1225e9c24cc32c153c4485adb2e4a7bccfa27",
-    "pdb_sha256": "0c5fec2f89b5b0cd8b28bc26bd5cf41df244860ad0becdcf73000a8304438e39"
+    "exe_sha256": "7bca6822e8fffeec0f91437051823dc740e20ec3a79fe9881e968f87dbb259ec",
+    "pdb_sha256": "7e149105330bd6927994a818a508edafba3d19719c44410a010760cc160103ed"
   },
   "perfect_match_percent": 58.06,
-  "fuzzy_match_percent": 95.01,
+  "fuzzy_match_percent": 95.03,
   "original_sha256": "21b2dd13798724bcfe0c64b44216fb3e772c86addd330e821e53d5962fca3817",
   "inventory_entries": 3649,
   "measured_functions": 3368,

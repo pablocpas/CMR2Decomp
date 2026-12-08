@@ -1414,9 +1414,9 @@
   },
   "0x49ab90": {
     "n": "CarEffects_InitDebris",
-    "s": 0.6492146596858639,
+    "s": 0.8104347826086956,
     "x": false,
-    "fz": 0.7364746945898778,
+    "fz": 0.8904347826086957,
     "unknown": [],
     "f": "CarEffects.cpp",
     "symbol_name": "CarEffects_InitDebris"
