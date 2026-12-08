@@ -26294,9 +26294,9 @@
   },
   "0x48cae0": {
     "n": "View_PlaceTracksideCameraAtSpot",
-    "s": 0.9743589743589743,
-    "x": false,
-    "fz": 0.9743589743589743,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "View_PlaceTracksideCameraAtSpot"
@@ -26312,9 +26312,9 @@
   },
   "0x48ce80": {
     "n": "View_RestartTracksideCameraDolly",
-    "s": 0.98989898989899,
-    "x": false,
-    "fz": 0.98989898989899,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "View_RestartTracksideCameraDolly"

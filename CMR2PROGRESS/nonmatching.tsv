@@ -379,7 +379,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x46fe70	StageObject_QueueOrEvictMovingObject	StageObjects.cpp	969	0.964968152866242	0.964968152866242
 0x4487a0	StageTiming_RecordAndReorderSplitTime	StageTiming.cpp	381	0.9652173913043478	0.9739130434782609
 0x433890	Car_StepAll	Car.cpp	1507	0.9656804733727811	0.9290780141843972
-0x48cae0	View_PlaceTracksideCameraAtSpot	StageObjects.cpp	329	0.9658119658119658	0.9743589743589743
 0x41e6b0	Race_TeardownStage	Race.cpp	544	0.9659090909090909	0.9050279329608939
 0x443a20	Car_UpdateCornerVelocityPair	Car.cpp	451	0.9661538461538461	0.9693251533742331
 0x463fe0	CarLight_BuildPointGlows	StageObjects.cpp	1026	0.9673202614379085	0.9673202614379085
@@ -401,7 +400,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x46acb0	CarDamage_RebuildPartBounds	StageObjects.cpp	801	0.9803921568627451	0.984313725490196
 0x47dd70	CarDamage_UpdateFlyingDebris	StageObjects.cpp	1122	0.9820971867007673	0.9846547314578005
 0x4d39a0	FrontendDraw_RallyEntryList	FrontendDraw.cpp	1246	0.9824561403508771	0.9824561403508771
-0x48ce80	View_RestartTracksideCameraDolly	StageObjects.cpp	617	0.9848484848484849	0.98989898989899
 0x4bc110	Timer_GetValue	Graphics.cpp	357	0.9849624060150376	0.984
 0x4f28c0	FrontendMenu_EnterCheats	FrontendScreens.cpp	168	0.9855072463768116	0.9855072463768116
 0x4b35b0	Scene_SetLightPosition	SceneNode.cpp	387	0.9858156028368794	0.9858156028368794

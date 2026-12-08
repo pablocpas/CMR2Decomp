@@ -69,6 +69,12 @@ Automated search (on a snapshot, writes a patch to review and `patch -p1`):
   rather than `x = e; if (x >= k) x = k;`: only then MSVC6 compares the stack
   copy of x directly (FrontendMenu_DrawRallySummary/Report). permute_batch
   family `clamp`.
+- MSVC6 assumes a pointer parameter cannot point to the function's own
+  address-taken locals, even after inlining, but a pointer loaded from memory
+  (`pSpot = &g_spots[i]` through a global pointer) can. So when the original
+  reads `pSpot->field`s ahead of stores into a local whose address is passed
+  on, that code sat in an inline helper taking pSpot as a parameter
+  (View_PlaceTracksideCameraAtSpot, View_RestartTracksideCameraDolly).
 - MSVC6 lays out a TU's globals by name (hash order), not by declaration. A
   BYTE or short global that ends up 4-aligned in our object is read as
   `mov r, dword ptr [g]; and r, 0xff`; the original's `xor r, r; mov rl, byte

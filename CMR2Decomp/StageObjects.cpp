@@ -13481,26 +13481,15 @@ void View_BuildTracksideCameraMatrix(CameraRecord *pRecord, FixMatrix *pRef);
 
 #define SPOT(i) (&g_unk0x00591750[g_viewCameraSpot[i]])
 
-// Places a trackside camera on spot `spot` for a view record.
-// FUNCTION: CMR2 0x0048cae0
-void View_PlaceTracksideCameraAtSpot(CameraRecord *pRecord, FixMatrix *pRef, int spot)
+// Whether the trackside camera follows the car from the start: the car is in
+// the spot's range or behind it. An inline helper in the original: MSVC6
+// assumes its pSpot parameter cannot point to the caller's locals.
+inline void View_StartTracksideFollow(CameraRecord *pRecord, FixMatrix *pRef, CameraSpot *pSpot, BYTE index)
 {
-    CameraSpot *pSpot;
-    BYTE index;
-    short heading;
     FixVector position;
     FixVector d;
     int near_;
 
-    pSpot = &g_unk0x00591750[spot];
-    index = pRecord->index;
-    g_viewCameraSpot[index] = spot;
-    heading = pSpot->heading;
-    if (heading > 0x3f4 && heading < 0x40b) {
-        StageObject_SelectAndCopyCarNodePayload(pRecord, (int *)pRef, (BYTE)Car_Get(pRecord->car)->index, 1);
-    } else if (heading < -0x3f4 && heading > -0x40b) {
-        StageObject_SelectAndCopyCarNodePayload(pRecord, (int *)pRef, (BYTE)Car_Get(pRecord->car)->index, 2);
-    } else {
     FixMatrix_GetPosition(&position, pRef);
     g_tracksideAimSpeeds[index] = 0;
     g_tracksideZoomSpeeds[index] = 0;
@@ -13514,6 +13503,26 @@ void View_PlaceTracksideCameraAtSpot(CameraRecord *pRecord, FixMatrix *pRef, int
         near_ = 0;
     g_tracksideFollowing[index] = near_;
     g_tracksideAimLocked[index] = near_;
+}
+
+// Places a trackside camera on spot `spot` for a view record.
+// FUNCTION: CMR2 0x0048cae0
+void View_PlaceTracksideCameraAtSpot(CameraRecord *pRecord, FixMatrix *pRef, int spot)
+{
+    CameraSpot *pSpot;
+    BYTE index;
+    short heading;
+
+    pSpot = &g_unk0x00591750[spot];
+    index = pRecord->index;
+    g_viewCameraSpot[index] = spot;
+    heading = pSpot->heading;
+    if (heading > 0x3f4 && heading < 0x40b) {
+        StageObject_SelectAndCopyCarNodePayload(pRecord, (int *)pRef, (BYTE)Car_Get(pRecord->car)->index, 1);
+    } else if (heading < -0x3f4 && heading > -0x40b) {
+        StageObject_SelectAndCopyCarNodePayload(pRecord, (int *)pRef, (BYTE)Car_Get(pRecord->car)->index, 2);
+    } else {
+        View_StartTracksideFollow(pRecord, pRef, pSpot, index);
         View_RestartTracksideCameraDolly(pRecord, pRef);
         g_tracksideDollyProgress[index] = 0;
     }
@@ -13576,6 +13585,33 @@ void View_UpdateTracksideZoomAndShake(CameraRecord *pRecord, FixMatrix *pRef)
     View_BuildTracksideCameraMatrix(pRecord, pRef);
 }
 
+// Aims a trackside camera that is not following the car: at the car while it
+// is in the spot's range or behind it, else along the spot's forward vector.
+// Inline in the original, like View_StartTracksideFollow.
+inline void View_AimTracksideAtSpot(CameraRecord *pRecord, FixMatrix *pRef, CameraSpot *pSpot, BYTE index)
+{
+    FixVector position;
+    FixVector d;
+
+    FixMatrix_GetPosition(&position, pRef);
+    d.x = position.x - pSpot->position.x;
+    d.y = position.y - pSpot->position.y;
+    d.z = position.z - pSpot->position.z;
+    if ((int)FixVec_Length(&d) < pSpot->range ||
+        (FixVecDot(&d, &pSpot->forward) < 0 && pSpot->range > 0)) {
+        View_UpdateTracksideAimTarget(pRecord, pRef);
+    } else {
+        FixVecScale(&g_tracksideAimTargets[index], &pSpot->forward, pSpot->range);
+        g_tracksideAimTargets[index].x += pSpot->position.x;
+        g_tracksideAimTargets[index].y += pSpot->position.y;
+        g_tracksideAimTargets[index].z += pSpot->position.z;
+        g_tracksideZoomTargets[index] = pSpot->zoom;
+    }
+    g_tracksideAimLeads[index].x = 0;
+    g_tracksideAimLeads[index].y = 0;
+    g_tracksideAimLeads[index].z = 0;
+}
+
 // Restarts a trackside camera: back to the start of its dolly track (or to the
 // car when the car is already in range).
 // FUNCTION: CMR2 0x0048ce80
@@ -13584,8 +13620,6 @@ void View_RestartTracksideCameraDolly(CameraRecord *pRecord, FixMatrix *pRef)
     CameraSpot *pSpot;
     BYTE index;
     short heading;
-    FixVector position;
-    FixVector d;
 
     index = pRecord->index;
     heading = g_unk0x00591750[g_viewCameraSpot[index]].heading;
@@ -13606,23 +13640,7 @@ void View_RestartTracksideCameraDolly(CameraRecord *pRecord, FixMatrix *pRef)
             g_tracksideDollyProgress[index] = 0x10000;
         g_tracksideAimLocked[index] = 1;
     } else {
-        FixMatrix_GetPosition(&position, pRef);
-        d.x = position.x - pSpot->position.x;
-        d.y = position.y - pSpot->position.y;
-        d.z = position.z - pSpot->position.z;
-        if ((int)FixVec_Length(&d) < pSpot->range ||
-            (FixVecDot(&d, &pSpot->forward) < 0 && pSpot->range > 0)) {
-            View_UpdateTracksideAimTarget(pRecord, pRef);
-        } else {
-            FixVecScale(&g_tracksideAimTargets[index], &pSpot->forward, pSpot->range);
-            g_tracksideAimTargets[index].x += pSpot->position.x;
-            g_tracksideAimTargets[index].y += pSpot->position.y;
-            g_tracksideAimTargets[index].z += pSpot->position.z;
-            g_tracksideZoomTargets[index] = pSpot->zoom;
-        }
-        g_tracksideAimLeads[index].x = 0;
-        g_tracksideAimLeads[index].y = 0;
-        g_tracksideAimLeads[index].z = 0;
+        View_AimTracksideAtSpot(pRecord, pRef, pSpot, index);
     }
     g_tracksideDollySpeeds[index] = 0;
     g_tracksideAims[index] = g_tracksideAimTargets[index];
