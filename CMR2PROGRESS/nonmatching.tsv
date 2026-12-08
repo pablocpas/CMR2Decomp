@@ -377,7 +377,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x48ae90	Collision_ResolveCarContactImpulse	Collision2D.cpp	3970	0.9530309112806102	0.9199359487590072
 0x429810	Car_UpdateViewNodes	Car.cpp	1797	0.9553903345724907	0.8923933209647495
 0x480af0	StageObject_AssignMatchingCarClassSlots	StageObjects.cpp	79	0.9565217391304348	0.9565217391304348
-0x423780	Camera_SnapTo	Car.cpp	104	0.9574468085106383	0.9444444444444444
 0x4f5190	SavedGames_WriteSessionImage	GameInfo.cpp	901	0.9584775086505191	0.9180887372013652
 0x4fb8d0	FrontendProfile_ScrambleIdentifier	FrontendScreens.cpp	232	0.9594594594594594	0.9594594594594594
 0x487f60	Collision_ResolveCarTurnedObjectContact	StageObjects.cpp	1752	0.9623287671232876	0.894781864841745

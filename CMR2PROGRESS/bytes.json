@@ -1234,9 +1234,9 @@
   },
   "0x423780": {
     "n": "Camera_SnapTo",
-    "s": 0.9444444444444444,
-    "x": false,
-    "fz": 0.9999,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Camera_SnapTo"

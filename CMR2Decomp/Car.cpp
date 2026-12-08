@@ -8121,26 +8121,32 @@ void Camera_Restart(CameraRecord *pRecord)
     }
 }
 
-// Snaps the camera of a view record to a reference matrix.
+// Snaps the camera of a view record to a reference matrix. One block per case:
+// the compiler merges identical blocks only after choosing registers (see
+// Camera_EndEnter), so the order of the duplicated calls decides the registers.
 // FUNCTION: CMR2 0x00423780
 void Camera_SnapTo(CameraRecord *pRecord, FixMatrix *pRef)
 {
     switch (pRecord->type) {
     case 5:
-    case 6:
         ChaseCamera_BuildMatrix(pRecord, pRef);
         return;
     case 4:
         ChaseCamera_BuildMatrix(pRecord, pRef);
         return;
+    case 6:
+        ChaseCamera_BuildMatrix(pRecord, pRef);
+        return;
     case 3:
         StageObject_BuildCarMountWorldMatrix(pRecord, pRef);
+        return;
+    case 2:
+        View_PositionFromCarProfile(pRecord, pRef);
         return;
     case 10:
         View_PositionFromCarProfile(pRecord, pRef);
         return;
     case 1:
-    case 2:
         View_PositionFromCarProfile(pRecord, pRef);
         return;
     case 7:
