@@ -1089,6 +1089,74 @@ def unwalk_forms(body):
     return out
 
 
+def downcount_forms(body):
+    """`n = e; do { B } while (--n);` (also inside `if (n > 0) { ... }`),
+    with n unused in B, as `for (n = 0; n < e; n++) { B }`: MSVC6 emits the
+    down-counting form for a plain for loop whose index is otherwise unused
+    (Race_TeardownStage). When B ends in `k++` and k is set to 0 just before,
+    k becomes the loop index."""
+    out = []
+    lines = body.split("\n")
+    for n, line in enumerate(lines):
+        m = re.match(r"^(\s*)\} while \(--(\w+)(?: != 0)?\);\s*$", line)
+        if not m:
+            continue
+        indent, var = m.groups()
+        start = next((j for j in range(n - 1, -1, -1) if lines[j] == indent + "do {"), None)
+        if start is None:
+            continue
+        inner = lines[start + 1:n]
+        if any(re.search(r"(?<![\w.>])" + var + r"\b", l) for l in inner):
+            continue
+        guard = None
+        init = None
+        for j in range(start - 1, max(start - 4, -1), -1):
+            mi = re.match(r"^\s*" + var + r"\s*=\s*([^;]+);\s*$", lines[j])
+            if mi:
+                init = (j, mi.group(1).strip())
+                break
+        if init is None:
+            continue
+        if any(re.search(r"(?<![\w.>])" + var + r"\b", lines[j]) for j in range(init[0] + 1, start)):
+            continue
+        # an enclosing `if (var > 0) {` or `if (e > 0) {` around init..end
+        head = start if init[0] > start else init[0]
+        for j in range(head - 1, max(head - 3, -1), -1):
+            mg = re.match(r"^(\s*)if \((\w+) > 0\) \{\s*$", lines[j])
+            if mg and len(mg.group(1)) + 4 == len(indent) and lines[n + 1:n + 2] == [mg.group(1) + "}"]:
+                guard = j
+                break
+        count = init[1]
+        if count == var:
+            continue
+        idx, idx_init = var, None
+        if inner and re.fullmatch(r"\s*(\w+)\+\+;", inner[-1]):
+            k = re.fullmatch(r"\s*(\w+)\+\+;", inner[-1]).group(1)
+            for j in range(start - 1, max(start - 6, -1), -1):
+                if re.fullmatch(r"\s*" + k + r"\s*=\s*0;", lines[j]):
+                    idx_init = j
+                    break
+            if idx_init is not None:
+                idx = k
+        body_lines = inner[:-1] if idx != var else inner
+        if guard is not None:
+            ind = lines[guard][:len(lines[guard]) - len(lines[guard].lstrip())]
+            new = [ind + f"for ({idx} = 0; {idx} < {count}; {idx}++) {{"] + [l[4:] if l.startswith("    ") else l for l in body_lines] + [ind + "}"]
+            drop = {guard, n + 1, init[0], start, n}
+            lo, hi = guard, n + 1
+        else:
+            new = [indent + f"for ({idx} = 0; {idx} < {count}; {idx}++) {{"] + body_lines + [indent + "}"]
+            drop = {init[0], start, n}
+            lo, hi = min(init[0], start), n
+        if idx_init is not None:
+            drop.add(idx_init)
+            lo = min(lo, idx_init)
+        keep = [lines[j] for j in range(lo, hi + 1) if j not in drop and not (start < j < n)]
+        res = lines[:lo] + keep + new + lines[hi + 1:]
+        out.append(("downcount", f"{var}@{n}", "\n".join(res)))
+    return out
+
+
 _MEMSET = re.compile(r"^(\s*)memset\((.+), (0|0x0), (.+)\);\s*$")
 
 
@@ -1125,7 +1193,7 @@ def memset_loop_forms(body):
 def candidate_forms(body, signature=""):
     return (mutations(body, signature) + forms(body) + layout_forms(body) + inline_forms(body, signature)
         + case_split_forms(body) + hoist_forms(body) + store_move_forms(body)
-        + local_type_forms(body) + clamp_forms(body) + reroll_forms(body) + unwalk_forms(body) + memset_loop_forms(body))
+        + local_type_forms(body) + clamp_forms(body) + reroll_forms(body) + unwalk_forms(body) + memset_loop_forms(body) + downcount_forms(body))
 
 
 def packed_plan(variants):
@@ -1520,7 +1588,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     enabled_kinds = set(args.mutation_kinds.split(",")) if args.mutation_kinds else set()
-    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move", "local-type", "clamp", "reroll", "unwalk", "memset-loop"}
+    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move", "local-type", "clamp", "reroll", "unwalk", "memset-loop", "downcount"}
     if enabled_kinds - known_kinds:
         parser.error("Unknown mutation families: " + str(enabled_kinds - known_kinds))
     if (
