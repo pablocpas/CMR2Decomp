@@ -7052,13 +7052,13 @@ void OptionPreview_AnimatePreviewNodeTransforms(int index)
     basis.right.x = 0x10000;
     basis.right.y = 0;
     basis.right.z = 0;
+    mirror.right.x = -0x10000;
     basis.up.x = 0;
     basis.up.y = 0x10000;
     basis.up.z = 0;
     basis.forward.x = 0;
     basis.forward.y = 0;
     basis.forward.z = 0x10000;
-    mirror.right.x = -0x10000;
     mirror.right.y = 0;
     mirror.right.z = 0;
     mirror.up.x = 0;

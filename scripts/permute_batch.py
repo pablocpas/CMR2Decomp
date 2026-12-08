@@ -711,7 +711,7 @@ def hoist_forms(body):
     lines = body.split("\n")
     out = []
     taken = set(re.findall(r"\w+", body))
-    name = next(n for n in ("value", "result", "hoisted", "hoisted2") if n not in taken)
+    name = next(n for n in ["value", "result", "hoisted"] + [f"hoisted{k}" for k in range(2, 100)] if n not in taken)
     for n, line in enumerate(lines):
         stripped = line.strip()
         if not stripped.endswith(";") or stripped.startswith(("if", "for", "while", "return", "case", "}", "//", "else")):

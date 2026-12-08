@@ -3429,7 +3429,10 @@ void View_UpdateTracksideAimTarget(CameraRecord *pRecord, FixMatrix *pMatrix)
     delta.x = pPos->x - pSpot->position.x;
     delta.y = pPos->y - pSpot->position.y;
     delta.z = pPos->z - pSpot->position.z;
-    t = FixDiv(FixVec_Length(&delta), pSpot->range);
+    {
+        unsigned int distance = FixVec_Length(&delta);
+        t = FixDiv(distance, pSpot->range);
+    }
     g_tracksideZoomTargets[index] = FixMul(t, pSpot->zoomAtRange) +
                              FixMul(0x10000 - t, pSpot->zoom);
 }

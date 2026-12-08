@@ -7698,9 +7698,9 @@
   },
   "0x4d8480": {
     "n": "FrontendMenu_DrawSavedStageSelection",
-    "s": 0.9974358974358974,
-    "x": false,
-    "fz": 0.9974358974358974,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_DrawSavedStageSelection"
@@ -12405,9 +12405,9 @@
   },
   "0x509dc0": {
     "n": "OptionPreview_AnimatePreviewNodeTransforms",
-    "s": 0.8944723618090452,
+    "s": 0.9045226130653267,
     "x": false,
-    "fz": 0.9698492462311558,
+    "fz": 0.9798994974874372,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionPreview_AnimatePreviewNodeTransforms"
@@ -19703,9 +19703,9 @@
   },
   "0x4eadb0": {
     "n": "RallyData_ResetSavedPlayerRecords",
-    "s": 0.9473684210526315,
-    "x": false,
-    "fz": 0.9473684210526315,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_ResetSavedPlayerRecords"
@@ -24422,9 +24422,9 @@
   },
   "0x48d950": {
     "n": "View_UpdateTracksideAimTarget",
-    "s": 0.9523809523809523,
-    "x": false,
-    "fz": 0.9523809523809523,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "View_UpdateTracksideAimTarget"
@@ -28780,9 +28780,9 @@
   },
   "0x448920": {
     "n": "StageTiming_HandleCarSplitCrossing",
-    "s": 0.9701492537313433,
+    "s": 0.9751243781094527,
     "x": false,
-    "fz": 0.9800995024875622,
+    "fz": 0.9850746268656716,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_HandleCarSplitCrossing"

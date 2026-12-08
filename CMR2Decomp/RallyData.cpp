@@ -1400,10 +1400,10 @@ void RallyData_ResetSavedPlayerRecords(void)
     g_profileFileCount = 0;
     for (i = 0; i < 4; i++) {
         g_saveProfiles[i].car = 4;
-        g_saveProfiles[i].identifier.flags = (g_saveProfiles[i].identifier.flags & 0xffe1f17e) | 0x1017e;
         g_saveDirty[i] = 0;
-        g_saveProfiles[i].options |= 0x20;
         g_profileLastUsedFrame[i] = 0;
+        g_saveProfiles[i].identifier.flags = (g_saveProfiles[i].identifier.flags & 0xffe1f17e) | 0x1017e;
+        g_saveProfiles[i].options |= 0x20;
         g_saveProfiles[i].awards = 0xf11;
         RallyData_SetPlayerDefaultCarSetup(i);
     }

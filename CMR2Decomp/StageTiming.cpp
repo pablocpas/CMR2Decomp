@@ -8835,8 +8835,8 @@ void StageTiming_HandleCarSplitCrossing(int car)
             Frontend_SetEventArcadeStageTime(slot, g_carStageTiming[car].splitTimes[group]);
             g_playerStageRecordFlags[car] |= Frontend_MergeBestArcadeStageTime(slot);
             bits = FrontendRecords_CopyArcadeSplitMirror(car, slot);
-            g_stageRecordFlag |= bits & 1;
             g_carStageTiming[car].newStageRecord = bits & 1;
+            g_stageRecordFlag |= bits & 1;
             g_carStageTiming[car].pad_0x85[0] = (BYTE)Frontend_AccumulateMinimumArcadeStageTime(car, slot) & 1;
         }
     }

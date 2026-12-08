@@ -10183,7 +10183,10 @@ void FrontendMenu_DrawSavedStageSelection(Menu *pMenu)
               CFrontend::m_pAr640ATexture->height / 2 + (short)baseY;
     Sprite_Queue((SpriteRect *)&CFrontend::m_pAr640ATexture->field_0x11c, (SpriteRect *)rect,
                  CFrontend::m_pAr640ATexture, 1, 0, NULL, NULL, (BYTE *)g_colourWhite0x00524968, 8);
-    strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(pMenu->items[0].id));
+    {
+        char *pTitle = CFrontend::GetTextString(pMenu->items[0].id);
+        strcpy(CFrontend::m_stringDest, pTitle);
+    }
     x = (int)(g_pGraphics->resX * 0x7a) / 0x280;
     Font_DrawText(1, CFrontend::m_stringDest, x,
                   (int)(g_pGraphics->resY * 0x18) / 0x1e0 + g_frontendDrawRect[1],
