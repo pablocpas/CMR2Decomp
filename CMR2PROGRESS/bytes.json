@@ -6006,9 +6006,9 @@
   },
   "0x4f17d0": {
     "n": "FrontendScroller_InitRallyStageSelection",
-    "s": 0.8648648648648649,
-    "x": false,
-    "fz": 0.9420849420849421,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendScroller_InitRallyStageSelection"
@@ -24683,9 +24683,9 @@
   },
   "0x47e1e0": {
     "n": "StageObject_InterpolateHeadlightGlows",
-    "s": 0.857707509881423,
+    "s": 0.9446640316205533,
     "x": false,
-    "fz": 0.857707509881423,
+    "fz": 0.9565217391304348,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_InterpolateHeadlightGlows"

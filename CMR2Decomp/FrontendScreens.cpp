@@ -3755,28 +3755,22 @@ void FrontendScroller_InitRallyStageSelection(Menu *pMenu, int param)
 {
     MenuScroller *pScroller;
     MenuItem *pItem;
-    MenuItem *p;
-    int *pPalette;
-    int *pWidths;
     int i;
     int count;
 
     count = 0;
     Frontend_SetOverlayMode(CGameInfo::GetConfiguredPlayerCount() - g_profilePlayersRemaining - 1);
     pScroller = FrontendScroller_GetRouteEntryScroller();
-    pPalette = g_screenPaletteIds;
     pScroller->pMenu = pMenu;
     pItem = pMenu->items;
     pMenu->cursor = 0;
-    for (i = 0, p = pItem; i < 0x16; i++) {
+    for (i = 0; i < 0x16; i++) {
         if (RallyData_HasCategoryAward(CGameInfo::GetConfiguredPlayerCount() - g_profilePlayersRemaining - 1, i, 1)) {
-            *pPalette = i;
-            p->id = i + 0x98;
+            g_screenPaletteIds[count] = i;
+            pItem[count].id = i + 0x98;
             if (i == (RallyData_GetDriverRecordSelectionValue(CGameInfo::GetConfiguredPlayerCount() - g_profilePlayersRemaining - 1) & 0xff))
                 pMenu->cursor = count;
             count++;
-            pPalette++;
-            p++;
         }
     }
     pMenu->itemCount = count;
@@ -3789,12 +3783,10 @@ void FrontendScroller_InitRallyStageSelection(Menu *pMenu, int param)
     pScroller->count = pMenu->itemCount;
     pScroller->offset = 0;
     pScroller->startOffset = 0;
-    for (i = 0, p = pItem, pWidths = g_menuScroller0x00819230.widths; i < pScroller->count; i++) {
-        strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(p->id));
+    for (i = 0; i < pScroller->count; i++) {
+        strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(pItem[i].id));
         CGenericFileLoader::StrLowerPolish(CFrontend::m_stringDest);
-        *pWidths = Font_GetTextWidth(2, (BYTE *)CFrontend::m_stringDest);
-        pWidths++;
-        p++;
+        g_menuScroller0x00819230.widths[i] = Font_GetTextWidth(2, (BYTE *)CFrontend::m_stringDest);
     }
 }
 

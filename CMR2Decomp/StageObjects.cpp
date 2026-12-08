@@ -4299,10 +4299,7 @@ void StageObject_SpawnCarHeadlightGlow(BYTE car)
 // Interpolates every headlight glow between its spawn record (the copy at
 // +0x28/+0x34) and the current car state by the fraction t, normalises the
 // direction and moves the light with it.
-// match 59%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
-// The addresses are the original's (checked against the emitting disassembly);
-// MSVC materialises the record pointer 4 bytes higher and compensates with -4
-// displacements, so every memory operand reads differently.
+// match 94%: operand load order in the two vector interpolations differs.
 // FUNCTION: CMR2 0x0047e1e0
 void StageObject_InterpolateHeadlightGlows(int t)
 {
@@ -4310,30 +4307,29 @@ void StageObject_InterpolateHeadlightGlows(int t)
     FixVector normal;
     FixVector delta;
     FixVector ground;
-    int *pRec;
     int length;
     int size;
     int i;
+    int k;
 
-    pRec = &g_carHeadlightGlowRecords[0].position.x;
-#define GLOW_RECORD (*(CarHeadlightGlowRecord *)((BYTE *)pRec - offsetof(CarHeadlightGlowRecord, position)))
+    k = 0;
     i = 100;
     do {
-        if (GLOW_RECORD.active != 0) {
-            delta.x = GLOW_RECORD.position.x - GLOW_RECORD.prevPosition.x;
-            delta.y = GLOW_RECORD.position.y - GLOW_RECORD.prevPosition.y;
-            delta.z = GLOW_RECORD.position.z - GLOW_RECORD.prevPosition.z;
+        if (g_carHeadlightGlowRecords[k].active != 0) {
+            delta.x = g_carHeadlightGlowRecords[k].position.x - g_carHeadlightGlowRecords[k].prevPosition.x;
+            delta.y = g_carHeadlightGlowRecords[k].position.y - g_carHeadlightGlowRecords[k].prevPosition.y;
+            delta.z = g_carHeadlightGlowRecords[k].position.z - g_carHeadlightGlowRecords[k].prevPosition.z;
             FixVecScale(&delta, &delta, t);
-            pos.x = delta.x + GLOW_RECORD.prevPosition.x;
-            pos.y = delta.y + GLOW_RECORD.prevPosition.y;
-            pos.z = delta.z + GLOW_RECORD.prevPosition.z;
-            delta.x = GLOW_RECORD.normal.x - GLOW_RECORD.prevNormal.x;
-            delta.y = GLOW_RECORD.normal.y - GLOW_RECORD.prevNormal.y;
-            delta.z = GLOW_RECORD.normal.z - GLOW_RECORD.prevNormal.z;
+            pos.x = delta.x + g_carHeadlightGlowRecords[k].prevPosition.x;
+            pos.y = delta.y + g_carHeadlightGlowRecords[k].prevPosition.y;
+            pos.z = delta.z + g_carHeadlightGlowRecords[k].prevPosition.z;
+            delta.x = g_carHeadlightGlowRecords[k].normal.x - g_carHeadlightGlowRecords[k].prevNormal.x;
+            delta.y = g_carHeadlightGlowRecords[k].normal.y - g_carHeadlightGlowRecords[k].prevNormal.y;
+            delta.z = g_carHeadlightGlowRecords[k].normal.z - g_carHeadlightGlowRecords[k].prevNormal.z;
             FixVecScale(&delta, &delta, t);
-            normal.x = delta.x + GLOW_RECORD.prevNormal.x;
-            normal.y = delta.y + GLOW_RECORD.prevNormal.y;
-            normal.z = delta.z + GLOW_RECORD.prevNormal.z;
+            normal.x = delta.x + g_carHeadlightGlowRecords[k].prevNormal.x;
+            normal.y = delta.y + g_carHeadlightGlowRecords[k].prevNormal.y;
+            normal.z = delta.z + g_carHeadlightGlowRecords[k].prevNormal.z;
             length = FixVecLength(&normal);
             if (length == 0) {
                 normal.x = 0;
@@ -4342,23 +4338,22 @@ void StageObject_InterpolateHeadlightGlows(int t)
             } else {
                 FixVecScaleRecip(&normal, &normal, length);
             }
-            size = FixMul(GLOW_RECORD.fade - GLOW_RECORD.prevFade, t) + GLOW_RECORD.prevFade;
+            size = FixMul(g_carHeadlightGlowRecords[k].fade - g_carHeadlightGlowRecords[k].prevFade, t) + g_carHeadlightGlowRecords[k].prevFade;
             if (size > 0) {
-                Glow_SetEnabled(GLOW_RECORD.pGlow, 1);
-                Glow_SetIntensity(GLOW_RECORD.pGlow, size);
-                Glow_SetPosition(GLOW_RECORD.pGlow, &pos, &pos);
+                Glow_SetEnabled(g_carHeadlightGlowRecords[k].pGlow, 1);
+                Glow_SetIntensity(g_carHeadlightGlowRecords[k].pGlow, size);
+                Glow_SetPosition(g_carHeadlightGlowRecords[k].pGlow, &pos, &pos);
                 ground = pos;
                 ground.y -= 0x8000;
-                Glow_SetLayerPlane(GLOW_RECORD.pGlow, &ground, &normal, 0);
+                Glow_SetLayerPlane(g_carHeadlightGlowRecords[k].pGlow, &ground, &normal, 0);
             } else {
-                Glow_SetEnabled(GLOW_RECORD.pGlow, 0);
+                Glow_SetEnabled(g_carHeadlightGlowRecords[k].pGlow, 0);
             }
         } else {
-            Glow_SetEnabled(GLOW_RECORD.pGlow, 0);
+            Glow_SetEnabled(g_carHeadlightGlowRecords[k].pGlow, 0);
         }
-        pRec += sizeof(CarHeadlightGlowRecord) / sizeof(*pRec);
+        k++;
     } while (--i);
-#undef GLOW_RECORD
 }
 
 // FUNCTION: CMR2 0x0047e490
