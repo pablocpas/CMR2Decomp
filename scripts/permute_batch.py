@@ -1157,6 +1157,113 @@ def downcount_forms(body):
     return out
 
 
+def _block_stacks(lines):
+    """For each line, the stack of line numbers whose `{` opened the blocks
+    the line starts in (outermost first)."""
+    stacks, stack = [], []
+    in_comment = False
+    for n, line in enumerate(lines):
+        stacks.append(list(stack))
+        code = re.sub(r'"(?:\\.|[^"\\])*"|' + r"'(?:\\.|[^'\\])*'", '""', line)
+        i = 0
+        while i < len(code):
+            if in_comment:
+                j = code.find("*/", i)
+                if j < 0:
+                    break
+                in_comment, i = False, j + 2
+                continue
+            if code.startswith("//", i):
+                break
+            if code.startswith("/*", i):
+                in_comment, i = True, i + 2
+                continue
+            if code[i] == "{":
+                stack.append(n)
+            elif code[i] == "}" and stack:
+                stack.pop()
+            i += 1
+    return stacks
+
+
+def scope_forms(body):
+    """A local declared at function entry whose uses all sit in one inner
+    block, declared in that block instead; or, used in several separate
+    blocks, one copy per block. MSVC6 places a block-scoped local in the
+    slot of its own temporary homes, where a function-level local gets a
+    slot of its own (Glow_Draw). Only when the first use in each block is
+    an assignment, so no value crosses a block entry."""
+    lines = body.split("\n")
+    stacks = _block_stacks(lines)
+    out = []
+    try:
+        open_line = next(n for n, l in enumerate(lines) if "{" in l)
+    except StopIteration:
+        return out
+    decl_re = re.compile(r"^(\s+)((?:unsigned\s+|signed\s+|const\s+)*\w+(?:\s*\*+)?)\s*(\b\w+);\s*$")
+    for n in range(open_line + 1, len(lines)):
+        line = lines[n]
+        if not line.strip():
+            continue
+        m = decl_re.match(line)
+        if not m:
+            if stacks[n] == [open_line] and not line.strip().startswith("//"):
+                break
+            continue
+        if stacks[n] != [open_line]:
+            continue
+        indent, ctype, name = m.groups()
+        if ctype in ("return", "goto", "delete", "else"):
+            continue
+        word = re.compile(r"(?<![\w.>])" + name + r"\b")
+        uses = [j for j, l in enumerate(lines) if j != n and word.search(re.sub(r"//.*", "", l))]
+        if not uses or any(re.search(r"&\s*" + name + r"\b|sizeof", lines[j]) and False for j in uses):
+            continue
+        if any(len(stacks[j]) < 2 for j in uses):
+            continue
+
+        def lca(js):
+            common = stacks[js[0]]
+            for j in js[1:]:
+                k = 0
+                while k < len(common) and k < len(stacks[j]) and common[k] == stacks[j][k]:
+                    k += 1
+                common = common[:k]
+            return common
+
+        def first_is_assign(js):
+            first = lines[min(js)]
+            return re.match(r"^\s*" + name + r"\s*=(?!=)", first) is not None
+
+        def place(res, blk_line, decl):
+            # declaration right after the line that opens the block
+            ind = re.match(r"\s*", lines[blk_line + 1] if blk_line + 1 < len(lines) else "").group(0) or (indent + "    ")
+            res.setdefault(blk_line, []).append(ind + decl)
+
+        groups = {}
+        for j in uses:
+            groups.setdefault(stacks[j][1], []).append(j)
+        variants = []
+        common = lca(uses)
+        if len(common) >= 2 and first_is_assign(uses):
+            variants.append(("in", {common[-1]: uses}))
+        if len(groups) > 1 and all(first_is_assign(js) for js in groups.values()):
+            variants.append(("split", {lca(js)[-1]: js for js in groups.values()}))
+        for label, where in variants:
+            inserts = {}
+            for blk_line in where:
+                place(inserts, blk_line, f"{ctype} {name};")
+            res = []
+            for j, l in enumerate(lines):
+                if j == n:
+                    continue
+                res.append(l)
+                for d in inserts.get(j, []):
+                    res.append(d)
+            out.append(("scope", f"{name}:{label}", "\n".join(res)))
+    return out
+
+
 _MEMSET = re.compile(r"^(\s*)memset\((.+), (0|0x0), (.+)\);\s*$")
 
 
@@ -1193,7 +1300,7 @@ def memset_loop_forms(body):
 def candidate_forms(body, signature=""):
     return (mutations(body, signature) + forms(body) + layout_forms(body) + inline_forms(body, signature)
         + case_split_forms(body) + hoist_forms(body) + store_move_forms(body)
-        + local_type_forms(body) + clamp_forms(body) + reroll_forms(body) + unwalk_forms(body) + memset_loop_forms(body) + downcount_forms(body))
+        + local_type_forms(body) + clamp_forms(body) + reroll_forms(body) + unwalk_forms(body) + memset_loop_forms(body) + downcount_forms(body) + scope_forms(body))
 
 
 def packed_plan(variants):
@@ -1588,7 +1695,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     enabled_kinds = set(args.mutation_kinds.split(",")) if args.mutation_kinds else set()
-    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move", "local-type", "clamp", "reroll", "unwalk", "memset-loop", "downcount"}
+    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move", "local-type", "clamp", "reroll", "unwalk", "memset-loop", "downcount", "scope"}
     if enabled_kinds - known_kinds:
         parser.error("Unknown mutation families: " + str(enabled_kinds - known_kinds))
     if (

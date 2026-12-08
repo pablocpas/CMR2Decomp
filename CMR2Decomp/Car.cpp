@@ -4977,6 +4977,7 @@ void Car_UpdateSteering(void)
     FixVector t;
     unsigned short angle;
     int w;
+    int s;
 
     if (FIX_ABS(g_pCurrentCar->speed) < 0x28f) {
         angle = 0;
@@ -5005,7 +5006,9 @@ void Car_UpdateSteering(void)
     t.z = right.z - g_pCurrentCar->rearWheelDir.z;
     w = FixVecLength(&t);
     w = FixMul(w, 0x13333);
-    w = FixMul(w, FixMul(FixMul(0xcccd, g_pCurrentCar->throttleTorque) + 0x3333, g_physicsTimeStep));
+    s = FixMul(0xcccd, g_pCurrentCar->throttleTorque) + 0x3333;
+    s = FixMul(s, g_physicsTimeStep);
+    w = FixMul(w, s);
     if (w >= 0x10000) {
         g_pCurrentCar->rearWheelDir = right;
     } else {
@@ -8015,7 +8018,7 @@ void Camera_Start(CameraRecord *pRecord, int type, int param)
 
 // Per-frame update of a view record's camera, plus its ground clearance
 // (how far the camera sits above the stage, eased towards the new value).
-// match 48%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
+// match 74%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00423460
 void Camera_Update(CameraRecord *pRecord)
 {
@@ -8027,8 +8030,6 @@ void Camera_Update(CameraRecord *pRecord)
     int onCar;
     int clearance;
     int check;
-    short tri;
-    short surface;
 
     onCar = 0;
     if (pRecord->carLift != 0 || pRecord->lookDistance != 0)
@@ -8064,6 +8065,8 @@ void Camera_Update(CameraRecord *pRecord)
         break;
     }
     if (View_IsPlaybackCameraActive() == 0 && check != 0) {
+        short tri;
+        short surface;
         FixMatrix_GetPosition(&position, &pRecord->matrix);
         tri = 0;
         clearance = Track_GetGroundHeight5(&position, &normal, &tri, &surface,

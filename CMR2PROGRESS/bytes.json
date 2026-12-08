@@ -802,9 +802,9 @@
   },
   "0x434140": {
     "n": "Car_UpdateSteering",
-    "s": 0.9767441860465116,
+    "s": 0.9844961240310077,
     "x": false,
-    "fz": 0.9813953488372092,
+    "fz": 0.9875968992248062,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_UpdateSteering"
@@ -1216,9 +1216,9 @@
   },
   "0x423460": {
     "n": "Camera_Update",
-    "s": 0.6834170854271356,
+    "s": 0.7386934673366834,
     "x": false,
-    "fz": 0.8944723618090452,
+    "fz": 0.9447236180904522,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Camera_Update"
