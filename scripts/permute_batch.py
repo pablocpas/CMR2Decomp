@@ -943,6 +943,13 @@ def _unwalk_rewrite(body, ptr, base, k):
     elif base.startswith("&") or base.startswith("("):
         B = "(" + base + ")"
     t = body
+    rb = re.escape(B.strip("()"))
+    cast = r"(?:\(\s*\w+\s*\)\s*)?"
+    # `&p->f < &base[N].f` (a strength-reduced index loop) and `p < base + N`
+    t = re.sub(cast + r"&\s*" + ptr + r"\s*->\s*(\w+)\s*(<|!=|<=)\s*" + cast + r"&\s*" + rb + r"\[([^\]]+)\]\s*\.\s*\1\b",
+               lambda m: f"{k} {m.group(2)} {m.group(3)}", t)
+    t = re.sub(cast + r"(?<![\w.>])" + ptr + r"\s*(<|!=|<=)\s*" + cast + r"\(\s*" + rb + r"\s*\+\s*(\w+)\s*\)",
+               lambda m: f"{k} {m.group(1)} {m.group(2)}", t)
     # end tests against the array's end
     end = r"(?:\(\s*\w+\s*\)\s*)?&\s*" + re.escape(B.strip("()")) + r"\[([^\]]+)\]"
     t = re.sub(r"(?:\(\s*\w+\s*\)\s*)?" + word + r"\s*(<|!=|<=)\s*" + end,
@@ -980,7 +987,7 @@ def _unwalk_one(body, decl, k):
     if ptype in ("return", "delete", "else", "void"):
         return None, None
     word = r"(?<![\w.>])" + ptr + r"\b"
-    if re.search(r"&\s*" + ptr + r"\b", body):
+    if re.search(r"&\s*" + ptr + r"\b(?!\s*->\s*\w+\s*(?:<|!=|<=))", body):
         return None, None
     sets = [m for m in re.finditer(word + r"\s*=(?!=)\s*([^;,)]+)", body)
             if not decl.start() <= m.start() < decl.end() and not body[:m.start()].rstrip().endswith("*")]

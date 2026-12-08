@@ -3078,28 +3078,25 @@ void FrontendScroller_ResetAll(void)
 
 // Recomputes every scroller attached to a menu: gap, reset position and the
 // width of each item's text.
-// match 87%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004ef190
 void FrontendScroller_RecomputeAllAttached(void)
 {
-    MenuScroller *p;
+    int i;
     int k;
 
-    p = g_menuScrollers;
-    do {
-        p->spacing = (int)(g_pGraphics->resX * 24) / 640;
-        p->offset = 0;
-        p->startOffset = 0;
-        if (p->pMenu != NULL) {
-            p->count = p->pMenu->itemCount;
-            for (k = 0; k < p->pMenu->itemCount; k++) {
-                strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(p->pMenu->items[k].id));
+    for (i = 0; i < 12; i++) {
+        g_menuScrollers[i].spacing = (int)(g_pGraphics->resX * 24) / 640;
+        g_menuScrollers[i].offset = 0;
+        g_menuScrollers[i].startOffset = 0;
+        if (g_menuScrollers[i].pMenu != NULL) {
+            g_menuScrollers[i].count = g_menuScrollers[i].pMenu->itemCount;
+            for (k = 0; k < g_menuScrollers[i].pMenu->itemCount; k++) {
+                strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(g_menuScrollers[i].pMenu->items[k].id));
                 CGenericFileLoader::StrLowerPolish(CFrontend::m_stringDest);
-                p->widths[k] = Font_GetTextWidth(2, (BYTE *)CFrontend::m_stringDest);
+                g_menuScrollers[i].widths[k] = Font_GetTextWidth(2, (BYTE *)CFrontend::m_stringDest);
             }
         }
-        p++;
-    } while ((INT_PTR)&p->pMenu < (INT_PTR)&g_menuScrollers[12].pMenu); // 0x819754 in the original
+    }
 }
 
 // FUNCTION: CMR2 0x004ef480

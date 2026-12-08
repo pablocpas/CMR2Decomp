@@ -5251,7 +5251,6 @@ short Sector_GetNeighbours(FixVector *pPos, short *pOut);
 // FUNCTION: CMR2 0x00444c10
 void Car_PrepareStep(Car *pCars, short *pOrder, short count)
 {
-    short *pCarIndex;
     int remaining;
     int i;
     int lift;
@@ -5260,164 +5259,158 @@ void Car_PrepareStep(Car *pCars, short *pOrder, short count)
     FixVector *pAxis;
 
 
-    remaining = count - 1;
-    if (remaining >= 0) {
-        pCarIndex = &pOrder[remaining];
-        remaining++;
-        do {
-            g_pCurrentCar = pCars + *pCarIndex;
-            lift = g_pCurrentCar->field_0x960;
-            if (lift < 0)
-                lift = 0;
+    for (remaining = count - 1; remaining >= 0; remaining--) {
+        g_pCurrentCar = pCars + pOrder[remaining];
+        lift = g_pCurrentCar->field_0x960;
+        if (lift < 0)
+            lift = 0;
 
-            if (g_pCurrentCar->snapToGround == 0) {
-                for (i = 0; i < 4; i++) {
-                    g_pCurrentCar->cornerPrev2[i] =
-                        g_pCurrentCar->cornerPrev[i];
-                    g_pCurrentCar->cornerPrev[i] =
-                        g_pCurrentCar->corners[i];
-                    g_pCurrentCar->previousWheelSurface[i] = g_pCurrentCar->wheelSurface[i];
-                }
-                for (i = 0; i < 8; i++) {
-                    g_pCurrentCar->cornerNormal[i] =
-                        g_pCurrentCar->cornerAxis[i];
-                    g_pCurrentCar->objectContactState[i] = 0;
-                }
-                g_pCurrentCar->engineSpeedPrev = g_pCurrentCar->engineSpeed;
-                g_pCurrentCar->positionPrev2 = g_pCurrentCar->positionPrev;
-                g_pCurrentCar->positionPrev = g_pCurrentCar->position;
-                g_pCurrentCar->normal0x498 = g_pCurrentCar->groundNormal;
-                memcpy(g_pCurrentCar->targetAxes, g_pCurrentCar->bodyAxes, sizeof(g_pCurrentCar->targetAxes));
-                FixMatrix_GetPosition(&g_pCurrentCar->position, g_pCurrentCar->pWorld);
-                FixMatrix_GetRight(&g_pCurrentCar->right, g_pCurrentCar->pWorld);
-                FixMatrix_GetUp(&g_pCurrentCar->up, g_pCurrentCar->pWorld);
-                FixMatrix_GetForward(&g_pCurrentCar->forward, g_pCurrentCar->pWorld);
-                Car_UpdateCorners(g_pCurrentCar);
-            }
-
-            g_pCurrentCar->speed = FixVecLength(&g_pCurrentCar->velocity);
-            for (i = 0; i < 8; i++)
-                g_pCurrentCar->cornerVelocity[i] = g_pCurrentCar->velocity;
-            g_pCurrentCar->renderSteeringAngle = *(short *)&g_pCurrentCar->wheelSteeringAngle;
-            g_pCurrentCar->targetSteeringAngle = g_pCurrentCar->renderSteeringAngle;
-            g_pCurrentCar->groundHeightCorrection = 0;
-            g_pCurrentCar->reversing = 0;
-            g_pCurrentCar->wheelLoad[3] = FixVecDot(&g_pCurrentCar->velocity, &g_pCurrentCar->right) * 4;
-            g_pCurrentCar->wheelLoad[2] = g_pCurrentCar->wheelLoad[3];
-            g_pCurrentCar->wheelLoad[1] = g_pCurrentCar->wheelLoad[2];
-            g_pCurrentCar->wheelLoad[0] = g_pCurrentCar->wheelLoad[1];
-            g_pCurrentCar->engineSpeed = 0;
-            g_pCurrentCar->gear = 0;
-            for (i = 0; i < 8; i++) {
-                int u = FixMul(g_pCurrentCar->wheelLoad[0], g_pCurrentCar->gearRatio[i]);
-                if (u > g_pCurrentCar->engineSpeed && u <= g_pCurrentCar->engineSpeedLimit) {
-                    g_pCurrentCar->engineSpeed = u;
-                    g_pCurrentCar->gear = (char)i;
-                }
-            }
-            g_pCurrentCar->engineSoundSpeed = g_pCurrentCar->engineSpeed;
-            g_pCurrentCar->standingStill = 0;
-            StageObject_UpdateCarCornerGroundHeights(g_pCurrentCar, 8);
-            Car_FlagAirborneCorners();
-            Car_ShareWeightOnWheels();
-            Car_UpdateGroundNormal();
-
-            if (g_pCurrentCar->snapToGround != 0) {
-                if (g_pCurrentCar->useUpperCollisionCorners != 0) {
-                    Car_LiftOutOfGround();
-                    g_pCurrentCar->position.y += lift;
-                    g_pCurrentCar->corners[0].y += lift;
-                    g_pCurrentCar->corners[1].y += lift;
-                    g_pCurrentCar->corners[2].y += lift;
-                    g_pCurrentCar->corners[3].y += lift;
-                    g_pCurrentCar->corners[4].y += lift;
-                    g_pCurrentCar->corners[5].y += lift;
-                    g_pCurrentCar->corners[6].y += lift;
-                    g_pCurrentCar->corners[7].y += lift;
-                    Car_FlagAirborneCorners();
-                    Car_ShareWeightOnWheels();
-                } else {
-                    g_pCurrentCar->up = g_pCurrentCar->groundNormal;
-                    i = FixVecDot(&g_pCurrentCar->up, &g_pCurrentCar->right);
-                    FixVecScale(&work, &g_pCurrentCar->up, i);
-                    work.x = g_pCurrentCar->right.x - work.x;
-                    work.y = g_pCurrentCar->right.y - work.y;
-                    work.z = g_pCurrentCar->right.z - work.z;
-                    pAxis = &g_pCurrentCar->right;
-                    FIX_NORMALIZE_INTO(pAxis[0], work)
-                    FixVecCross(&work, pAxis, &g_pCurrentCar->up);
-                    pAxis = &g_pCurrentCar->forward;
-                    FIX_NORMALIZE_INTO(pAxis[0], work)
-                    FixMatrix_SetRight(&g_pCurrentCar->right, g_pCurrentCar->pWorld);
-                    FixMatrix_SetUp(&g_pCurrentCar->up, g_pCurrentCar->pWorld);
-                    FixMatrix_SetForward(&g_pCurrentCar->forward, g_pCurrentCar->pWorld);
-                    Car_UpdateCorners(g_pCurrentCar);
-                    StageObject_UpdateCarCornerGroundHeights(g_pCurrentCar, 8);
-                    Car_LiftOutOfGround();
-                    g_pCurrentCar->position.y += lift;
-                    g_pCurrentCar->corners[0].y += lift;
-                    g_pCurrentCar->corners[1].y += lift;
-                    g_pCurrentCar->corners[2].y += lift;
-                    g_pCurrentCar->corners[3].y += lift;
-                    g_pCurrentCar->corners[4].y += lift;
-                    g_pCurrentCar->corners[5].y += lift;
-                    g_pCurrentCar->corners[6].y += lift;
-                    g_pCurrentCar->corners[7].y += lift;
-                    Car_FlagAirborneCorners();
-                    Car_ShareWeightOnWheels();
-                    Car_UpdateGroundNormal();
-                }
-                FixMatrix_SetPosition(&g_pCurrentCar->position, g_pCurrentCar->pWorld);
-            }
-
-            if (g_pCurrentCar->resetRequested != 0) {
-                for (i = 0; i < 4; i++) {
-                    g_pCurrentCar->cornerPrev2[i] =
-                        g_pCurrentCar->corners[i];
-                    g_pCurrentCar->cornerPrev[i] =
-                        g_pCurrentCar->corners[i];
-                    g_pCurrentCar->previousWheelSurface[i] = g_pCurrentCar->wheelSurface[i];
-                }
-                for (i = 0; i < 8; i++) {
-                    g_pCurrentCar->cornerNormal[i] =
-                        g_pCurrentCar->cornerAxis[i];
-                    g_pCurrentCar->objectContactState[i] = 0;
-                }
-                g_pCurrentCar->engineSpeedPrev = g_pCurrentCar->engineSpeed;
-                g_pCurrentCar->positionPrev2 = g_pCurrentCar->position;
-                g_pCurrentCar->positionPrev = g_pCurrentCar->position;
-                g_pCurrentCar->normal0x498 = g_pCurrentCar->groundNormal;
-                memcpy(g_pCurrentCar->targetAxes, g_pCurrentCar->bodyAxes, sizeof(g_pCurrentCar->targetAxes));
-                g_pCurrentCar->wheelLean.x = 0;
-                g_pCurrentCar->wheelLean.y = 0;
-                g_pCurrentCar->wheelLean.z = 0;
-                g_pCurrentCar->lean.x = 0;
-                g_pCurrentCar->lean.y = 0;
-                g_pCurrentCar->lean.z = 0;
-            }
-            g_pCurrentCar->resetRequested = 0;
-            g_pCurrentCar->snapToGround = 0;
-            g_pCurrentCar->contactUpright = 1;
-            FixMatrix_InverseRotateVector(&work, &g_pCurrentCar->groundNormal, g_pCurrentCar->pWorld);
-            if (!(work.y > 0x106 && FIX_ABS(work.x) <= FixMul(FIX_ABS(work.y), 0x93cd) &&
-                  FIX_ABS(work.z) <= FixMul(FIX_ABS(work.y), 0x10000)))
-                g_pCurrentCar->contactUpright = 0;
+        if (g_pCurrentCar->snapToGround == 0) {
             for (i = 0; i < 4; i++) {
-                g_pCurrentCar->wheelSpinForWheelLean[i] = 0;
-                g_pCurrentCar->wheelSpinForBodyLean[i] = 0;
+                g_pCurrentCar->cornerPrev2[i] =
+                    g_pCurrentCar->cornerPrev[i];
+                g_pCurrentCar->cornerPrev[i] =
+                    g_pCurrentCar->corners[i];
+                g_pCurrentCar->previousWheelSurface[i] = g_pCurrentCar->wheelSurface[i];
             }
-            Car_UpdateSurfaceParams(g_pCurrentCar, 0);
-            Car_IntegrateWheelTravel();
-            g_pCurrentCar->engineReactionPhase = 0;
-            Car_UpdateSuspension();
-            Car_StoreBodyMatrix();
-            g_pCurrentCar->sector =
-                Sector_GetNeighbours(&g_pCurrentCar->position, neighbourSectors);
-            g_pCurrentCar->neighbours.s[0] = neighbourSectors[0];
-            g_pCurrentCar->neighbours.s[1] = neighbourSectors[1];
-            g_pCurrentCar->neighbours.s[2] = neighbourSectors[2];
-            pCarIndex--;
-        } while (--remaining != 0);
+            for (i = 0; i < 8; i++) {
+                g_pCurrentCar->cornerNormal[i] =
+                    g_pCurrentCar->cornerAxis[i];
+                g_pCurrentCar->objectContactState[i] = 0;
+            }
+            g_pCurrentCar->engineSpeedPrev = g_pCurrentCar->engineSpeed;
+            g_pCurrentCar->positionPrev2 = g_pCurrentCar->positionPrev;
+            g_pCurrentCar->positionPrev = g_pCurrentCar->position;
+            g_pCurrentCar->normal0x498 = g_pCurrentCar->groundNormal;
+            memcpy(g_pCurrentCar->targetAxes, g_pCurrentCar->bodyAxes, sizeof(g_pCurrentCar->targetAxes));
+            FixMatrix_GetPosition(&g_pCurrentCar->position, g_pCurrentCar->pWorld);
+            FixMatrix_GetRight(&g_pCurrentCar->right, g_pCurrentCar->pWorld);
+            FixMatrix_GetUp(&g_pCurrentCar->up, g_pCurrentCar->pWorld);
+            FixMatrix_GetForward(&g_pCurrentCar->forward, g_pCurrentCar->pWorld);
+            Car_UpdateCorners(g_pCurrentCar);
+        }
+
+        g_pCurrentCar->speed = FixVecLength(&g_pCurrentCar->velocity);
+        for (i = 0; i < 8; i++)
+            g_pCurrentCar->cornerVelocity[i] = g_pCurrentCar->velocity;
+        g_pCurrentCar->renderSteeringAngle = *(short *)&g_pCurrentCar->wheelSteeringAngle;
+        g_pCurrentCar->targetSteeringAngle = g_pCurrentCar->renderSteeringAngle;
+        g_pCurrentCar->groundHeightCorrection = 0;
+        g_pCurrentCar->reversing = 0;
+        g_pCurrentCar->wheelLoad[3] = FixVecDot(&g_pCurrentCar->velocity, &g_pCurrentCar->right) * 4;
+        g_pCurrentCar->wheelLoad[2] = g_pCurrentCar->wheelLoad[3];
+        g_pCurrentCar->wheelLoad[1] = g_pCurrentCar->wheelLoad[2];
+        g_pCurrentCar->wheelLoad[0] = g_pCurrentCar->wheelLoad[1];
+        g_pCurrentCar->engineSpeed = 0;
+        g_pCurrentCar->gear = 0;
+        for (i = 0; i < 8; i++) {
+            int u = FixMul(g_pCurrentCar->wheelLoad[0], g_pCurrentCar->gearRatio[i]);
+            if (u > g_pCurrentCar->engineSpeed && u <= g_pCurrentCar->engineSpeedLimit) {
+                g_pCurrentCar->engineSpeed = u;
+                g_pCurrentCar->gear = (char)i;
+            }
+        }
+        g_pCurrentCar->engineSoundSpeed = g_pCurrentCar->engineSpeed;
+        g_pCurrentCar->standingStill = 0;
+        StageObject_UpdateCarCornerGroundHeights(g_pCurrentCar, 8);
+        Car_FlagAirborneCorners();
+        Car_ShareWeightOnWheels();
+        Car_UpdateGroundNormal();
+
+        if (g_pCurrentCar->snapToGround != 0) {
+            if (g_pCurrentCar->useUpperCollisionCorners != 0) {
+                Car_LiftOutOfGround();
+                g_pCurrentCar->position.y += lift;
+                g_pCurrentCar->corners[0].y += lift;
+                g_pCurrentCar->corners[1].y += lift;
+                g_pCurrentCar->corners[2].y += lift;
+                g_pCurrentCar->corners[3].y += lift;
+                g_pCurrentCar->corners[4].y += lift;
+                g_pCurrentCar->corners[5].y += lift;
+                g_pCurrentCar->corners[6].y += lift;
+                g_pCurrentCar->corners[7].y += lift;
+                Car_FlagAirborneCorners();
+                Car_ShareWeightOnWheels();
+            } else {
+                g_pCurrentCar->up = g_pCurrentCar->groundNormal;
+                i = FixVecDot(&g_pCurrentCar->up, &g_pCurrentCar->right);
+                FixVecScale(&work, &g_pCurrentCar->up, i);
+                work.x = g_pCurrentCar->right.x - work.x;
+                work.y = g_pCurrentCar->right.y - work.y;
+                work.z = g_pCurrentCar->right.z - work.z;
+                pAxis = &g_pCurrentCar->right;
+                FIX_NORMALIZE_INTO(pAxis[0], work)
+                FixVecCross(&work, pAxis, &g_pCurrentCar->up);
+                pAxis = &g_pCurrentCar->forward;
+                FIX_NORMALIZE_INTO(pAxis[0], work)
+                FixMatrix_SetRight(&g_pCurrentCar->right, g_pCurrentCar->pWorld);
+                FixMatrix_SetUp(&g_pCurrentCar->up, g_pCurrentCar->pWorld);
+                FixMatrix_SetForward(&g_pCurrentCar->forward, g_pCurrentCar->pWorld);
+                Car_UpdateCorners(g_pCurrentCar);
+                StageObject_UpdateCarCornerGroundHeights(g_pCurrentCar, 8);
+                Car_LiftOutOfGround();
+                g_pCurrentCar->position.y += lift;
+                g_pCurrentCar->corners[0].y += lift;
+                g_pCurrentCar->corners[1].y += lift;
+                g_pCurrentCar->corners[2].y += lift;
+                g_pCurrentCar->corners[3].y += lift;
+                g_pCurrentCar->corners[4].y += lift;
+                g_pCurrentCar->corners[5].y += lift;
+                g_pCurrentCar->corners[6].y += lift;
+                g_pCurrentCar->corners[7].y += lift;
+                Car_FlagAirborneCorners();
+                Car_ShareWeightOnWheels();
+                Car_UpdateGroundNormal();
+            }
+            FixMatrix_SetPosition(&g_pCurrentCar->position, g_pCurrentCar->pWorld);
+        }
+
+        if (g_pCurrentCar->resetRequested != 0) {
+            for (i = 0; i < 4; i++) {
+                g_pCurrentCar->cornerPrev2[i] =
+                    g_pCurrentCar->corners[i];
+                g_pCurrentCar->cornerPrev[i] =
+                    g_pCurrentCar->corners[i];
+                g_pCurrentCar->previousWheelSurface[i] = g_pCurrentCar->wheelSurface[i];
+            }
+            for (i = 0; i < 8; i++) {
+                g_pCurrentCar->cornerNormal[i] =
+                    g_pCurrentCar->cornerAxis[i];
+                g_pCurrentCar->objectContactState[i] = 0;
+            }
+            g_pCurrentCar->engineSpeedPrev = g_pCurrentCar->engineSpeed;
+            g_pCurrentCar->positionPrev2 = g_pCurrentCar->position;
+            g_pCurrentCar->positionPrev = g_pCurrentCar->position;
+            g_pCurrentCar->normal0x498 = g_pCurrentCar->groundNormal;
+            memcpy(g_pCurrentCar->targetAxes, g_pCurrentCar->bodyAxes, sizeof(g_pCurrentCar->targetAxes));
+            g_pCurrentCar->wheelLean.x = 0;
+            g_pCurrentCar->wheelLean.y = 0;
+            g_pCurrentCar->wheelLean.z = 0;
+            g_pCurrentCar->lean.x = 0;
+            g_pCurrentCar->lean.y = 0;
+            g_pCurrentCar->lean.z = 0;
+        }
+        g_pCurrentCar->resetRequested = 0;
+        g_pCurrentCar->snapToGround = 0;
+        g_pCurrentCar->contactUpright = 1;
+        FixMatrix_InverseRotateVector(&work, &g_pCurrentCar->groundNormal, g_pCurrentCar->pWorld);
+        if (!(work.y > 0x106 && FIX_ABS(work.x) <= FixMul(FIX_ABS(work.y), 0x93cd) &&
+              FIX_ABS(work.z) <= FixMul(FIX_ABS(work.y), 0x10000)))
+            g_pCurrentCar->contactUpright = 0;
+        for (i = 0; i < 4; i++) {
+            g_pCurrentCar->wheelSpinForWheelLean[i] = 0;
+            g_pCurrentCar->wheelSpinForBodyLean[i] = 0;
+        }
+        Car_UpdateSurfaceParams(g_pCurrentCar, 0);
+        Car_IntegrateWheelTravel();
+        g_pCurrentCar->engineReactionPhase = 0;
+        Car_UpdateSuspension();
+        Car_StoreBodyMatrix();
+        g_pCurrentCar->sector =
+            Sector_GetNeighbours(&g_pCurrentCar->position, neighbourSectors);
+        g_pCurrentCar->neighbours.s[0] = neighbourSectors[0];
+        g_pCurrentCar->neighbours.s[1] = neighbourSectors[1];
+        g_pCurrentCar->neighbours.s[2] = neighbourSectors[2];
     }
     CarDamage_StepClimbingCarRecords(pOrder, count);
 }

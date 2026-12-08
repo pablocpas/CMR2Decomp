@@ -838,7 +838,7 @@
   },
   "0x444c10": {
     "n": "Car_PrepareStep",
-    "s": 0.9164835164835164,
+    "s": 0.9186813186813186,
     "x": false,
     "fz": 0.9747252747252747,
     "unknown": [],
@@ -5745,9 +5745,9 @@
   },
   "0x4ef190": {
     "n": "FrontendScroller_RecomputeAllAttached",
-    "s": 0.8888888888888888,
-    "x": false,
-    "fz": 0.954248366013072,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendScroller_RecomputeAllAttached"

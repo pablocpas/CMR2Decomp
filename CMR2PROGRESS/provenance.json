@@ -1,6 +1,6 @@
 {
   "build": {
-    "commit": "42689be72377f73d3df3bdf7a747f26eacba7f43",
+    "commit": "a577a66447e6798bf5031363fb746293c610fe7b",
     "source_changed": true,
     "windowed": false,
     "flags": [
@@ -55,7 +55,7 @@
       "CMR2Decomp/BestTimeRecords.h": "7b09c04cab99c03d334b39ec5340a7216840903b2f9d51cfc8ac497473de4291",
       "CMR2Decomp/CallbackState.h": "bdcea074ac9af71d50c7f59b05e197df891b344efbf257bb8ac86e6b632a1749",
       "CMR2Decomp/CameraRecord.h": "bbd648cd2f1beef839cf3ec385cf72947134902e8e230e35d4b50153c3815b2d",
-      "CMR2Decomp/Car.cpp": "5764cc1195773e92565703d8027e94f2fc36e3b051fc36ef69ce3aa0557935c0",
+      "CMR2Decomp/Car.cpp": "ca6b047b54328c97b11f7f02ee433bf23cbabddd988cd297c720c0383e944be6",
       "CMR2Decomp/Car.h": "c4b1062f1a94b1889ab40a524ac389b8fb12b2dd60f5972a683ff983e418f669",
       "CMR2Decomp/CarEffects.cpp": "c659e527869d61b34f6b28f0a60435a6ec4e19b2e33e90de374cf4321ecb06bf",
       "CMR2Decomp/CarExhaust.h": "2f51d0a245b1da6a98dc0a1152098b0c9dce08b33b29d0459feb77328a9207dc",
@@ -93,7 +93,7 @@
       "CMR2Decomp/FrontendMenus.cpp": "b274e487f5cd510d02ff2b79d693d7d09c92b9eb09b983f43152c2b3d79c90a1",
       "CMR2Decomp/FrontendMenus.h": "9e939bcac4e5a1e48d37a53da8f48ef41cef726361f47ea3a8a6b336093a2859",
       "CMR2Decomp/FrontendNetworkRally.cpp": "91797ac2797508a43e7ffc7941d97ec6c5b8a4f8612ef9d957fe70589712591c",
-      "CMR2Decomp/FrontendScreens.cpp": "fbdcf3b91d91e7c3f63e67f3db9d696e5549dd7badb2bfff96337a50bb775a80",
+      "CMR2Decomp/FrontendScreens.cpp": "f55f0715cb926a2b0b37d6cfced06b6c713cb81f3898119de2686c7ae09e6b4f",
       "CMR2Decomp/FrontendStubs.cpp": "553691030d808295c83da06d764b85ab0b30583d3638632a3394ce4f112a2101",
       "CMR2Decomp/Game.cpp": "89f6426c91e1d39fccb2ab6b2531c17828c0bbd003fc14facce0d9eb36484060",
       "CMR2Decomp/Game.h": "595ee9b19f47bc17365bbc9b780b32cee28901fc7c632bd5a59b460f22fc6f32",
@@ -223,18 +223,18 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "7bca6822e8fffeec0f91437051823dc740e20ec3a79fe9881e968f87dbb259ec",
-    "pdb_sha256": "7e149105330bd6927994a818a508edafba3d19719c44410a010760cc160103ed"
+    "exe_sha256": "74290b9f03da4fec9ad5e155015aa749c00104dc3efbad5d30feb784d1f951a6",
+    "pdb_sha256": "23f50f10e1fd41b3f57bad28c0bc73b8e13aa7f8528c682c02a49195afca9a95"
   },
-  "perfect_match_percent": 58.06,
+  "perfect_match_percent": 58.08,
   "fuzzy_match_percent": 95.03,
   "original_sha256": "21b2dd13798724bcfe0c64b44216fb3e772c86addd330e821e53d5962fca3817",
   "inventory_entries": 3649,
   "measured_functions": 3368,
   "reccmp_exact": 2751,
   "audited_source_functions": 3364,
-  "relocated_byte_exact": 2953,
-  "nonmatching_source_functions": 411,
+  "relocated_byte_exact": 2954,
+  "nonmatching_source_functions": 410,
   "unresolved_source_functions": [
     "0x496e00",
     "0x5062d0",
