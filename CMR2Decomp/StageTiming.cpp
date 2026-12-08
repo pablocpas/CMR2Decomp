@@ -4951,7 +4951,7 @@ void ForceFeedback_ComputeConditionCoefficients(void)
     if (g_forceFeedbackFrontOnGround[0] != 0 && g_forceFeedbackFrontOnGround[1] != 0) {
         pForward = &g_pForceFeedbackCar->forward;
         pVelocity = &g_pForceFeedbackCar->velocity;
-        contact = FixVecDot(pForward, pVelocity);
+        contact = FixVecDot(pVelocity, pForward);
         if (contact < 0)
             contact = -contact;
         contact = FixMul(contact - 0x1999, 0x28000);
@@ -4966,11 +4966,11 @@ void ForceFeedback_ComputeConditionCoefficients(void)
 
         if (g_pForceFeedbackCar->speed <= 0x1999) {
             speed = 0x10000 - FixMul(g_pForceFeedbackCar->speed, 0xa0000);
-            spring += FixMul(-spring, speed);
+            spring += FixMul(speed, -spring);
             if (spring < 0)
                 spring = 0;
             contact = 0x8000;
-            damper += FixMul(contact, speed);
+            damper += FixMul(speed, contact);
             if (damper > 0x10000)
                 damper = 0x10000;
         }

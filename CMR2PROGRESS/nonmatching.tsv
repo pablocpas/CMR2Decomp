@@ -362,7 +362,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x484310	CarPart_IntegrateDetachedMotion	StageObjects.cpp	2557	0.9476278496611213	0.8813559322033898
 0x46bb40	StageObject_RebuildOrderedWheelVisibility	StageObjects.cpp	452	0.9497206703910615	0.9447852760736196
 0x44d790	GameMenu_DrawStageWinner	GameMenus.cpp	464	0.9506172839506173	0.9506172839506173
-0x4248a0	ForceFeedback_ComputeConditionCoefficients	StageTiming.cpp	584	0.9513513513513514	0.9513513513513514
 0x4ba440	FixMatrix_Invert	FixedPoint.cpp	1062	0.952	0.952
 0x48ae90	Collision_ResolveCarContactImpulse	Collision2D.cpp	3970	0.9530309112806102	0.9199359487590072
 0x429810	Car_UpdateViewNodes	Car.cpp	1797	0.9553903345724907	0.8923933209647495
@@ -389,6 +388,7 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x46acb0	CarDamage_RebuildPartBounds	StageObjects.cpp	801	0.9803921568627451	0.984313725490196
 0x47dd70	CarDamage_UpdateFlyingDebris	StageObjects.cpp	1122	0.9820971867007673	0.9846547314578005
 0x4d39a0	FrontendDraw_RallyEntryList	FrontendDraw.cpp	1246	0.9824561403508771	0.9824561403508771
+0x4248a0	ForceFeedback_ComputeConditionCoefficients	StageTiming.cpp	584	0.9837837837837838	0.9837837837837838
 0x434140	Car_UpdateSteering	Car.cpp	1911	0.9844961240310077	0.9844961240310077
 0x4bc110	Timer_GetValue	Graphics.cpp	357	0.9849624060150376	0.984
 0x4b35b0	Scene_SetLightPosition	SceneNode.cpp	387	0.9858156028368794	0.9858156028368794
