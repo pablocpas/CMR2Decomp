@@ -278,7 +278,7 @@ void StageTiming_PairPlayerOpponentSlots(void)
     int remaining;
     int pos;
     int *pSlot;
-    char *pOut;
+    int pair;
     int slots[4];
     char used[16];
     unsigned int *pState;
@@ -390,11 +390,8 @@ void StageTiming_PairPlayerOpponentSlots(void)
             count = 1;
             break;
         }
-        i = 0;
-        if (count > 0) {
-            pOut = &g_stageSplitUnk0x00541f78[0][1];
-        }
-        for (; i < count; i++) {
+        pair = 0;
+        for (i = 0; i < count; i++) {
             hasPlayer = 0;
             hasAi = 0;
             switch ((*pState >> 3) & 7) {
@@ -425,14 +422,14 @@ void StageTiming_PairPlayerOpponentSlots(void)
             if (hasPlayer) {
                 sprintf(CFrontend::m_stringDest, g_strRaceHasPlayer, i);
                 puts(CFrontend::m_stringDest);
-                pOut[-1] = (char)out[0];
-                pOut[0] = (char)out[1];
+                g_stageSplitUnk0x00541f78[pair][0] = (char)out[0];
+                g_stageSplitUnk0x00541f78[pair][1] = (char)out[1];
                 if (hasAi) {
                     sprintf(CFrontend::m_stringDest, g_strRaceHasAiDriver, i, ai);
                     puts(CFrontend::m_stringDest);
                     StageTiming_UpdateSplitRatesForSlot(i, ai);
                 }
-                pOut += 2;
+                pair++;
             }
         }
         break;

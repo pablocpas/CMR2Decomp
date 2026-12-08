@@ -26762,9 +26762,9 @@
   },
   "0x4556f0": {
     "n": "StageTiming_PairPlayerOpponentSlots",
-    "s": 0.9964664310954063,
-    "x": false,
-    "fz": 0.9964664310954063,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_PairPlayerOpponentSlots"
