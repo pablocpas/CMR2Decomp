@@ -3384,7 +3384,6 @@ extern int g_raceCallbackDepth;
 // FUNCTION: CMR2 0x0041e6b0
 void Race_TeardownStage(CallbackStateMachine *param1, int param2, char flag)
 {
-    BYTE **pp;
     int n;
     int i;
     int zero = 0;
@@ -3428,24 +3427,18 @@ void Race_TeardownStage(CallbackStateMachine *param1, int param2, char flag)
     StageTiming_ResetRaceDriverTimes();
     if (CGameInfo::GetGameModeOptionBit19()) {
         n = 1;
-        pp = g_playerReplayStreams + 1;
-        do {
-            Replay_ResetBufferIfActive((ReplayStream *)*pp);
-            Replay_StopRecording(*pp);
-            pp++;
-        } while ((INT_PTR)pp < (INT_PTR)(g_playerReplayStreams + 8)); // 0x537f5c in the original
+        for (i = 1; i < 8; i++) {
+            Replay_ResetBufferIfActive((ReplayStream *)g_playerReplayStreams[i]);
+            Replay_StopRecording(g_playerReplayStreams[i]);
+        }
     } else if (CGameInfo::GetConfiguredGameMode() == 4 || (char)RallyData_GetFlag25()) {
         n = 2;
     } else {
         n = (BYTE)RallyDataState();
     }
-    if (n > zero) {
-        pp = g_playerReplayStreams;
-        do {
-            Replay_ResetBufferIfActive((ReplayStream *)*pp);
-            Replay_StopRecording(*pp);
-            pp++;
-        } while (--n);
+    for (i = 0; i < n; i++) {
+        Replay_ResetBufferIfActive((ReplayStream *)g_playerReplayStreams[i]);
+        Replay_StopRecording(g_playerReplayStreams[i]);
     }
     if ((char)RallyData_GetSelectionFlag28() && (char)CGameInfo::GetSoundOptionBit30())
         Replay_ResetActiveBufferState();

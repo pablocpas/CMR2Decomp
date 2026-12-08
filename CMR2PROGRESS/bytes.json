@@ -19019,9 +19019,9 @@
   },
   "0x41e6b0": {
     "n": "Race_TeardownStage",
-    "s": 0.9050279329608939,
-    "x": false,
-    "fz": 0.9720670391061452,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Race.cpp",
     "symbol_name": "Race_TeardownStage"

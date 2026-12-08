@@ -267,12 +267,12 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4129d0	RallyData_DrawCarStageGapPanel	RallyData.cpp	1922	0.8668831168831169	0.8580645161290322
 0x4f0820	FrontendProfile_ApplyStageSelectionAndAdvance	FrontendScreens.cpp	297	0.8673469387755102	0.7914438502673797
 0x47d5a0	StageObject_SpawnCarHeadlightGlow	StageObjects.cpp	673	0.8679245283018868	0.8752941176470588
-0x47d0e0	AI_SelectCarsWithinOvertakeWindow	StageObjects.cpp	578	0.8682170542635659	0.8144329896907216
 0x456110	StageTiming_RandomizeAndSortDriverTimeTuning	StageTiming.cpp	204	0.8689655172413793	0.9078014184397163
 0x4873f0	Collision_BuildObjectPointBounds	StageObjects.cpp	931	0.869172932330827	0.7779433681073026
 0x502570	OptionMenu_LoadCarSetups	GameInfo.cpp	191	0.8695652173913043	0.8695652173913043
 0x4e9f70	FrontendMenu_BuildPagesAndSelectInitial	FrontendScreens.cpp	1226	0.8712574850299402	0.8849270664505673
 0x4786b0	Surface_BlendWheelContactParameters	SurfaceTypes.cpp	764	0.8721461187214612	0.8662131519274376
+0x47d0e0	AI_SelectCarsWithinOvertakeWindow	StageObjects.cpp	578	0.8733850129198967	0.8144329896907216
 0x508740	StageDeform_ClampVertex	StageTiming.cpp	330	0.8734693877551021	0.6829268292682927
 0x45d540	CarEffect_UpdateWheelSurfaceParticles	CarEffects.cpp	1677	0.8744434550311665	0.7695099818511797
 0x49f6d0	CInput::SetupJoystick	Input.cpp	1009	0.8748019017432647	0.862992125984252
@@ -374,7 +374,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x46fe70	StageObject_QueueOrEvictMovingObject	StageObjects.cpp	969	0.964968152866242	0.964968152866242
 0x4487a0	StageTiming_RecordAndReorderSplitTime	StageTiming.cpp	381	0.9652173913043478	0.9739130434782609
 0x433890	Car_StepAll	Car.cpp	1507	0.9656804733727811	0.9290780141843972
-0x41e6b0	Race_TeardownStage	Race.cpp	544	0.9659090909090909	0.9050279329608939
 0x443a20	Car_UpdateCornerVelocityPair	Car.cpp	451	0.9661538461538461	0.9693251533742331
 0x463fe0	CarLight_BuildPointGlows	StageObjects.cpp	1026	0.9673202614379085	0.9673202614379085
 0x46f330	StageObject_PositionSplitViewNodes	StageObjects.cpp	353	0.9674418604651163	0.9014084507042254

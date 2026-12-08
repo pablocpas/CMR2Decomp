@@ -1,6 +1,6 @@
 {
   "build": {
-    "commit": "a577a66447e6798bf5031363fb746293c610fe7b",
+    "commit": "7d09aab839b0caafbec3610b7bee3d8bde05e258",
     "source_changed": true,
     "windowed": false,
     "flags": [
@@ -137,7 +137,7 @@
       "CMR2Decomp/PcmWaveHeader.h": "e7e0f18ffbe11e9c8391a911f556728790f347cd80a6f14fc886fb6e81424b3e",
       "CMR2Decomp/PrecipitationQuad.h": "c96e38658a320049bb9500e3e48e3f5002d0dbdd87cd72a47db6d4cd225247c6",
       "CMR2Decomp/ProfileEventResults.h": "78ccc7f0196b01ec711d818658db48623372d682fd76fe4d6f919a1019a76a7b",
-      "CMR2Decomp/Race.cpp": "736bb87f3ca682ec444e2669a819ed69d3121b614040b2172741d02ebfecedd3",
+      "CMR2Decomp/Race.cpp": "aee4902628c530ea9c3b7c5d009f425acbfcaf47e86472a67268333f84d2b725",
       "CMR2Decomp/RaceCallRecord.h": "e2418ff397371fd73fc5d83fbba8de474bc0f895eb1dfac5792127d8e6afd8c2",
       "CMR2Decomp/RaceCallbackStorage.h": "d540cbe431446daef4724e15b0f10f3702e8e50b8c87bcd04ff5bc1dd3a8d593",
       "CMR2Decomp/RaceRecord.h": "c86bd8aa45d6828375fee1fd908f60608b85e9b48a7416f8208b209fe98c3453",
@@ -223,18 +223,18 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "74290b9f03da4fec9ad5e155015aa749c00104dc3efbad5d30feb784d1f951a6",
-    "pdb_sha256": "23f50f10e1fd41b3f57bad28c0bc73b8e13aa7f8528c682c02a49195afca9a95"
+    "exe_sha256": "0d72c90235f35c9ae208e359bfd9493a8f1161cc13c23e0c7f85a9bb41bf8f3a",
+    "pdb_sha256": "96f1b023c13c53ee8c03b3a3ba5d0d77114912a416a5b55394cf6c386f5fb4d3"
   },
-  "perfect_match_percent": 58.08,
+  "perfect_match_percent": 58.13,
   "fuzzy_match_percent": 95.03,
   "original_sha256": "21b2dd13798724bcfe0c64b44216fb3e772c86addd330e821e53d5962fca3817",
   "inventory_entries": 3649,
   "measured_functions": 3368,
-  "reccmp_exact": 2751,
+  "reccmp_exact": 2752,
   "audited_source_functions": 3364,
-  "relocated_byte_exact": 2954,
-  "nonmatching_source_functions": 410,
+  "relocated_byte_exact": 2955,
+  "nonmatching_source_functions": 409,
   "unresolved_source_functions": [
     "0x496e00",
     "0x5062d0",
