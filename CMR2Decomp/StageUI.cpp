@@ -1409,8 +1409,8 @@ void StageUI_UpdateDriverEventAwards(void)
                             CGame::SetStartupFlag();
                         }
                         if (bAward == 0 && RallyData_SetCategoryAwardBit(i, 2)) {
-                            g_unk0x00537f78[i] = 2;
                             g_playerEventAwardFlags[i] |= 0x80;
+                            g_unk0x00537f78[i] = 2;
                         }
                         break;
                     case 1:

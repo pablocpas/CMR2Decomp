@@ -701,8 +701,8 @@ void FrontendControls_UpdateAxisCalibration(Menu *pMenu)
         if (pKeys->pressed & 0x20) {
             pDevice = CInput::GetAvailableDeviceRecord(CONTROLS_SEL);
             g_axisBindings[pMenu->cursor].deadzone = pDevice->joystick.bindings[pMenu->cursor].deadzone;
-            g_controlsCalibrationState = 0;
             g_axisBindings[pMenu->cursor].saturation = pDevice->joystick.bindings[pMenu->cursor].saturation;
+            g_controlsCalibrationState = 0;
         }
         held = pKeys->held;
         if (CInput::IsShiftPressed() == 0) {

@@ -5781,8 +5781,8 @@ void StageTiming_EstimateRemainingDriverTimes(void)
                 if (g_carRunningOrder[i] == g_finishOrder[j])
                     goto cont;
             }
-            k = (int)(char)g_carRunningOrder[i];
             *pSlot = g_carRunningOrder[i];
+            k = (int)(char)g_carRunningOrder[i];
             g_driverFinishPosition[k] = (char)slot;
             slot = slot + 1;
             pSlot++;
@@ -7730,8 +7730,8 @@ void StageTiming_RecomputeCarSplitBarSamples(Car *pCar, unsigned int mask, int *
     px = pCar->position.x;
     pz = pCar->position.z;
     RallyData_GetRouteNodeGroundPosition(angles[2], (int *)&node);
-    nodeZ[0] = node.z;
     nodeX[0] = node.x;
+    nodeZ[0] = node.z;
     if (mask & 1)
         result[0] = StageObject_Atan2Degrees(nodeZ[0] - pz, nodeX[0] - px);
     if (variant != 0)
@@ -8377,7 +8377,10 @@ classes:
         Graphics_SetTextureStageState(1);
     else
         Graphics_SetTextureStageState(0);
-    sprintf(CFrontend::m_stringDest, g_strCarBflFormat, Car_GetDirectoryPath(model), letterInt, lod);
+    {
+        char *pDirectory = Car_GetDirectoryPath(model);
+        sprintf(CFrontend::m_stringDest, g_strCarBflFormat, pDirectory, letterInt, lod);
+    }
     pArchive = &g_carModelArchives[car * 2];
     CGenericFileLoader::LoadIntoFileRecord(pArchive, CFrontend::m_stringDest);
     if (pData == NULL)
@@ -9353,13 +9356,13 @@ void StageWeather_InitParticleAndLightState(void)
         break;
     }
     particleColour[0] = 0x96;
-    particleColour[1] = 0x96;
-    particleColour[2] = 0x96;
     g_precipitation.quad.v[0].specular = 0xff000000;
     g_precipitation.quad.v[2].specular = 0xff000000;
     g_precipitation.quad.v[2].colour = 0x1e969696;
     g_precipitation.quad.v[1].specular = 0xff000000;
+    particleColour[1] = 0x96;
     g_precipitation.quad.v[1].colour = 0x1e969696;
+    particleColour[2] = 0x96;
     // The original packs RGB using overlapping DWORD reads, masking each
     // channel before shifting. Keep room for the read at byte offset two.
     g_precipitation.quad.v[0].colour =

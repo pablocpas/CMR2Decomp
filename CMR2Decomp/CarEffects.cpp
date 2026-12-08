@@ -1436,8 +1436,8 @@ void WheelSplash_Update(int player)
                 if (type == 0xd) {
                     vel.x = pVel->x / 3;
                     vel.y = pVel->y / 3;
-                    vel.z = pVel->z / 3;
                     pPos = &p;
+                    vel.z = pVel->z / 3;
                     f48 = p.y - 0x630000;
                 } else {
                     pPos = &rel;

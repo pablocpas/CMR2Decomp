@@ -6623,8 +6623,8 @@ BillboardDef g_snowBillboard;
 void StageObject_RebuildViewWeatherLighting(int index)
 {
     ViewWeatherState *pView = &g_viewWeather[index];
-    ViewLightingRamp *pObject = &g_viewLightingRamps[index];
     BYTE lowColour[4] = {0, 0, 0, 0xff};
+    ViewLightingRamp *pObject = &g_viewLightingRamps[index];
     BYTE highColour[4] = {0, 0, 0, 0xff};
     BYTE rampColour[4] = {0, 0, 0, 0xff};
     BYTE referenceColour[4] = {0, 0, 0, 0xff};
@@ -6691,8 +6691,8 @@ void StageObject_RebuildViewWeatherLighting(int index)
         FixVecScale(&v[1], &v[1], g_stageLighting.blend);
         v[1].x += g_stageLighting.primary.heightReferenceColour.x;
         v[1].y += g_stageLighting.primary.heightReferenceColour.y;
-        v[1].z += g_stageLighting.primary.heightReferenceColour.z;
         referenceColour[0] = (BYTE)(v[1].x >> 16);
+        v[1].z += g_stageLighting.primary.heightReferenceColour.z;
         referenceColour[1] = (BYTE)(v[1].y >> 16);
         referenceColour[2] = (BYTE)(v[1].z >> 16);
 
@@ -6777,8 +6777,8 @@ void StageObject_RebuildViewWeatherLighting(int index)
         FixVecScale(&colour, &colour, g_stageLighting.intensity);
         colour.x += ambientMix.x;
         colour.y += ambientMix.y;
-        colour.z += ambientMix.z;
         groundRefColour[0] = (BYTE)(colour.x >> 16);
+        colour.z += ambientMix.z;
         groundRefColour[1] = (BYTE)(colour.y >> 16);
         groundRefColour[2] = (BYTE)(colour.z >> 16);
 
@@ -6803,8 +6803,8 @@ void StageObject_RebuildViewWeatherLighting(int index)
             FixVecScale(&colour, &colour, g_stageLighting.blend);
             colour.x += g_stageLighting.primary.fogColour.x;
             colour.y += g_stageLighting.primary.fogColour.y;
-            colour.z += g_stageLighting.primary.fogColour.z;
             heightColour[0] = (BYTE)(colour.x >> 16);
+            colour.z += g_stageLighting.primary.fogColour.z;
             heightColour[1] = (BYTE)(colour.y >> 16);
             heightColour[2] = (BYTE)(colour.z >> 16);
             heightColour[3] = 0xff;
@@ -11579,9 +11579,9 @@ void Replay_EncodeCarPoseSample(Car *pCar, ReplaySample *pSample)
     pSample->flag24 = *(unsigned int *)&pCar->braking;
     pSample->flag27 = pCar->resetEventFlag;
     pCar->resetEventFlag = 0;
+    flag = 0;
     pSample->bits21 = pCar->shakeLevel;
     pCar->shakeLevel = 0;
-    flag = 0;
     if (pCar->pAlternateBodyNode != NULL && pCar->pAlternateBodyNode->viewMask != 0)
         flag = 1;
     if (pCar->pBodyNode != NULL && pCar->pBodyNode->viewMask != 0)

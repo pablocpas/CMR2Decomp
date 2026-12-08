@@ -6503,14 +6503,14 @@ void OptionMenu_DrawThreeColourGradientStrips(short *pRect, int unused, unsigned
     c1.x = pColours[4] << 16;
     c1.y = pColours[5] << 16;
     c1.z = pColours[6] << 16;
+    d12.x = (pColours[8] << 16) - c1.x;
     d01.x = c1.x - c0.x;
     d01.y = c1.y - c0.y;
-    d01.z = c1.z - c0.z;
-    d12.x = (pColours[8] << 16) - c1.x;
     d12.y = (pColours[9] << 16) - c1.y;
     n = count & 0xff;
     d12.z = (pColours[10] << 16) - c1.z;
     half = (count & 0xff) >> 1;
+    d01.z = c1.z - c0.z;
     for (i = 0, t = 0; i < n; i++, t += 0x10000) {
         strip[2] = (FixMul(t + 0x10000, FixDiv(pRect[2] << 16, n << 16)) >> 16) + pRect[0];
         strip[2] -= strip[0];
@@ -7469,9 +7469,9 @@ void OptionPreview_SetTargetModelAngles(int param1, FixAngles *param2, int param
     tY = g_previewRotationAngles[param1].y;
     g_previewRotationStartTimes[param1] = time;
     tX = g_previewRotationAngles[param1].x;
-    g_previewRotationActive[param1] = 1;
     tZ = g_previewRotationAngles[param1].z;
     g_previewRotationStartAngles[param1].x = tX;
+    g_previewRotationActive[param1] = 1;
     g_previewRotationStartAngles[param1].y = tY;
     g_previewRotationStartAngles[param1].z = tZ;
     g_previewRotationTargets[param1].x = (short)param2->x;
@@ -8856,7 +8856,10 @@ void InRaceMenu_DrawLabelAndValueRows(Menu *pMenu)
                 twoLines = false;
                 break;
             }
-            strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(pItem->id));
+            {
+                char *pLabel = CFrontend::GetTextString(pItem->id);
+                strcpy(CFrontend::m_stringDest, pLabel);
+            }
             x = (int)(g_pGraphics->resX * 0x86) / 0x280;
             Font_DrawText(1, str1, x, y, pColour, 0x11);
             if (twoLines)
@@ -11393,9 +11396,9 @@ void FrontendRecords_BuildScrambledBestTimeTables(void)
                 code.rally.hundredths = iVar3.rally->centiseconds % 100;
                 code.rally.difficulty = difficulty;
 
-                puVar7 = &code.word;
                 codeTag.bits.kind = 1;
                 codeTag.bits.driver = *iVar4 >> 8;
+                puVar7 = &code.word;
                 iVar3.index = 4;
                 do {
                     *(BYTE *)puVar7 ^= (BYTE)(codeTag.bits.driver << 1);

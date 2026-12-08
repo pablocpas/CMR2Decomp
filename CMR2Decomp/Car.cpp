@@ -4769,10 +4769,10 @@ void Car_StepAll(Car *pCars, short *pOrder, short count)
     Car_BalanceTwoPlayerRideHeight(pCars, pOrder, count);
     for (orderIndex = count - 1; orderIndex >= 0; orderIndex--) {
         g_slopeGripFactor = 0;
+        g_pCurrentCar = pCars + pOrder[orderIndex];
         g_carStepAccel.x = 0;
         g_carStepAccel.y = 0;
         g_carStepAccel.z = 0;
-        g_pCurrentCar = pCars + pOrder[orderIndex];
         Car_ScaleRatesByTimeStep(g_pCurrentCar);
         for (cornerIndex = 0; cornerIndex < 4; cornerIndex++) {
             g_pCurrentCar->cornerPrev2[cornerIndex] = g_pCurrentCar->cornerPrev[cornerIndex];
@@ -4786,7 +4786,10 @@ void Car_StepAll(Car *pCars, short *pOrder, short count)
         g_pCurrentCar->heightPrev = g_pCurrentCar->field_0x960;
         if (g_pCurrentCar->recoveryActive == 0)
             Car_StartPendingCountdown();
-        Car_UpdateSurfaceParams(g_pCurrentCar, StageObject_GetCarWeatherRampValue(g_pCurrentCar));
+        {
+            int rampValue = StageObject_GetCarWeatherRampValue(g_pCurrentCar);
+            Car_UpdateSurfaceParams(g_pCurrentCar, rampValue);
+        }
         Car_UpdateLowSpeedWheelLoadTimer();
         CarEffects_UpdateBrokenLightFlicker(g_pCurrentCar);
     }
@@ -8410,9 +8413,9 @@ void View_BlendCameraStates(BYTE view, int t)
     int shake;
 
     CameraState_Interpolate(&state, VIEW_PREV_STATE(view), VIEW_STATE(view), t);
+    g_viewNearPlanes[view] = state.nearPlane;
     g_viewZooms[view] = state.zoom;
     g_viewCameraLookDistance[view] = state.field_0x50;
-    g_viewNearPlanes[view] = state.nearPlane;
     matrix = state.matrix;
     f48 = state.carLift;
     f58 = state.liftPitch;

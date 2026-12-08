@@ -3764,8 +3764,8 @@ void FrontendScroller_InitRallyStageSelection(Menu *pMenu, int param)
     count = 0;
     Frontend_SetOverlayMode(CGameInfo::GetConfiguredPlayerCount() - g_profilePlayersRemaining - 1);
     pScroller = FrontendScroller_GetRouteEntryScroller();
-    pScroller->pMenu = pMenu;
     pPalette = g_screenPaletteIds;
+    pScroller->pMenu = pMenu;
     pItem = pMenu->items;
     pMenu->cursor = 0;
     for (i = 0, p = pItem; i < 0x16; i++) {

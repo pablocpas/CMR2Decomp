@@ -2939,7 +2939,10 @@ void RallyData_DrawCarStageGapPanel(int car, short *pRect)
     } else if (CGameInfo::GetConfiguredGameMode() == 7 || CGameInfo::GetConfiguredGameMode() == 12 || mode) {
         if (stage < 0)
             stage = 0;
-        sprintf(CFrontend::m_stringDest, g_nameSpaceFormat, CFrontend::GetTextString(0x2f));
+        {
+            char *pText = CFrontend::GetTextString(0x2f);
+            sprintf(CFrontend::m_stringDest, g_nameSpaceFormat, pText);
+        }
         x = rect[0] + marginX;
         Font_DrawText(0, CFrontend::m_stringDest, x,
                       rect[1] + topMarginY - (int)g_pGraphics->resY * 2 / 480, (int *)&g_stageHudTextColour, 9);
@@ -3351,11 +3354,11 @@ void RallyData_DrawStageResultRows(int car, short *position)
     offset = 0;
     shiftedOffset = -baseHeight;
     for (row = 0; row < rows; row++, offset += baseHeight, shiftedOffset += baseHeight) {
-        currentOffset = offset;
-        shownRow = row;
         rect[0] = (short)(((int)g_pGraphics->resX * 0xc00 >> 16) + position[0]);
         rect[2] = (short)((int)g_pGraphics->resX * 0x47ae >> 16);
         rect[3] = (short)((int)g_pGraphics->resY * 0xccc >> 16);
+        currentOffset = offset;
+        shownRow = row;
         fade = (signed char)g_splitMessageFrames[car] - 0x77;
         if (fade < 0)
             fade = 0;
@@ -6368,7 +6371,10 @@ void RallyData_UpdateViewFrameAndDebugOverlay(CallbackStateMachine *param1, int 
                 CGame::GetDrawnOverlayTriangleCount() + CGame::GetDrawnMeshTriangleCount());
         Font_DrawText(1, CFrontend::m_stringDest, 0, 0x2d, (int *)colour, 9);
         vramKB = CGraphics::GetTextureMemoryKilobytes();
-        vramMB = X87S_MUL(X87S_FILD(float, CGraphics::GetTextureMemoryKilobytes()), g_kilobytesToMegabytes);
+        {
+            unsigned int textureKilobytes = CGraphics::GetTextureMemoryKilobytes();
+            vramMB = X87S_MUL(X87S_FILD(float, textureKilobytes), g_kilobytesToMegabytes);
+        }
         resX = g_pGraphics->resX;
         resY = g_pGraphics->resY;
         resZ = g_pGraphics->depth;
@@ -6939,8 +6945,8 @@ void RallyData_LayoutPlayerSplitBars(void)
                 else
                     yPos = (int)g_pGraphics->resY << 0xc >> 16;
                 pGeo[0] = (short)(yPos + yOff);
-                markerColour = g_splitBarMarkerColour;
                 pGeo[2] = (short)((int)g_pGraphics->resY * 0xaac >> 16) + 1;
+                markerColour = g_splitBarMarkerColour;
                 *pColour = markerColour;
                 if (split == g_splitCount)
                     pGeo[-1] = (short)(barEnd + xOff);

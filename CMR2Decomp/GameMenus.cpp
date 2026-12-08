@@ -786,7 +786,10 @@ void GameMenu_DrawSplitTimes(Menu *pMenu)
             x = (int)(g_pGraphics->resX * 0xb1) / 640 + ((int)(g_pGraphics->resX * 0x166) / 640) * car;
             if (!(!CGameInfo::GetGameModeOptionBit19())) {
                 for (split = 1; split <= NetRace_GetLastSentStageIndex(); split++) {
-                    FormatCentisecondsAsMinSecMSec(StageTiming_GetCarSplitTime(0, split), CFrontend::m_stringDest);
+                    {
+                        int splitTime = StageTiming_GetCarSplitTime(0, split);
+                        FormatCentisecondsAsMinSecMSec(splitTime, CFrontend::m_stringDest);
+                    }
                     Font_DrawText(1, CFrontend::m_stringDest, x,
                                   (int)(g_pGraphics->resY * 0x91) / 480 + yOffset +
                                       ((int)(g_pGraphics->resY * 0x1e) / 480) * split,
@@ -804,7 +807,10 @@ void GameMenu_DrawSplitTimes(Menu *pMenu)
                 total = StageTiming_GetValidStartTime(0);
             } else {
                 for (split = 1; split < (int)(RallyData_GetSelectionBits16To19() & 0xff) + 1; split++) {
-                    FormatCentisecondsAsMinSecMSec(StageTiming_GetCarSplitTime(car, split), CFrontend::m_stringDest);
+                    {
+                        int splitTime = StageTiming_GetCarSplitTime(car, split);
+                        FormatCentisecondsAsMinSecMSec(splitTime, CFrontend::m_stringDest);
+                    }
                     Font_DrawText(1, CFrontend::m_stringDest, x,
                                   (int)(g_pGraphics->resY * 0x91) / 480 + yOffset +
                                       ((int)(g_pGraphics->resY * 0x1e) / 480) * split,
@@ -846,7 +852,10 @@ void GameMenu_DrawSplitTimes(Menu *pMenu)
             } else {
                 base = CGameInfo::GetConfiguredGameMode() == 4 ? g_pGraphics->resY * 0xe6 : g_pGraphics->resY * 0x91;
                 Font_DrawText(1, CFrontend::GetTextString(0x89), x, base / 480 + header + yAdjust, (int *)pColour, 0x11);
-                pName = (char *)RallyData_GetRecord(StageUI_GetRaceEndEventCount() + car);
+                {
+                    BYTE eventCount = StageUI_GetRaceEndEventCount();
+                    pName = (char *)RallyData_GetRecord(eventCount + car);
+                }
             }
             sprintf(CFrontend::m_stringDest, CFrontend::GetTextString(0x9b), pName);
             base = CGameInfo::GetConfiguredGameMode() == 4 ? g_pGraphics->resY * 0xe6 : g_pGraphics->resY * 0x91;
@@ -3470,8 +3479,8 @@ void GameMenu_SetupStageResults(int fromNetworkResults)
     case 6:
     case 7:
         g_menu0x0053fb70.items[0].pSubMenu = &g_menu0x00541400;
-        g_menu0x00541400.pParent = &g_menu0x0053fb70;
         result = 0x29;
+        g_menu0x00541400.pParent = &g_menu0x0053fb70;
         break;
     case 8:
         stageFlag = (char)RallyData_GetModeStageGroup(RallyDataCountryIndex(), 2);

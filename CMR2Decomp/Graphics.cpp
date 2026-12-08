@@ -1748,9 +1748,9 @@ HRESULT CALLBACK CGraphics::EnumTextureFormatsCallback(DDPIXELFORMAT *pddpf, LPV
                     m_texFormat16.shifts[1] = (BYTE)bShift;
                     m_texFormat16.bits[0] = 5;
                     m_texFormat16.bits[3] = 0;
+                    m_hasTexFormat16 = TRUE;
                     m_texFormat16.shifts[0] = (BYTE)rShift;
                     m_texFormat16.shifts[3] = (BYTE)aShift;
-                    m_hasTexFormat16 = TRUE;
                     return result;
                 }
             }
@@ -5978,8 +5978,8 @@ void Particle_DrawAll(SceneNode *pCamera, BYTE view)
     BYTE mask;
     BYTE *pb;
 
-    def.flags &= 0xfe;
     mask = 1 << view;
+    def.flags &= 0xfe;
     if (0 < g_particleCount) {
         pb = (BYTE *)g_particles + offsetof(Particle, field0x55);
         for (i = 0; i < g_particleCount; i++, pb += sizeof(Particle)) {

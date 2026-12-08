@@ -1235,9 +1235,9 @@ void Race_DrawPlayerCallSlots(unsigned int player, int *pViewRect)
 
         rectMain.x = rectIcon.x;
         rectMain.y = (short)yText;
+        rectSecond.y = (short)yText;
         rectMain.w = rectIcon.w;
         rectMain.h = rectIcon.h;
-        rectSecond.y = (short)yText;
         rectSecond.w = rectIcon.w;
         rectSecond.h = rectIcon.h;
 
@@ -1294,8 +1294,8 @@ void Race_DrawPlayerCallSlots(unsigned int player, int *pViewRect)
         if (hasSecondaryIcon) {
             r = FixMul((int)FTOI(__int64, X87S_MUL(((int)rectSecond.w / 2), CGraphics::m_65536)), g_sinTable[(curveB + 0x400) & 0xfff]);
             r = r * 2 >> 16;
-            rectSecond.w = (short)r;
             rectMain.x = (short)((((int)g_pGraphics->resX << 15) >> 16) - (r + (int)rectMain.w) / 2 + xOff);
+            rectSecond.w = (short)r;
             if (found != 0) {
                 if (flagA == 0) {
                     Sprite_Queue(&rectIcon, &rectMain, texA, 2, 0, NULL, NULL, colB, 8);
