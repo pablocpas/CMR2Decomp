@@ -79,6 +79,17 @@ Automated search (on a snapshot, writes a patch to review and `patch -p1`):
 - `scripts/rename_search.py 0xADDR [--merge] [--apply]` tries local/parameter
   renames (slot ties) and, with --merge, merging two locals (check lifetimes).
 
+## Register-only differences
+
+Tested on the 17 functions that differ only in registers (2026-12-08): their
+register and operand choices did not change with the earlier functions of
+the TU removed, with any other optimisation or CPU flag (all worse), with
+random names for the globals, parameters, callees and struct types they use,
+or with about 600 permute_batch variants and many hand-written forms. The
+tie is decided by something in the function's own source that none of these
+reach (types are the untested candidate); do not spend more brute force on
+them without a new idea.
+
 ## Reading MSVC6 output
 
 - Stack slots: ordered by reference count, most-referenced nearest the frame
