@@ -80,6 +80,12 @@ Automated search (on a snapshot, writes a patch to review and `patch -p1`):
   ones (SurfaceSound_ResetPlayerParameters, Stage_InitLightMeshes).
   permute_batch family `reroll`. A read-modify-write loop (`a[i] |= b`) is
   not unrolled, so such runs stay written out.
+- Indexing vs stepping a pointer: `pMenu->items[i].x` and `table[pair][0]`
+  are scheduled differently from `pItem->x; pItem++` (FrontendMenu_EnterCheats,
+  StageTiming_PairPlayerOpponentSlots). permute_batch family `unwalk`.
+- A zeroing loop, even when MSVC6 turns it into rep stosd, sets up its
+  registers in another order than memset (CarDamage_SetupOrderedCarParts,
+  FrontendRecords_ResetEventPoints). permute_batch family `memset-loop`.
 - MSVC6 lays out a TU's globals by name (hash order), not by declaration. A
   BYTE or short global that ends up 4-aligned in our object is read as
   `mov r, dword ptr [g]; and r, 0xff`; the original's `xor r, r; mov rl, byte

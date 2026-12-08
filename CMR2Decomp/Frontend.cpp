@@ -1108,15 +1108,16 @@ void Frontend_AdvanceDeviceOptionNibble(int index, int mode)
 }
 
 // Resets the value and the three stat counters of a device record.
-// match 91%: the address increment and zero-register initialization are reversed.
 // FUNCTION: CMR2 0x004cf3f0
 void FrontendRecords_ResetEventPoints(int index)
 {
     ProfileEventResults *pDevice = RallyData_GetDriverEventResults(index);
+    int i;
 
     if (pDevice != NULL) {
         pDevice->playerPoints = 0;
-        memset(pDevice->playerPlacings, 0, 3);
+        for (i = 0; i < 3; i++)
+            pDevice->playerPlacings[i] = 0;
     }
 }
 

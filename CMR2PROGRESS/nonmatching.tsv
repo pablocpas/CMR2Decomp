@@ -317,7 +317,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x46d610	Replay_InterpolatePoseStream	StageObjects.cpp	700	0.90625	0.90625
 0x47cd10	AI_FindClosestCarInAngleWindow	StageObjects.cpp	965	0.9063444108761329	0.790273556231003
 0x414ed0	RallyData_DrawSplitStandingsPanel	RallyData.cpp	1452	0.9081419624217119	0.86875
-0x4cf3f0	FrontendRecords_ResetEventPoints	Frontend.cpp	35	0.9090909090909091	0.9090909090909091
 0x4a24a0	Sound_BuildSlotLoopBuffer	Sound.cpp	326	0.9105691056910569	0.9105691056910569
 0x4373c0	Car_UpdateRollover	Car.cpp	2470	0.9112426035502958	0.8956007879185818
 0x48df50	CarPhysics_UpdateWheelSlipAndVelocityDamping	StageObjects.cpp	335	0.9117647058823529	0.8823529411764706

@@ -1,6 +1,6 @@
 {
   "build": {
-    "commit": "715e515a357bed4c434f400bd641f1404dcfd23e",
+    "commit": "e2ebbb0a39751e87767924016bcfe72ab9efa54e",
     "source_changed": true,
     "windowed": false,
     "flags": [
@@ -86,7 +86,7 @@
       "CMR2Decomp/FloatToInt.h": "c302ad50883656fcd76195df252383d669cd9b6b8165dbf64034fb8643f50af5",
       "CMR2Decomp/Font.cpp": "39f31e41cdb55611742bc61b64910d6da0ed339237069789d1d5d6364ffe0996",
       "CMR2Decomp/Font.h": "b36c74276fe538db5ece7721052b13d230474ab13ddaa214235460c079f3c912",
-      "CMR2Decomp/Frontend.cpp": "3bab020d3731e217ea2ebf72eb466a834fd2dd2c65bcd7e39e96d2706fbaa5d3",
+      "CMR2Decomp/Frontend.cpp": "eee4b10de9fc8b6e9de123f20c7b67764cc6536532f928d06486d2f7e3d5a45d",
       "CMR2Decomp/Frontend.h": "3f907c7a9199bc32d92d73eba00eb2c059be41d1950e990b1b837c1a7f012e32",
       "CMR2Decomp/FrontendDraw.cpp": "66c4a3b30cc6801e28544a59445aa509ea95fb867dc9995cebadb83cba0ff279",
       "CMR2Decomp/FrontendDraw.h": "c7c40884d0b1a1e97f77833bd57e8b421f897240eeaadfd5c2b365c7c2529eb8",
@@ -223,18 +223,18 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "9db621be33f8f6191f7ab21a406d48bf820c8e87f1f162a982ea7f8611bb7c43",
-    "pdb_sha256": "1f161ad90238fc499905671b29d16b1651c757e1298574deb3f4b162abfa44f1"
+    "exe_sha256": "df08601b67b87408876b2e1c83e81e95e40dee622d1abc597dd98f0ebe62cd9d",
+    "pdb_sha256": "f1faacb3b52a5cefbb066bc73641b5cd7c234d401bb910e1bbaf5b41502e1e62"
   },
   "perfect_match_percent": 57.84,
   "fuzzy_match_percent": 94.99,
   "original_sha256": "21b2dd13798724bcfe0c64b44216fb3e772c86addd330e821e53d5962fca3817",
   "inventory_entries": 3649,
   "measured_functions": 3368,
-  "reccmp_exact": 2747,
+  "reccmp_exact": 2748,
   "audited_source_functions": 3364,
-  "relocated_byte_exact": 2948,
-  "nonmatching_source_functions": 416,
+  "relocated_byte_exact": 2949,
+  "nonmatching_source_functions": 415,
   "unresolved_source_functions": [
     "0x496e00",
     "0x5062d0",

@@ -2829,9 +2829,9 @@
   },
   "0x4cf3f0": {
     "n": "FrontendRecords_ResetEventPoints",
-    "s": 0.9090909090909091,
-    "x": false,
-    "fz": 0.9090909090909091,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Frontend.cpp",
     "symbol_name": "FrontendRecords_ResetEventPoints"
