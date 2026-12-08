@@ -29500,9 +29500,9 @@
   },
   "0x4919a0": {
     "n": "Stage_InitLightMeshes",
-    "s": 0.50682261208577,
+    "s": 0.67578125,
     "x": false,
-    "fz": 0.8226120857699805,
+    "fz": 0.87890625,
     "unknown": [],
     "f": "TrackCollision.cpp",
     "symbol_name": "Stage_InitLightMeshes"

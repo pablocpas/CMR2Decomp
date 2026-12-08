@@ -30,7 +30,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4eb860	Profile_AssignAvailableCategory	FileBuffer.cpp	500	0.5227963525835866	0.5149700598802395
 0x455f00	StageTiming_BlendDriverTimeTuning	StageTiming.cpp	527	0.5263157894736842	0.5348837209302325
 0x4b0110	Particle_UpdateAll	Graphics.cpp	878	0.5277310924369748	0.4727272727272727
-0x4919a0	Stage_InitLightMeshes	TrackCollision.cpp	918	0.5384615384615384	0.50682261208577
 0x463410	StageLights_Create	StageObjects.cpp	1983	0.5450274079874706	0.7799530148786218
 0x42e450	Car_IntegrateWheelTravel	Car.cpp	1165	0.5459770114942529	0.476056338028169
 0x488640	Collision_TestOrientedBoxCornerOverlap	StageObjects.cpp	1948	0.5485714285714286	0.5096359743040685
@@ -100,6 +99,7 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4a12d0	CGameInfo::EnumerateNetworkSessionsWithUserData	GameInfo.cpp	218	0.6868686868686869	0.6915887850467289
 0x45c610	CarTyres_CommitPlayerWear	StageTiming.cpp	145	0.6870229007633588	0.7377049180327869
 0x42bf70	Car_InterpolateRenderTransforms	Car.cpp	2108	0.6875	0.6519756838905775
+0x4919a0	Stage_InitLightMeshes	TrackCollision.cpp	918	0.6903353057199211	0.67578125
 0x4475f0	ChaseCamera_Update	HudDash.cpp	1036	0.6915887850467289	0.6767830045523521
 0x46b8f0	StageObject_ResetCarNodeViewFlags	StageObjects.cpp	581	0.6964856230031949	0.6451612903225806
 0x4e5630	FrontendMenu_DrawProfileBestStageTimes	FrontendScreens.cpp	1632	0.7011070110701108	0.6967741935483871

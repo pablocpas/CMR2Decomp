@@ -1,6 +1,6 @@
 {
   "build": {
-    "commit": "3b864d0003ed6cedf641c6f60cc1681e96015fe3",
+    "commit": "f24a28c6d9ef945de7678ff6f34690052b370817",
     "source_changed": true,
     "windowed": false,
     "flags": [
@@ -188,7 +188,7 @@
       "CMR2Decomp/Texture.h": "9add549607a4a937acf9d387b2a736628e486fd63e435cfd53174c6f96b4eb36",
       "CMR2Decomp/TimingUtils.cpp": "d669a9b1498a0cb20698faff2b8d7574896991e8f09a67d423006f2c7aa6c645",
       "CMR2Decomp/TimingUtils.h": "88a323a639040f96349e78fe47382a677cb87591e10de4110ae64b80f4960f6b",
-      "CMR2Decomp/TrackCollision.cpp": "7123ef0e84ee9df55a2759364a78d018b169a5f9a533a99d1461201425aaf704",
+      "CMR2Decomp/TrackCollision.cpp": "f3c6dd3a5cc5a56bd583fda44617368e0a0486b3237f6f76d6bac2a826b10b6c",
       "CMR2Decomp/TrackCollisionData.h": "84be23243800722cd07ff24d57d0bc64e12912f1c3cc6c71112efcad7fbf085b",
       "CMR2Decomp/TrackLighting.cpp": "9b56233302833aba597636badef75f3ec11f9b49e0a53a8bfcd5d236f41aeae9",
       "CMR2Decomp/TyreWear.h": "f562dada6d87d59c9d2ea3a173dca4858b3a32bec7745f4cd2c783adbd506fae",
@@ -223,11 +223,11 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "62f5a9f5bc913d3149bc5dd9e616a4a118b8a3436426dd4c678cab2cd31fad36",
-    "pdb_sha256": "1d27bf60405b46427415bd6f5e47be3f52931d69f5461603ea859aa05f73cf8f"
+    "exe_sha256": "07fb65d9ea196612784843edd9b13f3b859a1404096ca40e73d9071e332d7d69",
+    "pdb_sha256": "deedad263dc78ae1a54ad0d4a98e47a96c0151716c182d57ac4f01891d144cbb"
   },
   "perfect_match_percent": 57.62,
-  "fuzzy_match_percent": 94.98,
+  "fuzzy_match_percent": 94.99,
   "original_sha256": "21b2dd13798724bcfe0c64b44216fb3e772c86addd330e821e53d5962fca3817",
   "inventory_entries": 3649,
   "measured_functions": 3368,

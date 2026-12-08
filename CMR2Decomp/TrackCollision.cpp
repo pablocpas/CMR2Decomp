@@ -546,9 +546,8 @@ void Stage_InitLightMeshes(void)
         (root = node->pNext) != NULL)
         child = root->pNext;
 
-    g_stageRandomTextures[0] = NULL;
-    g_stageRandomTextures[1] = NULL;
-    g_stageRandomTextures[2] = NULL;
+    for (i = 0; i < 3; i++)
+        g_stageRandomTextures[i] = NULL;
     g_stageLightNode = node;
     g_stageLightObject = SceneType2_Create(&node->translation, &node->angles, NULL, node);
     g_stageLightRoot = child;
