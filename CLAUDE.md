@@ -26,6 +26,12 @@ the repo: reccmp scans the whole tree as source and the results change.
     python3 scripts/match.py 0xADDR                                        # compile + diff, ~1 s
     python3 scripts/match.py --changed                                     # gate before commit
     python3 scripts/helper_hints.py [--file X.cpp]                         # inline-helper mismatches
+    python3 scripts/entropy.py run --seeds 0-29                            # entropy builds, ~4 min
+
+`entropy.py` builds every TU under random force-included headers of unused
+declarations (isledecomp's entropy builds). Fragile functions are exact only by
+luck of the compiler's hidden state; recoverable ones are exact under some seed,
+so their code is already right.
 
 `match.py` compiles the TU once, byte-compares every function in it against the
 baseline and prints new exact matches, score changes, regressions (exit 1) and the
