@@ -13888,9 +13888,9 @@
   },
   "0x4bdd30": {
     "n": "CGraphics::ProbeDisplayDriverCapabilities",
-    "s": 0.8378378378378378,
-    "x": false,
-    "fz": 0.9999,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Graphics.cpp",
     "symbol_name": "CGraphics::ProbeDisplayDriverCapabilities"
@@ -20144,9 +20144,9 @@
   },
   "0x408600": {
     "n": "RallyData_SetDriverCategoryOption",
-    "s": 0.8269230769230769,
-    "x": false,
-    "fz": 0.9999,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_SetDriverCategoryOption"

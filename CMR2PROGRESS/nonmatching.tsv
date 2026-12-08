@@ -227,7 +227,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x45eca0	StageWeather_InitParticleAndLightState	StageTiming.cpp	512	0.8241206030150754	0.835820895522388
 0x4a28d0	CSound::OpenStreamingMusicFile	Sound.cpp	333	0.8252427184466019	0.7358490566037735
 0x4a0570	Menu_Update	Menu.cpp	1363	0.8252631578947368	0.7190775681341719
-0x408600	RallyData_SetDriverCategoryOption	RallyData.cpp	172	0.8269230769230769	0.8269230769230769
 0x4219b0	View_UpdateCamera	Car.cpp	972	0.8275862068965517	0.7821612349914236
 0x413330	RallyData_RecordPassedSplit	RallyData.cpp	490	0.8296296296296296	0.7794117647058824
 0x4f4b90	FrontendText_LoadRegionLanguages	GameInfo.cpp	281	0.8304093567251462	0.8176100628930818
@@ -237,7 +236,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4878a0	Collision_TestCarAgainstSectorObjects	StageObjects.cpp	732	0.8370044052863436	0.7868131868131868
 0x464960	StageObject_PositionRearViewLightNodes	StageObjects.cpp	391	0.8373983739837398	0.8286852589641435
 0x472cb0	Knockout_ApplyCarGroundMaterials	StageObjects.cpp	317	0.8376068376068376	0.8017241379310345
-0x4bdd30	CGraphics::ProbeDisplayDriverCapabilities	Graphics.cpp	239	0.8378378378378378	0.8378378378378378
 0x460390	StageWeather_DrawViewPrecipitation	StageObjects.cpp	1691	0.8404669260700389	0.7934044616876819
 0x50a3f0	OptionMenu_DrawClampedStageTime	GameInfo.cpp	656	0.8407960199004975	0.8846153846153846
 0x503010	OptionMenu_RevertRallyRecordGroup	GameInfo.cpp	1248	0.8414814814814815	0.7802690582959642

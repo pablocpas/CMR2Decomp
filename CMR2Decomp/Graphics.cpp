@@ -676,10 +676,15 @@ BOOL CGraphics::ProbeDisplayDriverCapabilities(DDEnumDeviceBufferEntry *pEnumDev
         bpp = GetDeviceCaps(hdc, BITSPIXEL);
         ReleaseDC(NULL, hdc);
 
-        if (bpp == 8 || bpp != 0x10) {
+        switch (bpp) {
+        case 8:
             m_totalPixelsForScreen = vRes * hRes;
-        } else {
+            break;
+        case 0x10:
             m_totalPixelsForScreen = vRes * hRes * 2;
+            break;
+        default:
+            m_totalPixelsForScreen = vRes * hRes;
         }
     }
 

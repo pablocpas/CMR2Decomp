@@ -2533,10 +2533,10 @@ void RallyData_SetDriverCategoryOption(BYTE index, BYTE value)
     record = *(unsigned int *)&g_saveSlots[index];
     category = (record >> 0x12) & 0xf;
     if (category != 0xf) {
-        g_saveDirty[category] = 1;
         *(unsigned int *)&g_saveSlots[index] = ((value ^ record) & 0x3f) ^ record;
         g_saveProfiles[category].options ^=
             (g_saveProfiles[category].options ^ value) & 0x1f;
+        g_saveDirty[category] = 1;
     }
 }
 

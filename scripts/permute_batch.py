@@ -655,9 +655,162 @@ def case_split_forms(body):
     return unique
 
 
+_CALL_START = re.compile(r"(?<![\w.>])([A-Za-z_]\w*(?:::~?\w+)?)\s*\(")
+_NOT_CALLS = {"if", "while", "for", "switch", "return", "sizeof", "defined"}
+_PROTO = re.compile(
+    r"^[ \t]*(?:static\s+|extern\s+|inline\s+|virtual\s+)*"
+    r"((?:const\s+|unsigned\s+|signed\s+|struct\s+)*[A-Za-z_]\w*(?:\s*\*)*)\s*"
+    r"(?:__stdcall\s+|__cdecl\s+|WINAPI\s+)?\**\s*([A-Za-z_]\w*(?:::\w+)?)\s*\([^;{)]*(?:\([^)]*\)[^;{)]*)*\)\s*(?:const\s*)?[;{]",
+    re.M)
+_RETURN_TYPES = None
+
+
+def _return_types():
+    """Declared return type per function name, from every header and TU."""
+    global _RETURN_TYPES
+    if _RETURN_TYPES is None:
+        found = collections.defaultdict(set)
+        base = pathlib.Path(__file__).resolve().parents[1] / "CMR2Decomp"
+        for path in list(base.glob("*.h")) + list(base.glob("*.cpp")):
+            for m in _PROTO.finditer(path.read_text(encoding="latin1")):
+                rtype = re.sub(r"\bstruct\s+", "", re.sub(r"\s+", " ", m[1])).replace(" *", "*").strip()
+                if rtype not in ("return", "else", "case", "goto", "new", "delete", "void"):
+                    found[m[2]].add(rtype)
+                    found[m[2].split("::")[-1]].add(rtype)
+        _RETURN_TYPES = {k: next(iter(v)) for k, v in found.items() if len(v) == 1}
+    return _RETURN_TYPES
+
+
+def _calls(line):
+    out = []
+    for m in _CALL_START.finditer(line):
+        if m[1] in _NOT_CALLS:
+            continue
+        depth, k = 0, m.end() - 1
+        while k < len(line):
+            if line[k] == "(":
+                depth += 1
+            elif line[k] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            k += 1
+        if depth == 0:
+            out.append((m.start(), k + 1, m[1]))
+    return out
+
+
+def hoist_forms(body):
+    """Move a call nested in another call's arguments into a local first:
+    `f(i, g(h(i)))` -> `{ T v = g(h(i)); f(i, v); }`. Same code, but the local
+    changes use counts and so MSVC6's register choice
+    (StageTiming_ResetOrderedCarRoadBooks). Only when every other call of the
+    statement contains the hoisted one or is inside it, so the order of calls
+    is kept."""
+    types = _return_types()
+    lines = body.split("\n")
+    out = []
+    taken = set(re.findall(r"\w+", body))
+    name = next(n for n in ("value", "result", "hoisted", "hoisted2") if n not in taken)
+    for n, line in enumerate(lines):
+        stripped = line.strip()
+        if not stripped.endswith(";") or stripped.startswith(("if", "for", "while", "return", "case", "}", "//", "else")):
+            continue
+        if line.count("(") != line.count(")") or '"' in line or "?" in line or "&&" in line or "||" in line:
+            continue
+        calls = _calls(line)
+        for a, b, callee in calls:
+            parents = [c for c in calls if c[0] < a and b <= c[1]]
+            if not parents or callee not in types:
+                continue
+            if any(not (c[0] <= a and b <= c[1]) and not (a <= c[0] and c[1] <= b) for c in calls):
+                continue
+            indent = re.match(r"\s*", line)[0]
+            expr = line[a:b]
+            new = [indent + "{", f"{indent}    {types[callee]} {name} = {expr};",
+                   indent + "    " + (line[:a] + name + line[b:]).strip(), indent + "}"]
+            out.append(("hoist", f"{callee}@{n}", "\n".join(lines[:n] + new + lines[n + 1:])))
+    return out
+
+
+def _statements(lines):
+    """Simple statements as (first, last) line ranges: lines at one indent
+    that end a statement with ';' (continuation lines are indented deeper)."""
+    out, n = [], 0
+    while n < len(lines):
+        stripped = lines[n].strip()
+        if (not stripped or stripped.startswith(("//", "if", "else", "for", "while", "do", "switch", "case", "default",
+                                                  "return", "break", "continue", "goto", "{", "}", "#"))
+                or stripped.endswith(("{", ":"))):
+            out.append(None)
+            n += 1
+            continue
+        m = n
+        while not lines[m].rstrip().endswith(";") and m + 1 < len(lines):
+            m += 1
+        if not lines[m].rstrip().endswith(";"):
+            out.append(None)
+            n += 1
+            continue
+        out.append((n, m))
+        n = m + 1
+    return [x for x in out]
+
+
+def store_move_forms(body):
+    """Move a store to memory `x[...] = constant-ish;` past up to four
+    neighbouring simple statements of the same block (RallyData_SetDriverCategoryOption:
+    g_saveDirty[category] = 1 last keeps category live). Only past statements
+    without calls that do not mention the stored base, and only when the moved
+    statement has no call and reads nothing those statements assign."""
+    lines = body.split("\n")
+    stmts = _statements(lines)
+    out = []
+    ident = re.compile(r"[A-Za-z_]\w*")
+    for k, st in enumerate(stmts):
+        if st is None:
+            continue
+        a, b = st
+        text = " ".join(l.strip() for l in lines[a:b + 1])
+        m = re.match(r"^(\**[A-Za-z_][\w.\->\[\]\s*()&]*?)\s*=(?!=)\s*(.+);$", text)
+        if not m or not re.search(r"[\[.>*]", m[1]) or _calls(text):
+            continue
+        base = ident.match(m[1].lstrip("*(&"))
+        if not base:
+            continue
+        reads = set(ident.findall(m[1] + " " + m[2]))
+        indent = re.match(r"\s*", lines[a])[0]
+        for direction in (1, -1):
+            j = k
+            for step in range(1, 5):
+                j += direction
+                if j < 0 or j >= len(stmts) or stmts[j] is None:
+                    break
+                c, d = stmts[j]
+                if re.match(r"\s*", lines[c])[0] != indent:
+                    break
+                other = " ".join(l.strip() for l in lines[c:d + 1])
+                if _calls(other) or base[0] in ident.findall(other):
+                    break
+                lhs = re.match(r"^(.*?)\s*(?:[-+*/%&|^]|<<|>>)?=(?!=)", other)
+                if lhs and re.fullmatch(r"\w+", lhs[1].strip()) and lhs[1].strip() in reads:
+                    break
+                if "->" in other or re.search(r"(?<![\w)\]])\*\s*[A-Za-z_]", other):
+                    break
+                if re.search(r"\+\+|--", other):
+                    break
+                block = lines[a:b + 1]
+                if direction == 1:
+                    new = lines[:a] + lines[b + 1:d + 1] + block + lines[d + 1:]
+                else:
+                    new = lines[:c] + block + lines[c:a] + lines[b + 1:]
+                out.append(("store-move", f"{a}{'+' if direction > 0 else '-'}{step}", "\n".join(new)))
+    return out
+
+
 def candidate_forms(body, signature=""):
     return (mutations(body, signature) + forms(body) + layout_forms(body) + inline_forms(body, signature)
-        + case_split_forms(body))
+        + case_split_forms(body) + hoist_forms(body) + store_move_forms(body))
 
 
 def packed_plan(variants):
@@ -1052,7 +1205,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     enabled_kinds = set(args.mutation_kinds.split(",")) if args.mutation_kinds else set()
-    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split"}
+    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move"}
     if enabled_kinds - known_kinds:
         parser.error("Unknown mutation families: " + str(enabled_kinds - known_kinds))
     if (
