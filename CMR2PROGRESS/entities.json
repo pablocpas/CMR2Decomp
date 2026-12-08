@@ -23368,7 +23368,7 @@
     "g_collisionBestImpulseNormal"
   ],
   "0x591944": [
-    6226241,
+    6226242,
     "g_collisionNegativeCandidateCount"
   ],
   "0x591945": [
@@ -23456,7 +23456,7 @@
     "g_trackTriangles"
   ],
   "0x591af4": [
-    8258560,
+    8258556,
     "g_trackEdgeSide"
   ],
   "0x591af8": [
@@ -23548,7 +23548,7 @@
     "g_stageLightRoot"
   ],
   "0x5920c4": [
-    8258592,
+    8258588,
     "g_stageMesh0"
   ],
   "0x5920c8": [
@@ -23556,7 +23556,7 @@
     "g_stageMesh0Copy"
   ],
   "0x5920cc": [
-    8258588,
+    8258584,
     "g_stageMesh1"
   ],
   "0x5920d0": [
@@ -23564,15 +23564,15 @@
     "g_stageMesh1Copy"
   ],
   "0x5920d4": [
-    8258584,
+    8258580,
     "g_stageMesh2"
   ],
   "0x5920d8": [
-    8258544,
+    8258540,
     "g_stageMesh2Copy"
   ],
   "0x5920dc": [
-    8258580,
+    8258576,
     "g_stageMesh3"
   ],
   "0x5920e0": [
@@ -23580,7 +23580,7 @@
     "g_stageMesh3Copy"
   ],
   "0x5920e4": [
-    8258576,
+    8258572,
     "g_stageMesh4"
   ],
   "0x5920e8": [
@@ -23588,7 +23588,7 @@
     "g_stageMesh4Copy"
   ],
   "0x5920ec": [
-    8258572,
+    8258568,
     "g_stageMesh5"
   ],
   "0x5920f0": [
@@ -23596,7 +23596,7 @@
     "g_groundReferenceMesh"
   ],
   "0x5920f4": [
-    8258568,
+    8258564,
     "g_stageMesh6"
   ],
   "0x5920f8": [
@@ -23656,11 +23656,11 @@
     "g_stageMesh3Count"
   ],
   "0x59213c": [
-    8258556,
+    8258552,
     "g_stageMesh1Count"
   ],
   "0x59213e": [
-    8258596,
+    8258592,
     "g_stageMesh0Count"
   ],
   "0x592140": [
@@ -23680,7 +23680,7 @@
     "g_groundColourAlpha"
   ],
   "0x592147": [
-    8258540,
+    6226241,
     "g_stageColourAlpha"
   ],
   "0x592148": [
@@ -23688,7 +23688,7 @@
     "g_stageColourDirty"
   ],
   "0x59214c": [
-    8258548,
+    8258544,
     "g_stageColourMode"
   ],
   "0x592150": [
@@ -23704,7 +23704,7 @@
     "g_stageLightReady"
   ],
   "0x59215c": [
-    8258552,
+    8258548,
     "g_stageColourState"
   ],
   "0x592160": [
@@ -25216,7 +25216,7 @@
     "g_sectorSize"
   ],
   "0x72d250": [
-    8258564,
+    8258560,
     "g_finCount"
   ],
   "0x72d254": [

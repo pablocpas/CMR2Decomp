@@ -29509,9 +29509,9 @@
   },
   "0x491d40": {
     "n": "Stage_SetHeightColours",
-    "s": 0.9863945578231292,
-    "x": false,
-    "fz": 0.9863945578231292,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "TrackCollision.cpp",
     "symbol_name": "Stage_SetHeightColours"

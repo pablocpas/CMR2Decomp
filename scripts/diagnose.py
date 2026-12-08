@@ -134,6 +134,28 @@ def uses_zero(texts, regs):
     return False
 
 
+_DWORD_LOAD = re.compile(r"mov (e\w\w), dword ptr \[(0x[0-9a-f]+)\]$")
+_NARROW_LOAD = re.compile(r"(?:byte|word) ptr \[(0x[0-9a-f]+)\]")
+
+
+def narrow_loads(texts):
+    """(globals read as a dword then masked, globals read as a byte or word).
+    MSVC6 reads a BYTE or short global defined in the same TU as
+    `mov r, dword ptr [g]; and r, 0xff` when its own address is 4-aligned in
+    the TU's data; an extern one, or one at an unaligned offset, as
+    `xor r, r; mov rl, byte ptr [g]`."""
+    wide, narrow = set(), set()
+    for a, b in zip(texts, texts[1:]):
+        m = _DWORD_LOAD.match(a)
+        if m and re.fullmatch(r"and " + m[1] + r", 0xff(?:ff)?", b):
+            wide.add(m[2])
+    for t in texts:
+        m = _NARROW_LOAD.search(t)
+        if m and not t.startswith("mov byte ptr") and not t.startswith("mov word ptr"):
+            narrow.add(m[1])
+    return wide, narrow
+
+
 def classify(o, q, before, zo=frozenset(), zq=frozenset()):
     """o, q: instruction texts of the original and of ours in one hunk;
     before: the original's instructions before the hunk."""
@@ -347,7 +369,9 @@ def diagnose_tu(tu, addrs, base, sizes):
                 j = j1 if j1 < len(ri) else len(ri) - 1
                 where = line_at(listing, ri[j][0] - a) if ri and listing else None
                 hunks.append(dict(cat=cat, o=ot[i1:i2], q=rt[j1:j2], line=where, at=oi[i1][0] if i1 < len(oi) else None))
-            results.append(dict(addr=a, name=r["n"], file=r["f"], score=sc, exact=ex, oi=len(oi), ri=len(ri),
+            (ow, on), (qw, qn) = narrow_loads(ot), narrow_loads(rt)
+            width = dict(aligned_here=sorted((qw - ow) & on), aligned_there=sorted((ow - qw) & qn))
+            results.append(dict(addr=a, name=r["n"], file=r["f"], score=sc, exact=ex, oi=len(oi), ri=len(ri), width=width,
                                 hunks=hunks, unreachable=unreachable(oi, a, sizes.get(a)), unknown=sorted(unknown),
                                 zero=(sorted(zo_used), sorted(zq_used))))
         return results
@@ -364,6 +388,12 @@ def show(res, brief=False):
           f"orig {res['oi']}i / ours {res['ri']}i  " + ", ".join(f"{k} {v}" for k, v in cats.most_common()))
     if res["unknown"]:
         print("  unmapped symbols: " + ", ".join(res["unknown"])[:200])
+    if res["width"]["aligned_here"]:
+        print(f"  ours reads {', '.join(res['width']['aligned_here'])} as a masked dword, the original as a byte/word: "
+              "in our TU the global sits 4-aligned (or is defined here); in the original it was not (or was extern)")
+    if res["width"]["aligned_there"]:
+        print(f"  the original reads {', '.join(res['width']['aligned_there'])} as a masked dword, ours as a byte/word: "
+              "the original defined it 4-aligned in this TU")
     if bool(res["zero"][0]) != bool(res["zero"][1]):
         side = "ours" if res["zero"][1] else "the original"
         print(f"  only {side} keeps 0 in a register ({', '.join(res['zero'][1] or res['zero'][0])}): "
@@ -490,6 +520,8 @@ def main():
         print(f"\n{len(results)} functions; hunks by kind: " + ", ".join(f"{k} {v}" for k, v in total.most_common()))
         print("functions whose every hunk is one kind: " + ", ".join(f"{k} {v}" for k, v in lone.most_common()))
         print(f"functions with unreachable original code: {sum(1 for r in results if r.get('unreachable'))}")
+        print(f"functions with a byte/word global read at another width: "
+              f"{sum(1 for r in results if r.get('width') and (r['width']['aligned_here'] or r['width']['aligned_there']))}")
         print(f"functions where only ours keeps 0 in a register: {sum(1 for r in results if r.get('zero') and r['zero'][1] and not r['zero'][0])}, "
               f"only the original: {sum(1 for r in results if r.get('zero') and r['zero'][0] and not r['zero'][1])}")
     if args.json:

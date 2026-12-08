@@ -504,8 +504,7 @@ short g_stageMesh5Count;
 short g_stageMesh6Count;
 // GLOBAL: CMR2 0x00592146
 BYTE g_groundColourAlpha;
-// GLOBAL: CMR2 0x00592147
-BYTE g_stageColourAlpha;
+extern BYTE g_stageColourAlpha; // SharedData.cpp
 // GLOBAL: CMR2 0x00592148
 int g_stageColourDirty;
 // GLOBAL: CMR2 0x0059214c
@@ -697,8 +696,6 @@ void Stage_SetHeightColours(BYTE *pLow, BYTE *pHigh, BYTE *pReference, int refer
     refColour[1] = (BYTE)(colour.y >> 16);
     refColour[2] = (BYTE)(colour.z >> 16);
 
-    volatile BYTE *pAlpha = &g_stageColourAlpha;
-
     for (i = g_stageMesh0Count - 1; i >= 0; i--) {
         float *vertex = (float *)((BYTE *)g_stageMesh0Copy->pVertexData + i * 0x30);
         float vy = vertex[1];
@@ -709,7 +706,7 @@ void Stage_SetHeightColours(BYTE *pLow, BYTE *pHigh, BYTE *pReference, int refer
             g_lightMeshReferencePoint.x == (int)FTOI(__int64, X87S_MUL((double)vx, CGraphics::m_65536)) &&
             g_lightMeshReferencePoint.z == (int)FTOI(__int64, X87S_MUL((double)vz, CGraphics::m_65536))) {
             ((MeshVertexF *)g_stageMesh0Copy->pVertexData)[i].diffuseColour = ((0xffffff00 | refColour[0]) << 8 | refColour[1]) << 8 | refColour[2];
-            ((MeshVertexF *)g_stageMesh0Copy->pVertexData)[i].specularColour = (DWORD)*pAlpha << 24;
+            ((MeshVertexF *)g_stageMesh0Copy->pVertexData)[i].specularColour = (DWORD)g_stageColourAlpha << 24;
         } else {
             t = FixMul(height - g_stageHeightMin, g_stageHeightScale);
             if (t < 0)
@@ -733,7 +730,7 @@ void Stage_SetHeightColours(BYTE *pLow, BYTE *pHigh, BYTE *pReference, int refer
             else if (value < 0) value = 0;
             ((MeshVertexF *)g_stageMesh0Copy->pVertexData)[i].diffuseColour =
                 ((0xffffff00 | rgb[0]) << 8 | rgb[1]) << 8 | (BYTE)value;
-            ((MeshVertexF *)g_stageMesh0Copy->pVertexData)[i].specularColour = (DWORD)*pAlpha << 24;
+            ((MeshVertexF *)g_stageMesh0Copy->pVertexData)[i].specularColour = (DWORD)g_stageColourAlpha << 24;
         }
     }
     g_stageColourDirty = 1;

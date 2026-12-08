@@ -405,7 +405,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4bc110	Timer_GetValue	Graphics.cpp	357	0.9849624060150376	0.984
 0x4f28c0	FrontendMenu_EnterCheats	FrontendScreens.cpp	168	0.9855072463768116	0.9855072463768116
 0x4b35b0	Scene_SetLightPosition	SceneNode.cpp	387	0.9858156028368794	0.9858156028368794
-0x491d40	Stage_SetHeightColours	TrackCollision.cpp	910	0.9863945578231292	0.9863945578231292
 0x478dc0	SurfaceSound_ResetPlayerParameters	SurfaceTypes.cpp	368	0.9868421052631579	0.9868421052631579
 0x507fe0	OptionPreview_RebuildDeformedGeometry	GameInfo.cpp	1880	0.9870967741935484	0.9870967741935484
 0x446bf0	Dash_DrawDial	HudDash.cpp	1286	0.9872122762148338	0.9974424552429667

@@ -10,3 +10,6 @@ BYTE g_collisionNegativeCandidateCount;
 
 // GLOBAL: CMR2 0x00591945
 BYTE g_collisionPositiveCandidateCount;
+
+// GLOBAL: CMR2 0x00592147
+BYTE g_stageColourAlpha;
