@@ -712,6 +712,7 @@ void NetPlayers_UpdateOverallStandings(unsigned int localTime)
     int rank;
     int i;
     char *name;
+    int *pRank;
 
     rank = 1;
     g_netTotal += localTime;
@@ -733,12 +734,13 @@ void NetPlayers_UpdateOverallStandings(unsigned int localTime)
     g_netStandings[i].car = (BYTE)RallyData_GetDriverRecordSelectionValue(0);
     qsort(g_netStandings, 8, sizeof(NetStanding), NetPlayers_CompareStandingRecords);
     g_netRanks[0] = 1;
+    pRank = g_netRanks;
     for (i = 1; i < 8; i++) {
         if (g_netStandings[i].index == -1)
             break;
         if (g_netStandings[i].time != g_netStandings[i - 1].time)
             rank++;
-        g_netRanks[i] = rank;
+        *++pRank = rank;
     }
     for (i = 0; i < 8; i++)
         g_netStandings[i].points = g_netRanks[i] == 1 ? 3 : 0;

@@ -682,6 +682,7 @@ BOOL CInput::SetupKeyboard(void) {
     unsigned int deviceIndex;
     BOOL ok;
     int keyboardSlot = 0;
+    DeviceInfo *pDev;
 
     do {
         deviceIndex = m_deviceCounts.nextDevice;
@@ -694,35 +695,36 @@ BOOL CInput::SetupKeyboard(void) {
         deviceIndex = m_deviceCounts.nextDevice;
         m_availableDevices[deviceIndex].supportsForceFeedback = FALSE;
 
+        pDev = &m_availableDevices[deviceIndex];
         if (!keyboardSlot) {
-            m_availableDevices[deviceIndex].keyboard.steerLeftKey = 0xcb;
-            m_availableDevices[deviceIndex].keyboard.steerRightKey = 0xcd;
-            m_availableDevices[deviceIndex].keyboard.throttleKey = 0xc8;
-            m_availableDevices[deviceIndex].keyboard.brakeKey = 0xd0;
-            m_availableDevices[deviceIndex].keyboard.handbrakeKey = 0x39;
-            m_availableDevices[deviceIndex].keyboard.shiftUpKey = 0x1b;
-            m_availableDevices[deviceIndex].keyboard.shiftDownKey = 0x1a;
-            m_availableDevices[deviceIndex].keyboard.cameraCycleKey = 0x2e;
-            m_availableDevices[deviceIndex].keyboard.driverCycleKey = 0x13;
+            pDev->keyboard.steerLeftKey = 0xcb;
+            pDev->keyboard.steerRightKey = 0xcd;
+            pDev->keyboard.throttleKey = 0xc8;
+            pDev->keyboard.brakeKey = 0xd0;
+            pDev->keyboard.handbrakeKey = 0x39;
+            pDev->keyboard.shiftUpKey = 0x1b;
+            pDev->keyboard.shiftDownKey = 0x1a;
+            pDev->keyboard.cameraCycleKey = 0x2e;
+            pDev->keyboard.driverCycleKey = 0x13;
         } else {
-            m_availableDevices[deviceIndex].keyboard.steerLeftKey = 0x4b;
-            m_availableDevices[deviceIndex].keyboard.steerRightKey = 0x4d;
-            m_availableDevices[deviceIndex].keyboard.throttleKey = 0x48;
-            m_availableDevices[deviceIndex].keyboard.brakeKey = 0x50;
-            m_availableDevices[deviceIndex].keyboard.handbrakeKey = 0x51;
-            m_availableDevices[deviceIndex].keyboard.shiftUpKey = 0xc9;
-            m_availableDevices[deviceIndex].keyboard.shiftDownKey = 0xd1;
-            m_availableDevices[deviceIndex].keyboard.cameraCycleKey = 0x49;
-            m_availableDevices[deviceIndex].keyboard.driverCycleKey = 0x47;            
+            pDev->keyboard.steerLeftKey = 0x4b;
+            pDev->keyboard.steerRightKey = 0x4d;
+            pDev->keyboard.throttleKey = 0x48;
+            pDev->keyboard.brakeKey = 0x50;
+            pDev->keyboard.handbrakeKey = 0x51;
+            pDev->keyboard.shiftUpKey = 0xc9;
+            pDev->keyboard.shiftDownKey = 0xd1;
+            pDev->keyboard.cameraCycleKey = 0x49;
+            pDev->keyboard.driverCycleKey = 0x47;            
         }
 
-        m_availableDevices[deviceIndex].keyboard.backKey = 0x0;
-        m_availableDevices[deviceIndex].keyboard.menuF1Key = 0x3b;
-        m_availableDevices[deviceIndex].keyboard.menuF2Key = 0x3c;
-        m_availableDevices[deviceIndex].keyboard.field_0x476 = 0x3e;
-        m_availableDevices[deviceIndex].keyboard.field_0x477 = 0x0;
-        m_availableDevices[deviceIndex].keyboard.escapeKey = 0x1;
-        m_availableDevices[deviceIndex].keyboard.field_0x473 = 0x0;
+        pDev->keyboard.backKey = 0x0;
+        pDev->keyboard.menuF1Key = 0x3b;
+        pDev->keyboard.menuF2Key = 0x3c;
+        pDev->keyboard.field_0x476 = 0x3e;
+        pDev->keyboard.field_0x477 = 0x0;
+        pDev->keyboard.escapeKey = 0x1;
+        pDev->keyboard.field_0x473 = 0x0;
 
         m_deviceCounts.nextDevice = m_deviceCounts.nextDevice + 1;
         keyboardSlot++;

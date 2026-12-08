@@ -1,6 +1,6 @@
 {
   "build": {
-    "commit": "31ef9a094efcc4b72a39ea25b065143306e5b8c0",
+    "commit": "30b16650e41ba7789c2d8b4de27d0a08b039d880",
     "source_changed": true,
     "windowed": false,
     "flags": [
@@ -109,7 +109,7 @@
       "CMR2Decomp/Graphics.cpp": "bb35e4745b756e4a8aaebf531157c4b342afed630dca7af80fc5a873ac6f5564",
       "CMR2Decomp/Graphics.h": "7e19012a88876f8634202e480710efa0b7b00bbb93f4125df315f824ddf186e6",
       "CMR2Decomp/HudDash.cpp": "fcc1075a00ea8226edb8978dff2b4679b9650760d1b77d27df0715a25b5189d8",
-      "CMR2Decomp/Input.cpp": "f9262295c8df2ce5bba76c5c0a5ae99c169ec7f149b2b8f3e851e9849d7a3937",
+      "CMR2Decomp/Input.cpp": "2ba53181aca050f42ef0e60585b16ecdc9f21757027615368ad9509b419a6c3b",
       "CMR2Decomp/Input.h": "a9e3d5340ce1ce4ec50dc12df5f7dbc5f6823a802981f1ebad9dcd5afed40523",
       "CMR2Decomp/InstallInfo.cpp": "e097dfa399feed255b4e43e3dacb6c1277303a3cedade133a6f376416a6fbad6",
       "CMR2Decomp/InstallInfo.h": "79865bd03d8f15ec13df4f7a6c475b43dd1f80644ac413cbdf4c7dccfe927164",
@@ -125,7 +125,7 @@
       "CMR2Decomp/MeshCollisionRecord.h": "877dd897f012396f59a38a5a2c3d599105137649bc768ec5dcd4abbac9ebde40",
       "CMR2Decomp/MeshVertex.h": "2d17e2ddd261c9c22aae8707860f414e4a93dc19eeb9699d4d1bec52c4aa45a0",
       "CMR2Decomp/MovingObject.h": "cb2de83b7ff7f6e3ab1493ae14a3dbe7c982fa01800a0caaf8096b0c6a7455ee",
-      "CMR2Decomp/NetPlayers.cpp": "9678b3e7976ac1a46e55eedefb2ef044abdbaa3d7ca2a7e9ef43fc2a3fdc4abc",
+      "CMR2Decomp/NetPlayers.cpp": "4c0616bb8c44e5149b7b3ee1206d6c153ed33d89a6715405cb76a7b19dac34c8",
       "CMR2Decomp/NetPlayers.h": "dbe01b900255d136d66b1b75f3568f346158eb6ead36567721d11ac319c3f4fc",
       "CMR2Decomp/NetRace.cpp": "a7a0e6cfa3f340fb650b29fd27be4f1d6ea689769d7ca21d544059cac6341e72",
       "CMR2Decomp/NetworkLeaderboards.cpp": "d967ce20f8c5bde8c45972d02d85736629e76e47b509fabca3149050163ee6b9",
@@ -223,18 +223,18 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "549c8eca24edd8de228fc7648914a6a9e7d91e25217c92c87edd12e1e9d3deeb",
-    "pdb_sha256": "274300df4523ead1e4fad7ad9567bbf70b5d3ac7839ce1adb0e33cd4924063ec"
+    "exe_sha256": "337b6557fb995e1bb415134d02814993a74499b94db22e0856611ff4a1096ca1",
+    "pdb_sha256": "17fb3878cd9a8f494e82d38fd3a81538952ceb20c2f13bb383689d38dabefa92"
   },
-  "perfect_match_percent": 58.34,
+  "perfect_match_percent": 58.39,
   "fuzzy_match_percent": 95.04,
   "original_sha256": "21b2dd13798724bcfe0c64b44216fb3e772c86addd330e821e53d5962fca3817",
   "inventory_entries": 3649,
   "measured_functions": 3368,
-  "reccmp_exact": 2752,
+  "reccmp_exact": 2753,
   "audited_source_functions": 3364,
-  "relocated_byte_exact": 2956,
-  "nonmatching_source_functions": 408,
+  "relocated_byte_exact": 2957,
+  "nonmatching_source_functions": 407,
   "unresolved_source_functions": [
     "0x496e00",
     "0x5062d0",

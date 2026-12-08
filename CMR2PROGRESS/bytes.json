@@ -15810,9 +15810,9 @@
   },
   "0x49f0e0": {
     "n": "CInput::SetupKeyboard",
-    "s": 0.9669421487603306,
-    "x": false,
-    "fz": 0.9669421487603306,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Input.cpp",
     "symbol_name": "CInput::SetupKeyboard"
@@ -17457,9 +17457,9 @@
   },
   "0x40a980": {
     "n": "NetPlayers_UpdateOverallStandings",
-    "s": 0.9754098360655737,
+    "s": 0.819672131147541,
     "x": false,
-    "fz": 0.9754098360655737,
+    "fz": 0.9999,
     "unknown": [],
     "f": "NetPlayers.cpp",
     "symbol_name": "NetPlayers_UpdateOverallStandings"
