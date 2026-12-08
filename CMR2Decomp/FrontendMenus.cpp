@@ -633,36 +633,28 @@ void FrontendControls_UpdateBindingCapture(Menu *pMenu)
 void FrontendControls_EnterCalibration(Menu *pMenu, int param)
 {
     ControllerData *pData;
-    unsigned int dev;
-    unsigned int axis;
-    JoystickBinding *pBinding;
-    MenuItem *pItem;
+    WORD dev;
+    int axis;
     int *pFlag;
     int j;
 
     dev = CONTROLS_SEL;
-    pItem = pMenu->items;
     pFlag = (int *)((BYTE *)CInput::GetAvailableDeviceRecord(dev) + 0x46c);
-    axis = 0;
-    pBinding = g_axisBindings;
-    do {
+    for (axis = 0; axis < 8; axis++) {
         if (*pFlag != 0) {
             pData = &Input_GetControllerTable()[dev];
-            pItem->enabled = 1;
-            pItem->visible = 1;
+            pMenu->items[axis].enabled = 1;
+            pMenu->items[axis].visible = 1;
             for (j = 0; j < 10; j++) {
                 if (pData->axisIndices[j] == axis && pData->axisBindings[j].present != 0)
-                    *(ControllerDataUnk0x210 *)pBinding = pData->axisBindings[j];
+                    *(ControllerDataUnk0x210 *)&g_axisBindings[axis] = pData->axisBindings[j];
             }
         } else {
-            pItem->enabled = 0;
-            pItem->visible = 0;
+            pMenu->items[axis].enabled = 0;
+            pMenu->items[axis].visible = 0;
         }
-        pBinding++;
-        axis++;
         pFlag += 5;
-        pItem++;
-    } while (pBinding < &g_axisBindings[8]);
+    }
     if (g_controlsCopy[dev].forceFeedback != 0)
         pMenu->items[axis].pSubMenu = FrontendMenu_GetPadSettings();
     else

@@ -1,6 +1,6 @@
 {
   "build": {
-    "commit": "b5140c4be404772f35f007eab213ff3b2e837596",
+    "commit": "3a9fc94d2413d083f8ba558f224b06c862240651",
     "source_changed": true,
     "windowed": false,
     "flags": [
@@ -90,7 +90,7 @@
       "CMR2Decomp/Frontend.h": "3f907c7a9199bc32d92d73eba00eb2c059be41d1950e990b1b837c1a7f012e32",
       "CMR2Decomp/FrontendDraw.cpp": "66c4a3b30cc6801e28544a59445aa509ea95fb867dc9995cebadb83cba0ff279",
       "CMR2Decomp/FrontendDraw.h": "c7c40884d0b1a1e97f77833bd57e8b421f897240eeaadfd5c2b365c7c2529eb8",
-      "CMR2Decomp/FrontendMenus.cpp": "bc14c6f23f94182793fce20e8c4e0bd954c7980bae3f23ad3fc8f580206bcb98",
+      "CMR2Decomp/FrontendMenus.cpp": "b274e487f5cd510d02ff2b79d693d7d09c92b9eb09b983f43152c2b3d79c90a1",
       "CMR2Decomp/FrontendMenus.h": "9e939bcac4e5a1e48d37a53da8f48ef41cef726361f47ea3a8a6b336093a2859",
       "CMR2Decomp/FrontendNetworkRally.cpp": "91797ac2797508a43e7ffc7941d97ec6c5b8a4f8612ef9d957fe70589712591c",
       "CMR2Decomp/FrontendScreens.cpp": "24068d0d0de6b1aee319db6ecbae9eacb590f5a309e46625e947ad710736ae6a",
@@ -141,7 +141,7 @@
       "CMR2Decomp/RaceCallRecord.h": "e2418ff397371fd73fc5d83fbba8de474bc0f895eb1dfac5792127d8e6afd8c2",
       "CMR2Decomp/RaceCallbackStorage.h": "d540cbe431446daef4724e15b0f10f3702e8e50b8c87bcd04ff5bc1dd3a8d593",
       "CMR2Decomp/RaceRecord.h": "c86bd8aa45d6828375fee1fd908f60608b85e9b48a7416f8208b209fe98c3453",
-      "CMR2Decomp/RallyData.cpp": "8341afc3b29c8abb58ab579cb4cd5a52df2085e6e8ca2382c7b019264803d4e1",
+      "CMR2Decomp/RallyData.cpp": "b401710b4c8c728ee7ad10837dc6f663037c7ac5cbb0ca652caa5aad0f065416",
       "CMR2Decomp/RallyData.h": "812f41974312ca43479b59dc63bca39b305417a18f3111e4e67ebb843d2ae0f1",
       "CMR2Decomp/RallyRoute.cpp": "df3ed62600e6eb725c5087acd8f5adb862ceb1a1625a233d6bf824efe7359da6",
       "CMR2Decomp/RallyRoute.h": "9bbc6d4afbd246b8868dbaf3bad135fc3d8005fedb81826c6dc6ac7d66cd4abd",
@@ -223,8 +223,8 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "4e7b369759cff98617125b17cf5b5969d10217744b48107ff3d280aea890afdb",
-    "pdb_sha256": "0bfdbe454117e59fa57188bafc6cad8970539c2a4eb514a028925de3b6edcafd"
+    "exe_sha256": "6df4ae845e63d2f4c1ebc24e6b1dfc0c10a579b34c1de78b4dd58f43f261493f",
+    "pdb_sha256": "6f4c0351bc729e0d1b6388d9db51feb913c70d7cbb69bcdaa907a6478e488f95"
   },
   "perfect_match_percent": 57.64,
   "fuzzy_match_percent": 94.99,

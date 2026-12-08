@@ -7891,7 +7891,6 @@ void RallyData_PickOpponentLineups(void)
     int classes[8];
     char ratings[8];
     int split;
-    int *pClass;
     int row;
     int hold;
     int group;
@@ -7924,11 +7923,10 @@ void RallyData_PickOpponentLineups(void)
     group = 0;
     do {
         hold = 0;
-        pClass = classes;
-        for (row = 0; row < 8; row++, pClass++) {
+        for (row = 0; row < 8; row++) {
             if ((char)RallyData_GetSelectionFlag28()) {
                 ratings[row] = 0;
-                *pClass = g_rallyStageRouteModels[g_selectedRallyData & 0x1f][group * 10];
+                classes[row] = g_rallyStageRouteModels[g_selectedRallyData & 0x1f][group * 10];
                 continue;
             }
             if (hold <= 0) {
@@ -7978,10 +7976,10 @@ void RallyData_PickOpponentLineups(void)
                 hold--;
             }
             if (group == 2 && row > 3) {
-                *pClass = 0;
+                classes[row] = 0;
                 ratings[row] = 0;
             } else {
-                *pClass = cls;
+                classes[row] = cls;
                 ratings[row] = rating;
             }
         }

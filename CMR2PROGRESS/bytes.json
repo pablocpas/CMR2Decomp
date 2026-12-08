@@ -3414,9 +3414,9 @@
   },
   "0x4fc500": {
     "n": "FrontendControls_EnterCalibration",
-    "s": 0.7073170731707317,
+    "s": 0.8641975308641975,
     "x": false,
-    "fz": 0.8170731707317073,
+    "fz": 0.9259259259259259,
     "unknown": [],
     "f": "FrontendMenus.cpp",
     "symbol_name": "FrontendControls_EnterCalibration"
@@ -21413,9 +21413,9 @@
   },
   "0x40dc30": {
     "n": "RallyData_PickOpponentLineups",
-    "s": 0.8722109533468559,
+    "s": 0.8762677484787018,
     "x": false,
-    "fz": 0.8924949290060852,
+    "fz": 0.896551724137931,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_PickOpponentLineups"

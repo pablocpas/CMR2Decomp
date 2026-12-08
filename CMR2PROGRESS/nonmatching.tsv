@@ -145,7 +145,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x506bb0	OptionPreview_AllocateConvertedWheelVertices	GameInfo.cpp	1029	0.7511045655375552	0.6311111111111111
 0x4a8c30	CGraphics::EnumeratePreferredHalDevices	Graphics.cpp	298	0.7528089887640449	0.6923076923076923
 0x4a4d30	CGraphics::RemapTextureAlpha	Graphics.cpp	833	0.7532467532467533	0.6724137931034483
-0x4fc500	FrontendControls_EnterCalibration	FrontendMenus.cpp	265	0.7544910179640718	0.7073170731707317
 0x49b0d0	WheelSpray_GetEffect	CarEffects.cpp	575	0.7547974413646056	0.8117154811715481
 0x40b880	Font_DrawText	Font.cpp	548	0.7558139534883721	0.7065527065527065
 0x459790	StageTiming_DrawProjectedCarMarker	StageTiming.cpp	1256	0.7559943582510579	0.7178770949720671
@@ -262,6 +261,7 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x49c680	Graphics_DrawMeshTextureBatches	Graphics.cpp	299	0.8615384615384616	0.8934010152284264
 0x4d3360	FrontendDraw_MenuList	FrontendDraw.cpp	1594	0.861900097943193	0.8403525954946132
 0x4efb70	FrontendMenu_EnableRallyStageRows	FrontendScreens.cpp	585	0.8641304347826086	0.8509485094850948
+0x4fc500	FrontendControls_EnterCalibration	FrontendMenus.cpp	265	0.8641975308641975	0.8641975308641975
 0x4f0620	FrontendMenu_UpdateMultiplayerStageSelection	FrontendScreens.cpp	444	0.8650519031141869	0.8650519031141869
 0x462d80	StageObject_DrawProjectedViewIcon	StageObjects.cpp	744	0.8652173913043478	0.8652173913043478
 0x411f70	RallyData_UpdateCarSplitBar	RallyData.cpp	1051	0.8656195462478184	0.8330404217926186
@@ -282,8 +282,8 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4dd4b0	FrontendMenu_DrawNetworkSessionSetup	FrontendScreens.cpp	3221	0.8753709198813057	0.8544272136068034
 0x4ef190	FrontendScroller_RecomputeAllAttached	FrontendScreens.cpp	222	0.8774193548387097	0.8888888888888888
 0x413fe0	RallyData_DrawStageTimePanel	RallyData.cpp	1036	0.8774583963691377	0.8761329305135952
-0x40dc30	RallyData_PickOpponentLineups	RallyData.cpp	765	0.8775510204081632	0.8722109533468559
 0x402460	InRaceMenu_DrawNetworkPlayerList	GameInfo.cpp	1124	0.8778523489932886	0.8844086021505376
+0x40dc30	RallyData_PickOpponentLineups	RallyData.cpp	765	0.8816326530612245	0.8762677484787018
 0x4bbc60	Quad2D_Queue	Sprite.cpp	283	0.8819875776397516	0.8888888888888888
 0x48fb80	Collision_ResolveSectorEdgeContact	VehiclePhysics.cpp	2536	0.8824615384615384	0.8228080931943593
 0x48e730	Collision_ResolveSectorFaceContact	StageObjects.cpp	3265	0.883	0.877
