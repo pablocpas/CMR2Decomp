@@ -10877,6 +10877,7 @@ void FrontendMenu_DrawRallySummary(Menu *pMenu)
     int limit;
     int i;
     int n;
+    int entries;
 
     country = RallyDataCountryIndex() & 0xff;
     column = pMenu->cursor;
@@ -10924,9 +10925,8 @@ void FrontendMenu_DrawRallySummary(Menu *pMenu)
     Font_DrawText(1, CFrontend::m_stringDest, x, y, (int *)g_colourText0x0052496c, 0x21);
     y += (int)(g_pGraphics->resY * 0x10) / 0x1e0;
     width = 0;
-    limit = FrontendRecords_GetStageEntryPayload(&table, country, column) & 0xff;
-    if (limit >= 2)
-        limit = 2;
+    entries = FrontendRecords_GetStageEntryPayload(&table, country, column) & 0xff;
+    limit = entries < 2 ? entries : 2;
     for (i = 0; i < limit; i++) {
         sprintf(CFrontend::m_stringDest, g_str0x00524d0c, table[i].percent,
                 CFrontend::GetTextString(table[i].surface + 0x18e));
@@ -11024,6 +11024,7 @@ void FrontendMenu_DrawRallyReport(Menu *pMenu)
     int i;
     int count;
     int w;
+    int entries;
     BYTE entry[2];
     unsigned int time;
 
@@ -11054,9 +11055,8 @@ void FrontendMenu_DrawRallyReport(Menu *pMenu)
     Font_DrawText(1, CFrontend::m_stringDest, x, y, (int *)g_colourText0x0052496c, 0x21);
     width = 0;
     y += (int)(g_pGraphics->resY * 0x10) / 0x1e0;
-    count = FrontendRecords_GetEventEntryPayload(&table, pMenu->cursor) & 0xff;
-    if (count >= 2)
-        count = 2;
+    entries = FrontendRecords_GetEventEntryPayload(&table, pMenu->cursor) & 0xff;
+    count = entries < 2 ? entries : 2;
     for (i = 0; i < count; i++) {
         sprintf(CFrontend::m_stringDest, g_str0x00524d0c, table[i].percent,
                 CFrontend::GetTextString(table[i].surface + 0x18e));

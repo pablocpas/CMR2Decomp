@@ -7770,18 +7770,18 @@
   },
   "0x4d9c40": {
     "n": "FrontendMenu_DrawRallySummary",
-    "s": 0.9855799373040752,
-    "x": false,
-    "fz": 0.9981191222570532,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_DrawRallySummary"
   },
   "0x4dbd80": {
     "n": "FrontendMenu_DrawRallyReport",
-    "s": 0.9850746268656716,
-    "x": false,
-    "fz": 0.9980532121998702,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_DrawRallyReport"

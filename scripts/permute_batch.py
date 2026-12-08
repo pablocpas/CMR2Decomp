@@ -831,10 +831,50 @@ def local_type_forms(body):
     return out
 
 
+_CLAMP_IF = re.compile(r"^(\s*)if \((\w+) (>=|>|<=|<) ([\w.>-]+|-?(?:0x)?[0-9a-fA-F]+)\)\s*(\{?)\s*$")
+
+
+def clamp_forms(body):
+    """`x = e; if (x >= k) x = k;` written as a min()/max() of a temporary:
+    `{ T t = e; x = t < k ? t : k; }`. MSVC6 then no longer keeps x in a
+    register across the join and compares the stack copy directly
+    (FrontendMenu_DrawRallySummary, FrontendMenu_DrawRallyReport). Also the
+    form without the temporary when no assignment comes first."""
+    lines = body.split("\n")
+    taken = set(re.findall(r"\w+", body))
+    temp = next(n for n in ["clamped", "entries", "value"] + [f"clamped{k}" for k in range(2, 100)] if n not in taken)
+    out = []
+    for n, line in enumerate(lines):
+        m = _CLAMP_IF.match(line)
+        if not m:
+            continue
+        indent, x, op, k, brace = m.groups()
+        if "(" in k or k == x:
+            continue
+        end = n + 1
+        if end >= len(lines) or lines[end].strip() != f"{x} = {k};":
+            continue
+        if brace:
+            end += 1
+            if end >= len(lines) or lines[end].strip() != "}":
+                continue
+        decl = re.search(r"^\s*((?:unsigned |signed )?\w+)\s+" + x + r"\s*;", body, re.M)
+        ctype = decl.group(1) if decl else "int"
+        less = "<" if op in (">=", ">") else ">"
+        prev = re.match(r"^\s*" + x + r" = (.+);\s*$", lines[n - 1]) if n else None
+        if prev and not re.search(r"\b" + x + r"\b", prev.group(1)):
+            expr = prev.group(1)
+            for form in (f"{temp} {less} {k} ? {temp} : {k}", f"{k} {'>' if less == '<' else '<'} {temp} ? {temp} : {k}"):
+                new = [indent + "{", f"{indent}    {ctype} {temp} = {expr};", f"{indent}    {x} = {form};", indent + "}"]
+                out.append(("clamp", f"{x}@{n}", "\n".join(lines[:n - 1] + new + lines[end + 1:])))
+        out.append(("clamp", f"{x}@{n}-self", "\n".join(lines[:n] + [f"{indent}{x} = {x} {less} {k} ? {x} : {k};"] + lines[end + 1:])))
+    return out
+
+
 def candidate_forms(body, signature=""):
     return (mutations(body, signature) + forms(body) + layout_forms(body) + inline_forms(body, signature)
         + case_split_forms(body) + hoist_forms(body) + store_move_forms(body)
-        + local_type_forms(body))
+        + local_type_forms(body) + clamp_forms(body))
 
 
 def packed_plan(variants):
@@ -1229,7 +1269,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     enabled_kinds = set(args.mutation_kinds.split(",")) if args.mutation_kinds else set()
-    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move", "local-type"}
+    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move", "local-type", "clamp"}
     if enabled_kinds - known_kinds:
         parser.error("Unknown mutation families: " + str(enabled_kinds - known_kinds))
     if (
