@@ -1758,7 +1758,7 @@
   },
   "0x4aa220": {
     "n": "CFileBuffer::GetGenericFileBuffer",
-    "s": 0.7559808612440191,
+    "s": 0.7607655502392344,
     "x": false,
     "fz": 0.9617224880382775,
     "unknown": [],
@@ -8175,9 +8175,9 @@
   },
   "0x41b060": {
     "n": "CGame::UpdateInRaceCallbackMachine",
-    "s": 0.7868020304568528,
+    "s": 0.7888040712468194,
     "x": false,
-    "fz": 0.9187817258883249,
+    "fz": 0.9211195928753181,
     "unknown": [],
     "f": "Game.cpp",
     "symbol_name": "CGame::UpdateInRaceCallbackMachine"

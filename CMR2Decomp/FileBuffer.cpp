@@ -60,8 +60,8 @@ void *CFileBuffer::GetGenericFileBuffer(char *fileName, BOOL isLocalFile)
     // Graphics *pGraphics;
     IDirectDraw7 *pDD7;
 
-    lpBuffer = NULL;
     bIsBFL = FALSE;
+    lpBuffer = NULL;
     sprintf(_fileName, fileName);
 
     pGzFile = gzopen(_fileName, m_gzOpenMode);

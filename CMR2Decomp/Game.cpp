@@ -1478,8 +1478,8 @@ fail:
     } else {
         if ((BYTE)RallyData_IsChampionshipFinalStage() == 0 && state > 1) {
             if (CGameInfo::GetConfiguredGameMode() != 3 && 2 >= state && CGameInfo::IsConfiguredMultiplayer() == 0) {
-                state = 2;
                 level = 1;
+                state = 2;
                 goto done;
             }
             level = 4;
