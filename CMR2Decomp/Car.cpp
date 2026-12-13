@@ -6550,8 +6550,6 @@ void Car_IntegrateWheelTravel(void)
     int t;
     int d;
     int i;
-    int a;
-    int b;
 
 
     sum = 0;
@@ -6576,14 +6574,14 @@ void Car_IntegrateWheelTravel(void)
         avg = sum / 4;
         max = 0;
         for (i = 0; i < 4; i++) {
-            t = FixMul(g_pCurrentCar->wheelTravelLoadScale, v[i] - avg);
-            g_pCurrentCar->wheelTravelLoadBias[i] = t;
-            if (max < FIX_ABS(t))
-                max = FIX_ABS(t);
+            g_pCurrentCar->wheelTravelLoadBias[i] = FixMul(v[i] - avg, g_pCurrentCar->wheelTravelLoadScale);
+            if (FIX_ABS(g_pCurrentCar->wheelTravelLoadBias[i]) > max)
+                max = FIX_ABS(g_pCurrentCar->wheelTravelLoadBias[i]);
         }
         if (max > 0x10000) {
+            max = FixDiv(0x10000, max);
             for (i = 0; i < 4; i++)
-                g_pCurrentCar->wheelTravelLoadBias[i] = FixMul(FixDiv(0x10000, max), g_pCurrentCar->wheelTravelLoadBias[i]);
+                g_pCurrentCar->wheelTravelLoadBias[i] = FixMul(g_pCurrentCar->wheelTravelLoadBias[i], max);
         }
     } else {
         for (i = 0; i < 4; i++) {
@@ -6598,27 +6596,22 @@ void Car_IntegrateWheelTravel(void)
         }
     } else {
         for (i = 0; i < 4; i++) {
-            if (g_pCurrentCar->cornerGrip[i].wobbleOffsetScale < 1 || g_pCurrentCar->cornerFlags[i] != 0 ||
-                g_pCurrentCar->contactUpright == 0) {
-                g_pCurrentCar->wheelWobbleOffset[i] = 0;
-                g_pCurrentCar->wheelWobbleTimer[i] = 0;
-            } else {
+            if (g_pCurrentCar->cornerGrip[i].wobbleOffsetScale > 0 && g_pCurrentCar->cornerFlags[i] == 0 &&
+                g_pCurrentCar->contactUpright != 0) {
                 t = g_pCurrentCar->speed - FixVecDot(&g_pCurrentCar->cornerVelocity[i], &g_pCurrentCar->groundNormal);
                 if (t > 0x10000)
                     t = 0x10000;
                 else if (t < 0xccc)
                     t = 0;
-                if (g_pCurrentCar->wheelWobbleTimer[i] < 1) {
-                    a = g_pCurrentCar->corners[i].x;
-                    b = g_pCurrentCar->corners[i].z;
+                if (g_pCurrentCar->wheelWobbleTimer[i] <= 0) {
                     if (g_pCurrentCar->wheelWobbleOffset[i] == 0) {
                         g_pCurrentCar->wheelWobbleOffset[i] =
-                            FixMul(FixMul((FIX_ABS(FIX_ABS(a) - FIX_ABS(b)) % 0x401) << 6, t),
+                            FixMul(FixMul((FIX_ABS(FIX_ABS(g_pCurrentCar->corners[i].x) - FIX_ABS(g_pCurrentCar->corners[i].z)) % 0x401) << 6, t),
                                    g_pCurrentCar->cornerGrip[i].wobbleOffsetScale);
                     } else {
                         g_pCurrentCar->wheelWobbleOffset[i] = 0;
                         g_pCurrentCar->wheelWobbleTimer[i] =
-                            FixMul(FixMul((FIX_ABS(FIX_ABS(a) - FIX_ABS(b)) % 0x201) << 7, 0x320000),
+                            FixMul(FixMul((FIX_ABS(FIX_ABS(g_pCurrentCar->corners[i].x) - FIX_ABS(g_pCurrentCar->corners[i].z)) % 0x201) << 7, 0x320000),
                                    g_pCurrentCar->cornerGrip[i].wobbleTimeScale);
                     }
                 } else {
@@ -6626,6 +6619,9 @@ void Car_IntegrateWheelTravel(void)
                     if (g_pCurrentCar->wheelWobbleTimer[i] < 0)
                         g_pCurrentCar->wheelWobbleTimer[i] = 0;
                 }
+            } else {
+                g_pCurrentCar->wheelWobbleOffset[i] = 0;
+                g_pCurrentCar->wheelWobbleTimer[i] = 0;
             }
         }
     }

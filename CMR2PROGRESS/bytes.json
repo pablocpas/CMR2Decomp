@@ -1135,9 +1135,9 @@
   },
   "0x42e450": {
     "n": "Car_IntegrateWheelTravel",
-    "s": 0.476056338028169,
+    "s": 0.6462395543175488,
     "x": false,
-    "fz": 0.7633802816901408,
+    "fz": 0.8328690807799443,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_IntegrateWheelTravel"
