@@ -13294,9 +13294,9 @@
   },
   "0x44d790": {
     "n": "GameMenu_DrawStageWinner",
-    "s": 0.9506172839506173,
-    "x": false,
-    "fz": 0.9999,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameMenus.cpp",
     "symbol_name": "GameMenu_DrawStageWinner"

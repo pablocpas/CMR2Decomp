@@ -359,7 +359,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x509dc0	OptionPreview_AnimatePreviewNodeTransforms	GameInfo.cpp	605	0.947103274559194	0.9045226130653267
 0x484310	CarPart_IntegrateDetachedMotion	StageObjects.cpp	2557	0.9476278496611213	0.8813559322033898
 0x46bb40	StageObject_RebuildOrderedWheelVisibility	StageObjects.cpp	452	0.9497206703910615	0.9447852760736196
-0x44d790	GameMenu_DrawStageWinner	GameMenus.cpp	464	0.9506172839506173	0.9506172839506173
 0x4ba440	FixMatrix_Invert	FixedPoint.cpp	1062	0.952	0.952
 0x48ae90	Collision_ResolveCarContactImpulse	Collision2D.cpp	3970	0.9530309112806102	0.9199359487590072
 0x429810	Car_UpdateViewNodes	Car.cpp	1797	0.9553903345724907	0.8923933209647495
