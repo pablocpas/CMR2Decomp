@@ -10625,7 +10625,7 @@ void OptionMenu_ApplyHighlightedValue(Menu *pMenu, MenuItem *pItem)
 // FUNCTION: CMR2 0x00500270
 void OptionMenu_ConfirmOrRevertHighlightedValue(Menu *pMenu, MenuItem *pItem)
 {
-    int index;
+    BYTE index;
 
     index = Menu_FindItem(OptionMenu_GetControlSetupMenu(), 2);
     if (OptionMenu_GetSlotSelector(CGameInfo::GetActiveOptionSlot()) - OptionMenu_GetRecordGroupWeight(OptionMenu_GetColumnWeight((OptionMenu_GetControlSetupMenu())->items[index].max)) < 0) {

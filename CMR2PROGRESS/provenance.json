@@ -1,6 +1,6 @@
 {
   "build": {
-    "commit": "8d0b4d63a4b0e46c55f777e4566abb91a1ac7893",
+    "commit": "6a876cbe8042d312f2e608fd95725c6aaa9e209d",
     "source_changed": true,
     "windowed": false,
     "flags": [
@@ -98,7 +98,7 @@
       "CMR2Decomp/Game.cpp": "89f6426c91e1d39fccb2ab6b2531c17828c0bbd003fc14facce0d9eb36484060",
       "CMR2Decomp/Game.h": "595ee9b19f47bc17365bbc9b780b32cee28901fc7c632bd5a59b460f22fc6f32",
       "CMR2Decomp/GameConnections.cpp": "c9034f5c8d5de0e88a5e107895406e2c2a444c211ce6b1dd0e422a1e0751f4f7",
-      "CMR2Decomp/GameInfo.cpp": "a6bac06b924fa93d8c6f2c357085f0a953ef2d4c407c98344ab1ba5d5067a5e6",
+      "CMR2Decomp/GameInfo.cpp": "1720395dca55e98e4b4b0edc5bcba45777a3ae837692da61735250ef29432519",
       "CMR2Decomp/GameInfo.h": "2f0feec3732e18b363f2ce22942aa7310d2ef7baddd636cd4df977672fcfce3e",
       "CMR2Decomp/GameMenus.cpp": "b06656c2cc54698d1c27cdfac32ec1c92bafcb6b9bddb65509352150caed1a10",
       "CMR2Decomp/GameMenus.h": "22a20f4835ce55e9d25b117d0d8ef54390367344081e3aee85042cf63ce14fe8",
@@ -171,7 +171,7 @@
       "CMR2Decomp/StageBlock.h": "d93b2676f2bece5160e17869fbca83e4e9bfb00d41107006b291a9e3c692f1f1",
       "CMR2Decomp/StageInfo.h": "0c69f56127d2208cda8f6917a7d536eda53cc4d0bb9e1258aa3b0958fd501299",
       "CMR2Decomp/StageObjectCount.h": "0bcacf7fe5189f2978ab6e6fab0fc7ba8968c82a8ef7c3b4710f4bfa142a48da",
-      "CMR2Decomp/StageObjects.cpp": "085c594499c52073b3c4e7d9f7a32dd0d9bfd177f55319d8e5c804e6fef844cc",
+      "CMR2Decomp/StageObjects.cpp": "6df60e8647bd1c34c749eb3c35f1b91654b5046738fcf3f45a8f702691d168a7",
       "CMR2Decomp/StageSplitData.cpp": "25556b3af4ffce5f620ae4009be429ab700c0e0df61618cf5c33a7025fb879e0",
       "CMR2Decomp/StageSplitData.h": "badac490a220da4c871e2e9fa21e80035df9f7dacf04454aae4f84b427612986",
       "CMR2Decomp/StageTimeProfile.h": "88815d450915f305c63f5ff994aa40bb1ea7ffd7c559f96f17e6af705f5bbbc2",
@@ -223,11 +223,11 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "d98bb6419a3f23ef21c22136d3ab87f10d17d215642e520990c15a839c1b42c3",
-    "pdb_sha256": "4efbc3fc3080fa1a565784314d4d971b4b288caf79e1360be60fc5357e49adfa"
+    "exe_sha256": "9a65eb578cfbf187208707360d9f981bc8e83c9810979e6c806586975f7f6537",
+    "pdb_sha256": "2d100687217867b4ed5cbc8320868ec3e2c9e4a4213efac9c061810ca29dc994"
   },
   "perfect_match_percent": 58.39,
-  "fuzzy_match_percent": 95.04,
+  "fuzzy_match_percent": 95.05,
   "original_sha256": "21b2dd13798724bcfe0c64b44216fb3e772c86addd330e821e53d5962fca3817",
   "inventory_entries": 3649,
   "measured_functions": 3368,

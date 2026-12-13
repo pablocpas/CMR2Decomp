@@ -3107,7 +3107,7 @@ void StageObject_UpdateDebris(int scale)
     int i;
     int k;
     int r;
-    int c;
+    BYTE c;
 
     for (i = 0; i < (int)(g_particleSlotCount & 0xff); i++) {
         pSlot = &((DebrisSlot *)g_particleSlots)[i];

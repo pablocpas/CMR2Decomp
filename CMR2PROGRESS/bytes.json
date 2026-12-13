@@ -12954,9 +12954,9 @@
   },
   "0x500270": {
     "n": "OptionMenu_ConfirmOrRevertHighlightedValue",
-    "s": 0.9019607843137255,
+    "s": 0.925,
     "x": false,
-    "fz": 0.954248366013072,
+    "fz": 0.975,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionMenu_ConfirmOrRevertHighlightedValue"
@@ -24269,9 +24269,9 @@
   },
   "0x480600": {
     "n": "StageObject_UpdateDebris",
-    "s": 0.888268156424581,
+    "s": 0.9888268156424581,
     "x": false,
-    "fz": 0.9217877094972067,
+    "fz": 0.994413407821229,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_UpdateDebris"

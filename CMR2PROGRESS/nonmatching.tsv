@@ -250,7 +250,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x46de20	Replay_DecodeCarPoseSample	StageObjects.cpp	1304	0.8534883720930233	0.7958477508650519
 0x4f13c0	FrontendProfile_PickRenameCharacterOrCheat	FrontendScreens.cpp	517	0.8537313432835821	0.875
 0x4d5ad0	FrontendDraw_RipplingDotIcon	FrontendScreens.cpp	450	0.8542372881355932	0.8707482993197279
-0x480600	StageObject_UpdateDebris	StageObjects.cpp	617	0.8547008547008547	0.888268156424581
 0x507080	OptionPreview_RebuildMeshRecord	GameInfo.cpp	521	0.8553846153846154	0.8722741433021807
 0x4744f0	Knockout_DrawCurrentRoundBracket	StageObjects.cpp	2774	0.8560962846677133	0.7824267782426778
 0x46cbe0	Replay_CanExtendControlPacketRun	StageObjects.cpp	121	0.8571428571428571	0.8080808080808081
@@ -304,7 +303,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4fe240	FrontendControls_DrawDeviceConfiguration	FrontendMenus.cpp	3582	0.8984689766317486	0.8896999188969992
 0x466570	CarDamage_UpdateOrderedCarsOffRoadState	StageObjects.cpp	190	0.8985507246376812	0.8985507246376812
 0x50f650	OptionMenu_DrawStageSummaryPanel	GameInfo.cpp	1758	0.8986547085201794	0.895870736086176
-0x500270	OptionMenu_ConfirmOrRevertHighlightedValue	GameInfo.cpp	224	0.8993288590604027	0.9019607843137255
 0x4d45b0	FrontendDraw_Carousel	FrontendDraw.cpp	1511	0.9020021074815595	0.8740740740740741
 0x458fd0	StageTiming_AdvanceTimedLapCheckpoint	StageTiming.cpp	203	0.9024390243902439	0.9024390243902439
 0x499070	Spark_Draw	CarEffects.cpp	1117	0.9027237354085603	0.9097938144329897
@@ -334,6 +332,7 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4dfe20	FrontendMenu_DrawGraphicsOptions	FrontendScreens.cpp	2321	0.9207792207792208	0.928763440860215
 0x4b1ac0	Mesh_BuildParts	Mesh.cpp	561	0.9211822660098522	0.8557213930348259
 0x4a7910	CGraphics::CreateSelectedDisplayAndRenderDevice	Graphics.cpp	1826	0.9221902017291066	0.8829174664107485
+0x500270	OptionMenu_ConfirmOrRevertHighlightedValue	GameInfo.cpp	224	0.9230769230769231	0.925
 0x480cb0	CarPart_UpdateVibrationAngle	StageTiming.cpp	291	0.9239130434782609	0.9239130434782609
 0x47cd10	AI_FindClosestCarInAngleWindow	StageObjects.cpp	965	0.9244712990936556	0.8024316109422492
 0x49da50	Tri2D_Contains	Graphics.cpp	544	0.9254498714652957	0.9156010230179028
@@ -394,6 +393,7 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x507fe0	OptionPreview_RebuildDeformedGeometry	GameInfo.cpp	1880	0.9870967741935484	0.9870967741935484
 0x446bf0	Dash_DrawDial	HudDash.cpp	1286	0.9872122762148338	0.9974424552429667
 0x507290	OptionPreview_AddNodeMeshToRecord	GameInfo.cpp	564	0.9884393063583815	0.9942196531791907
+0x480600	StageObject_UpdateDebris	StageObjects.cpp	617	0.9888268156424581	0.9888268156424581
 0x450ef0	GameMenu_DrawScrollingStagePoints	GameMenus.cpp	1938	0.9894894894894894	0.990990990990991
 0x41f560	Race_BuildSelectionPaths	Race.cpp	552	0.989648033126294	0.9772256728778468
 0x492bd0	StageObject_OrientLightNodesToView	StageObjects.cpp	606	0.98989898989899	0.98989898989899
