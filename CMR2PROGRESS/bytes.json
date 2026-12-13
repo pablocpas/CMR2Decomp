@@ -1135,9 +1135,9 @@
   },
   "0x42e450": {
     "n": "Car_IntegrateWheelTravel",
-    "s": 0.476056338028169,
+    "s": 0.6462395543175488,
     "x": false,
-    "fz": 0.7633802816901408,
+    "fz": 0.8328690807799443,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_IntegrateWheelTravel"
@@ -15315,9 +15315,9 @@
   },
   "0x4b0110": {
     "n": "Particle_UpdateAll",
-    "s": 0.4727272727272727,
+    "s": 0.4868421052631579,
     "x": false,
-    "fz": 0.7471074380165289,
+    "fz": 0.756578947368421,
     "unknown": [],
     "f": "Graphics.cpp",
     "symbol_name": "Particle_UpdateAll"
@@ -23261,9 +23261,9 @@
   },
   "0x4a5e40": {
     "n": "Sprite_FillRect",
-    "s": 0.24,
+    "s": 0.272,
     "x": false,
-    "fz": 0.752,
+    "fz": 0.784,
     "unknown": [],
     "f": "Sprite.cpp",
     "symbol_name": "Sprite_FillRect"
@@ -26897,9 +26897,9 @@
   },
   "0x456250": {
     "n": "StageTiming_RebuildSplitPositions",
-    "s": 0.267515923566879,
+    "s": 0.2802547770700637,
     "x": false,
-    "fz": 0.8535031847133758,
+    "fz": 0.8662420382165605,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_RebuildSplitPositions"

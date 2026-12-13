@@ -592,9 +592,8 @@ void StageTiming_RebuildSplitPositions(void)
 
     iSplit = GetStageSplitCount();
     for (i = 0; i < g_stageSplit.driverCount; i++) {
-        d = g_stageSplitDriverIndices[iSplit][i];
-        aiDriverForSlot[g_stageSplitTimesRawDriverIx[iSplit][i]] = d;
-        g_stageSplitPositions[iSplit][d] = i;
+        aiDriverForSlot[g_stageSplitTimesRawDriverIx[iSplit][i]] = g_stageSplitDriverIndices[iSplit][i];
+        g_stageSplitPositions[iSplit][g_stageSplitDriverIndices[iSplit][i]] = i;
     }
     for (i = g_stageSplit.driverCount; i < 16; i++) {
         g_stageSplitDriverIndices[iSplit][i] = i;
