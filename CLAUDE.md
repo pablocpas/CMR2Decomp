@@ -337,6 +337,10 @@ A function far from the original with more original instructions than ours
 statements in decompilation: StageObject_TestHeadlightGlowsAgainstCarBox had
 dropped `dir.y += 0x6666; FixVecScale(&dir, &dir, 0x60000);`. Read the
 original disassembly and restore them; that fixes behaviour as well.
+A missing brace is a related bug: a decompiled `if (c) x = ...; x -= 1;` may
+have been one statement, so a store runs unconditionally where the original did
+it only inside the clamp. Check unbraced `if` bodies when a store looks
+over-eager (Sprite_FillRect: `h = (short)g_pGraphics->resX - y - 1;`).
 
 zlib (Zlib*.cpp) is compiled as C (`/TC`, as in the original's Rich header),
 except ZlibZutil.cpp, which needs a C++ static member and uses extern "C".
