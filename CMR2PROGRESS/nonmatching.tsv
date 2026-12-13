@@ -236,7 +236,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x50a3f0	OptionMenu_DrawClampedStageTime	GameInfo.cpp	656	0.8407960199004975	0.8846153846153846
 0x503010	OptionMenu_RevertRallyRecordGroup	GameInfo.cpp	1248	0.8414814814814815	0.7802690582959642
 0x464cb0	StageObject_UpdateSkidTrails	StageObjects.cpp	2172	0.8424242424242424	0.831306990881459
-0x45f530	StageObject_ScaleViewValueByRoute	StageTiming.cpp	154	0.8440366972477065	0.8518518518518519
 0x468520	CarDamage_AllocateImpactDeformRecord	StageTiming.cpp	908	0.8455008488964346	0.7269681742043551
 0x426fc0	NetRace_ExtrapolateOrderedCarPoses	FixedPoint.cpp	1466	0.8459915611814346	0.821917808219178
 0x49ab90	CarEffects_InitDebris	CarEffects.cpp	905	0.8516579406631762	0.8104347826086956

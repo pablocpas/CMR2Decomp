@@ -3852,27 +3852,24 @@ BYTE View_GetActiveCameraFlags(BYTE index);
 int RallyData_GetRouteAdditionalState(void);
 
 // Scales a view's object value by the car's route position between two limits.
-// match 84%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x0045f530
 void StageObject_ScaleViewValueByRoute(ViewWeatherState *pObject, int view)
 {
     unsigned int position;
+    int value;
 
     if (RallyData_GetRouteAdditionalState() == 0) {
         position = RallyData_GetActiveCarRaceRecordField0(Car_Get(View_GetActiveCameraFlags(view)));
         pObject->routePosition = position;
         if (position != pObject->lastRoutePosition) {
             pObject->lastRoutePosition = position;
-            if (position <= g_weatherIntensityRouteFrom) {
-                StageObject_SetScaledValue(g_weatherIntensityFrom, view);
-                return;
-            }
-            if (position >= g_weatherIntensityRouteTo) {
-                StageObject_SetScaledValue(g_weatherIntensityTo, view);
-                return;
-            }
-            StageObject_SetScaledValue(FixMul((position - g_weatherIntensityRouteFrom) << 16, g_weatherIntensityRouteScale) + g_weatherIntensityFrom,
-                                       view);
+            if (position <= g_weatherIntensityRouteFrom)
+                value = g_weatherIntensityFrom;
+            else if (position >= g_weatherIntensityRouteTo)
+                value = g_weatherIntensityTo;
+            else
+                value = FixMul((position - g_weatherIntensityRouteFrom) << 16, g_weatherIntensityRouteScale) + g_weatherIntensityFrom;
+            StageObject_SetScaledValue(value, view);
         }
     }
 }

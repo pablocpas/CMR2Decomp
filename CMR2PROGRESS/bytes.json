@@ -28109,9 +28109,9 @@
   },
   "0x45f530": {
     "n": "StageObject_ScaleViewValueByRoute",
-    "s": 0.8518518518518519,
-    "x": false,
-    "fz": 0.9999,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageObject_ScaleViewValueByRoute"
