@@ -23261,9 +23261,9 @@
   },
   "0x4a5e40": {
     "n": "Sprite_FillRect",
-    "s": 0.24,
+    "s": 0.272,
     "x": false,
-    "fz": 0.752,
+    "fz": 0.784,
     "unknown": [],
     "f": "Sprite.cpp",
     "symbol_name": "Sprite_FillRect"
@@ -26897,9 +26897,9 @@
   },
   "0x456250": {
     "n": "StageTiming_RebuildSplitPositions",
-    "s": 0.267515923566879,
+    "s": 0.2802547770700637,
     "x": false,
-    "fz": 0.8535031847133758,
+    "fz": 0.8662420382165605,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_RebuildSplitPositions"
