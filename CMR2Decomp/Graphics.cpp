@@ -5856,9 +5856,13 @@ void Particle_UpdateAll(SceneNode *pView)
                 p->position.z = rel.z + wind.z;
             }
             p->position.y -= pType->gravity;
-            p->sourceVector.x += p->position.x;
-            p->sourceVector.y += p->position.y + pType->gravity / 2;
-            p->sourceVector.z += p->position.z;
+            {
+                FixVector v = p->position;
+                v.y += pType->gravity / 2;
+                p->sourceVector.x += v.x;
+                p->sourceVector.y += v.y;
+                p->sourceVector.z += v.z;
+            }
             if (pType->flags & 0x40) {
                 p->type0x52 = p->type0x56;
                 a = p->type0x56;
