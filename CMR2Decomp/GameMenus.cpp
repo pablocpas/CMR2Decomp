@@ -960,6 +960,12 @@ void GameMenu_DrawStageWinner(Menu *pMenu)
         GameMenus_DrawTextRow((int)(g_pGraphics->resX * 30) / 640, (int)(g_pGraphics->resY * 242) / 480,
                               CFrontend::GetTextString(0x49), CFrontend::GetTextString(0x46), (char *)NULL);
         sprintf(CFrontend::m_stringDest, g_winnerFormat, g_stageRecordHolder, CFrontend::GetTextString(0x4a));
+        CGenericFileLoader::StrUpperPolish((BYTE *)CFrontend::m_stringDest);
+        resY = g_pGraphics->resY;
+        Font_DrawText(0, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 30) / 640,
+                      (resY * 10) / 480 + (resY * 242) / 480 + Font_GetLineHeight(0), (int *)g_menuFrameColour, 0x11);
+        Font_SetBlendMode(2);
+        return;
     } else {
         GameMenus_DrawTextRow((int)(g_pGraphics->resX * 30) / 640, (int)(g_pGraphics->resY * 242) / 480,
                               CFrontend::GetTextString(0x49), (char *)NULL);

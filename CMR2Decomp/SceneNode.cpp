@@ -2650,7 +2650,7 @@ void Scene_EmitProjectedShadowMesh(ShadowPart *pPart, int intensity)
     if (intensity > 0x10000)
         intensity = 0x10000;
     intensity = FixMul(g_shadowLevel, intensity);
-    alphaScale = (float)(X87S_MUL((double)intensity, CGraphics::m_oneOver65536));
+    alphaScale = (float)(X87S_MUL((double)intensity, (1.0 / 65536.0)));
     baseAlpha = (BYTE)FTOI(__int64, alphaScale);
     pPart->faceCount = 0;
     pPart->vertexCount = 0;

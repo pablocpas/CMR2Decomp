@@ -2405,9 +2405,9 @@ void StageDeform_ApplyRadialDent(void)
             limit.x += scaled.x;
             limit.y += scaled.y;
             limit.z += scaled.z;
-            ((DeformFloatVertex *)(*pSlot)->pVertexData)[vertexIndex].normal[0] = (float)(X87S_MUL((double)limit.x, CGraphics::m_oneOver65536));
-            ((DeformFloatVertex *)(*pSlot)->pVertexData)[vertexIndex].normal[1] = (float)(X87S_MUL((double)limit.y, CGraphics::m_oneOver65536));
-            ((DeformFloatVertex *)(*pSlot)->pVertexData)[vertexIndex].normal[2] = (float)(X87S_MUL((double)limit.z, CGraphics::m_oneOver65536));
+            ((DeformFloatVertex *)(*pSlot)->pVertexData)[vertexIndex].normal[0] = (float)(X87S_MUL((double)limit.x, (1.0 / 65536.0)));
+            ((DeformFloatVertex *)(*pSlot)->pVertexData)[vertexIndex].normal[1] = (float)(X87S_MUL((double)limit.y, (1.0 / 65536.0)));
+            ((DeformFloatVertex *)(*pSlot)->pVertexData)[vertexIndex].normal[2] = (float)(X87S_MUL((double)limit.z, (1.0 / 65536.0)));
             changed = 1;
         }
         if (changed) {
@@ -2524,9 +2524,9 @@ void StageDeform_ApplyPlanarDent(void)
             limit.x += scaled.x;
             limit.y += scaled.y;
             limit.z += scaled.z;
-            DENT_NORMAL(0) = (float)(X87S_MUL((double)limit.x, CGraphics::m_oneOver65536));
-            DENT_NORMAL(1) = (float)(X87S_MUL((double)limit.y, CGraphics::m_oneOver65536));
-            DENT_NORMAL(2) = (float)(X87S_MUL((double)limit.z, CGraphics::m_oneOver65536));
+            DENT_NORMAL(0) = (float)(X87S_MUL((double)limit.x, (1.0 / 65536.0)));
+            DENT_NORMAL(1) = (float)(X87S_MUL((double)limit.y, (1.0 / 65536.0)));
+            DENT_NORMAL(2) = (float)(X87S_MUL((double)limit.z, (1.0 / 65536.0)));
             changed = 1;
         }
         if (changed) {
@@ -4605,7 +4605,7 @@ void StageTiming_AdvanceTimedLapCheckpoint(int car, int time)
     int count;
 
     if (g_playerCheckpointRecords[car].lap == g_playerCheckpointRecords[car].nextSplitLap &&
-        (int)FTOI(__int64, X87S_MUL(time, CGraphics::m_65536)) == g_splitPositions[g_playerCheckpointRecords[car].nextSplitIndex]) {
+        (int)FTOI(__int64, X87S_MUL(time, 65536.0)) == g_splitPositions[g_playerCheckpointRecords[car].nextSplitIndex]) {
         g_playerCheckpointRecords[car].splitCrossed = 1;
         g_playerCheckpointRecords[car].lastSplitLap = g_playerCheckpointRecords[car].nextSplitLap;
         g_playerCheckpointRecords[car].lastSplitIndex = g_playerCheckpointRecords[car].nextSplitIndex;
@@ -8966,9 +8966,9 @@ void StageTiming_PerturbComputerSplitDeltas(int *pDeltas)
         amplitude = top;
         limits[1] = top;
         if (splits >= 3) {
-            step = (int)FTOI(__int64, X87S_MUL((double)(splits - 1), CGraphics::m_65536));
+            step = (int)FTOI(__int64, X87S_MUL((double)(splits - 1), 65536.0));
             for (k = 2; k < splits; k++)
-                limits[k] = limits[1] - FixMul(FixDiv(limits[1] - scale, step), (int)FTOI(__int64, X87S_MUL((double)(k - 1), CGraphics::m_65536)));
+                limits[k] = limits[1] - FixMul(FixDiv(limits[1] - scale, step), (int)FTOI(__int64, X87S_MUL((double)(k - 1), 65536.0)));
         }
     } else {
         amplitude = FixMul(scale, 0x8000);
@@ -8982,7 +8982,7 @@ void StageTiming_PerturbComputerSplitDeltas(int *pDeltas)
             total += value;
             sum += value;
             range = FixMul(FixMul(amplitude, FixDiv(value, 0x640000)), 0x20000);
-            error = FixMul(FixDiv((int)FTOI(__int64, X87S_MUL((double)rand(), CGraphics::m_65536)), 0x7fff0000), range) -
+            error = FixMul(FixDiv((int)FTOI(__int64, X87S_MUL((double)rand(), 65536.0)), 0x7fff0000), range) -
                     FixDiv(range, 0x20000);
             if ((char)RallyData_GetFlag25() == 0) {
                 mid = FixMul(FixDiv(limits[row + 1], 0x640000), total);

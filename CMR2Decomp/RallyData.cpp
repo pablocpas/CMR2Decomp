@@ -5167,6 +5167,9 @@ void RallyData_FillEventSlotSelections(void)
         RallyData_SetDistinctValueEntry(1, g_pickedEventIndex);
         RallyData_SetDistinctValueEntry(4, g_pickedEventIndex);
         g_pickedEventIndex = RallyData_PickStageOutsideExcludedGroups(g_eventSelectionTable[16], g_pickedEventIndex);
+        RallyData_SetDistinctValueEntry(2, g_pickedEventIndex);
+        RallyData_SetDistinctValueEntry(5, g_pickedEventIndex);
+        return;
     } else {
         if (g_selectedEventGroup == 8) {
             RallyData_SetDistinctValueEntry(0, 0x10);
