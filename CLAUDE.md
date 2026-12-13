@@ -222,6 +222,16 @@ nothing.
   the shared tail mean two calls in the source). Two calls of one function
   with different arguments in an if/else are often one call with the
   differing arguments computed into locals first.
+- The reverse of that: when only a branch's register rotation is shifted, write
+  the whole common tail INTO the first branch and end it with `return`. MSVC6
+  still cross-jumps the shared target, but the register numbering changes
+  (RallyData_FillEventSlotSelections, GameMenu_DrawStageWinner).
+- `CGraphics::m_65536`, `m_oneOver65536` and the `g_netOne` / `g_float*` /
+  `g_minus65536` / `g_fixedDegreesToAngle12` constants are really compiler
+  literals (0x5112e0 sits in `.rdata`): use the literal (`65536.0`,
+  `1.0 / 65536.0`, `X87S_MUL(x, 65536.0)`) instead of the global, which changes
+  C2's register choices (StageTiming_AdvanceTimedLapCheckpoint,
+  CarDamage_BuildPartVertexBuffer, StageTiming_PerturbComputerSplitDeltas).
 - `push ebx/edi` inside a branch instead of in the prologue (or the reverse)
   is MSVC6 placing callee-saved pushes: decompiled `if (!flag) return;`
   before a shared tail often matches as `if (flag) tail;` with no return.
