@@ -1,6 +1,6 @@
 {
   "build": {
-    "commit": "2ae5a16f5a2324ae3e04d6dc01943eb15ca5a56e",
+    "commit": "87257cdccd073e1e395f31b67e42be198a3b8300",
     "source_changed": true,
     "windowed": false,
     "flags": [
@@ -137,7 +137,7 @@
       "CMR2Decomp/PcmWaveHeader.h": "e7e0f18ffbe11e9c8391a911f556728790f347cd80a6f14fc886fb6e81424b3e",
       "CMR2Decomp/PrecipitationQuad.h": "c96e38658a320049bb9500e3e48e3f5002d0dbdd87cd72a47db6d4cd225247c6",
       "CMR2Decomp/ProfileEventResults.h": "78ccc7f0196b01ec711d818658db48623372d682fd76fe4d6f919a1019a76a7b",
-      "CMR2Decomp/Race.cpp": "aee4902628c530ea9c3b7c5d009f425acbfcaf47e86472a67268333f84d2b725",
+      "CMR2Decomp/Race.cpp": "51e2e9b3201fcbe81ecfe216bfa17baf4eefcdf0b53e578ba6db9843c0dcb8af",
       "CMR2Decomp/RaceCallRecord.h": "e2418ff397371fd73fc5d83fbba8de474bc0f895eb1dfac5792127d8e6afd8c2",
       "CMR2Decomp/RaceCallbackStorage.h": "d540cbe431446daef4724e15b0f10f3702e8e50b8c87bcd04ff5bc1dd3a8d593",
       "CMR2Decomp/RaceRecord.h": "c86bd8aa45d6828375fee1fd908f60608b85e9b48a7416f8208b209fe98c3453",
@@ -171,7 +171,7 @@
       "CMR2Decomp/StageBlock.h": "d93b2676f2bece5160e17869fbca83e4e9bfb00d41107006b291a9e3c692f1f1",
       "CMR2Decomp/StageInfo.h": "0c69f56127d2208cda8f6917a7d536eda53cc4d0bb9e1258aa3b0958fd501299",
       "CMR2Decomp/StageObjectCount.h": "0bcacf7fe5189f2978ab6e6fab0fc7ba8968c82a8ef7c3b4710f4bfa142a48da",
-      "CMR2Decomp/StageObjects.cpp": "6df60e8647bd1c34c749eb3c35f1b91654b5046738fcf3f45a8f702691d168a7",
+      "CMR2Decomp/StageObjects.cpp": "c232af3ae0dbd416b84a871a7b86f3e3acca343f5f6d871c08832913274e2fe3",
       "CMR2Decomp/StageSplitData.cpp": "25556b3af4ffce5f620ae4009be429ab700c0e0df61618cf5c33a7025fb879e0",
       "CMR2Decomp/StageSplitData.h": "badac490a220da4c871e2e9fa21e80035df9f7dacf04454aae4f84b427612986",
       "CMR2Decomp/StageTimeProfile.h": "88815d450915f305c63f5ff994aa40bb1ea7ffd7c559f96f17e6af705f5bbbc2",
@@ -223,15 +223,15 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "96444a99ce38bbdbfe1ef82913f0ec1034b48af9d4d9062107347528fbc49b78",
-    "pdb_sha256": "cab1b242e49dc4e14a733c2adf63c509ed809c155aa9fade0338161a42de5f95"
+    "exe_sha256": "123343c429da2dee56a009002d5876742b1598028c2771d1087a8041ea38ddc7",
+    "pdb_sha256": "8dcd5f72f6189e325382f8a21660411c76b8e12de13431b82873b45f69938426"
   },
   "perfect_match_percent": 58.39,
   "fuzzy_match_percent": 95.05,
   "original_sha256": "21b2dd13798724bcfe0c64b44216fb3e772c86addd330e821e53d5962fca3817",
   "inventory_entries": 3649,
   "measured_functions": 3368,
-  "reccmp_exact": 2752,
+  "reccmp_exact": 2753,
   "audited_source_functions": 3364,
   "relocated_byte_exact": 2957,
   "nonmatching_source_functions": 407,

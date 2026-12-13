@@ -9019,10 +9019,11 @@ void StageObject_SetCarVisibilityBits(int type, int view, int car)
 
     switch (type) {
     case 0:
-        g_carPartViewMasks[8] |= bit;
-        g_carPartViewMasks[9] |= bit;
-        g_carPartViewMasks[10] |= bit;
-        g_carPartViewMasks[11] |= bit;
+        {
+            int k;
+            for (k = 8; k < 12; k++)
+                g_carPartViewMasks[k] |= bit;
+        }
     case 3:
         g_carPartViewMasks[12] |= bit;
         g_carPartViewMasks[13] |= bit;

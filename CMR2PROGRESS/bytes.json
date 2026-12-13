@@ -18812,9 +18812,9 @@
   },
   "0x41a340": {
     "n": "Race_UpdateCarSurfaceSoundState",
-    "s": 0.6052631578947368,
+    "s": 0.6246719160104987,
     "x": false,
-    "fz": 0.7684210526315789,
+    "fz": 0.7926509186351706,
     "unknown": [],
     "f": "Race.cpp",
     "symbol_name": "Race_UpdateCarSurfaceSoundState"
@@ -25745,9 +25745,9 @@
   },
   "0x46b790": {
     "n": "StageObject_SetCarVisibilityBits",
-    "s": 0.6764705882352942,
+    "s": 0.7480916030534351,
     "x": false,
-    "fz": 0.7205882352941176,
+    "fz": 0.8244274809160306,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_SetCarVisibilityBits"

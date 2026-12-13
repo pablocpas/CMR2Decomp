@@ -2149,7 +2149,7 @@ void Race_UpdateCarSurfaceSoundState(int car, int unused)
     short v;
     short *pSrc;
     int *pFlags;
-    short *pSlot;
+    int k;
     int *pTime;
     int counts[4];
     char allTwo;
@@ -2167,18 +2167,18 @@ void Race_UpdateCarSurfaceSoundState(int car, int unused)
     pCar = Car_Get(car);
     pSrc = pCar->wheelSurface;
     pFlags = pCar->cornerOnGround;
-    pSlot = pState->slotState;
+    k = 0;
     pTime = pState->slotTime;
     for (i = 4; i != 0; i--) {
         value = *pSrc;
         if (*pFlags == 0 || value > 0x1e || value < 0 || value == 0x10)
             value = -1;
-        if (*pSlot != value)
+        if (pState->slotState[k] != value)
             *pTime = StageObject_GetCarSoundElapsedTime(car);
-        *pSlot = value;
+        pState->slotState[k] = value;
         pSrc++;
         pFlags++;
-        pSlot++;
+        k++;
         pTime++;
     }
     bestCount = 0;
