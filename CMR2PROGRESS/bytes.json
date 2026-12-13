@@ -22349,9 +22349,9 @@
   },
   "0x4b4180": {
     "n": "Scene_EmitProjectedShadowMesh",
-    "s": 0.7217741935483871,
+    "s": 0.7298387096774194,
     "x": false,
-    "fz": 0.7741935483870968,
+    "fz": 0.782258064516129,
     "unknown": [],
     "f": "SceneNode.cpp",
     "symbol_name": "Scene_EmitProjectedShadowMesh"
@@ -26024,9 +26024,9 @@
   },
   "0x46afe0": {
     "n": "CarDamage_BuildPartVertexBuffer",
-    "s": 0.9970238095238095,
-    "x": false,
-    "fz": 0.9970238095238095,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "CarDamage_BuildPartVertexBuffer"
@@ -27644,19 +27644,23 @@
   },
   "0x467700": {
     "n": "StageDeform_ApplyRadialDent",
-    "s": 0.6071146245059289,
+    "s": 0.6102766798418973,
     "x": false,
-    "fz": 0.6671936758893281,
-    "unknown": [],
+    "fz": 0.6703557312252965,
+    "unknown": [
+      "__real@8@3fef8000000000000000"
+    ],
     "f": "StageTiming.cpp",
     "symbol_name": "StageDeform_ApplyRadialDent"
   },
   "0x467e90": {
     "n": "StageDeform_ApplyPlanarDent",
-    "s": 0.8051948051948052,
+    "s": 0.8089053803339518,
     "x": false,
-    "fz": 0.8998144712430427,
-    "unknown": [],
+    "fz": 0.9035250463821892,
+    "unknown": [
+      "__real@8@3fef8000000000000000"
+    ],
     "f": "StageTiming.cpp",
     "symbol_name": "StageDeform_ApplyPlanarDent"
   },
@@ -28807,10 +28811,12 @@
   },
   "0x456710": {
     "n": "StageTiming_PerturbComputerSplitDeltas",
-    "s": 0.508557457212714,
+    "s": 0.58679706601467,
     "x": false,
-    "fz": 0.6210268948655256,
-    "unknown": [],
+    "fz": 0.7188264058679706,
+    "unknown": [
+      "__real@8@400f8000000000000000"
+    ],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_PerturbComputerSplitDeltas"
   },
