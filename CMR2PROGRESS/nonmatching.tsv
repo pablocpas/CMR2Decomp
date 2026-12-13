@@ -302,7 +302,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x466570	CarDamage_UpdateOrderedCarsOffRoadState	StageObjects.cpp	190	0.8985507246376812	0.8985507246376812
 0x50f650	OptionMenu_DrawStageSummaryPanel	GameInfo.cpp	1758	0.8986547085201794	0.895870736086176
 0x4d45b0	FrontendDraw_Carousel	FrontendDraw.cpp	1511	0.9020021074815595	0.8740740740740741
-0x458fd0	StageTiming_AdvanceTimedLapCheckpoint	StageTiming.cpp	203	0.9024390243902439	0.9024390243902439
 0x499070	Spark_Draw	CarEffects.cpp	1117	0.9027237354085603	0.9097938144329897
 0x46a500	CarDamage_UpdateSuspensionImpactContacts	StageObjects.cpp	1963	0.9032258064516129	0.8266068759342302
 0x4bba00	Quad2D_QueueFixedTriangle	Sprite.cpp	596	0.9050632911392406	0.8867924528301887

@@ -28303,9 +28303,9 @@
   },
   "0x458fd0": {
     "n": "StageTiming_AdvanceTimedLapCheckpoint",
-    "s": 0.9024390243902439,
-    "x": false,
-    "fz": 0.9999,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_AdvanceTimedLapCheckpoint"

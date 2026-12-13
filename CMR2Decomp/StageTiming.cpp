@@ -4605,7 +4605,7 @@ void StageTiming_AdvanceTimedLapCheckpoint(int car, int time)
     int count;
 
     if (g_playerCheckpointRecords[car].lap == g_playerCheckpointRecords[car].nextSplitLap &&
-        (int)FTOI(__int64, X87S_MUL(time, CGraphics::m_65536)) == g_splitPositions[g_playerCheckpointRecords[car].nextSplitIndex]) {
+        (int)FTOI(__int64, X87S_MUL(time, 65536.0)) == g_splitPositions[g_playerCheckpointRecords[car].nextSplitIndex]) {
         g_playerCheckpointRecords[car].splitCrossed = 1;
         g_playerCheckpointRecords[car].lastSplitLap = g_playerCheckpointRecords[car].nextSplitLap;
         g_playerCheckpointRecords[car].lastSplitIndex = g_playerCheckpointRecords[car].nextSplitIndex;
