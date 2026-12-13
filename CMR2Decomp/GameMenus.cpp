@@ -2034,7 +2034,7 @@ void GameMenu_DrawRallyPointsTable(Menu *pMenu)
 }
 
 int RallyTiming_GetChampionshipPointsByPosition(int index);
-unsigned int RallyData_GetSelectionBits10To11(void);
+BYTE RallyData_GetSelectionBits10To11(void);
 
 // Draw callback of the rally results screen: "stage N of the rally" with the
 // rally name between two separator bars (before the first driver in the top
@@ -2250,7 +2250,7 @@ int NetPlayers_GetStandingPlayerIndex(int index, int total);
 unsigned int NetPlayers_GetStandingCar(int index, int total);
 int NetPlayers_GetPlayerRank(int index, int total);
 unsigned int NetPlayers_GetStandingTime(int index, int total);
-unsigned int RallyData_GetSelectionBits10To11(void);
+BYTE RallyData_GetSelectionBits10To11(void);
 unsigned int RallyData_GetSelectionBits12To13(void);
 void GameMenu_DrawInGameBreadcrumb(Menu *pMenu);
 void GameMenus_FormatModeName(char *unused, int mode);
@@ -3043,7 +3043,7 @@ unsigned char CGameInfo::GetGameModeOptionBit19(void);
 unsigned char CGameInfo::GetSoundOptionBit30(void);
 unsigned int CGameInfo::GetActiveCheatMask(void);
 unsigned int CGameInfo::GetNetworkOptionBit11(void);
-unsigned int RallyData_GetSelectionBits10To11(void);
+BYTE RallyData_GetSelectionBits10To11(void);
 unsigned char RallyData_GetSelectionFlag28(void);
 unsigned int RallyData_GetSetupModeBits(void);
 unsigned int RallyData_GetSetupFlag11(void);

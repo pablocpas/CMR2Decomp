@@ -395,7 +395,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x507290	OptionPreview_AddNodeMeshToRecord	GameInfo.cpp	564	0.9884393063583815	0.9942196531791907
 0x480600	StageObject_UpdateDebris	StageObjects.cpp	617	0.9888268156424581	0.9888268156424581
 0x450ef0	GameMenu_DrawScrollingStagePoints	GameMenus.cpp	1938	0.9894894894894894	0.990990990990991
-0x41f560	Race_BuildSelectionPaths	Race.cpp	552	0.989648033126294	0.9772256728778468
 0x492bd0	StageObject_OrientLightNodesToView	StageObjects.cpp	606	0.98989898989899	0.98989898989899
 0x500c80	OptionMenu_EnterStartState	GameInfo.cpp	363	0.99	0.98
 0x4b2f80	Scene_CreateLight	SceneNode.cpp	1201	0.990909090909091	0.9938271604938271

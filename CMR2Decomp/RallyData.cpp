@@ -1084,7 +1084,7 @@ void Camera_AfterLeave(CameraRecord *pRecord)
 }
 
 // FUNCTION: CMR2 0x00406940
-unsigned int RallyData_GetSelectionBits10To11(void)
+BYTE RallyData_GetSelectionBits10To11(void)
 {
 	return g_selectedRallyData >> 10 & 3;
 }
@@ -1865,7 +1865,7 @@ void RallyData_FillStageSplitEditorRows(Menu *pCallerMenu, int pItem, char enabl
 // GLOBAL: CMR2 0x0052ea60
 int g_driverSettingPair[2];
 
-unsigned int RallyData_GetSelectionBits10To11(void);
+BYTE RallyData_GetSelectionBits10To11(void);
 unsigned char RallyData_GetSelectionFlag26(void);
 unsigned int RallyData_GetSelectionBits12To13(void);
 
@@ -1943,7 +1943,7 @@ BYTE g_rallyScoreScale[27] = {
     0x0a, 0x0a, 0x0a, 0x0c, 0x0c, 0x0c, 0x10, 0x10, 0x10,
 };
 
-unsigned int RallyData_GetSelectionBits10To11(void);
+BYTE RallyData_GetSelectionBits10To11(void);
 unsigned int RallyData_GetSelectionBits12To13(void);
 unsigned char RallyData_GetSelectionFlag26(void);
 int RallyData_IsChampionshipFinalStage(void);
@@ -3333,7 +3333,8 @@ void RallyData_DrawStageResultRows(int car, short *position)
         index += (RallyData_GetSelectionBits12To13() & 0xff);
         gameInfo = CGameInfo::GetGameInfoFieldA4Address();
         recordTime = (gameInfo->arcadeRecordTimes[index].value >> 7) & 0xffff;
-        index = (RallyData_GetSelectionBits10To11() & 0xff) * 3 + (RallyData_GetSelectionBits12To13() & 0xff);
+        index = (RallyData_GetSelectionBits10To11() & 0xff) * 3;
+        index += (RallyData_GetSelectionBits12To13() & 0xff);
         gameInfo = CGameInfo::GetGameInfoFieldA4Address();
         sprintf(recordName, gameInfo->arcadeRecordTimes[index].ident);
     }

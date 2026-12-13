@@ -347,7 +347,7 @@ void FrontendScroller_UpdateArcadeRally(Menu *pMenu);
 void FrontendMenu_SelectArcadeRallyRow(Menu *pMenu, MenuItem *unused);
 
 extern int g_firstVisibleDisplayDevice;
-unsigned int RallyData_GetSelectionBits10To11(void);
+BYTE RallyData_GetSelectionBits10To11(void);
 void RallyData_SetSelectionBits12To13(BYTE param1);
 int Network_CloseSession(void);
 BOOL Network_GetSessionStateFlag(void);

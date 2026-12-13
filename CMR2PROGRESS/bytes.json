@@ -18542,9 +18542,9 @@
   },
   "0x41f560": {
     "n": "Race_BuildSelectionPaths",
-    "s": 0.9772256728778468,
-    "x": false,
-    "fz": 0.9937888198757764,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Race.cpp",
     "symbol_name": "Race_BuildSelectionPaths"

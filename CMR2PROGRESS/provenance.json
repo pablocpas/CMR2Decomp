@@ -1,6 +1,6 @@
 {
   "build": {
-    "commit": "87257cdccd073e1e395f31b67e42be198a3b8300",
+    "commit": "ca271db9fb02c3b8f5e3e6d0f73e90e6e085301f",
     "source_changed": true,
     "windowed": false,
     "flags": [
@@ -91,7 +91,7 @@
       "CMR2Decomp/FrontendDraw.cpp": "66c4a3b30cc6801e28544a59445aa509ea95fb867dc9995cebadb83cba0ff279",
       "CMR2Decomp/FrontendDraw.h": "c7c40884d0b1a1e97f77833bd57e8b421f897240eeaadfd5c2b365c7c2529eb8",
       "CMR2Decomp/FrontendMenus.cpp": "b274e487f5cd510d02ff2b79d693d7d09c92b9eb09b983f43152c2b3d79c90a1",
-      "CMR2Decomp/FrontendMenus.h": "9e939bcac4e5a1e48d37a53da8f48ef41cef726361f47ea3a8a6b336093a2859",
+      "CMR2Decomp/FrontendMenus.h": "262cef99b1f427b5cff3d93c262802ac6dfcdd678a67236161014882d0253ee9",
       "CMR2Decomp/FrontendNetworkRally.cpp": "91797ac2797508a43e7ffc7941d97ec6c5b8a4f8612ef9d957fe70589712591c",
       "CMR2Decomp/FrontendScreens.cpp": "f55f0715cb926a2b0b37d6cfced06b6c713cb81f3898119de2686c7ae09e6b4f",
       "CMR2Decomp/FrontendStubs.cpp": "553691030d808295c83da06d764b85ab0b30583d3638632a3394ce4f112a2101",
@@ -100,7 +100,7 @@
       "CMR2Decomp/GameConnections.cpp": "c9034f5c8d5de0e88a5e107895406e2c2a444c211ce6b1dd0e422a1e0751f4f7",
       "CMR2Decomp/GameInfo.cpp": "1720395dca55e98e4b4b0edc5bcba45777a3ae837692da61735250ef29432519",
       "CMR2Decomp/GameInfo.h": "2f0feec3732e18b363f2ce22942aa7310d2ef7baddd636cd4df977672fcfce3e",
-      "CMR2Decomp/GameMenus.cpp": "b06656c2cc54698d1c27cdfac32ec1c92bafcb6b9bddb65509352150caed1a10",
+      "CMR2Decomp/GameMenus.cpp": "5093e6846f870f4279ff55462476057862207fd030a71e540d88891ea107afbe",
       "CMR2Decomp/GameMenus.h": "22a20f4835ce55e9d25b117d0d8ef54390367344081e3aee85042cf63ce14fe8",
       "CMR2Decomp/GameNetwork.cpp": "e4162b9288f4fd3b48d47ecbf7b79328455dafbd04afb997b4e2f427a22f3b57",
       "CMR2Decomp/GenericFileLoader.cpp": "b939804fa88d5ffe167280890232cc585fd8d4c946df2bf689955e9ac006d6ce",
@@ -141,8 +141,8 @@
       "CMR2Decomp/RaceCallRecord.h": "e2418ff397371fd73fc5d83fbba8de474bc0f895eb1dfac5792127d8e6afd8c2",
       "CMR2Decomp/RaceCallbackStorage.h": "d540cbe431446daef4724e15b0f10f3702e8e50b8c87bcd04ff5bc1dd3a8d593",
       "CMR2Decomp/RaceRecord.h": "c86bd8aa45d6828375fee1fd908f60608b85e9b48a7416f8208b209fe98c3453",
-      "CMR2Decomp/RallyData.cpp": "b401710b4c8c728ee7ad10837dc6f663037c7ac5cbb0ca652caa5aad0f065416",
-      "CMR2Decomp/RallyData.h": "812f41974312ca43479b59dc63bca39b305417a18f3111e4e67ebb843d2ae0f1",
+      "CMR2Decomp/RallyData.cpp": "891d22414c27c458cbab241969a1e4543ad13f12a6f0d117273e61eae08cc7e9",
+      "CMR2Decomp/RallyData.h": "a3f6e4ac7766810d478d691250b2d9ebc2d79c5c867a49200decda58dfc44b5f",
       "CMR2Decomp/RallyRoute.cpp": "df3ed62600e6eb725c5087acd8f5adb862ceb1a1625a233d6bf824efe7359da6",
       "CMR2Decomp/RallyRoute.h": "9bbc6d4afbd246b8868dbaf3bad135fc3d8005fedb81826c6dc6ac7d66cd4abd",
       "CMR2Decomp/RallyRouteNode.h": "b966272d6a2c89284464952afc545687ab79828a45aee42c10f5e7060a30f62a",
@@ -223,18 +223,18 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "123343c429da2dee56a009002d5876742b1598028c2771d1087a8041ea38ddc7",
-    "pdb_sha256": "8dcd5f72f6189e325382f8a21660411c76b8e12de13431b82873b45f69938426"
+    "exe_sha256": "9b44a5985070840967864a53c6dcc15d1d12297cff8e84bd28ca9190504c9772",
+    "pdb_sha256": "81c662755f64aef52f0a9638de5782bbcb840872058a7159fa3cb175dd1d4a60"
   },
-  "perfect_match_percent": 58.39,
+  "perfect_match_percent": 58.44,
   "fuzzy_match_percent": 95.05,
   "original_sha256": "21b2dd13798724bcfe0c64b44216fb3e772c86addd330e821e53d5962fca3817",
   "inventory_entries": 3649,
   "measured_functions": 3368,
-  "reccmp_exact": 2753,
+  "reccmp_exact": 2754,
   "audited_source_functions": 3364,
-  "relocated_byte_exact": 2957,
-  "nonmatching_source_functions": 407,
+  "relocated_byte_exact": 2958,
+  "nonmatching_source_functions": 406,
   "unresolved_source_functions": [
     "0x496e00",
     "0x5062d0",
