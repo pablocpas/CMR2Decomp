@@ -20927,9 +20927,9 @@
   },
   "0x40dfa0": {
     "n": "RallyData_FillEventSlotSelections",
-    "s": 0.9172413793103448,
-    "x": false,
-    "fz": 0.9999,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_FillEventSlotSelections"

@@ -318,7 +318,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4d65c0	FrontendDraw_RallyInfoHeader	FrontendScreens.cpp	683	0.9146608315098468	0.9197396963123644
 0x4a3650	Sprite_DrawLayer	Sprite.cpp	1503	0.9163879598662207	0.9242761692650334
 0x431ff0	Car_PlaceAtStart	Car.cpp	2874	0.9166127989657401	0.8828828828828829
-0x40dfa0	RallyData_FillEventSlotSelections	RallyData.cpp	472	0.9172413793103448	0.9172413793103448
 0x48a5f0	Collision_SeparateCarBoxes	Collision2D.cpp	2193	0.9172714078374455	0.9104151493080845
 0x495f50	CarShadow_OffsetPointsTowardsCamera	CarPhysics.cpp	871	0.9173419773095624	0.8947368421052632
 0x443d10	Car_FollowGround	Car.cpp	3415	0.9178553861288736	0.8572825024437928

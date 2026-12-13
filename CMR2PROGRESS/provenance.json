@@ -1,7 +1,7 @@
 {
   "build": {
-    "commit": "df56901a687a1ba1b09665af840fa59942a417e5",
-    "source_changed": false,
+    "commit": "691a5d871336c8a873015f3d9a9204c770f9313c",
+    "source_changed": true,
     "windowed": false,
     "flags": [
       "/O2",
@@ -141,7 +141,7 @@
       "CMR2Decomp/RaceCallRecord.h": "e2418ff397371fd73fc5d83fbba8de474bc0f895eb1dfac5792127d8e6afd8c2",
       "CMR2Decomp/RaceCallbackStorage.h": "d540cbe431446daef4724e15b0f10f3702e8e50b8c87bcd04ff5bc1dd3a8d593",
       "CMR2Decomp/RaceRecord.h": "c86bd8aa45d6828375fee1fd908f60608b85e9b48a7416f8208b209fe98c3453",
-      "CMR2Decomp/RallyData.cpp": "67e07fc7ce27147f0981dc08e8a84cb6472089d4150fcb8ec7d9950dbd32d43f",
+      "CMR2Decomp/RallyData.cpp": "3fccbeed75b079ab38ca5098c27da89b394d4965bc769662bcce4e4907d0a78f",
       "CMR2Decomp/RallyData.h": "7cb454a829e6378c1881e77f8165eaa5d5df2e61256b92f19841ba830f732e1b",
       "CMR2Decomp/RallyRoute.cpp": "df3ed62600e6eb725c5087acd8f5adb862ceb1a1625a233d6bf824efe7359da6",
       "CMR2Decomp/RallyRoute.h": "9bbc6d4afbd246b8868dbaf3bad135fc3d8005fedb81826c6dc6ac7d66cd4abd",
@@ -223,18 +223,18 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "cfe2ab80b0c8a9523087cd7d357aef1dcef706d1fde13735c19a6fb0b8b967be",
-    "pdb_sha256": "072930404492029986ba8b0ba677429fd8a49730e6797415a80510eedaa6eee8"
+    "exe_sha256": "95f762f78882d5bedcaa10f1a2c53c53a295444d18fda05156b51f8c7fa8328b",
+    "pdb_sha256": "25435a974e4f69984cabef9d6b3c2ff6b004aa7aa6694f372fbbafb2c7c7fa05"
   },
-  "perfect_match_percent": 58.5,
+  "perfect_match_percent": 58.54,
   "fuzzy_match_percent": 95.06,
   "original_sha256": "21b2dd13798724bcfe0c64b44216fb3e772c86addd330e821e53d5962fca3817",
   "inventory_entries": 3649,
   "measured_functions": 3368,
-  "reccmp_exact": 2755,
+  "reccmp_exact": 2756,
   "audited_source_functions": 3364,
-  "relocated_byte_exact": 2959,
-  "nonmatching_source_functions": 405,
+  "relocated_byte_exact": 2960,
+  "nonmatching_source_functions": 404,
   "unresolved_source_functions": [
     "0x496e00",
     "0x5062d0",
