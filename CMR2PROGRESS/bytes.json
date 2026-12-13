@@ -26060,9 +26060,9 @@
   },
   "0x47cd10": {
     "n": "AI_FindClosestCarInAngleWindow",
-    "s": 0.790273556231003,
+    "s": 0.8024316109422492,
     "x": false,
-    "fz": 0.9179331306990881,
+    "fz": 0.9361702127659575,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "AI_FindClosestCarInAngleWindow"

@@ -11044,15 +11044,15 @@ int AI_FindClosestCarInAngleWindow(int car, int *pMode, int routeNode, int *pDri
             continue;
         }
         if (StageObject_WrapFixedDegreeAngle(carHeading - nodeHeading) >= 0) {
-            if (*pDriveState > 0x320000)
-                flags[car] = 3;
-            else
+            if (*pDriveState <= 0x320000)
                 flags[car] = 1;
-        } else {
-            if (*pDriveState > 0x320000)
-                flags[car] = 4;
             else
+                flags[car] = 3;
+        } else {
+            if (*pDriveState <= 0x320000)
                 flags[car] = 2;
+            else
+                flags[car] = 4;
         }
         *pMode = flags[car];
         return car;

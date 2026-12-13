@@ -312,7 +312,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4bba00	Quad2D_QueueFixedTriangle	Sprite.cpp	596	0.9050632911392406	0.8867924528301887
 0x4b8690	SceneNode_UpdateSector	Sector.cpp	630	0.9061662198391421	0.8679245283018868
 0x46d610	Replay_InterpolatePoseStream	StageObjects.cpp	700	0.90625	0.90625
-0x47cd10	AI_FindClosestCarInAngleWindow	StageObjects.cpp	965	0.9063444108761329	0.790273556231003
 0x414ed0	RallyData_DrawSplitStandingsPanel	RallyData.cpp	1452	0.9081419624217119	0.86875
 0x4a24a0	Sound_BuildSlotLoopBuffer	Sound.cpp	326	0.9105691056910569	0.9105691056910569
 0x4373c0	Car_UpdateRollover	Car.cpp	2470	0.9112426035502958	0.8956007879185818
@@ -336,6 +335,7 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4b1ac0	Mesh_BuildParts	Mesh.cpp	561	0.9211822660098522	0.8557213930348259
 0x4a7910	CGraphics::CreateSelectedDisplayAndRenderDevice	Graphics.cpp	1826	0.9221902017291066	0.8829174664107485
 0x480cb0	CarPart_UpdateVibrationAngle	StageTiming.cpp	291	0.9239130434782609	0.9239130434782609
+0x47cd10	AI_FindClosestCarInAngleWindow	StageObjects.cpp	965	0.9244712990936556	0.8024316109422492
 0x49da50	Tri2D_Contains	Graphics.cpp	544	0.9254498714652957	0.9156010230179028
 0x488de0	Collision_FindQuadEdgeOverlap	StageObjects.cpp	615	0.925531914893617	0.9301075268817204
 0x4564d0	StageTiming_InterpolateCarFixedSampleRows	StageTiming.cpp	564	0.9281767955801105	0.9337016574585635
