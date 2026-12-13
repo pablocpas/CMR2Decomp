@@ -9567,7 +9567,7 @@ void StageObject_ProjectRotationTableRows(AINetwork *pNetwork)
     char *pRow;
     int **ppData;
     int *pDst;
-    int row;
+    BYTE row;
 
     if (pNetwork->layerCount > 1) {
         pRow = pNetwork->layerSizes;
@@ -9583,7 +9583,7 @@ void StageObject_ProjectRotationTableRows(AINetwork *pNetwork)
                 do {
                     int *pTable;
                     int sum;
-                    unsigned int cols;
+                    BYTE cols;
                     sum = 0;
                     pTable = pDst;
                     cols = *pRow + 1;

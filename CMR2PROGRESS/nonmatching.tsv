@@ -4,12 +4,12 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x460da0	StageObject_SetLighting	StageObjects.cpp	2322	0.258252427184466	0.27414903403863844
 0x475f80	StageObject_InitCarSceneTables	StageTiming.cpp	277	0.2585034013605442	0.348993288590604
 0x469100	CarDamage_AverageVertexDisplacement	StageObjects.cpp	417	0.3194444444444444	0.31833910034602075
-0x47ca30	StageObject_ProjectRotationTableRows	StageObjects.cpp	387	0.3277310924369748	0.3543307086614173
 0x4137e0	RallyData_DrawTargetTimeGap	RallyData.cpp	1565	0.37461617195496416	0.37487335359675783
 0x46cfa0	Replay_PlayStreamFrame	StageObjects.cpp	717	0.3952941176470588	0.39814814814814814
 0x420a30	RallyData_UpdateCarRoute	RallyData.cpp	2035	0.41543859649122805	0.5903448275862069
 0x4ade00	Scene_SetViewFromCamera	SceneNode.cpp	340	0.4444444444444444	0.4444444444444444
 0x47d330	AI_UpdateAttractDrivingControls	StageObjects.cpp	395	0.4549019607843137	0.39148936170212767
+0x47ca30	StageObject_ProjectRotationTableRows	StageObjects.cpp	387	0.47368421052631576	0.4728682170542636
 0x46d2d0	Replay_LoadValidatedBuffer	StageObjects.cpp	284	0.4745762711864407	0.4787234042553192
 0x491550	Track_FindTriangle	TrackCollision.cpp	323	0.47572815533980584	0.48756218905472637
 0x4a91b0	CGraphics::EnumTextureFormatsCallback	Graphics.cpp	1294	0.48053691275167787	0.4309677419354839

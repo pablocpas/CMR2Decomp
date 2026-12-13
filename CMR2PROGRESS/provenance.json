@@ -1,7 +1,7 @@
 {
   "build": {
-    "commit": "df56901a687a1ba1b09665af840fa59942a417e5",
-    "source_changed": false,
+    "commit": "691a5d871336c8a873015f3d9a9204c770f9313c",
+    "source_changed": true,
     "windowed": false,
     "flags": [
       "/O2",
@@ -171,7 +171,7 @@
       "CMR2Decomp/StageBlock.h": "d93b2676f2bece5160e17869fbca83e4e9bfb00d41107006b291a9e3c692f1f1",
       "CMR2Decomp/StageInfo.h": "0c69f56127d2208cda8f6917a7d536eda53cc4d0bb9e1258aa3b0958fd501299",
       "CMR2Decomp/StageObjectCount.h": "0bcacf7fe5189f2978ab6e6fab0fc7ba8968c82a8ef7c3b4710f4bfa142a48da",
-      "CMR2Decomp/StageObjects.cpp": "8ac8f7473c738494acc22186e27c770f3acd060d3b446688114a0a30070d02d5",
+      "CMR2Decomp/StageObjects.cpp": "a74619782ddb1067f37f349bdc0956f707f0934ff0a093ed2a82f1b200cd09ee",
       "CMR2Decomp/StageSplitData.cpp": "25556b3af4ffce5f620ae4009be429ab700c0e0df61618cf5c33a7025fb879e0",
       "CMR2Decomp/StageSplitData.h": "badac490a220da4c871e2e9fa21e80035df9f7dacf04454aae4f84b427612986",
       "CMR2Decomp/StageTimeProfile.h": "88815d450915f305c63f5ff994aa40bb1ea7ffd7c559f96f17e6af705f5bbbc2",
@@ -223,11 +223,11 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "cfe2ab80b0c8a9523087cd7d357aef1dcef706d1fde13735c19a6fb0b8b967be",
-    "pdb_sha256": "072930404492029986ba8b0ba677429fd8a49730e6797415a80510eedaa6eee8"
+    "exe_sha256": "6f665f49f477cc040c6edd3492babb1a93d2ba639f6b3427aa8857fcd8717095",
+    "pdb_sha256": "c82ecff35cb8611023e05217f4bfc12b5da5caa197a3547f9ced2fedfba07d85"
   },
   "perfect_match_percent": 58.5,
-  "fuzzy_match_percent": 95.06,
+  "fuzzy_match_percent": 95.07,
   "original_sha256": "21b2dd13798724bcfe0c64b44216fb3e772c86addd330e821e53d5962fca3817",
   "inventory_entries": 3649,
   "measured_functions": 3368,

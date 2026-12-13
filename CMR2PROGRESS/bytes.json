@@ -25835,9 +25835,9 @@
   },
   "0x47ca30": {
     "n": "StageObject_ProjectRotationTableRows",
-    "s": 0.3543307086614173,
+    "s": 0.4728682170542636,
     "x": false,
-    "fz": 0.5748031496062992,
+    "fz": 0.6589147286821705,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_ProjectRotationTableRows"
