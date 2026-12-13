@@ -1096,7 +1096,7 @@ unsigned int RallyData_GetSelectionBits12To13(void)
 }
 
 // FUNCTION: CMR2 0x00406990
-unsigned int RallyData_GetSelectionBits16To19(void)
+BYTE RallyData_GetSelectionBits16To19(void)
 {
 	return g_selectedRallyData >> 16 & 0xf;
 }

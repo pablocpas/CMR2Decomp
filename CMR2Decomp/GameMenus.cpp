@@ -677,7 +677,7 @@ int NetRace_GetLastSentSplit(void);
 int NetRace_GetLastSentStageIndex(void);
 int StageTiming_GetCarSplitTime(int car, int index);
 unsigned int RallyData_GetSelectionBits12To13(void);
-unsigned int RallyData_GetSelectionBits16To19(void);
+BYTE RallyData_GetSelectionBits16To19(void);
 extern BYTE g_menuTextColour[4];
 extern char g_noTimeText[];
 

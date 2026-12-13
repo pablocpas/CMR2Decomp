@@ -55,7 +55,7 @@ unsigned char RallyDataCountryIndex(void);
 unsigned char RallyDataStageIndex(void);
 BYTE RallyData_GetSelectionBits10To11(void);
 unsigned int RallyData_GetSelectionBits12To13(void);
-unsigned int RallyData_GetSelectionBits16To19(void);
+BYTE RallyData_GetSelectionBits16To19(void);
 BYTE RallyData_GetSecondarySelectionNibble(void);
 unsigned char RallyDataState(void);
 void RallyData_UpdateFlags(void);

@@ -4255,7 +4255,7 @@ void StageTiming_UpdateThirdObjectRampValues(void)
 }
 
 short StageTiming_GetCheckpointField10(int index);
-unsigned int RallyData_GetSelectionBits16To19(void);
+BYTE RallyData_GetSelectionBits16To19(void);
 int Timing_CentisecondsToFixedSeconds(int hundredths);
 
 // Estimates the stage time from the progress so far (at least halfway).

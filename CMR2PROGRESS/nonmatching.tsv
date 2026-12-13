@@ -25,11 +25,11 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4b5770	Scene_ProjectCasterIntoLightZone	SceneNode.cpp	1763	0.5027685492801772	0.4470842332613391
 0x504eb0	RallyData_DrawClippedHudRectangleEdges	RallyData.cpp	776	0.511340206185567	0.5051334702258727
 0x46f550	StageObject_LoadAndClassifyMeshes	StageObjects.cpp	655	0.512	0.5392670157068062
-0x4483e0	StageTiming_EstimateRemainingDriverTimes	StageTiming.cpp	358	0.5170731707317073	0.48598130841121495
 0x456710	StageTiming_PerturbComputerSplitDeltas	StageTiming.cpp	592	0.5172413793103449	0.508557457212714
 0x4eb860	Profile_AssignAvailableCategory	FileBuffer.cpp	500	0.5227963525835866	0.5149700598802395
 0x455f00	StageTiming_BlendDriverTimeTuning	StageTiming.cpp	527	0.5263157894736842	0.5348837209302325
 0x4b0110	Particle_UpdateAll	Graphics.cpp	878	0.5277310924369748	0.4727272727272727
+0x4483e0	StageTiming_EstimateRemainingDriverTimes	StageTiming.cpp	358	0.5339805825242718	0.5209302325581395
 0x463410	StageLights_Create	StageObjects.cpp	1983	0.5450274079874706	0.7799530148786218
 0x42e450	Car_IntegrateWheelTravel	Car.cpp	1165	0.5459770114942529	0.476056338028169
 0x488640	Collision_TestOrientedBoxCornerOverlap	StageObjects.cpp	1948	0.5485714285714286	0.5096359743040685
@@ -173,7 +173,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x484e00	CarDamage_StepClimbingCarRecords	StageObjects.cpp	316	0.780952380952381	0.7358490566037735
 0x401d20	InRaceMenu_DrawMenuRows	GameInfo.cpp	733	0.7829614604462475	0.7910750507099391
 0x457000	StageTiming_LoadSelectedCarModel	StageTiming.cpp	3073	0.783419689119171	0.7091004734350342
-0x420630	RallyData_LoadSelectedRouteNodes	RallyData.cpp	353	0.7843137254901961	0.7722772277227723
 0x4fc070	FrontendControls_UpdateBindingCapture	FrontendMenus.cpp	1042	0.7855973813420621	0.7533333333333333
 0x4d28c0	FrontendDraw_AnimatedMatrixBackground	Frontend.cpp	771	0.7857142857142857	0.8041666666666667
 0x4d2cd0	FrontendDraw_ScrollerRow	FrontendDraw.cpp	1674	0.7863590772316951	0.7730426164519326
@@ -186,7 +185,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x417090	Race_UpdateCarRouteAndWrongWayState	Race.cpp	1081	0.7938461538461539	0.7987897125567323
 0x4894b0	Collision_SplitBoxSeparationMovement	Collision2D.cpp	659	0.7941888619854721	0.7493917274939172
 0x46ef50	StageObject_BuildCloudTexturePath	StageObjects.cpp	215	0.7950310559006211	0.7950310559006211
-0x448550	StageTiming_EstimateElapsedStageTime	StageTiming.cpp	202	0.796875	0.796875
 0x4cfc90	FrontendRecords_InsertStageCategoryRecord	Frontend.cpp	386	0.7971014492753623	0.7971014492753623
 0x494db0	CarPhysics_DrawBodyWheelAndSkidShadows	CarPhysics.cpp	4510	0.797134238310709	0.7777359909740504
 0x4147f0	RallyData_DrawStageResultRows	RallyData.cpp	1749	0.7980769230769231	0.8107074569789675
@@ -195,10 +193,10 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4994f0	GlassShard_Draw	CarEffects.cpp	535	0.8011204481792717	0.7853107344632768
 0x44a1b0	GameMenu_SetupStageResults	GameMenus.cpp	3438	0.8015783540022547	0.7828571428571428
 0x4d50a0	FrontendMenu_DrawProfileRecordsSummary	FrontendScreens.cpp	2601	0.8021917808219178	0.7984665936473165
-0x44bcd0	GameMenu_DrawSplitTimes	GameMenus.cpp	4308	0.8030357788218287	0.80711743772242
 0x41e8d0	Race_HandleStageReplayViewTransitions	Race.cpp	2267	0.8031026252983293	0.7386363636363636
 0x4584d0	StageTiming_PlaceEventStartingGrid	StageTiming.cpp	1284	0.8042959427207638	0.7557160048134778
 0x49b3e0	WheelSpray_Update	CarEffects.cpp	2244	0.8048606147248034	0.7558386411889597
+0x44bcd0	GameMenu_DrawSplitTimes	GameMenus.cpp	4308	0.8050632911392405	0.8095407618369527
 0x4348c0	Car_UpdateCornerLoads	Car.cpp	1668	0.8057259713701431	0.789795918367347
 0x4ff0f0	FrontendControls_DrawAxisCalibrationBar	FrontendMenus.cpp	802	0.8060836501901141	0.8060836501901141
 0x4d5fb0	FrontendMenu_DrawDifficulty	FrontendScreens.cpp	695	0.8074534161490683	0.8068669527896996
@@ -251,6 +249,7 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4f13c0	FrontendProfile_PickRenameCharacterOrCheat	FrontendScreens.cpp	517	0.8537313432835821	0.875
 0x4d5ad0	FrontendDraw_RipplingDotIcon	FrontendScreens.cpp	450	0.8542372881355932	0.8707482993197279
 0x507080	OptionPreview_RebuildMeshRecord	GameInfo.cpp	521	0.8553846153846154	0.8722741433021807
+0x420630	RallyData_LoadSelectedRouteNodes	RallyData.cpp	353	0.8557692307692307	0.8275862068965517
 0x4744f0	Knockout_DrawCurrentRoundBracket	StageObjects.cpp	2774	0.8560962846677133	0.7824267782426778
 0x46cbe0	Replay_CanExtendControlPacketRun	StageObjects.cpp	121	0.8571428571428571	0.8080808080808081
 0x46c8e0	Replay_AdvanceLiveRecordingStreams	StageObjects.cpp	765	0.8584474885844748	0.8409090909090909
@@ -264,7 +263,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x462d80	StageObject_DrawProjectedViewIcon	StageObjects.cpp	744	0.8652173913043478	0.8652173913043478
 0x411f70	RallyData_UpdateCarSplitBar	RallyData.cpp	1051	0.8656195462478184	0.8330404217926186
 0x48e0a0	Collision_TestCarAgainstSectorEdges	StageObjects.cpp	1173	0.8663729809104258	0.7520525451559934
-0x4129d0	RallyData_DrawCarStageGapPanel	RallyData.cpp	1922	0.8668831168831169	0.8580645161290322
 0x4f0820	FrontendProfile_ApplyStageSelectionAndAdvance	FrontendScreens.cpp	297	0.8673469387755102	0.7914438502673797
 0x47d5a0	StageObject_SpawnCarHeadlightGlow	StageObjects.cpp	673	0.8679245283018868	0.8752941176470588
 0x456110	StageTiming_RandomizeAndSortDriverTimeTuning	StageTiming.cpp	204	0.8689655172413793	0.9078014184397163
@@ -310,6 +308,7 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4bba00	Quad2D_QueueFixedTriangle	Sprite.cpp	596	0.9050632911392406	0.8867924528301887
 0x4b8690	SceneNode_UpdateSector	Sector.cpp	630	0.9061662198391421	0.8679245283018868
 0x46d610	Replay_InterpolatePoseStream	StageObjects.cpp	700	0.90625	0.90625
+0x448550	StageTiming_EstimateElapsedStageTime	StageTiming.cpp	202	0.90625	0.90625
 0x414ed0	RallyData_DrawSplitStandingsPanel	RallyData.cpp	1452	0.9081419624217119	0.86875
 0x4a24a0	Sound_BuildSlotLoopBuffer	Sound.cpp	326	0.9105691056910569	0.9105691056910569
 0x4373c0	Car_UpdateRollover	Car.cpp	2470	0.9112426035502958	0.8956007879185818
@@ -354,6 +353,7 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x404f40	InRaceMenu_UpdateStateMachineFrame	GameInfo.cpp	1294	0.9408672798948752	0.8380187416331994
 0x421470	RallyData_GetCarRecordValueRatio	RallyData.cpp	144	0.9425287356321839	0.8275862068965517
 0x460a30	StageObject_DeriveLoadedScaleVector	StageObjects.cpp	302	0.9433962264150944	0.9433962264150944
+0x4129d0	RallyData_DrawCarStageGapPanel	RallyData.cpp	1922	0.9437299035369775	0.9238171611868484
 0x444c10	Car_PrepareStep	Car.cpp	3256	0.9438325991189427	0.9186813186813186
 0x47e1e0	StageObject_InterpolateHeadlightGlows	StageObjects.cpp	681	0.9446640316205533	0.9446640316205533
 0x482ac0	Vehicle_UpdateMotion	VehiclePhysics.cpp	1126	0.9458689458689459	0.9090909090909091

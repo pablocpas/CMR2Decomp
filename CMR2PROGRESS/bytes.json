@@ -13276,9 +13276,9 @@
   },
   "0x44bcd0": {
     "n": "GameMenu_DrawSplitTimes",
-    "s": 0.80711743772242,
+    "s": 0.8095407618369527,
     "x": false,
-    "fz": 0.9252669039145908,
+    "fz": 0.9277322890708437,
     "unknown": [],
     "f": "GameMenus.cpp",
     "symbol_name": "GameMenu_DrawSplitTimes"
@@ -20225,9 +20225,9 @@
   },
   "0x4129d0": {
     "n": "RallyData_DrawCarStageGapPanel",
-    "s": 0.8580645161290322,
+    "s": 0.9238171611868484,
     "x": false,
-    "fz": 0.9129032258064517,
+    "fz": 0.9591018444266239,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_DrawCarStageGapPanel"
@@ -21485,9 +21485,9 @@
   },
   "0x420630": {
     "n": "RallyData_LoadSelectedRouteNodes",
-    "s": 0.7722772277227723,
+    "s": 0.8275862068965517,
     "x": false,
-    "fz": 0.9306930693069307,
+    "fz": 0.9261083743842364,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_LoadSelectedRouteNodes"
@@ -28222,7 +28222,7 @@
   },
   "0x448550": {
     "n": "StageTiming_EstimateElapsedStageTime",
-    "s": 0.796875,
+    "s": 0.90625,
     "x": false,
     "fz": 0.921875,
     "unknown": [],
@@ -28537,9 +28537,9 @@
   },
   "0x4483e0": {
     "n": "StageTiming_EstimateRemainingDriverTimes",
-    "s": 0.48598130841121495,
+    "s": 0.5209302325581395,
     "x": false,
-    "fz": 0.8691588785046729,
+    "fz": 0.8744186046511628,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_EstimateRemainingDriverTimes"
