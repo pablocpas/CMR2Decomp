@@ -5008,7 +5008,7 @@ void Car_UpdateSteering(void)
     w = FixMul(w, 0x13333);
     s = FixMul(0xcccd, g_pCurrentCar->throttleTorque) + 0x3333;
     s = FixMul(s, g_physicsTimeStep);
-    w = FixMul(w, s);
+    w = FixMul(s, w);
     if (w >= 0x10000) {
         g_pCurrentCar->rearWheelDir = right;
     } else {

@@ -11712,14 +11712,14 @@ void CarLight_BuildPointGlows(Car *pCar)
     {
         CarLightProfile *pSet = (CarLightProfile *)CarInfo_GetSection(pCar, CAR_INFO_LIGHTS);
         int exhaustSide = 0;
-        int *pNearestDistance;
-        char projectedBrightness;
+        int k;
+        BYTE projectedBrightness;
         SceneNode *pNode;
 
         g_carLightProfiles[LCAR] = pSet;
         g_carLightPoints[LCAR] = pSet->points;
         if (0 < g_carLightProfiles[LCAR]->count) {
-            pNearestDistance = nearestDistanceSquared;
+            k = 0;
             do {
                 pPoint = &g_carLightPoints[LCAR][lightIndex];
                 if (CarDamage_GetModelEnabled(pCar) == 0 || pPoint->part == -1) {
@@ -11743,13 +11743,13 @@ void CarLight_BuildPointGlows(Car *pCar)
                                   g_carLightTexA[pPoint->slot], g_carLightTexB[pPoint->slot],
                                   pPoint->intensity, pNode, (BYTE)projectedBrightness, &position, 0x10000);
                 Glow_SetEnabled(g_carLightGlowSlots[lightIndex + LCAR * 0x14], 1);
-                *pNearestDistance = 0x3e80000;
+                nearestDistanceSquared[k] = 0x3e80000;
                 if (pPoint->type == 9) {
                     CarExhaust_SetPoint(pPoint, exhaustSide, LCAR);
                     CarExhaust_SetGlow(g_carLightGlowSlots[lightIndex + LCAR * 0x14], exhaustSide, LCAR);
                     exhaustSide++;
                 }
-                pNearestDistance++;
+                k++;
                 lightIndex++;
             } while (lightIndex < g_carLightProfiles[LCAR]->count);
         }

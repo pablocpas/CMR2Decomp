@@ -289,8 +289,7 @@ void Collision_ClassifyFaceVertices(void)
     int sideAtStart;
     int secondaryDistance;
     int vertexIndex;
-    int *pDistance;
-
+    int k;
     if (g_collisionDirectionDirty != 0) {
         g_collisionDirectionDirty = 0;
         newDirection.x = g_collisionLineStart.z - g_collisionTarget.z;
@@ -317,7 +316,7 @@ void Collision_ClassifyFaceVertices(void)
     g_collisionNegativeVertexCount = 0;
     g_collisionPositiveVertexCount = 0;
     vertexIndex = 0;
-    pDistance = g_collisionVertexDistances;
+    k = 0;
 
     do {
         targetDelta.x = g_collisionTarget.x - g_collisionFace->primaryPoints[vertexIndex].x;
@@ -329,8 +328,8 @@ void Collision_ClassifyFaceVertices(void)
 
         sideAtTarget = FixVecDot(&targetDelta, &sideDirection);
         sideAtStart = FixVecDot(&startDelta, &sideDirection);
-        *pDistance = FixVecDot(&targetDelta, &g_collisionDirection);
-        if (*pDistance >= 0)
+        g_collisionVertexDistances[k] = FixVecDot(&targetDelta, &g_collisionDirection);
+        if (g_collisionVertexDistances[k] >= 0)
             g_collisionPositiveVertexCount++;
         else
             g_collisionNegativeVertexCount++;
@@ -340,7 +339,7 @@ void Collision_ClassifyFaceVertices(void)
             ((sideAtTarget >= 0) || (sideAtStart <= 0)))
             goto nextVertex;
 
-        if (*pDistance >= 0) {
+        if (g_collisionVertexDistances[k] >= 0) {
             if (g_collisionSelectBackSide == 0)
                 goto checkSecondary;
             goto addVertex;
@@ -355,16 +354,16 @@ checkSecondary:
             secondaryDelta.y = g_collisionTarget.y - g_collisionFace->secondaryPoints[vertexIndex].y;
             secondaryDelta.z = g_collisionTarget.z - g_collisionFace->secondaryPoints[vertexIndex].z;
             secondaryDistance = FixVecDot(&secondaryDelta, &g_collisionDirection);
-            if (*pDistance > 0) {
-                if (secondaryDistance <= *pDistance)
+            if (g_collisionVertexDistances[k] > 0) {
+                if (secondaryDistance <= g_collisionVertexDistances[k])
                     goto addVertex;
-            } else if ((*pDistance >= 0) || (secondaryDistance >= *pDistance))
+            } else if ((g_collisionVertexDistances[k] >= 0) || (secondaryDistance >= g_collisionVertexDistances[k]))
                 goto addVertex;
             goto nextVertex;
         }
 
 addVertex:
-        if (*pDistance >= 0)
+        if (g_collisionVertexDistances[k] >= 0)
             g_collisionPositiveCandidates[g_collisionPositiveCandidateCount++] = (BYTE)vertexIndex;
         else {
             g_collisionNegativeCandidates[g_collisionNegativeCandidateCount] = (BYTE)vertexIndex;
@@ -373,8 +372,8 @@ addVertex:
 
 nextVertex:
         vertexIndex++;
-        pDistance++;
-    } while ((INT_PTR)pDistance < (INT_PTR)(g_collisionVertexDistances + 4)); // 0x5919b4 in the original
+        k++;
+    } while (k < 4); // 0x5919b4 in the original
 }
 
 // Updates the vehicle-local motion vector and the resulting positional correction.

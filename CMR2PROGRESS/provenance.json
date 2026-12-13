@@ -1,6 +1,6 @@
 {
   "build": {
-    "commit": "a25706a0e03b5276d2b811fd7d577931d57e33f9",
+    "commit": "8d0b4d63a4b0e46c55f777e4566abb91a1ac7893",
     "source_changed": true,
     "windowed": false,
     "flags": [
@@ -55,7 +55,7 @@
       "CMR2Decomp/BestTimeRecords.h": "7b09c04cab99c03d334b39ec5340a7216840903b2f9d51cfc8ac497473de4291",
       "CMR2Decomp/CallbackState.h": "bdcea074ac9af71d50c7f59b05e197df891b344efbf257bb8ac86e6b632a1749",
       "CMR2Decomp/CameraRecord.h": "bbd648cd2f1beef839cf3ec385cf72947134902e8e230e35d4b50153c3815b2d",
-      "CMR2Decomp/Car.cpp": "eda63de7a44b6d79757f56cfdb5bd8a09dba0f50c5af7a445fdba2c7fc4f2898",
+      "CMR2Decomp/Car.cpp": "271e135d7d77f623149aa5af3ab16e1e7eb69cf6df0c559393902fb755b4a0f8",
       "CMR2Decomp/Car.h": "c4b1062f1a94b1889ab40a524ac389b8fb12b2dd60f5972a683ff983e418f669",
       "CMR2Decomp/CarEffects.cpp": "c659e527869d61b34f6b28f0a60435a6ec4e19b2e33e90de374cf4321ecb06bf",
       "CMR2Decomp/CarExhaust.h": "2f51d0a245b1da6a98dc0a1152098b0c9dce08b33b29d0459feb77328a9207dc",
@@ -171,7 +171,7 @@
       "CMR2Decomp/StageBlock.h": "d93b2676f2bece5160e17869fbca83e4e9bfb00d41107006b291a9e3c692f1f1",
       "CMR2Decomp/StageInfo.h": "0c69f56127d2208cda8f6917a7d536eda53cc4d0bb9e1258aa3b0958fd501299",
       "CMR2Decomp/StageObjectCount.h": "0bcacf7fe5189f2978ab6e6fab0fc7ba8968c82a8ef7c3b4710f4bfa142a48da",
-      "CMR2Decomp/StageObjects.cpp": "7966c098c810b953174cff04ef80b735226a2fdd7bc1c3e44ad2343187982e0f",
+      "CMR2Decomp/StageObjects.cpp": "085c594499c52073b3c4e7d9f7a32dd0d9bfd177f55319d8e5c804e6fef844cc",
       "CMR2Decomp/StageSplitData.cpp": "25556b3af4ffce5f620ae4009be429ab700c0e0df61618cf5c33a7025fb879e0",
       "CMR2Decomp/StageSplitData.h": "badac490a220da4c871e2e9fa21e80035df9f7dacf04454aae4f84b427612986",
       "CMR2Decomp/StageTimeProfile.h": "88815d450915f305c63f5ff994aa40bb1ea7ffd7c559f96f17e6af705f5bbbc2",
@@ -192,7 +192,7 @@
       "CMR2Decomp/TrackCollisionData.h": "84be23243800722cd07ff24d57d0bc64e12912f1c3cc6c71112efcad7fbf085b",
       "CMR2Decomp/TrackLighting.cpp": "9b56233302833aba597636badef75f3ec11f9b49e0a53a8bfcd5d236f41aeae9",
       "CMR2Decomp/TyreWear.h": "f562dada6d87d59c9d2ea3a173dca4858b3a32bec7745f4cd2c783adbd506fae",
-      "CMR2Decomp/VehiclePhysics.cpp": "bcbe6fc4142510e1c867899ce4d28f26c3a4bbed5b906b227a315287fd8b02f9",
+      "CMR2Decomp/VehiclePhysics.cpp": "2b1e25af545ae3bfc31af23d6da99b2a1b2682b40beb50fede717c7e3402f6ca",
       "CMR2Decomp/WheelTrail.cpp": "7b47a5a405e035c81c1709f4935f403d4bc2b78a6802342824cc4fefd3c50a91",
       "CMR2Decomp/WheelTrail.h": "5f62b3def6b7e629e2f46d1148ccea36202920e375b134cfd28abe540d32caa4",
       "CMR2Decomp/X87Single.h": "08a4974faa4795d37178c14a016e691070ae7974bf30426d449d1012177a8933",
@@ -223,8 +223,8 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "f396974a54c55d8683ece0a8bc1aa89a0ac1cd1bc78ff519036c47786411e7fc",
-    "pdb_sha256": "c78f3b79d64eef0e05570ed7343322e0a78b0cfa71601f437ec84bc2a5db3bf2"
+    "exe_sha256": "d98bb6419a3f23ef21c22136d3ab87f10d17d215642e520990c15a839c1b42c3",
+    "pdb_sha256": "4efbc3fc3080fa1a565784314d4d971b4b288caf79e1360be60fc5357e49adfa"
   },
   "perfect_match_percent": 58.39,
   "fuzzy_match_percent": 95.04,
