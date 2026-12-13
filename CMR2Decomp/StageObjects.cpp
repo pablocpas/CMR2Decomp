@@ -9947,7 +9947,7 @@ void StageObject_OrientLightNodesToView(int view)
     }
     if (g_stageLightRoot != NULL) {
         pView = &g_viewNodes[view]->current;
-        FixMatrix_GetRight(&axis, pView);
+        FixMatrix_GetRight(&axis, &g_viewNodes[view]->current);
         FixVecScale(&axis, &axis, 0xbc6);
         FixMatrix_SetRight(&axis, &g_stageLightRoot->current);
         FixMatrix_GetUp(&axis, pView);

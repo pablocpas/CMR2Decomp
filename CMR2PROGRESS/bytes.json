@@ -25907,9 +25907,9 @@
   },
   "0x492bd0": {
     "n": "StageObject_OrientLightNodesToView",
-    "s": 0.98989898989899,
-    "x": false,
-    "fz": 0.9949494949494949,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_OrientLightNodesToView"
