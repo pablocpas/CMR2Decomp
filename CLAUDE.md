@@ -329,6 +329,27 @@ nothing.
 - A call repeated in the original (`call GetConfiguredPlayerCount` in each
   loop test and index) was cached in a local by the decompiler; call it
   again where the original does (FrontendChampionship_RestoreStageTimes).
+- A parameter passed by address as an out-value (`GetLevels(car, &param,
+  &param)`) where the original keeps the parameter in a register from the
+  start is a separate local of the original (`int light; Get(&light);`): it
+  lands in the dead parameter slot and frees the parameter
+  (StageObject_PositionSplitViewNodes, StageObject_PositionRearViewLightNodes).
+- `pop edi` (or another epilogue pop) scheduled one store later than ours
+  after a run of stores through a cached `pController`: those stores went
+  through the array again (`m_controllerInfo[index].mask = ...`)
+  (CInput::InitDetectedControllerSlot).
+- A child chain re-read from the global (`g_sky->pFirstChild->pNext`) whose
+  `pObject` load the original keeps ahead of the `visible` store was written
+  through the whole chain each time, no cached `node` (StageObjects_LoadSkyAndGround).
+- `|a| - |b|` tested and then negated in the other branch is
+  `FIX_ABS(FIX_ABS(x) - FIX_ABS(z))` on the fields directly
+  (CarPhysics_UpdateWheelSlipAndVelocityDamping).
+- `Car_Get(Car_GetOrder()[slot])` whose result is reloaded one register
+  earlier in the original: `int driver = Car_GetOrder()[slot];` first
+  (CarInput_UpdateRaceOrderSlot, as StageObject_ResetCarStartControls).
+- FixMul arguments homed in swapped slots around a block-scoped temporary:
+  the original reused one function-level variable for several values
+  (Car_UpdateWheelLoads: maxHeightOffset doubles as the height term).
 
 ## Missing code
 

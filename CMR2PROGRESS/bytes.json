@@ -25043,9 +25043,9 @@
   },
   "0x464960": {
     "n": "StageObject_PositionRearViewLightNodes",
-    "s": 0.8286852589641435,
-    "x": false,
-    "fz": 0.9243027888446215,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_PositionRearViewLightNodes"
@@ -25385,9 +25385,9 @@
   },
   "0x46f330": {
     "n": "StageObject_PositionSplitViewNodes",
-    "s": 0.9014084507042254,
-    "x": false,
-    "fz": 0.9859154929577465,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_PositionSplitViewNodes"
