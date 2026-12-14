@@ -14024,7 +14024,8 @@ void CarInput_UpdateRaceOrderSlot(int slot)
 {
     char device;
 
-    g_controlCar = Car_Get(Car_GetOrder()[slot]);
+    int driver = Car_GetOrder()[slot];
+    g_controlCar = Car_Get(driver);
     g_controlCar->field_0x1dc = 0;
     g_controlCar->handbrake = 0;
     *((BYTE *)g_controlCar + 0x1d4) = 0;
