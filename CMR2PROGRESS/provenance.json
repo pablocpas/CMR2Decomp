@@ -1,6 +1,6 @@
 {
   "build": {
-    "commit": "0cf7561b314c88a0ee178741200db887f2210219",
+    "commit": "044c1383f091c5eebc21783be3b88d0177af9a18",
     "source_changed": false,
     "windowed": false,
     "flags": [
@@ -223,8 +223,8 @@
       "CMR2Decomp/zlib/zlib.h": "56ff7663df8470fddf2e64a4a57da1d4e17d041f0b895a53ae5fab0d492d7e0b",
       "CMR2Decomp/zlib/zutil.h": "f23f90f430cfb102be7b12af1b3ca41d7042bd5c6936abd2ad470359a5b673b3"
     },
-    "exe_sha256": "a0333e1d11726db629e6c71949b4381fa91b1d7650bf95babe9937bbb16d6bb0",
-    "pdb_sha256": "eca945bb499464f97881a72ac64cf7581428dbddb505c0992242644f3fd01a5c"
+    "exe_sha256": "6bbcf5581ca4284375f2d44a62ab4acd68c27a903a9da5a8ccc8521a147c8c0a",
+    "pdb_sha256": "ba40ff27e28386383bbbb31e0ffbf70e8fb7e9a90f1fcbac3e02fb240f66e1a1"
   },
   "perfect_match_percent": 59.24,
   "fuzzy_match_percent": 95.09,
