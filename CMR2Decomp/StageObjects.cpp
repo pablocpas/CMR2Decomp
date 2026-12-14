@@ -7770,6 +7770,7 @@ void StageObject_PositionSplitViewNodes(int param_1)
 {
     int car;
     int node;
+    int light;
     FixVector pos;
     FixVector vecB;
     FixVector vecC;
@@ -7804,9 +7805,9 @@ void StageObject_PositionSplitViewNodes(int param_1)
         vecB.y = vecB.y - 0x140000;
         SceneNode_SetPosition(g_stageCloudTopNode, &vecB);
     }
-    StageObject_GetStageLightState(&param_1);
+    StageObject_GetStageLightState(&light);
     offset.x = 0;
-    offset.y = param_1;
+    offset.y = light;
     offset.z = 0;
     FixMatrix_SetUp(&offset, &g_stageSkyNode->current);
 }
