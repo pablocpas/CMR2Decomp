@@ -6032,31 +6032,38 @@ void StageObject_PositionRearViewLightNodes(unsigned int param_1)
     Car *pCar;
     int value;
     int level;
+    int light;
     FixVector pos;
     FixVector offset;
 
     car = param_1;
     pCar = Car_Get(car);
     level = StageObject_GetSceneLightBrightness();
-    pCar->lightsDimmed = level == 0x10000 ? 0 : 1;
+    if (level == 0x10000)
+        pCar->lightsDimmed = 0;
+    else
+        pCar->lightsDimmed = 1;
     value = FixMul(0x4c0000, level);
-    CarLight_GetScaledChannelLevels(car, (int *)&param_1, (int *)&param_1, 4);
-    if (param_1 == 0)
+    CarLight_GetScaledChannelLevels(car, &light, &light, 4);
+    if (light == 0) {
         value = 0x3e80000;
-    Graphics_SetGeometryStateValue(param_1 != 0);
-    param_1 = 0x10000 - param_1;
-    if ((int)param_1 > 0x10000) {
-        param_1 = 0x10000;
+        Graphics_SetGeometryStateValue(0);
     } else {
-        if ((int)param_1 < 0)
-            param_1 = 0;
+        Graphics_SetGeometryStateValue(1);
     }
-    param_1 = FixMul((int)param_1, 0x190000);
-    level = value + param_1;
-    if (level != g_rearViewLightAttenuation) {
-        Scene_SetLightAttenuation(g_rearViewLightNodeA, level);
-        Scene_SetLightAttenuation(g_rearViewLightNodeB, level);
-        g_rearViewLightAttenuation = level;
+    light = 0x10000 - light;
+    if (light > 0x10000) {
+        light = 0x10000;
+    } else {
+        if (light < 0)
+            light = 0;
+    }
+    light = FixMul(light, 0x190000);
+    value += light;
+    if (value != g_rearViewLightAttenuation) {
+        Scene_SetLightAttenuation(g_rearViewLightNodeA, value);
+        Scene_SetLightAttenuation(g_rearViewLightNodeB, value);
+        g_rearViewLightAttenuation = value;
     }
     FixMatrix_GetPosition(&pos, &pCar->pSceneRoot->current);
     FixMatrix_RotateVector(&offset, &g_rearViewLightOffsetA, &pCar->pSceneRoot->current);
