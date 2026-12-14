@@ -1790,7 +1790,6 @@ void StageObjects_LoadSkyAndGround(void)
     char buffer[MAX_PATH];
     void *pFile;
     void *pC3d;
-    SceneNode *node;
     Mesh *pMesh;
 
     pFile = CGenericFileLoader::FindFile((GenericFile *)StageTiming_GetStageFile3(), g_strTempSky, NULL, NULL, 0);
@@ -1800,22 +1799,19 @@ void StageObjects_LoadSkyAndGround(void)
         if (g_stageSkyNode != 0) {
             Graphics_SetRecordField2C((Mesh *)g_stageSkyNode->pObject, 0);
             g_stageSkyNode->visible = 0;
-            node = g_stageSkyNode->pFirstChild;
-            if (node != 0) {
-                pMesh = (Mesh *)node->pObject;
-                node->visible = 0;
+            if (g_stageSkyNode->pFirstChild != 0) {
+                pMesh = (Mesh *)g_stageSkyNode->pFirstChild->pObject;
+                g_stageSkyNode->pFirstChild->visible = 0;
                 Graphics_SetRecordField2C(pMesh, 0);
-                node = g_stageSkyNode->pFirstChild->pNext;
-                if (node != 0) {
-                    pMesh = (Mesh *)node->pObject;
-                    node->visible = 0;
+                if (g_stageSkyNode->pFirstChild->pNext != 0) {
+                    pMesh = (Mesh *)g_stageSkyNode->pFirstChild->pNext->pObject;
+                    g_stageSkyNode->pFirstChild->pNext->visible = 0;
                     Graphics_SetRecordField2C(pMesh, 0);
-                    node = g_stageSkyNode->pFirstChild->pNext->pNext;
-                    if (node != 0) {
-                        pMesh = (Mesh *)node->pObject;
-                        node->visible = 0;
+                    if (g_stageSkyNode->pFirstChild->pNext->pNext != 0) {
+                        pMesh = (Mesh *)g_stageSkyNode->pFirstChild->pNext->pNext->pObject;
+                        g_stageSkyNode->pFirstChild->pNext->pNext->visible = 0;
                         Graphics_SetRecordField2C(pMesh, 0);
-                    }
+                        }
                 }
             }
         }
