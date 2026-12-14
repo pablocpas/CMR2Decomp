@@ -9317,18 +9317,13 @@ void CarPhysics_UpdateWheelSlipAndVelocityDamping(Car *pCar)
     i = 0;
     off = 0;
     do {
-        int a, b, d, u;
+        int d, u;
 
         v = g_collisionCar->speed;
         if (v > 0x10000)
             v = 0x10000;
         v = FixMul(v, 0x6666);
-        a = g_collisionCar->corners[i].x;
-        b = g_collisionCar->corners[i].z;
-        if ((a < 0 ? -a : a) - (b < 0 ? -b : b) < 0)
-            d = (b < 0 ? -b : b) - (a < 0 ? -a : a);
-        else
-            d = (a < 0 ? -a : a) - (b < 0 ? -b : b);
+        d = FIX_ABS(FIX_ABS(g_collisionCar->corners[i].x) - FIX_ABS(g_collisionCar->corners[i].z));
         u = FixMul((d % 0x401) << 6, v);
         if (g_collisionCar->objectContactState[off] == 0 ||
             u >= g_collisionCar->field_0x8fc[off]) {
