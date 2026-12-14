@@ -5804,7 +5804,6 @@ int g_timingSplitCount;
 // FUNCTION: CMR2 0x00458a00
 void StageTiming_BuildCheckpointSplitPositions(void)
 {
-    int count = 0;
     int i;
     int unit;
     int scale;
@@ -5813,20 +5812,20 @@ void StageTiming_BuildCheckpointSplitPositions(void)
     g_stageCheckpointCount = RallyData_GetRouteAvailabilityState();
     if (g_stageCheckpointCount == 0)
         return;
-    for (i = 0; i < g_stageCheckpointCount; i++) {
-        if ((RallyData_GetAvailableRouteNodeRecord(i)->flags & 1) != 0) {
-            g_splitPositions[count] = (int)FTOI(__int64, X87S_MUL((double)i, CGraphics::m_65536));
-            count++;
+    {
+        int count = 0;
+        for (i = 0; i < g_stageCheckpointCount; i++) {
+            if ((RallyData_GetAvailableRouteNodeRecord(i)->flags & 1) != 0) {
+                g_splitPositions[count] = (int)FTOI(__int64, X87S_MUL((double)i, CGraphics::m_65536));
+                count++;
+            }
         }
+        g_splitPositionCount = count;
     }
-    g_splitPositionCount = count;
-    if ((char)RallyData_GetFlag24() != 0) {
-        g_stageLooped = 1;
-    } else {
+    if ((char)RallyData_GetFlag24() == 0 && (char)RallyData_GetFlag25() == 0)
         g_stageLooped = 0;
-        if ((char)RallyData_GetFlag25() != 0)
-            g_stageLooped = 1;
-    }
+    else
+        g_stageLooped = 1;
     if ((char)RallyData_GetFlag24() != 0 || (char)RallyData_GetFlag25() != 0) {
         g_splitPositionCount = (char)RallyData_GetFlag24() != 0 ? 4 : 2;
         g_timingSplitCount = g_splitPositionCount;

@@ -200,10 +200,9 @@ void RallyData_SelectOpponentSkillClasses(int slot, int *pClasses, char *pRating
             counts[pClasses[j / 10]]++;
         }
         best = -100;
-        total = range << 16;
         bestClass = -1;
         for (i = 0; i < 9; i++) {
-            counts[i] = FixMulShift32(0x640000, FixDiv(counts[i] << 16, total));
+            counts[i] = FixMulShift32(0x640000, FixDiv(counts[i] << 16, range << 16));
             if ((int)counts[i] > best) {
                 best = counts[i];
                 bestClass = i;
@@ -211,13 +210,11 @@ void RallyData_SelectOpponentSkillClasses(int slot, int *pClasses, char *pRating
         }
         classes[opponent] = bestClass;
     }
-    pDest = &g_rallyPairingTables.skills[slot * 4];
-    for (i = 0; i < 4; i++) {
+    for (i = 0, pDest = &g_rallyPairingTables.skills[slot * 4]; i < 4; i++, pDest++) {
         if (slot == 2 && i > 1)
             *pDest = 0;
         else
             *pDest = classes[i];
-        pDest++;
     }
 }
 
@@ -6562,7 +6559,6 @@ BYTE *NetPlayers_GetPlayerNameColour(int id);
 void RallyData_DrawRacePositionMarker(short *pMarkerRects, int player)
 {
     short *pMarker;
-    Texture *pTexture;
     SpriteRect src;
     SpriteRect dst;
     int markerX;
@@ -6572,12 +6568,11 @@ void RallyData_DrawRacePositionMarker(short *pMarkerRects, int player)
     pMarker = pMarkerRects + g_playerSplitPositions[player][0] * 4;
     markerX = (int)pMarker[2] << 16;
     markerX = FixMul(markerX, g_playerSplitPositions[player][1]) >> 16;
-    pTexture = g_netBlobTexture;
-    dst.x = (short)(markerX - pTexture->width / 2 + pMarker[0]);
+    dst.x = (short)(markerX - g_netBlobTexture->width / 2 + pMarker[0]);
     dst.y = pMarker[1];
-    dst.w = pTexture->width;
-    dst.h = pTexture->height;
-    src = *(SpriteRect *)&pTexture->field_0x11c;
+    dst.w = g_netBlobTexture->width;
+    dst.h = g_netBlobTexture->height;
+    src = *(SpriteRect *)&g_netBlobTexture->field_0x11c;
 
     i = (int)*pMarkerRects - (int)dst.x;
     if (i > 0) {

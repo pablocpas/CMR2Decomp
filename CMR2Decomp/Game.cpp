@@ -2111,15 +2111,14 @@ extern unsigned short g_meshDrawIndices[];
 // FUNCTION: CMR2 0x0049c510
 void Game_DrawMeshTextureRuns(Mesh *pMesh)
 {
-    int i;
-    int texture;
-    int prev = -1;
-    int count = 0;
-    int total = pMesh->triangleCount;
     MeshTriangle *pTri = pMesh->pTriangles;
+    int total = pMesh->triangleCount;
+    int count = 0;
+    int prev = -1;
+    int i;
 
     for (i = total; i > 0; i--) {
-        texture = pTri->textures[pTri->field_0x2c];
+        int texture = pTri->textures[pTri->field_0x2c];
         if (prev != texture) {
             if (count > 0) {
                 CGraphics::m_pTextureManager->pD3D->DrawIndexedPrimitiveVB(

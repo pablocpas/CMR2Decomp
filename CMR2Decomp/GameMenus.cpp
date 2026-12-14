@@ -2764,24 +2764,25 @@ void GameMenus_DrawRowFrame(short row, short yOffset, char compact)
 // FUNCTION: CMR2 0x00454df0
 void GameMenus_DrawTextRow(int x, int y, char *pText, ...)
 {
-    g_menuRect[2] = 2;
-    g_menuRect[1] = y - (int)(g_pGraphics->resY * 0x1e) / 0x1e0;
-    g_menuRect[3] = (int)(g_pGraphics->resY * 0x29) / 0x1e0;
     char *pCur = pText;
+    int px = x;
+    g_menuRect[1] = y - (int)(g_pGraphics->resY * 0x1e) / 0x1e0;
+    g_menuRect[2] = 2;
+    g_menuRect[3] = (int)(g_pGraphics->resY * 0x29) / 0x1e0;
     va_list ppNext;
     va_start(ppNext, pText);
     while (pCur != NULL) {
         CGenericFileLoader::StrLowerPolish(pCur);
-        Font_DrawText(2, pCur, x, y, (int *)g_menuFrameColour, 0x11);
+        Font_DrawText(2, pCur, px, y, (int *)g_menuFrameColour, 0x11);
         sprintf(CFrontend::m_stringDest, pCur);
         pCur = va_arg(ppNext, char *);
         if (pCur == NULL) {
             break;
         }
-        x += (int)(g_pGraphics->resX * 8) / 0x280 + Font_GetTextWidth(2, (BYTE *)CFrontend::m_stringDest);
-        g_menuRect[0] = (short)x;
+        px += (int)(g_pGraphics->resX * 8) / 0x280 + Font_GetTextWidth(2, (BYTE *)CFrontend::m_stringDest);
+        g_menuRect[0] = (short)px;
         Sprite_FillRect(&g_pGraphics->field309_0x150, g_menuRect, g_menuFrameColour, 2);
-        x += (int)(g_pGraphics->resX * 8) / 0x280 + 2;
+        px += (int)(g_pGraphics->resX * 8) / 0x280 + 2;
     }
     va_end(ppNext);
 }

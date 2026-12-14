@@ -7380,16 +7380,16 @@ void Graphics_DrawMeshTextureBatches(Mesh *pMesh)
 
     for (n = total; n > 0; n--) {
         int texture = pTri->textures[pTri->field_0x2c];
-        if (texture != currentTexture) {
+        if (currentTexture != texture) {
             if (count > 0) {
                 CGraphics::m_pTextureManager->pD3D->DrawIndexedPrimitiveVB(
                     D3DPT_TRIANGLELIST,
                     CGraphics::m_pTextureManager->pVertexBuffers[pMesh->vertexBufferIndex],
                     pMesh->vertexOffset, pMesh->field_0x10, g_meshDrawIndices, count, 0);
             }
+            currentTexture = texture;
             count = 0;
             CGraphics::ApplyTextureStageChange(0, CGraphics::m_pTextureManager->textureBuffer[texture]);
-            currentTexture = texture;
         }
         g_meshDrawIndices[count++] = pTri->vertexIndex[0];
         g_meshDrawIndices[count++] = pTri->vertexIndex[1];

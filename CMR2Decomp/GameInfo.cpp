@@ -969,7 +969,7 @@ void CGameInfo::ApplyStageOptionUnlockFlags(void) {
 
         if (groupIndex % 2 != 0) {
             bitMask = 1 << ((groupIndex + 1) / 2 - 1);
-            if (((bitMask & m_gameInfo.field_0xa0 & 0x1f) != 0 ||
+            if ((((BYTE)bitMask & m_gameInfo.field_0xa0 & 0x1f) != 0 ||
                  (bitMask & (BYTE)(m_gameInfo.field_0xa0 >> 5 & 0x1f)) != 0 ||
                  (bitMask & (BYTE)(m_gameInfo.field_0xa0 >> 10 & 0x1f)) != 0) &&
                 (pStageOptions[10] & 2) != 0)
@@ -7395,9 +7395,9 @@ void OptionPreview_AnimateModelRotations(void)
                 pAngles->z = (short)(g_previewRotationDeltas[i].z * k / 100 + g_previewRotationStartAngles[i].z);
                 OptionMenu_InterpolateLayoutPairs(i, 0, k);
             } else {
-                pAngles->x = g_previewRotationTargets[i].x;
-                pAngles->y = g_previewRotationTargets[i].y;
-                pAngles->z = g_previewRotationTargets[i].z;
+                g_previewRotationAngles[i].x = g_previewRotationTargets[i].x;
+                g_previewRotationAngles[i].y = g_previewRotationTargets[i].y;
+                g_previewRotationAngles[i].z = g_previewRotationTargets[i].z;
                 OptionMenu_InterpolateLayoutPairs(i, 1, 0);
             }
             SceneNode_SetRotation(g_previewSceneRecords[i].rootNode, (FixAngles *)pAngles);

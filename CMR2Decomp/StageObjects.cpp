@@ -3568,9 +3568,11 @@ void StageObject_UpdateApproachingCar(int carIndex, int time)
         otherZ = pPlayer->position.z - otherZ;
         direction = StageObject_Atan2Degrees(otherZ, pPlayer->position.x - otherX);
         direction = StageObject_WrapFixedDegreeAngle(heading - direction);
-        if (direction <= 0xa0000 && direction >= -0xa0000) return;
+        if (direction > 0xa0000 || direction < -0xa0000)
+            g_approachingCarFlags[carIndex] = 0;
+    } else {
+        g_approachingCarFlags[carIndex] = 0;
     }
-    g_approachingCarFlags[carIndex] = 0;
 }
 
 // Buttons held on any connected device.
@@ -7738,14 +7740,12 @@ void StageObject_BuildCloudTexturePath(void)
     int *pPair;
     int level;
     int cloud;
-    char *suffix;
 
     sprintf(CFrontend::m_stringDest, g_strCloudsDir, CInstallInfo::GetTracksDir());
     if (CGameInfo::GetGraphicsOptionBits27To28() == 0)
-        suffix = g_strPc;
+        strcat(CFrontend::m_stringDest, g_strPc);
     else
-        suffix = g_strPcLow;
-    strcat(CFrontend::m_stringDest, suffix);
+        strcat(CFrontend::m_stringDest, g_strPcLow);
     pPair = RallyData_GetDriverSettingPair(RallyDataStageIndex());
     level = 0;
     cloud = g_cloudLevels[pPair[0]];
@@ -8128,40 +8128,42 @@ void StageObject_ReadCarControllerMapping(int slot)
 
 // Encodes a car's control record into a 4-byte replay packet.
 // match 73%: identical up to the flag register (ECX vs EDX); reccmp measures it (see CONVENCIONES)
+// The four-byte control packet of a replay frame (bit fields, low bit first).
+struct ReplayControlPacket {
+    BYTE lightA : 1;
+    BYTE lightB : 1;
+    BYTE steer : 6;
+    BYTE gear : 2;
+    BYTE throttle : 6;
+    BYTE counter : 6;
+    BYTE input12 : 1;
+    BYTE input8 : 1;
+    BYTE value : 6;
+    BYTE usesInput0 : 1;
+    BYTE handbrake : 1;
+};
+
 // FUNCTION: CMR2 0x0046bdc0
 void Replay_EncodeControlPacket(BYTE *pIn, BYTE *pOut, int active, int handbrake, int lightA, int lightB)
 {
-    int hb;
-    int flag;
-    BYTE v;
-    BYTE byte3;
+    ReplayControlPacket *pPacket = (ReplayControlPacket *)pOut;
 
-    hb = (handbrake != 0 && active != 0) ? 1 : 0;
-    v = pOut[3];
-    v = (v & 0x7f) | (hb << 7);
-    pOut[3] = v;
-    flag = (lightA != 0 && active != 0) ? 1 : 0;
-    pOut[0] = ((pOut[0] ^ flag) & 1) ^ pOut[0];
-    flag = 0;
-    if (lightB != 0 && active != 0)
-        flag = 1;
-    pOut[0] = (flag << 1) | (pOut[0] & 0xfd);
-    if (pIn[0] != 0) {
-        v |= 0x40;
-        pOut[3] = v;
-        byte3 = pIn[0];
+    pPacket->handbrake = (handbrake != 0 && active != 0) ? 1 : 0;
+    pPacket->lightA = (lightA != 0 && active != 0) ? 1 : 0;
+    pPacket->lightB = (lightB != 0 && active != 0) ? 1 : 0;
+    if (pIn[0] > 0) {
+        pPacket->usesInput0 = 1;
+        pPacket->value = pIn[0];
     } else {
-        v &= 0xbf;
-        pOut[3] = v;
-        byte3 = pIn[1];
+        pPacket->usesInput0 = 0;
+        pPacket->value = pIn[1];
     }
-    pOut[3] = ((byte3 ^ v) & 0x3f) ^ v;
-    pOut[0] = (pIn[2] << 2) | (pOut[0] & 3);
-    pOut[1] = (pIn[3] << 2) | (pOut[1] & 3);
-    pOut[2] = (pIn[8] << 7) | (pOut[2] & 0x7f);
-    pOut[1] = (((pIn[4] + 1) ^ pOut[1]) & 3) ^ pOut[1];
-    v = ((pIn[0xc] & 1) << 6) | (pOut[2] & 0xbf);
-    pOut[2] = (((v + 1) ^ v) & 0x3f) ^ v;
+    pPacket->steer = pIn[2];
+    pPacket->throttle = pIn[3];
+    pPacket->input8 = pIn[8];
+    pPacket->gear = pIn[4] + 1;
+    pPacket->input12 = pIn[0xc];
+    pPacket->counter++;
 }
 
 // Queued stage event draws (area, x, y, rows).
@@ -14094,14 +14096,13 @@ void CarInput_UpdateWaitingStartSlot(int slot)
         if (count < 0) {
             *(char *)&g_controlCar->field_0xb47 = count + 1;
             if (*(char *)&g_controlCar->field_0xb47 == 0)
-                goto reroll;
-        } else if (count < 1) {
-        reroll:
-            *(char *)&g_controlCar->field_0xb47 = (char)(rand() % 10) + 5;
-        } else {
+                *(char *)&g_controlCar->field_0xb47 = (char)(rand() % 10) + 5;
+        } else if (count > 0) {
             *(char *)&g_controlCar->field_0xb47 = count - 1;
             if (*(char *)&g_controlCar->field_0xb47 == 0)
                 *(char *)&g_controlCar->field_0xb47 = -5 - (char)(rand() % 10);
+        } else {
+            *(char *)&g_controlCar->field_0xb47 = (char)(rand() % 10) + 5;
         }
         if (*(char *)&g_controlCar->field_0xb47 > 0)
             g_controlCar->flag0x1d0[2] = 0x3f;
