@@ -1915,13 +1915,10 @@ void OptionMenu_EnterStartState(CallbackStateMachine *p1, BYTE state)
     OptionMenu_LoadRegionalText();
     OptionMenu_BuildAndActivatePages();
 
-    if (!(CGameInfo::GetConfiguredGameMode() == 0 || CGameInfo::GetConfiguredGameMode() == 1)) {
-        g_optionFirstStageOfGroup = 1;
-    } else {
+    if ((CGameInfo::GetConfiguredGameMode() == 0 || CGameInfo::GetConfiguredGameMode() == 1) && (int)RallyDataStageIndex() % 4 != 0)
         g_optionFirstStageOfGroup = 0;
-        if ((int)RallyDataStageIndex() % 4 == 0)
-            g_optionFirstStageOfGroup = 1;
-    }
+    else
+        g_optionFirstStageOfGroup = 1;
 
     // The original re-reads the flag before each pair of stores: both arms of
     // the conditional hold the same value, so the branch is gone from the
