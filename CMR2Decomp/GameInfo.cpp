@@ -1385,10 +1385,12 @@ int g_optionRecordTransitionCount;
 Menu g_advancedOptionsMenu;
 // GLOBAL: CMR2 0x0082ba28
 Menu g_optionStatusMenu;
-// The option screens' car setups: rows 0..3 are each player's edited setup,
-// rows 4..7 the setups they had when the screen was entered.
+// The option screens' car setups: each player's edited setup, and (right
+// after it in memory) the setups they had when the screen was entered.
 // GLOBAL: CMR2 0x0082bee8
-CarSetup g_optionCarSetups[8];
+CarSetup g_optionCarSetups[4];
+// GLOBAL: CMR2 0x0082bf04
+CarSetup g_optionEnteredCarSetups[4];
 // GLOBAL: CMR2 0x0082bf20
 BYTE g_optionColumnDirty[16][7];
 #include "OptionPreviewGeometry.h"
@@ -3768,20 +3770,20 @@ void OptionMenu_LoadCarSetups(void)
     for (i = 0; i < 4; i++) {
         CarSetup *p = RallyData_GetPlayerCarSetup(i);
 
-        g_optionCarSetups[i + 4].brakeBias = p->brakeBias;
-        g_optionCarSetups[i + 4].brakePower = p->brakePower;
-        g_optionCarSetups[i + 4].gearbox = p->gearbox;
-        g_optionCarSetups[i + 4].steering = p->steering;
-        g_optionCarSetups[i + 4].powerRatio = p->powerRatio;
-        g_optionCarSetups[i + 4].suspension = p->suspension;
-        g_optionCarSetups[i + 4].tyres = p->tyres;
-        g_optionCarSetups[i].brakeBias = g_optionCarSetups[i + 4].brakeBias;
-        g_optionCarSetups[i].brakePower = g_optionCarSetups[i + 4].brakePower;
-        g_optionCarSetups[i].gearbox = g_optionCarSetups[i + 4].gearbox;
-        g_optionCarSetups[i].steering = g_optionCarSetups[i + 4].steering;
-        g_optionCarSetups[i].powerRatio = g_optionCarSetups[i + 4].powerRatio;
-        g_optionCarSetups[i].suspension = g_optionCarSetups[i + 4].suspension;
-        g_optionCarSetups[i].tyres = g_optionCarSetups[i + 4].tyres;
+        g_optionEnteredCarSetups[i].brakeBias = p->brakeBias;
+        g_optionEnteredCarSetups[i].brakePower = p->brakePower;
+        g_optionEnteredCarSetups[i].gearbox = p->gearbox;
+        g_optionEnteredCarSetups[i].steering = p->steering;
+        g_optionEnteredCarSetups[i].powerRatio = p->powerRatio;
+        g_optionEnteredCarSetups[i].suspension = p->suspension;
+        g_optionEnteredCarSetups[i].tyres = p->tyres;
+        g_optionCarSetups[i].brakeBias = g_optionEnteredCarSetups[i].brakeBias;
+        g_optionCarSetups[i].brakePower = g_optionEnteredCarSetups[i].brakePower;
+        g_optionCarSetups[i].gearbox = g_optionEnteredCarSetups[i].gearbox;
+        g_optionCarSetups[i].steering = g_optionEnteredCarSetups[i].steering;
+        g_optionCarSetups[i].powerRatio = g_optionEnteredCarSetups[i].powerRatio;
+        g_optionCarSetups[i].suspension = g_optionEnteredCarSetups[i].suspension;
+        g_optionCarSetups[i].tyres = g_optionEnteredCarSetups[i].tyres;
         memset(&g_optionColumnDirty[i][0], 0, 7);
     }
 }
@@ -5554,13 +5556,13 @@ void OptionMenu_DrawBoxEdges(short *pRect, BYTE *pColour)
 int OptionMenu_GetEntryCarSetupValue(int index, int type)
 {
     switch (type) {
-    case 0: return g_optionCarSetups[index + 4].tyres;
-    case 1: return g_optionCarSetups[index + 4].gearbox;
-    case 6: return g_optionCarSetups[index + 4].steering;
-    case 2: return g_optionCarSetups[index + 4].suspension;
-    case 3: return g_optionCarSetups[index + 4].powerRatio;
-    case 4: return g_optionCarSetups[index + 4].brakeBias;
-    case 5: return g_optionCarSetups[index + 4].brakePower;
+    case 0: return g_optionEnteredCarSetups[index].tyres;
+    case 1: return g_optionEnteredCarSetups[index].gearbox;
+    case 6: return g_optionEnteredCarSetups[index].steering;
+    case 2: return g_optionEnteredCarSetups[index].suspension;
+    case 3: return g_optionEnteredCarSetups[index].powerRatio;
+    case 4: return g_optionEnteredCarSetups[index].brakeBias;
+    case 5: return g_optionEnteredCarSetups[index].brakePower;
     }
     return 0;
 }
@@ -5867,13 +5869,13 @@ int OptionMenu_IsSlotValueAboveBase(int index, int type)
 BYTE OptionMenu_IsCarSetupValueUnchanged(int index, int type)
 {
     switch (type) {
-    case 0: return g_optionCarSetups[index + 4].tyres == g_optionCarSetups[index].tyres;
-    case 1: return g_optionCarSetups[index + 4].gearbox == g_optionCarSetups[index].gearbox;
-    case 6: return g_optionCarSetups[index + 4].steering == g_optionCarSetups[index].steering;
-    case 2: return g_optionCarSetups[index + 4].suspension == g_optionCarSetups[index].suspension;
-    case 3: return g_optionCarSetups[index + 4].powerRatio == g_optionCarSetups[index].powerRatio;
-    case 4: return g_optionCarSetups[index + 4].brakeBias == g_optionCarSetups[index].brakeBias;
-    case 5: return g_optionCarSetups[index + 4].brakePower == g_optionCarSetups[index].brakePower;
+    case 0: return g_optionEnteredCarSetups[index].tyres == g_optionCarSetups[index].tyres;
+    case 1: return g_optionEnteredCarSetups[index].gearbox == g_optionCarSetups[index].gearbox;
+    case 6: return g_optionEnteredCarSetups[index].steering == g_optionCarSetups[index].steering;
+    case 2: return g_optionEnteredCarSetups[index].suspension == g_optionCarSetups[index].suspension;
+    case 3: return g_optionEnteredCarSetups[index].powerRatio == g_optionCarSetups[index].powerRatio;
+    case 4: return g_optionEnteredCarSetups[index].brakeBias == g_optionCarSetups[index].brakeBias;
+    case 5: return g_optionEnteredCarSetups[index].brakePower == g_optionCarSetups[index].brakePower;
     }
     return 0;
 }
@@ -8211,25 +8213,25 @@ void OptionMenu_RevertCarSetupValue(int slot, int option)
 
     switch (option) {
     case 0:
-        g_optionCarSetups[slot].tyres = g_optionCarSetups[slot + 4].tyres;
+        g_optionCarSetups[slot].tyres = g_optionEnteredCarSetups[slot].tyres;
         break;
     case 1:
-        g_optionCarSetups[slot].gearbox = g_optionCarSetups[slot + 4].gearbox;
+        g_optionCarSetups[slot].gearbox = g_optionEnteredCarSetups[slot].gearbox;
         break;
     case 6:
-        g_optionCarSetups[slot].steering = g_optionCarSetups[slot + 4].steering;
+        g_optionCarSetups[slot].steering = g_optionEnteredCarSetups[slot].steering;
         break;
     case 2:
-        g_optionCarSetups[slot].suspension = g_optionCarSetups[slot + 4].suspension;
+        g_optionCarSetups[slot].suspension = g_optionEnteredCarSetups[slot].suspension;
         break;
     case 3:
-        g_optionCarSetups[slot].powerRatio = g_optionCarSetups[slot + 4].powerRatio;
+        g_optionCarSetups[slot].powerRatio = g_optionEnteredCarSetups[slot].powerRatio;
         break;
     case 4:
-        g_optionCarSetups[slot].brakeBias = g_optionCarSetups[slot + 4].brakeBias;
+        g_optionCarSetups[slot].brakeBias = g_optionEnteredCarSetups[slot].brakeBias;
         break;
     case 5:
-        g_optionCarSetups[slot].brakePower = g_optionCarSetups[slot + 4].brakePower;
+        g_optionCarSetups[slot].brakePower = g_optionEnteredCarSetups[slot].brakePower;
         break;
     }
     OptionMenu_SetSlotSelector(slot, OptionMenu_GetSlotSelector(slot) + g_optionColumnBaseWeights[option]);
@@ -8243,19 +8245,19 @@ BYTE OptionMenu_IsEntryCarSetupChoice(int slot, int option, int value)
 {
     switch (option) {
     case 0:
-        return g_optionCarSetups[slot + 4].tyres == value;
+        return g_optionEnteredCarSetups[slot].tyres == value;
     case 1:
-        return g_optionCarSetups[slot + 4].gearbox == value;
+        return g_optionEnteredCarSetups[slot].gearbox == value;
     case 6:
-        return g_optionCarSetups[slot + 4].steering == value * 10;
+        return g_optionEnteredCarSetups[slot].steering == value * 10;
     case 2:
-        return g_optionCarSetups[slot + 4].suspension == value * 10;
+        return g_optionEnteredCarSetups[slot].suspension == value * 10;
     case 3:
-        return g_optionCarSetups[slot + 4].powerRatio == value * 10;
+        return g_optionEnteredCarSetups[slot].powerRatio == value * 10;
     case 4:
-        return g_optionCarSetups[slot + 4].brakeBias == value * 10;
+        return g_optionEnteredCarSetups[slot].brakeBias == value * 10;
     case 5:
-        return g_optionCarSetups[slot + 4].brakePower == value * 10;
+        return g_optionEnteredCarSetups[slot].brakePower == value * 10;
     }
     return 0;
 }
