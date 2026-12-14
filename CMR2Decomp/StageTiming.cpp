@@ -4255,7 +4255,6 @@ BYTE RallyData_GetSelectionBits16To19(void);
 int Timing_CentisecondsToFixedSeconds(int hundredths);
 
 // Estimates the stage time from the progress so far (at least halfway).
-// match 75%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00448550
 int StageTiming_EstimateElapsedStageTime(void)
 {
@@ -4270,7 +4269,8 @@ int StageTiming_EstimateElapsedStageTime(void)
         total = RallyData_GetRouteAvailabilityState() << 16;
     progress = FixDiv((unsigned short)StageTiming_GetCheckpointField10(0) << 16, total);
     if (progress > 0x8000) {
-        return (g_driverFinishTimes[0] = ConvertRawTimeToCentiseconds(FixMul(Timing_CentisecondsToFixedSeconds(g_stageClock), FixDiv(0x10000, progress))));
+        total = Timing_CentisecondsToFixedSeconds(g_stageClock);
+        return (g_driverFinishTimes[0] = ConvertRawTimeToCentiseconds(FixMul(FixDiv(0x10000, progress), total)));
     }
     return (g_driverFinishTimes[0] = g_stageClock * 2);
 }
@@ -4571,7 +4571,6 @@ void StageTiming_BlendDriverTimeTuning(StageTimingSpread *pSpread, int *pOut)
 
 // Adds the signed tuning range to the sixteen ordering values and sorts
 // driver indices. The endpoints are randomAdd and -randomSubtract.
-// match 84%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00456110
 void StageTiming_RandomizeAndSortDriverTimeTuning(int *pTimes)
 {
@@ -4583,10 +4582,11 @@ void StageTiming_RandomizeAndSortDriverTimeTuning(int *pTimes)
     unsigned int r;
 
     for (i = 0; i < 16; i++, p++) {
-        low = (int)FTOI(__int64, X87S_MUL(g_stageTimeProfile->drivers[i].randomAdd, CGraphics::m_65536));
-        high = (int)FTOI(__int64, X87S_MUL(g_stageTimeProfile->drivers[i].randomSubtract, g_minus65536));
-        r = (unsigned int)FTOI(__int64, X87S_MUL(rand(), CGraphics::m_65536));
-        *p += FixMul(FixDiv(r, 0x7fff0000), -low - high) + low;
+        low = (int)FTOI(__int64, X87S_MUL(g_stageTimeProfile->drivers[i].randomAdd, 65536.0));
+        high = (int)FTOI(__int64, X87S_MUL(g_stageTimeProfile->drivers[i].randomSubtract, -65536.0));
+        high = -low - high;
+        r = (unsigned int)FTOI(__int64, X87S_MUL(rand(), 65536.0));
+        *p += FixMul(FixDiv(r, 0x7fff0000), high) + low;
     }
     RallyTiming_SortOrder(pTimes, g_stageSplitDriverIndices[split], 0, g_stageSplit.driverCount, 1);
 }
@@ -4899,7 +4899,6 @@ void ForceFeedback_ComputeSteeringForce(void)
 
 // Computes each axle's rumble from its suspension travel and stiffness,
 // plus the ground roughness, and their average.
-// match 77%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004247a0
 void ForceFeedback_ComputeAxleRumble(void)
 {
@@ -4912,9 +4911,8 @@ void ForceFeedback_ComputeAxleRumble(void)
             g_roadRumbleStrength[i] = 0;
         } else {
             g_roadRumbleStrength[i] = p->wheelSurfaceFx[i].extraGrip + p->cornerGrip[i].grip2B;
+            g_roadRumbleStrength[i] = FixMul(g_roadRumbleStrength[i], p->wheelSurfaceFx[i].drag + p->cornerGrip[i].grip2A);
             v = g_roadRumbleStrength[i];
-            v = FixMul(p->wheelSurfaceFx[i].drag + p->cornerGrip[i].grip2A, v);
-            g_roadRumbleStrength[i] = v;
             v = FixMul(v, 0x16e14);
             g_roadRumbleStrength[i] = v;
             if (v < 0)
@@ -4927,7 +4925,7 @@ void ForceFeedback_ComputeAxleRumble(void)
                 g_roadRumbleStrength[i] = 0x10000;
         }
     }
-    g_forceFeedbackRoadRumble = FixMul(g_roadRumbleStrength[1] + g_roadRumbleStrength[0], 0x8000);
+    g_forceFeedbackRoadRumble = FixMul(g_roadRumbleStrength[0] + g_roadRumbleStrength[1], 0x8000);
 }
 
 // Builds the two condition-effect coefficients from the car's velocity,
@@ -5149,9 +5147,7 @@ void CarPart_UpdateVibrationAngle(void)
         speed = 0x10000;
     step = FixMul(FixMul(speed, g_physicsTimeStep), 0xf5c);
     target = FixMul(FixMul(speed, g_physicsTimeStep), 0x3333);
-    phase = g_partCar->position.x + g_partCar->position.z;
-    phase %= 1024;
-    phase = FIX_ABS(phase);
+    phase = FIX_ABS(g_partCar->position.x + g_partCar->position.z) % 1024;
     target = FixMul(target, phase << 6);
     index = g_partCar->index;
     delta = target - g_carPartVibrationOffsets[index];

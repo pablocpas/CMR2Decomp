@@ -938,71 +938,46 @@ void CGameInfo::ResetStageOptionStates(void)
 // match 78%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00406580
 void CGameInfo::ApplyStageOptionUnlockFlags(void) {
-    int groupIndex = 0;
-    int bitMask = 0;
-    int optionIndex = 0;
-    char *pStageOptions = m_gameInfo.stageOptionStates;
-    char *pEnd = m_gameInfo.stageOptionStates + sizeof(m_gameInfo.stageOptionStates);
+    int groupIndex;
+    int bitMask;
+    int optionIndex;
+    char *pStageOptions;
 
-    do {
-        if (((INT_PTR)pStageOptions < (INT_PTR)(m_gameInfo.stageOptionStates + 44)) && (*pStageOptions & 2) != 0) {
-            *pStageOptions = *pStageOptions & 0xfd;
-        }
+    for (groupIndex = 0; groupIndex < 8; groupIndex++) {
+        pStageOptions = &m_gameInfo.stageOptionStates[groupIndex * 11];
+        if (groupIndex < 4 && (pStageOptions[0] & 2) != 0)
+            pStageOptions[0] &= 0xfd;
 
         if (groupIndex < (int)(m_gameInfo.field_0x9c >> 8 & 0xf)) {
-            optionIndex = 0;
-            do {
-                if ((pStageOptions[optionIndex] & 2) != 0) {
-                    pStageOptions[optionIndex] = pStageOptions[optionIndex] & 0xfd;
-                }
-                optionIndex ++;
-            } while (optionIndex < 4);
-
+            for (optionIndex = 0; optionIndex < 4; optionIndex++) {
+                if ((pStageOptions[optionIndex] & 2) != 0)
+                    pStageOptions[optionIndex] &= 0xfd;
+            }
             if (groupIndex < (int)(m_gameInfo.field_0x9c >> 0xc & 0xf)) {
-                optionIndex = 4;
-                do {
-                    if ((pStageOptions[optionIndex] & 2) != 0) {
-                        pStageOptions[optionIndex] = pStageOptions[optionIndex] & 0xfd;
-                    }
-                    optionIndex ++;
-                } while (optionIndex < 8);
-            
-                if ((groupIndex < (int)(m_gameInfo.field_0x9c >> 0x10 & 0xf)) && (m_gameInfo.field_0x9c & 1) != 0) {
-                    optionIndex = 8;
-                    do {
-                        if ((pStageOptions[optionIndex] & 2) != 0) {
-                            pStageOptions[optionIndex] = pStageOptions[optionIndex] & 0xfd;
-                        }
-                        optionIndex ++;
-                    } while (optionIndex < 10);
+                for (optionIndex = 4; optionIndex < 8; optionIndex++) {
+                    if ((pStageOptions[optionIndex] & 2) != 0)
+                        pStageOptions[optionIndex] &= 0xfd;
                 }
-            } 
+                if (groupIndex < (int)(m_gameInfo.field_0x9c >> 0x10 & 0xf) && (m_gameInfo.field_0x9c & 1) != 0) {
+                    for (optionIndex = 8; optionIndex < 10; optionIndex++) {
+                        if ((pStageOptions[optionIndex] & 2) != 0)
+                            pStageOptions[optionIndex] &= 0xfd;
+                    }
+                }
+            }
         }
 
-        bitMask = groupIndex;
-        bitMask = bitMask & 0x80000001;
-
-        if (bitMask < 0) {
-            bitMask = (bitMask - 1) | 0xfffffffe;
-            bitMask++;
-        }
-
-        if (bitMask) {
-            bitMask = 1 << (((groupIndex + 1) / 2 - 1) & 0x1f);
-
-            if (((((bitMask & m_gameInfo.field_0xa0 & 0x1f) != 0) ||
-                (bitMask & m_gameInfo.field_0xa0 >> 5 & 0x1f) != 0) ||
-                (0 != (bitMask & m_gameInfo.field_0xa0 >> 10 & 0x1f))) && ((pStageOptions[10] & 2) != 0)
-                ) {
-                pStageOptions[10] = pStageOptions[10] & 0xfd;
-            }            
+        if (groupIndex % 2 != 0) {
+            bitMask = 1 << ((groupIndex + 1) / 2 - 1);
+            if (((bitMask & m_gameInfo.field_0xa0 & 0x1f) != 0 ||
+                 (bitMask & (BYTE)(m_gameInfo.field_0xa0 >> 5 & 0x1f)) != 0 ||
+                 (bitMask & (BYTE)(m_gameInfo.field_0xa0 >> 10 & 0x1f)) != 0) &&
+                (pStageOptions[10] & 2) != 0)
+                pStageOptions[10] &= 0xfd;
         } else {
             pStageOptions[10] = 4;
         }
-        
-        pStageOptions = pStageOptions + 0xb;
-        groupIndex++;
-    } while (pStageOptions < pEnd);
+    }
 }
 
 // TODO: is this actually gameinfo related?

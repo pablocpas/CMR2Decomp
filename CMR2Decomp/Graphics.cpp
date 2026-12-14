@@ -4411,24 +4411,23 @@ extern int g_billboardsEnabled;
 void Billboard_Reset(void);
 
 // Builds the 800-entry triangle-strip index table.
-// match 76%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004b1150
 void Particle_BuildTriangleStripIndices(void)
 {
     g_billboardCount = 0;
     g_billboardRunCount = 0;
     int vertex = 3;
-    WORD *pIndex = g_billboardIndices + 1;
+    int j = 0;
     int remaining = 800;
     do {
         int previous = vertex - 2;
-        pIndex[-1] = (WORD)(vertex - 3);
-        pIndex[0] = vertex;
-        pIndex[1] = previous + 1;
-        pIndex[2] = vertex - 3;
-        pIndex[3] = previous;
-        pIndex[4] = vertex;
-        pIndex += 6;
+        g_billboardIndices[j + 0] = (WORD)(vertex - 3);
+        g_billboardIndices[j + 1] = vertex;
+        g_billboardIndices[j + 2] = previous + 1;
+        g_billboardIndices[j + 3] = vertex - 3;
+        g_billboardIndices[j + 4] = previous;
+        g_billboardIndices[j + 5] = vertex;
+        j += 6;
         vertex += 4;
     } while (--remaining);
     g_billboardsEnabled = 1;

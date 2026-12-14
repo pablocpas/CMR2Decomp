@@ -2460,23 +2460,31 @@ char *StageObject_FormatAnimatedLapTime(int *p, int index, int mode)
         else
             current2 = time2;
         g_knockoutSecondTimeDisplay = current2;
-        if (current1 == (unsigned)p[1] && current2 == (unsigned)p[2])
-            g_raceStateAdvanceRequest = 1;
         time1 = current1;
         time2 = current2;
+        if (current1 == (unsigned)p[1] && current2 == (unsigned)p[2])
+            g_raceStateAdvanceRequest = 1;
     }
+    // Both branches of each category test print the same text; MSVC6 merges
+    // them and only the compare (cmp al, 0xff) is left in the original.
     if (index == 0) {
         if ((p[0] & 0x1f) == 0x1f)
             return CMain::m_logFileBlankLine;
-        RallyData_GetUsableRecordCategory((BYTE)(p[0] & 0x1f));
-        sprintf(CFrontend::m_stringDest, g_minSecMSECFormatString, time1 / 6000, (time1 % 6000) / 100,
-                time1 % 100);
+        if (RallyData_GetUsableRecordCategory((BYTE)(p[0] & 0x1f)) == -1)
+            sprintf(CFrontend::m_stringDest, g_minSecMSECFormatString, time1 / 6000, (time1 % 6000) / 100,
+                    time1 % 100);
+        else
+            sprintf(CFrontend::m_stringDest, g_minSecMSECFormatString, time1 / 6000, (time1 % 6000) / 100,
+                    time1 % 100);
     } else if (index == 1) {
         if ((p[0] & 0x3e0) == 0x3e0)
             return CMain::m_logFileBlankLine;
-        RallyData_GetUsableRecordCategory((BYTE)(((unsigned int)p[0] >> 5) & 0x1f));
-        sprintf(CFrontend::m_stringDest, g_minSecMSECFormatString, time2 / 6000, (time2 % 6000) / 100,
-                time2 % 100);
+        if (RallyData_GetUsableRecordCategory((BYTE)(((unsigned int)p[0] >> 5) & 0x1f)) == -1)
+            sprintf(CFrontend::m_stringDest, g_minSecMSECFormatString, time2 / 6000, (time2 % 6000) / 100,
+                    time2 % 100);
+        else
+            sprintf(CFrontend::m_stringDest, g_minSecMSECFormatString, time2 / 6000, (time2 % 6000) / 100,
+                    time2 % 100);
     }
     return CFrontend::m_stringDest;
 }
@@ -3556,8 +3564,9 @@ void StageObject_UpdateApproachingCar(int carIndex, int time)
     int difference = RallyData_GetActiveCarRaceRecordField0(pPlayer) - time;
     if (difference < -100) difference += duration;
     if (difference >= 0 && difference <= 7) {
-        int direction = StageObject_Atan2Degrees(pPlayer->position.z - otherZ,
-                                                 pPlayer->position.x - otherX);
+        int direction;
+        otherZ = pPlayer->position.z - otherZ;
+        direction = StageObject_Atan2Degrees(otherZ, pPlayer->position.x - otherX);
         direction = StageObject_WrapFixedDegreeAngle(heading - direction);
         if (direction <= 0xa0000 && direction >= -0xa0000) return;
     }
@@ -7728,6 +7737,7 @@ void StageObject_BuildCloudTexturePath(void)
 {
     int *pPair;
     int level;
+    int cloud;
     char *suffix;
 
     sprintf(CFrontend::m_stringDest, g_strCloudsDir, CInstallInfo::GetTracksDir());
@@ -7738,10 +7748,12 @@ void StageObject_BuildCloudTexturePath(void)
     strcat(CFrontend::m_stringDest, suffix);
     pPair = RallyData_GetDriverSettingPair(RallyDataStageIndex());
     level = 0;
-    if (g_cloudLevels[pPair[0]] > 0)
-        level = g_cloudLevels[pPair[0]];
-    if (g_cloudLevels[pPair[1]] > level)
-        level = g_cloudLevels[pPair[1]];
+    cloud = g_cloudLevels[pPair[0]];
+    if (cloud > 0)
+        level = cloud;
+    cloud = g_cloudLevels[pPair[1]];
+    if (cloud > level)
+        level = cloud;
     switch (level) {
     case 2:
         strcat(CFrontend::m_stringDest, g_strCloudHeavy);
@@ -8263,7 +8275,6 @@ BYTE Events_Tick(int index);
 
 // Queues a draw of event `index` at (x, y) when it ticks and is on the area;
 // pauses it once it has been drawn `range` times.
-// match 53%: identical stream except the record offset lands in EDI (EBP in the original)
 // FUNCTION: CMR2 0x0046ec40
 void StageObject_QueueTimedEventDraw(int index, int x, int y)
 {
@@ -8283,11 +8294,10 @@ void StageObject_QueueTimedEventDraw(int index, int x, int y)
         if ((unsigned short)g_eventRecords[index].drawnFrames >=
             (unsigned short)g_eventRecords[index].range) {
             g_eventRecords[index].paused = 1;
-            g_pendingEventDrawCount++;
-            return;
+        } else {
+            g_eventRecords[index].drawnFrames++;
         }
         g_pendingEventDrawCount++;
-        g_eventRecords[index].drawnFrames++;
     }
 }
 
@@ -8473,8 +8483,7 @@ void StageObject_RebuildCarExhaustPoints(int car)
         for (wheel = 0; wheel < 4; wheel++) {
             pA = &StageObject_GetMotionRecord(car)->wheelFrontMid[wheel];
             pB = &StageObject_GetMotionRecord(car)->wheelRearMid[wheel];
-            d.x = pA->x;
-            d.x -= pB->x;
+            d.x = pA->x - pB->x;
             d.y = pA->y - pB->y;
             d.z = pA->z - pB->z;
             FixVecScale(&d, &d, 0x8000);

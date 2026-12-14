@@ -358,6 +358,46 @@ nothing.
 - FixMul arguments homed in swapped slots around a block-scoped temporary:
   the original reused one function-level variable for several values
   (Car_UpdateWheelLoads: maxHeightOffset doubles as the height term).
+- A strength-reduced loop whose pointer starts at a middle field
+  (`mov eax, &rec[0].field_8`, stores at `[eax-8]`..`[eax+4]`) under a
+  signed `jl` end test is an `int` loop with a per-iteration pointer:
+  `for (i...) { p = &arr[i]; p->a = 0; ... }` (RallyData_LoadSelectedRouteNodes);
+  plain `arr[i].a` and a walking pointer pick other biases. A biased pointer
+  with its own down-counter (`dec edi; jne`) is an index stepped by hand,
+  `j += 6` in a `do ... while (--remaining)` (Particle_BuildTriangleStripIndices).
+- A device field read through a pointer stepped by 20 next to a loop index is
+  the array indexed: `pDev->joystick.bindings[axis].present`
+  (FrontendControls_EnterCalibration).
+- A register holds 0 (`xor ecx, ecx`, used by stores) but the compares beside
+  it still `test eax, eax`: the zero stores are an unrolled loop
+  (`for (i = 17; i < 21; i++) t[i] = 0;`), whose constant C2 does not share
+  (RallyData_PickUnexcludedGroupEvent).
+- A whole function with two registers swapped can come from a duplicated
+  tail far below: `if (c) { a = 1; n++; return; } n++; b++;` as
+  `if (c) a = 1; else b++; n++;` fixed every register of
+  StageObject_QueueTimedEventDraw.
+- A switch without `default` whose default path loads a pointer from a stack
+  slot (`mov esi, [esp+8]`): the original leaves the pointer unset there and
+  the per-case arrays are separate initialised locals
+  (`char *region0[5] = { ... };`), SurfaceText_LoadRegionalStringTable.
+- A small array copied from a global and then re-read from the stack slots
+  (`movsx ecx, word ptr [esp+4]`) is `memcpy(rect, g_rect, sizeof(rect))`,
+  not dword-cast copies (RallyData_EnterSelectedOptionPanel).
+- An expression computed early and kept in a slot (`mov ecx, ebx; neg ecx;
+  ... sub ecx, eax; mov [ebp-0xc], ecx` before a call) is its own statement
+  before the call (`high = -low - high; r = rand();`), and it only matched
+  together with the literal constants (StageTiming_RandomizeAndSortDriverTimeTuning).
+  Likewise a call result homed in a slot before an unrelated FixDiv is
+  `t = f(); FixMul(FixDiv(..), t)` (StageTiming_EstimateElapsedStageTime).
+- `abs` before the signed-mod sequence (`neg` ahead of `and 0x800003ff;
+  dec; or; inc`) is `FIX_ABS(x) % 1024`, not `x %= 1024; x = FIX_ABS(x)`
+  (CarPart_UpdateVibrationAngle).
+- `mov ecx, eax; and ecx, ebp; test cl, 0x1f` next to `and edx, 0x1f; test
+  al, dl`: the second form's term was cast to BYTE
+  (`bitMask & (BYTE)(field >> 5 & 0x1f)`), CGameInfo::ApplyStageOptionUnlockFlags.
+- `cmp al, 0xff` after a call with no jump following: an if/else on
+  `f() == -1` whose two branches are identical; MSVC6 merges them and keeps
+  the compare (StageObject_FormatAnimatedLapTime).
 
 ## Missing code
 

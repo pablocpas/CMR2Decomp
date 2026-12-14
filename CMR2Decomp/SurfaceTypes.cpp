@@ -1493,41 +1493,30 @@ BYTE Surface_FreeTextureData(void);
 
 // Loads the game text of the region's language and splits it into the
 // string table (release callback Surface_FreeTextureData).
-// match 80%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00478a20
 BYTE SurfaceText_LoadRegionalStringTable(void)
 {
-    char *names[10];
+    char *region0Languages[5] = { g_strLangEnglish, g_strLangFrench, g_strLangSpanish, g_strLangItalian, g_strLangGerman };
+    char *region1Languages[3] = { g_strLangEngUsa, g_strLangFrench, g_strLangSpanish };
+    char *region2Languages[1] = { g_strLangEnglish };
+    char *region3Languages[1] = { g_strLangPolish };
     char **pList;
 
-    names[5] = g_strLangEnglish;
-    names[6] = g_strLangFrench;
-    names[7] = g_strLangSpanish;
-    names[8] = g_strLangItalian;
-    names[9] = g_strLangGerman;
-    names[2] = g_strLangEngUsa;
-    names[3] = g_strLangFrench;
-    names[4] = g_strLangSpanish;
-    names[0] = g_strLangEnglish;
-    names[1] = g_strLangPolish;
     switch (CGameInfo::GetGameRegion()) {
     case 0:
-        pList = &names[5];
+        pList = region0Languages;
         break;
     case 1:
-        pList = &names[2];
+        pList = region1Languages;
         break;
     case 2:
-        pList = &names[0];
+        pList = region2Languages;
         break;
     case 3:
-        pList = &names[1];
-        break;
-    default:
-        // the original loads names[1] itself as the list (a region outside 0..3)
-        pList = (char **)names[1];
+        pList = region3Languages;
         break;
     }
+    // A region outside 0..3 leaves pList unset, as in the original.
     sprintf(CFrontend::m_stringDest, g_strTxtFormat, pList[CGameInfo::GetGameLanguage()]);
     g_pRegionalTextFile = CGenericFileLoader::FindFile((GenericFile *)StageTiming_GetStageFile6(), CFrontend::m_stringDest,
                                                    (BYTE *)g_surfaceTexturePath, 0, 0);

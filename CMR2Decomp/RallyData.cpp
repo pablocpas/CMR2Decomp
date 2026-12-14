@@ -5842,15 +5842,14 @@ int g_eventSelectionTable[21];
 int g_randomEventSlot;
 
 // Picks an unexcluded event from the three or four events in its group.
-// match 58%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x0040e210
 int RallyData_PickUnexcludedGroupEvent(int exclude1, int exclude2)
 {
+    int i;
+
     if (exclude1 != 0x13 && exclude1 != 0x11 && exclude1 != 0x12) {
-        g_eventSelectionTable[17] = 0;
-        g_eventSelectionTable[18] = 0;
-        g_eventSelectionTable[19] = 0;
-        g_eventSelectionTable[20] = 0;
+        for (i = 17; i < 21; i++)
+            g_eventSelectionTable[i] = 0;
         if (exclude1 >= 0)
             g_eventSelectionTable[5 + exclude1] = 1;
         if (exclude2 >= 0)
@@ -5860,9 +5859,8 @@ int RallyData_PickUnexcludedGroupEvent(int exclude1, int exclude2)
             g_randomEventSlot = rand() % 4;
         return g_randomEventSlot + 12;
     }
-    g_eventSelectionTable[17] = 0;
-    g_eventSelectionTable[18] = 0;
-    g_eventSelectionTable[19] = 0;
+    for (i = 17; i < 20; i++)
+        g_eventSelectionTable[i] = 0;
     if (exclude1 >= 0)
         g_eventSelectionTable[exclude1] = 1;
     if (exclude2 >= 0)
@@ -8553,12 +8551,6 @@ void RallyData_DrawSelectedRallyTemperature(int weatherSlot)
 // Enters the option panel selected by 0x82ca1c: rebinds the panel textures and
 // the scoreboard texture slot, then rescales the segment rect at 0x82c9ec to
 // the current resolution and draws its outline.
-// match 88%: every instruction matches except the frame layout of the rect
-// transform; the original stores the two dwords of 0x82c9ec into its slots
-// (keeping rect[0] in EAX for the first `movsx`) and pushes the call arguments
-// later than we do, so the four ESP+disp operands differ. Source-level
-// reordering (declaration order, separate locals, reading the global directly)
-// does not move MSVC 6's scheduling.
 // FUNCTION: CMR2 0x005043b0
 void RallyData_EnterSelectedOptionPanel(void)
 {
@@ -8575,8 +8567,7 @@ void RallyData_EnterSelectedOptionPanel(void)
         OptionMenu_DrawStageSummaryPanel(RallyDataCountryIndex() & 0xff, pEntry->count);
         RallyData_DrawSelectedRallyTemperature(pEntry->count);
     }
-    *(int *)&rect[0] = *(int *)&g_optionPreviewExpandedRect[0];
-    *(int *)&rect[2] = *(int *)&g_optionPreviewExpandedRect[2];
+    memcpy(rect, g_optionPreviewExpandedRect, sizeof(rect));
     rect[0] = (short)((int)rect[0] * (int)g_pGraphics->resX / 0x280);
     rect[1] = (short)((int)rect[1] * (int)g_pGraphics->resY / 0x1e0);
     rect[2] = (short)((int)rect[2] * (int)g_pGraphics->resX / 0x280);
@@ -8594,12 +8585,6 @@ char g_strRouteFileFormat[8] = "%s.cat";
 // last node carrying the flag bit, works out whether the route wraps
 // (0x538a94) and its scale (0x538c94), drops the direction cache keys, clears
 // the per-car race records and rebinds the route probe callback.
-// match 78%: implemented from the disassembly; the sequence matches instruction
-// by instruction except the record-clearing loop, where MSVC 6 biases the
-// induction variable by +4 instead of +8 (so three jump displacements and the
-// loop bound operand differ), one sign-fix register (EDX vs ECX), and the loop
-// bound symbol, which reccmp renders with each image's own symbol table
-// (CONOCIMIENTO 6.u: our .bss layout is not the original's).
 // FUNCTION: CMR2 0x00420630
 void RallyData_LoadSelectedRouteNodes(void)
 {
@@ -8609,9 +8594,8 @@ void RallyData_LoadSelectedRouteNodes(void)
     int index;
     int dx;
     int dy;
-    int value;
     BYTE *pFile;
-    BYTE *pEntry;
+    RaceRecord *pRec;
 
     count = 0;
     sprintf(CFrontend::m_stringDest, g_strRouteFileFormat, GameMenu_GetStageFileStem());
@@ -8628,40 +8612,29 @@ void RallyData_LoadSelectedRouteNodes(void)
         g_routeNodes = (RallyRouteNode *)pFile;
         g_routeFileNodeCount = count / sizeof(*g_routeNodes);
         g_routeNodeCount = g_routeFileNodeCount;
-        index = g_routeFileNodeCount - 1;
-        if (index > 0) {
-            pEntry = &g_routeNodes[index].flags;
-            do {
-                if ((*pEntry & 1) != 0) {
-                    g_routeNodeCount = index + 1;
-                    break;
-                }
-                index--;
-                pEntry -= sizeof(*g_routeNodes);
-            } while (index > 0);
+        for (index = g_routeFileNodeCount - 1; index > 0; index--) {
+            if ((g_routeNodes[index].flags & 1) != 0) {
+                g_routeNodeCount = index + 1;
+                break;
+            }
         }
         RallyData_GetRouteNodeGroundPosition(0, start);
         RallyData_GetRouteNodeGroundPosition(g_routeNodeCount - 1, end);
         dx = end[0] - start[0];
         dy = end[2] - start[2];
-        if (dx < 0)
-            dx = -dx;
-        value = g_routeNodeCount;
-        if (dx < 0x320000) {
-            if (dy < 0)
-                dy = -dy;
-            if (dy < 0x320000) {
-                g_routeIsClosedLoop = 1;
-                value = (RallyData_GetSelectionBits16To19() & 0xff) * g_routeNodeCount;
-            }
+        if (FIX_ABS(dx) < 0x320000 && FIX_ABS(dy) < 0x320000) {
+            g_routeIsClosedLoop = 1;
+            g_routeProgressTotal = (RallyData_GetSelectionBits16To19() & 0xff) * g_routeNodeCount << 16;
+        } else {
+            g_routeProgressTotal = g_routeNodeCount << 16;
         }
-        g_routeProgressTotal = value << 16;
     }
     for (index = 0; index < 8; index++) {
-        g_raceRecords[index].routeNodeIndex = 0;
-        g_raceRecords[index].resetRouteNodeIndex = 0;
-        g_raceRecords[index].field_0x8 = 0;
-        g_raceRecords[index].field_0xc = 0;
+        pRec = &g_raceRecords[index];
+        pRec->routeNodeIndex = 0;
+        pRec->resetRouteNodeIndex = 0;
+        pRec->field_0x8 = 0;
+        pRec->field_0xc = 0;
     }
     RallyData_ResetPlayerRouteProbes();
     CGame::RegisterCallback((void *)StageTiming_NoOpResourceRelease, 0);

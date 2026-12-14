@@ -628,20 +628,19 @@ void FrontendControls_UpdateBindingCapture(Menu *pMenu)
 // Menu callback of the calibration page: one entry per axis the device has,
 // with the stored calibration of the axis; the last entry leads to the
 // pad or the joystick page.
-// match 63%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004fc500
 void FrontendControls_EnterCalibration(Menu *pMenu, int param)
 {
     ControllerData *pData;
     WORD dev;
     int axis;
-    int *pFlag;
+    DeviceInfo *pDev;
     int j;
 
     dev = CONTROLS_SEL;
-    pFlag = (int *)((BYTE *)CInput::GetAvailableDeviceRecord(dev) + 0x46c);
+    pDev = CInput::GetAvailableDeviceRecord(dev);
     for (axis = 0; axis < 8; axis++) {
-        if (*pFlag != 0) {
+        if (pDev->joystick.bindings[axis].present != 0) {
             pData = &Input_GetControllerTable()[dev];
             pMenu->items[axis].enabled = 1;
             pMenu->items[axis].visible = 1;
@@ -653,7 +652,6 @@ void FrontendControls_EnterCalibration(Menu *pMenu, int param)
             pMenu->items[axis].enabled = 0;
             pMenu->items[axis].visible = 0;
         }
-        pFlag += 5;
     }
     if (g_controlsCopy[dev].forceFeedback != 0)
         pMenu->items[axis].pSubMenu = FrontendMenu_GetPadSettings();
