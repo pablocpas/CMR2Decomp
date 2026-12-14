@@ -2117,25 +2117,25 @@ void CInput::InitDetectedControllerSlot(DeviceInfo *pDevice, int index)
             pController->axisBindings[3] = *(ControllerDataUnk0x210 *)&pDevice->joystick.bindings[1];
             pController->axisIndices[3] = 1;
         }
-        pController->handbrakeMask = 0x10;
-        pController->shiftUpMask = 0x20;
-        pController->shiftDownMask = 0x40;
-        pController->cameraCycleMask = 0x80;
-        pController->driverCycleMask = 0x100;
-        pController->backMask = 0x200;
-        return;
+        m_controllerInfo[index].handbrakeMask = 0x10;
+        m_controllerInfo[index].shiftUpMask = 0x20;
+        m_controllerInfo[index].shiftDownMask = 0x40;
+        m_controllerInfo[index].cameraCycleMask = 0x80;
+        m_controllerInfo[index].driverCycleMask = 0x100;
+        m_controllerInfo[index].backMask = 0x200;
+    } else {
+        memset(m_controllerInfo[index].axisBindings, 0, 0x32 * 4);
+        m_controllerInfo[index].steerLeftMask = 1;
+        m_controllerInfo[index].steerRightMask = 2;
+        m_controllerInfo[index].throttleMask = 0x10;
+        m_controllerInfo[index].brakeMask = 0x20;
+        m_controllerInfo[index].handbrakeMask = 0x40;
+        m_controllerInfo[index].shiftUpMask = 0x80;
+        m_controllerInfo[index].shiftDownMask = 0x100;
+        m_controllerInfo[index].cameraCycleMask = 0x200;
+        m_controllerInfo[index].driverCycleMask = 0x800;
+        m_controllerInfo[index].backMask = 0x400;
     }
-    memset(pController->axisBindings, 0, 0x32 * 4);
-    pController->steerLeftMask = 1;
-    pController->steerRightMask = 2;
-    pController->throttleMask = 0x10;
-    pController->brakeMask = 0x20;
-    pController->handbrakeMask = 0x40;
-    pController->shiftUpMask = 0x80;
-    pController->shiftDownMask = 0x100;
-    pController->cameraCycleMask = 0x200;
-    pController->driverCycleMask = 0x800;
-    pController->backMask = 0x400;
 }
 
 // FUNCTION: CMR2 0x0040c050
