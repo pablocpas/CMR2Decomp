@@ -7024,8 +7024,8 @@ int Track_GetGroundHeight(FixVector *pPoint, FixVector *pNormal, short *pTri, un
 // FUNCTION: CMR2 0x00484f40
 void CarPart_ResolveLocalPointGroundContact(unsigned int lineIndex)
 {
-    unsigned int index = lineIndex & 0xff;
-    int idx = g_partCar->index;
+    BYTE index = (BYTE)lineIndex;
+    char idx = g_partCar->index;
     CarFlexibleLineState *pPoint = g_carLineStates[idx] + index;
     CarFlexibleLineDescriptor *pLocal = g_carLineDescriptors[idx] + index;
     FixVector normal;
