@@ -40,7 +40,8 @@ que escala las entradas del acumulador en `AutoGear_IntegrateSteeringAccumulator
 | --- | --- | --- |
 | `0x52f0e0` | `g_driverGroupTable.playerCarSetups[4]` | Reglaje de cada jugador (`RallyData_GetPlayerCarSetup`). |
 | `SavedGameImage + 0x614` | `playerCarSetups[4]` | La misma copia en la partida guardada. |
-| `0x82bee8` | `g_optionCarSetups[8]` | Filas 0..3 editadas en la pantalla; 4..7 los reglajes al entrar. |
+| `0x82bee8` | `g_optionCarSetups[4]` | Reglajes editados en la pantalla (uno por jugador). |
+| `0x82bf04` | `g_optionEnteredCarSetups[4]` | Los reglajes al entrar; global propio (OptionMenu_LoadCarSetups solo casa así). |
 | `0x51682c` | `g_countryCarSetupBlock.countrySetups[9]` | Reglaje por defecto de cada país (Suecia, índice 3, lleva neumático 6). |
 | `0x5200e8` | `g_challengeCarSetups[9]` | Uno por desafío: el mismo índice (bits 10-11 × 3 + bits 12-13) más uno carga `chall\cha%.2d.tga`. |
 | `0x520128` | `g_alternateCountryCarSetups[5]` | Países 1/2, 3, 5, 7 y 8 en el modo 4 y algunos casos del flag 25. |

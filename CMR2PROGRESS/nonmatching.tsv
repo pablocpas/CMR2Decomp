@@ -264,7 +264,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x47d5a0	StageObject_SpawnCarHeadlightGlow	StageObjects.cpp	673	0.8679245283018868	0.8752941176470588
 0x456110	StageTiming_RandomizeAndSortDriverTimeTuning	StageTiming.cpp	204	0.8689655172413793	0.9078014184397163
 0x4873f0	Collision_BuildObjectPointBounds	StageObjects.cpp	931	0.869172932330827	0.7779433681073026
-0x502570	OptionMenu_LoadCarSetups	GameInfo.cpp	191	0.8695652173913043	0.8695652173913043
 0x4e9f70	FrontendMenu_BuildPagesAndSelectInitial	FrontendScreens.cpp	1226	0.8712574850299402	0.8849270664505673
 0x4786b0	Surface_BlendWheelContactParameters	SurfaceTypes.cpp	764	0.8721461187214612	0.8662131519274376
 0x47d0e0	AI_SelectCarsWithinOvertakeWindow	StageObjects.cpp	578	0.8733850129198967	0.8144329896907216
@@ -385,7 +384,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x507290	OptionPreview_AddNodeMeshToRecord	GameInfo.cpp	564	0.9884393063583815	0.9942196531791907
 0x480600	StageObject_UpdateDebris	StageObjects.cpp	617	0.9888268156424581	0.9888268156424581
 0x450ef0	GameMenu_DrawScrollingStagePoints	GameMenus.cpp	1938	0.9894894894894894	0.990990990990991
-0x500c80	OptionMenu_EnterStartState	GameInfo.cpp	363	0.99	0.98
 0x4b2f80	Scene_CreateLight	SceneNode.cpp	1201	0.990909090909091	0.9938271604938271
 0x4b50b0	Scene_ApplyGroundLightToMeshTree	SceneNode.cpp	613	0.990990990990991	0.990990990990991
 0x463fe0	CarLight_BuildPointGlows	StageObjects.cpp	1026	0.9934640522875817	0.9934640522875817

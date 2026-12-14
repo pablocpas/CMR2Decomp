@@ -19472,11 +19472,11 @@
     "g_inRaceMenuPendingSteps"
   ],
   "0x5298f8": [
-    5609600,
+    5609632,
     "g_driverHudFlags"
   ],
   "0x529900": [
-    5610896,
+    5610928,
     "g_cameraMenuStartDriverRecord"
   ],
   "0x529914": [
@@ -19484,7 +19484,7 @@
     "g_cameraMenuStartLag"
   ],
   "0x529918": [
-    5610104,
+    5610136,
     "g_menu0x00529918"
   ],
   "0x529af8": [
@@ -19496,7 +19496,7 @@
     "g_cameraMenuCurrentOffset"
   ],
   "0x529ce8": [
-    5615520,
+    5615552,
     "g_menu0x00529ce8"
   ],
   "0x529ec8": [
@@ -19512,7 +19512,7 @@
     "g_cameraMenuCurrentLag"
   ],
   "0x529ed8": [
-    5613104,
+    5613136,
     "g_menu0x00529ed8"
   ],
   "0x52a0b8": [
@@ -19520,7 +19520,7 @@
     "g_backButtonMapping"
   ],
   "0x52a0bc": [
-    5613096,
+    5613128,
     "g_cameraMenuDistanceStep"
   ],
   "0x52a0c0": [
@@ -19540,15 +19540,15 @@
     "g_effectsVolumeStart"
   ],
   "0x52a48c": [
-    5617604,
+    5617636,
     "g_cameraMenuStartPitch"
   ],
   "0x52a490": [
-    5609616,
+    5609648,
     "g_menu0x0052a490"
   ],
   "0x52a670": [
-    5609088,
+    5609120,
     "g_menu0x0052a670"
   ],
   "0x52a850": [
@@ -19556,7 +19556,7 @@
     "g_driverHudFlagsStart"
   ],
   "0x52a858": [
-    5609580,
+    5609612,
     "g_cameraMenuDriverRecord"
   ],
   "0x52a86c": [
@@ -19564,11 +19564,11 @@
     "g_cameraMenuPitch"
   ],
   "0x52a870": [
-    5608192,
+    5608224,
     "g_menu0x0052a870"
   ],
   "0x52aa50": [
-    5608688,
+    5608720,
     "g_cameraMenuOffset"
   ],
   "0x52aa5c": [
@@ -19584,11 +19584,11 @@
     "g_cameraMenuLagStep"
   ],
   "0x52aa68": [
-    5610728,
+    5610760,
     "g_inRaceMenuDownArrowTexture"
   ],
   "0x52aa6c": [
-    5609608,
+    5609640,
     "g_cameraMenuPitchStep"
   ],
   "0x52aa70": [
@@ -19600,11 +19600,11 @@
     "g_coDriverVolumeStart"
   ],
   "0x52ad54": [
-    5617600,
+    5617632,
     "g_cameraMenuActive"
   ],
   "0x52ad58": [
-    5617800,
+    5617832,
     "g_inRaceMenuScratchRect"
   ],
   "0x52ad60": [
@@ -19620,11 +19620,11 @@
     "g_inRaceMenuOpening"
   ],
   "0x52af44": [
-    5615508,
+    5615540,
     "g_pMenu0x0052af44"
   ],
   "0x52af48": [
-    5615504,
+    5615536,
     "g_pMenu0x0052af48"
   ],
   "0x52af4c": [
@@ -19656,7 +19656,7 @@
     "CGameInfo::m_savedSecondarySelectionNibble"
   ],
   "0x52af84": [
-    5615512,
+    5615544,
     "CGameInfo::m_savedSelectionBits10To11"
   ],
   "0x52af88": [
@@ -19672,7 +19672,7 @@
     "g_sessionTimestamp"
   ],
   "0x52af94": [
-    5609604,
+    5609636,
     "CGameInfo::m_savedGameMode"
   ],
   "0x52af98": [
@@ -24108,11 +24108,11 @@
     "g_menuLastInput"
   ],
   "0x59fa20": [
-    5616000,
+    5616032,
     "CGameInfo::m_enumeratedSessions"
   ],
   "0x5a0060": [
-    5609572,
+    5609604,
     "CGameInfo::m_sessionStateFlag"
   ],
   "0x5a0068": [
@@ -24124,7 +24124,7 @@
     "CGameInfo::m_sessionNameBuffer"
   ],
   "0x5a01bc": [
-    5608672,
+    5608704,
     "CGameInfo::m_enumeratedSessionCount"
   ],
   "0x5a02c0": [
@@ -25756,7 +25756,7 @@
     "g_frontendMenuInputState"
   ],
   "0x818ac8": [
-    5617872,
+    5617876,
     "g_frontendOverlayMode"
   ],
   "0x818acc": [
@@ -25924,7 +25924,7 @@
     "g_pProfileCompletionMenu"
   ],
   "0x819128": [
-    5610584,
+    5610616,
     "g_firstVisibleDisplayDevice"
   ],
   "0x81912c": [
@@ -26604,7 +26604,7 @@
     "g_optionMenuFadeInPending"
   ],
   "0x82a93c": [
-    5611060,
+    5611092,
     "g_optionStatusLine"
   ],
   "0x82aa3c": [
@@ -26620,7 +26620,7 @@
     "g_saveGameName"
   ],
   "0x82ab44": [
-    5610096,
+    5610128,
     "g_savedGameListActive"
   ],
   "0x82ac48": [
@@ -26652,7 +26652,7 @@
     "g_optionLayoutCoords"
   ],
   "0x82ace8": [
-    5610920,
+    5610952,
     "g_optionLayoutStartPairs"
   ],
   "0x82ad70": [
@@ -26660,7 +26660,7 @@
     "g_optionLayoutTargetPairs"
   ],
   "0x82adf0": [
-    5610588,
+    5610620,
     "g_optionLayoutDeltaPairs"
   ],
   "0x82af70": [
@@ -26668,7 +26668,7 @@
     "g_controlsLine"
   ],
   "0x82af78": [
-    5611316,
+    5611348,
     "g_optionSlotBaseSelectors"
   ],
   "0x82af88": [
@@ -26680,7 +26680,7 @@
     "g_optionMenuStartPending"
   ],
   "0x82af90": [
-    5608176,
+    5608204,
     "g_optionSlotSelectors"
   ],
   "0x82b0a0": [
@@ -26692,7 +26692,7 @@
     "g_optionMenuStateStartDelta"
   ],
   "0x82b0a8": [
-    5611056,
+    5611088,
     "g_optionPlayerSlotOffset"
   ],
   "0x82b0ac": [
@@ -26724,7 +26724,7 @@
     "g_optionRecordTransitions"
   ],
   "0x82b488": [
-    5615024,
+    5615056,
     "g_advancedOptionsMenu"
   ],
   "0x82b668": [
@@ -26736,7 +26736,7 @@
     "g_valueSliderMenu"
   ],
   "0x82ba28": [
-    5612616,
+    5612648,
     "g_optionStatusMenu"
   ],
   "0x82bc08": [
@@ -26744,15 +26744,19 @@
     "g_optionControlSetupMenu"
   ],
   "0x82bee8": [
-    5617816,
+    5617848,
     "g_optionCarSetups"
   ],
+  "0x82bf04": [
+    5608176,
+    "g_optionEnteredCarSetups"
+  ],
   "0x82bf20": [
-    5610784,
+    5610816,
     "g_optionColumnDirty"
   ],
   "0x82c040": [
-    5613584,
+    5613616,
     "g_playerOptionCache"
   ],
   "0x82c690": [
@@ -26760,7 +26764,7 @@
     "g_symbolArrowTexture"
   ],
   "0x82c694": [
-    5610724,
+    5610756,
     "g_optionPreviewPanelCount"
   ],
   "0x82c698": [
@@ -26776,7 +26780,7 @@
     "g_optionPreviewFadeStartTime"
   ],
   "0x82c6c8": [
-    5611336,
+    5611368,
     "g_optionPreviewPanels"
   ],
   "0x82c9e8": [
@@ -26816,7 +26820,7 @@
     "g_optionSlotTextureSetCount"
   ],
   "0x82ca1c": [
-    5610780,
+    5610812,
     "g_selectedOptionPreviewPanel"
   ],
   "0x82ca20": [
@@ -26864,7 +26868,7 @@
     "g_previewDentAxis"
   ],
   "0x82d144": [
-    5610720,
+    5610752,
     "g_previewDentAxisRadius"
   ],
   "0x82d148": [
@@ -26892,7 +26896,7 @@
     "g_previewWheelVariant"
   ],
   "0x82d19c": [
-    5614944,
+    5614976,
     "g_previewNormalModelBuffers"
   ],
   "0x82d1dc": [
@@ -26916,7 +26920,7 @@
     "g_previewRotationDuration"
   ],
   "0x831088": [
-    5617608,
+    5617640,
     "g_previewCarFileRecords"
   ],
   "0x831148": [
@@ -26932,7 +26936,7 @@
     "g_previewOriginalVertices"
   ],
   "0x8311d8": [
-    5617876,
+    5617880,
     "g_previewLowWheelModelBuffers"
   ],
   "0x831318": [
@@ -26944,7 +26948,7 @@
     "g_previewRotationActive"
   ],
   "0x831360": [
-    5609576,
+    5609608,
     "g_symbolDanRedTexture"
   ],
   "0x831364": [
@@ -26956,11 +26960,11 @@
     "g_symbolDanYellowTexture"
   ],
   "0x83137c": [
-    5610732,
+    5610764,
     "g_carPartTextures"
   ],
   "0x8313ac": [
-    5608676,
+    5608708,
     "g_symbolTickTexture"
   ],
   "0x8313b0": [
@@ -26968,7 +26972,7 @@
     "g_symbolBoxTexture"
   ],
   "0x8313c8": [
-    5608704,
+    5608736,
     "g_previewProjectedPartQuads"
   ],
   "0x831648": [
@@ -27028,7 +27032,7 @@
     "g_optionStageArchive"
   ],
   "0x831ab0": [
-    5615008,
+    5615040,
     "g_optionLanguageArchive"
   ],
   "0x831ac8": [
@@ -27036,15 +27040,15 @@
     "g_binkMovieWidth"
   ],
   "0x831acc": [
-    5608684,
+    5608716,
     "g_binkMovieHeight"
   ],
   "0x831ad0": [
-    5610100,
+    5610132,
     "g_pUnk0x00831ad0"
   ],
   "0x831ad4": [
-    5610716,
+    5610748,
     "g_pUnk0x00831ad4"
   ],
   "0x831c54": [
@@ -27052,11 +27056,11 @@
     "g_pUnk0x00831c54"
   ],
   "0x831c58": [
-    5609568,
+    5609600,
     "g_movieRectLeft"
   ],
   "0x831c5c": [
-    5617808,
+    5617840,
     "g_movieRectTop"
   ],
   "0x831c60": [
@@ -27068,7 +27072,7 @@
     "g_movieRectBottom"
   ],
   "0x831c68": [
-    5608680,
+    5608712,
     "g_movieIsOpen"
   ],
   "0x831c6c": [

@@ -10470,9 +10470,9 @@
   },
   "0x500c80": {
     "n": "OptionMenu_EnterStartState",
-    "s": 0.98,
-    "x": false,
-    "fz": 0.99,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionMenu_EnterStartState"
@@ -11343,9 +11343,9 @@
   },
   "0x502570": {
     "n": "OptionMenu_LoadCarSetups",
-    "s": 0.8695652173913043,
-    "x": false,
-    "fz": 0.8695652173913043,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionMenu_LoadCarSetups"

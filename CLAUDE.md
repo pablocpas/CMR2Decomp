@@ -347,6 +347,14 @@ nothing.
 - `Car_Get(Car_GetOrder()[slot])` whose result is reloaded one register
   earlier in the original: `int driver = Car_GetOrder()[slot];` first
   (CarInput_UpdateRaceOrderSlot, as StageObject_ResetCarStartControls).
+- A constant store placed between a test's computation and its jump
+  (`call f; ...; mov [g], 0; jne skip; mov [g], 1`), with `g = 1` shared by
+  an outer branch, is one `if (A && f() % 4 != 0) g = 0; else g = 1;`,
+  not `g = 0; if (...) g = 1;` nested in an else (OptionMenu_EnterStartState).
+  Putting the value in a local instead leaves a dead store to its stack slot.
+- Two halves of one array copied into each other (`a[i] = a[i + 4]` field by
+  field) whose original loads three fields before storing them are two
+  globals (OptionMenu_LoadCarSetups: g_optionEnteredCarSetups).
 - FixMul arguments homed in swapped slots around a block-scoped temporary:
   the original reused one function-level variable for several values
   (Car_UpdateWheelLoads: maxHeightOffset doubles as the height term).
