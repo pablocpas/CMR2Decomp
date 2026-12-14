@@ -388,9 +388,9 @@
   },
   "0x43c640": {
     "n": "Car_UpdateWheelLoads",
-    "s": 0.8984375,
+    "s": 0.9140625,
     "x": false,
-    "fz": 0.9921875,
+    "fz": 0.9999,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_UpdateWheelLoads"
@@ -16260,9 +16260,9 @@
   },
   "0x40c610": {
     "n": "CInput::InitDetectedControllerSlot",
-    "s": 0.9920424403183024,
-    "x": false,
-    "fz": 0.9920424403183024,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Input.cpp",
     "symbol_name": "CInput::InitDetectedControllerSlot"
@@ -23954,9 +23954,9 @@
   },
   "0x46f060": {
     "n": "StageObjects_LoadSkyAndGround",
-    "s": 0.8976377952755905,
-    "x": false,
-    "fz": 0.9921259842519685,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObjects_LoadSkyAndGround"
@@ -25790,9 +25790,9 @@
   },
   "0x48df50": {
     "n": "CarPhysics_UpdateWheelSlipAndVelocityDamping",
-    "s": 0.8823529411764706,
-    "x": false,
-    "fz": 0.9901960784313726,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "CarPhysics_UpdateWheelSlipAndVelocityDamping"
@@ -26357,9 +26357,9 @@
   },
   "0x47b000": {
     "n": "CarInput_UpdateRaceOrderSlot",
-    "s": 0.7017543859649122,
-    "x": false,
-    "fz": 0.9999,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "CarInput_UpdateRaceOrderSlot"
@@ -28658,9 +28658,9 @@
   },
   "0x484f40": {
     "n": "CarPart_ResolveLocalPointGroundContact",
-    "s": 0.9038701622971286,
-    "x": false,
-    "fz": 0.9937578027465668,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "CarPart_ResolveLocalPointGroundContact"
