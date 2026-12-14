@@ -2880,9 +2880,9 @@ void Car_UpdateWheelLoads(void)
     }
 
     for (i = 0; i < 4; i++) {
-        int heightTerm = FixMul(g_pCurrentCar->wheelLeanHeight[i], 0x40000);
-        heightTerm += g_pCurrentCar->wheelTravelLoadBias[i];
-        g_pCurrentCar->cornerWeight[i] = quarterMass - FixMul(heightTerm, g_pCurrentCar->suspensionLoadScale);
+        maxHeightOffset = FixMul(g_pCurrentCar->wheelLeanHeight[i], 0x40000);
+        maxHeightOffset += g_pCurrentCar->wheelTravelLoadBias[i];
+        g_pCurrentCar->cornerWeight[i] = quarterMass - FixMul(g_pCurrentCar->suspensionLoadScale, maxHeightOffset);
     }
 
     if (CarPart_GetHiddenState(g_pCurrentCar, 3) != 0) {
