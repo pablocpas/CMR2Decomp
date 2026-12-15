@@ -4803,21 +4803,11 @@ void StageObject_SetupWeatherRamps(void)
 {
     int *pPair = RallyData_GetDriverSettingPair(RallyDataStageIndex());
     short a = (short)RallyData_GetSecondaryStageScoreScale();
-    short b = (short)RallyData_GetPrimaryStageScoreScale();
-    int last;
-    int from;
-    int v2;
 
-    if ((b != a || pPair[0] != pPair[1]) && RallyData_GetRouteAdditionalState() == 0) {
-        last = RallyData_GetRouteAvailabilityState() - 1;
-        from = 1;
-        v2 = 0x10000;
-    } else {
-        last = 0;
-        from = 0;
-        v2 = 0;
-    }
-    StageTiming_SetSecondaryObjectRamp(0, v2, from, last);
+    if (((short)RallyData_GetPrimaryStageScoreScale() != a || pPair[0] != pPair[1]) && RallyData_GetRouteAdditionalState() == 0)
+        StageTiming_SetSecondaryObjectRamp(0, 0x10000, 1, RallyData_GetRouteAvailabilityState() - 1);
+    else
+        StageTiming_SetSecondaryObjectRamp(0, 0, 0, 0);
     StageTiming_SetPrimaryObjectRamp(g_weatherPrimaryBlendFrom, g_weatherPrimaryBlendTo, g_weatherRampRouteFrom, g_weatherRampRouteTo, g_weatherPrimaryKind);
     StageTiming_SetThirdObjectRamp(g_weatherSecondaryBlendFrom, g_weatherSecondaryBlendTo, g_weatherRampRouteFrom, g_weatherRampRouteTo);
 }

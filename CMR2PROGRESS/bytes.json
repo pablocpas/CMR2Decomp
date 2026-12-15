@@ -26366,9 +26366,9 @@
   },
   "0x47b640": {
     "n": "CarInput_UpdateWaitingStartSlot",
-    "s": 0.7176470588235294,
-    "x": false,
-    "fz": 0.9999,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "CarInput_UpdateWaitingStartSlot"
@@ -28370,9 +28370,9 @@
   },
   "0x45f260": {
     "n": "StageObject_SetupWeatherRamps",
-    "s": 0.7027027027027027,
+    "s": 0.9056603773584906,
     "x": false,
-    "fz": 0.8468468468468469,
+    "fz": 0.9999,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageObject_SetupWeatherRamps"

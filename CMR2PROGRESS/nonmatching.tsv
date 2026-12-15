@@ -117,7 +117,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x4816f0	CarPart_IntegrateSwingAndDrag	StageTiming.cpp	5064	0.7258637391023571	0.7448453608247423
 0x4643f0	CarLight_UpdateFlagsAndGlows	StageObjects.cpp	1272	0.725925925925926	0.7383863080684596
 0x442e90	Car_SmoothForceFeedback	Car.cpp	301	0.7261904761904762	0.7058823529411765
-0x45f260	StageObject_SetupWeatherRamps	StageTiming.cpp	158	0.7272727272727273	0.7027027027027027
 0x41c5a0	Race_UpdatePlayerViewAndDrivenCars	Race.cpp	2701	0.7286338116032439	0.6345788473717543
 0x4b4180	Scene_EmitProjectedShadowMesh	SceneNode.cpp	781	0.7302231237322515	0.7298387096774194
 0x4b67f0	Mesh_GetShadowCylinder	Graphics.cpp	1195	0.731457800511509	0.6377551020408163
@@ -207,7 +206,6 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x486c30	Collision_BuildCarBox	StageObjects.cpp	907	0.8173652694610778	0.7289156626506024
 0x4b7de0	Sector_CullGridAroundViewNode	Sector.cpp	1164	0.8180645161290323	0.7644787644787645
 0x45eca0	StageWeather_InitParticleAndLightState	StageTiming.cpp	512	0.8181818181818182	0.8415841584158416
-0x47b640	CarInput_UpdateWaitingStartSlot	StageObjects.cpp	354	0.8187134502923976	0.7176470588235294
 0x46ed80	CarSkid_SpawnWheelDustPuff	StageObjects.cpp	304	0.819047619047619	0.8699551569506726
 0x40a980	NetPlayers_UpdateOverallStandings	NetPlayers.cpp	386	0.819672131147541	0.819672131147541
 0x47f740	Fireworks_Draw	StageObjects.cpp	1380	0.8223350253807107	0.8274111675126904
@@ -345,6 +343,7 @@ address	name	file	original_bytes	reccmp_score	byte_audit_score
 0x490720	Collision_ClassifyFaceVertices	VehiclePhysics.cpp	1126	0.967479674796748	0.972972972972973
 0x4a5880	CGraphics::GenerateBumpMap	Graphics.cpp	786	0.969811320754717	0.969811320754717
 0x448920	StageTiming_HandleCarSplitCrossing	StageTiming.cpp	706	0.9701492537313433	0.9751243781094527
+0x45f260	StageObject_SetupWeatherRamps	StageTiming.cpp	158	0.9714285714285714	0.9056603773584906
 0x456960	StageTiming_AccumulateSplitDeltas	StageTiming.cpp	90	0.972972972972973	0.972972972972973
 0x40f050	RallyData_GetViewScreenRectangle	RallyData.cpp	99	0.9743589743589743	0.9743589743589743
 0x40d6c0	RallyData_SelectOpponentSkillClasses	RallyData.cpp	340	0.9761904761904762	0.9920634920634921

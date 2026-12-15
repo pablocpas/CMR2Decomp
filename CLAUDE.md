@@ -395,6 +395,11 @@ nothing.
 - `mov ecx, eax; and ecx, ebp; test cl, 0x1f` next to `and edx, 0x1f; test
   al, dl`: the second form's term was cast to BYTE
   (`bitMask & (BYTE)(field >> 5 & 0x1f)`), CGameInfo::ApplyStageOptionUnlockFlags.
+- `push a; push 1; push 0x10000; jmp call` / `push 0; push 0; push 0` with
+  one shared call: two calls of the same function in an if/else, not locals
+  set per branch and one call (StageObject_SetupWeatherRamps). A call result
+  the original compares as a 16-bit temporary (`mov di, ax`) came straight
+  from the call inside the comparison; a `short` local gives `mov edi, eax`.
 - `cmp al, 0xff` after a call with no jump following: an if/else on
   `f() == -1` whose two branches are identical; MSVC6 merges them and keeps
   the compare (StageObject_FormatAnimatedLapTime).

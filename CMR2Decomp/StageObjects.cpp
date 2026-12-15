@@ -14077,9 +14077,12 @@ void CarInput_UpdateWaitingStartSlot(int slot)
     char count;
     short *pOrder;
 
+    int driver;
+
     pOrder = Car_GetOrder();
     Car_GetOrderCount();
-    g_controlCar = Car_Get(pOrder[slot]);
+    driver = pOrder[slot];
+    g_controlCar = Car_Get(driver);
     g_controlCar->field_0x1e0 = 0;
     g_controlCar->field_0x1dc = 0;
     g_controlCar->handbrake = 0;
