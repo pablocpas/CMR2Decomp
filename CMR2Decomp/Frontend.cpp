@@ -54,7 +54,7 @@ void Frontend_MergeNamedRecordSixBitFields(int *pDest, int *pSource);
 
 int FrontendRecords_InsertStageDeviceRecord(int param1, int index, char *pName);
 int FrontendRecords_InsertStageCategoryRecord(int param1, int index, char *pName);
-char FrontendRecords_InsertArcadeDeviceRecord(int param1, int index, char *pName);
+int FrontendRecords_InsertArcadeDeviceRecord(int param1, int index, char *pName);
 
 char CFrontend::m_stringDest[MAX_PATH];
 
@@ -620,14 +620,14 @@ extern short g_frontendDrawRect[4];
 // Height of a ripple centred on pCentre at (x, y): sine of the distance,
 // with the given phase and wavelength (all 16.16).
 // FUNCTION: CMR2 0x004d2bd0
-int Frontend_ComputeRippleHeight(int *pCentre, int x, int y, int phase, int wavelength)
+int Frontend_ComputeRippleHeight(int *pCentre, int x, int y, short phase, int wavelength)
 {
     FixVector d;
 
     d.z = 0;
     d.x = x - pCentre[0];
     d.y = y - pCentre[1];
-    return g_sinTable[(FixDiv(FixVecLength(&d) % wavelength, wavelength) + phase) & 0xfff];
+    return FixSin(FixDiv(FixVecLength(&d) % wavelength, wavelength) + phase);
 }
 
 // Draws the one-pixel outline of pRect (x, y, width, height) in pColour as
@@ -656,10 +656,6 @@ void Frontend_DrawRectangleOutline(short *pRect, BYTE *pColour)
 // Draws the animated frontend background: an 18x12 grid of the large matrix
 // texture, coloured by pMap and rippling from two centres (top-left and
 // top-right of the screen).
-// match 78%: every instruction matches except the stack slot of the loop
-// counter `i` (and of the /QIfist temporaries that follow it); the frame size
-// and the array slots are identical. Reordering the declarations does not move
-// it (MSVC6 assigns slots by first use), so this is an allocation ceiling.
 // FUNCTION: CMR2 0x004d28c0
 void FrontendDraw_AnimatedMatrixBackground(short x0, short y0, char *pMap)
 {
@@ -669,9 +665,7 @@ void FrontendDraw_AnimatedMatrixBackground(short x0, short y0, char *pMap)
     char *pCell;
     int u;
     int v;
-    int wave1;
     int wave;
-    int brightness;
     int i;
     int j;
 
@@ -689,25 +683,23 @@ void FrontendDraw_AnimatedMatrixBackground(short x0, short y0, char *pMap)
     g_frontendDrawRect[3] = CFrontend::m_matrixTextures[FRONTEND_LG_MATRIX]->height;
     for (i = 0; i < 0x12; i++) {
         pCell = pMap + i;
-        for (j = 0; j < 0xc; j++) {
+        for (j = 0; j < 0xc; j++, pCell += 0x12) {
             g_frontendDrawRect[0] = (int)(g_pGraphics->resX * 18) / 640 * i + x0;
             g_frontendDrawRect[1] = (int)(g_pGraphics->resY * 18) / 480 * j + y0;
             u = FixDiv((int)FTOI(__int64, X87S_MUL(g_frontendDrawRect[0], CGraphics::m_65536)),
                        (int)FTOI(__int64, X87S_MUL((int)g_pGraphics->resX, CGraphics::m_65536)));
             v = FixDiv((int)FTOI(__int64, X87S_MUL(g_frontendDrawRect[1], CGraphics::m_65536)),
                        (int)FTOI(__int64, X87S_MUL((int)g_pGraphics->resX, CGraphics::m_65536)));
-            wave1 = Frontend_ComputeRippleHeight(centre1, u, v, g_matrixPhase1, 0x20000);
-            wave = (Frontend_ComputeRippleHeight(centre2, u, v, g_matrixPhase2, 0x140000) + wave1) / 2;
+            wave = Frontend_ComputeRippleHeight(centre1, u, v, g_matrixPhase1, 0x20000);
+            wave = (Frontend_ComputeRippleHeight(centre2, u, v, g_matrixPhase2, 0x140000) + wave) / 2;
             g_frontendDrawRect[0] -= FixMulShift32(0x30000, wave);
             g_frontendDrawRect[1] -= (FixMul(0x30000, wave) >> 16);
             *(unsigned int *)colour = g_matrixColours[*pCell];
-            brightness = wave / 4 + 0xc000;
-            colour[0] = (FixMul((int)FTOI(__int64, X87S_MUL(colour[0], CGraphics::m_65536)), brightness) >> 16);
-            colour[1] = FixMulShift32((int)FTOI(__int64, X87S_MUL(colour[1], CGraphics::m_65536)), brightness);
-            colour[2] = FixMulShift32((int)FTOI(__int64, X87S_MUL(colour[2], CGraphics::m_65536)), brightness);
+            colour[0] = (FixMul((int)FTOI(__int64, X87S_MUL(colour[0], CGraphics::m_65536)), wave / 4 + 0xc000) >> 16);
+            colour[1] = (FixMul((int)FTOI(__int64, X87S_MUL(colour[1], CGraphics::m_65536)), wave / 4 + 0xc000) >> 16);
+            colour[2] = FixMulShift32((int)FTOI(__int64, X87S_MUL(colour[2], CGraphics::m_65536)), wave / 4 + 0xc000);
             Sprite_Queue((SpriteRect *)&CFrontend::m_matrixTextures[FRONTEND_LG_MATRIX]->field_0x11c, (SpriteRect *)g_frontendDrawRect,
                          CFrontend::m_matrixTextures[FRONTEND_LG_MATRIX], 1, 0, NULL, NULL, colour, 8);
-            pCell += 0x12;
         }
     }
 }
@@ -1452,40 +1444,30 @@ int Frontend_CopyImprovedStageRecordAndSplits(int player, int driver, char *pNam
 // FUNCTION: CMR2 0x004cfb30
 int FrontendRecords_InsertStageDeviceRecord(int param1, int index, char *pName)
 {
-    unsigned char *pInfo;
     unsigned int *pDevice;
-    unsigned int *pWords;
     GameInfo0xa4SubStruct12 *pRecord;
+    GameInfo0xa4 *pInfo;
+    int country;
+    int difficulty;
     int better;
     int slot;
     int i;
 
     RallyData_GetDriverEventResults(index);
     pDevice = (unsigned int *)Frontend_GetEventRallyResult(index);
-    pInfo = (unsigned char *)CGameInfo::GetGameInfoFieldA4Address();
-    slot = 0;
-    pInfo += (g_frontendRecordDifficulty + g_frontendRecordCountry * 3) * 0x3c;
+    pInfo = CGameInfo::GetGameInfoFieldA4Address();
+    country = g_frontendRecordCountry;
+    difficulty = g_frontendRecordDifficulty;
     better = 0;
-    pWords = (unsigned int *)(pInfo + 0xb8);
+    slot = 0;
     for (;;) {
-        pRecord = (GameInfo0xa4SubStruct12 *)(pWords - 1);
+        pRecord = &((GameInfo0xa4SubStruct12 (*)[3][5])pInfo->secondLoop)[country][difficulty][slot];
         if (pDevice != NULL) {
             if ((*pDevice & 0xf) < pRecord->bits.level)
                 better = 1;
             if ((pRecord->bits.level == (*pDevice & 0xf) && pDevice[1] < pRecord->value) || better) {
-                if (slot < 4) {
-                    GameInfo0xa4SubStruct12 *p = (GameInfo0xa4SubStruct12 *)(pInfo + 0xe4);
-
-                    // The original computes the source once: after the first
-                    // move every call copies the same entry onto itself.
-                    GameInfo0xa4SubStruct12 *pPrev = p - 1;
-
-                    i = 4 - slot;
-                    do {
-                        Frontend_MergeNamedRecordFourBitFields((int *)p, (int *)pPrev);
-                        p = pPrev;
-                    } while (--i);
-                }
+                for (i = 4; i > slot; i--)
+                    Frontend_MergeNamedRecordFourBitFields((int *)&((GameInfo0xa4SubStruct12 (*)[3][5])pInfo->secondLoop)[country][difficulty][i], (int *)&((GameInfo0xa4SubStruct12 (*)[3][5])pInfo->secondLoop)[country][difficulty][i - 1]);
                 strcpy(pRecord->ident, pName);
                 pRecord->bits.car = RallyData_GetDriverRecordSelectionValue((BYTE)index);
                 pRecord->bits.automatic = RallyData_GetDriverAutomaticGearbox((BYTE)index);
@@ -1498,7 +1480,6 @@ int FrontendRecords_InsertStageDeviceRecord(int param1, int index, char *pName)
         slot++;
         if (slot >= 5)
             return 0;
-        pWords += 3;
     }
 }
 
@@ -1622,40 +1603,28 @@ int FrontendRecords_CopyArcadeSplitMirror(int player, int driver)
 // base and `better` to different places.
 // match 56%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004cfff0
-char FrontendRecords_InsertArcadeDeviceRecord(int param1, int index, char *pName)
+int FrontendRecords_InsertArcadeDeviceRecord(int param1, int index, char *pName)
 {
-    unsigned char *pInfo;
-    unsigned int *pWords;
     RecordResult *pDevice;
     GameInfo0xa4SubStruct12 *pRecord;
+    BYTE *pInfo;
     int better;
     int slot;
     int i;
 
     pDevice = (RecordResult *)&RallyData_GetDriverEventResults(index)->arcadeResult;
-    pInfo = (unsigned char *)CGameInfo::GetGameInfoFieldA4Address();
+    pInfo = (BYTE *)CGameInfo::GetGameInfoFieldA4Address();
     better = 0;
     slot = 0;
     pInfo += (g_frontendRecordDifficulty + g_frontendRecordGroup * 3) * 0x3c;
-    pWords = (unsigned int *)(pInfo + 0xff8);
     for (;;) {
-        pRecord = (GameInfo0xa4SubStruct12 *)(pWords - 1);
+        pRecord = &((GameInfo0xa4 *)pInfo)->thirdLoop[slot];
         if (pDevice != NULL) {
             if (pDevice->level < SCORE_BITS(pRecord).level)
                 better = 1;
             if ((SCORE_BITS(pRecord).level == pDevice->level && pDevice->score < SCORE_BITS(pRecord).score) || better) {
-                if (slot < 4) {
-                    GameInfo0xa4SubStruct12 *pMove = (GameInfo0xa4SubStruct12 *)(pInfo + 0x1024);
-
-                    // The original computes the source once: after the first
-                    // move every call copies the same entry onto itself.
-                    GameInfo0xa4SubStruct12 *pPrev = pMove - 1;
-
-                    for (i = 4 - slot; i != 0; i--) {
-                        Frontend_MergeNamedRecordSixBitFields((int *)pMove, (int *)pPrev);
-                        pMove = pPrev;
-                    }
-                }
+                for (i = 4; i > slot; i--)
+                    Frontend_MergeNamedRecordSixBitFields((int *)&((GameInfo0xa4 *)pInfo)->thirdLoop[i], (int *)&((GameInfo0xa4 *)pInfo)->thirdLoop[i - 1]);
                 strcpy(pRecord->ident, pName);
                 SCORE_BITS(pRecord).car = RallyData_GetDriverRecordSelectionValue((BYTE)index);
                 SCORE_BITS(pRecord).automatic = RallyData_GetDriverAutomaticGearbox((BYTE)index);
@@ -1669,7 +1638,6 @@ char FrontendRecords_InsertArcadeDeviceRecord(int param1, int index, char *pName
         slot++;
         if (slot >= 5)
             return 0;
-        pWords += 3;
     }
 }
 

@@ -749,10 +749,6 @@ extern FinRecord *g_finData;
 // size, the scale used to convert world coordinates to grid coordinates, the
 // grid origin and row count, the stage object list of every sector and the
 // sector indices of the fin.dat records.
-// match 56%: same logic and call order; MSVC6 keeps g_sectors[0] and the two
-// loop counters in different registers than the original, so most of the diff
-// is register renaming
-// match 56%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004b8270
 void Sector_RebuildStageGrid(void)
 {
@@ -790,18 +786,8 @@ void Sector_RebuildStageGrid(void)
     g_sectorGridMinX = minX - halfSize;
     g_sectorGridMaxZ = halfSize + maxZ;
     g_sectorsPerRow = 1;
-    if (g_sectors[0]->z == g_sectors[1]->z) {
-        Sector *pA;
-        Sector *pB;
-
-        while (g_sectorsPerRow < g_sectorCount - 1) {
-            pB = g_sectors[g_sectorsPerRow + 1];
-            pA = g_sectors[g_sectorsPerRow];
-            g_sectorsPerRow++;
-            if (pA->z != pB->z)
-                break;
-        }
-    }
+    while (g_sectors[g_sectorsPerRow - 1]->z == g_sectors[g_sectorsPerRow]->z && g_sectorsPerRow < g_sectorCount - 1)
+        g_sectorsPerRow++;
     g_sectorRows = (unsigned int)g_sectorCount / (unsigned int)g_sectorsPerRow;
     for (i = 0; i < (unsigned int)g_stageObjectMeshCount; i++) {
         short index = (short)Sector_FromPosition((FixVector *)g_stageObjects[i]);

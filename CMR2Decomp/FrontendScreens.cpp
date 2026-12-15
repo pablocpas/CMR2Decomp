@@ -5937,14 +5937,13 @@ short g_dotIconPhase;
 
 
 void FrontendChampionship_InitEntries(void);
-int Frontend_ComputeRippleHeight(int *pCentre, int x, int y, int phase, int wavelength);
+int Frontend_ComputeRippleHeight(int *pCentre, int x, int y, short phase, int wavelength);
 void Profile_AssignAvailableCategory(int index, int profile);
 void Profile_ResetCategoryData(int index);
 void RallyData_SetPlayerProfileInUse(BYTE index, char set);
 void RallyData_MarkAllDriverRecordsUnassigned(void);
 
 // Draws one 7x15 dot icon at (x, y), each dot shaded by the ripple.
-// match 71%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004d5ad0
 void FrontendDraw_RipplingDotIcon(int x, int y, short phase)
 {
@@ -5952,6 +5951,7 @@ void FrontendDraw_RipplingDotIcon(int x, int y, short phase)
     int centre[2];
     char *pDot;
     int u;
+    int v;
     int b;
     int col;
     int row;
@@ -5975,9 +5975,9 @@ void FrontendDraw_RipplingDotIcon(int x, int y, short phase)
         pDot = &g_dotIconMap[col];
         do {
             if (*pDot != 0) {
+                v = (int)FTOI(__int64, X87S_MUL(((int)(g_pGraphics->resY * 18) / 480 * row + y), CGraphics::m_65536)) / (int)g_pGraphics->resX;
                 b = Frontend_ComputeRippleHeight(centre, u,
-                                 (int)FTOI(__int64, X87S_MUL(((int)(g_pGraphics->resY * 18) / 480 * row + y), CGraphics::m_65536))
-                                     / (int)g_pGraphics->resX,
+                                 v,
                                  phase, 0x140000) / 4 + 0xc000;
                 colour[0] = FixMulShift32(0xff0000, b);
                 colour[1] = colour[0];
@@ -5986,8 +5986,8 @@ void FrontendDraw_RipplingDotIcon(int x, int y, short phase)
                              CFrontend::m_pSmMatrixTexture, 1, 0, NULL, NULL, colour, 8);
             }
             g_frontendDrawRect[1] += (int)(g_pGraphics->resY * 8) / 480;
-            pDot += 7;
             row++;
+            pDot += 7;
         } while (row < 15);
         g_frontendDrawRect[0] += (int)(g_pGraphics->resX * 8) / 640;
         col++;
@@ -11238,25 +11238,21 @@ void FrontendMenu_DrawGraphicsOptions(Menu *pMenu)
                 strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(0x1d2));
                 Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 640,
                               (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
-                j = 0;
-                if (pItem->min != 0) {
-                    do {
-                        if (pItem->max == j)
-                            pColour = pSelected;
-                        else
-                            pColour = pUnselected;
-                        x = (int)(g_pGraphics->resX * 10) / 640 + x + Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
-                        if (j == 0)
-                            textId = 0x1d6;
-                        else if (j == 1)
-                            textId = 0x1d5;
-                        else
-                            textId = 0x133;
-                        Font_DrawText(1, CFrontend::GetTextString(textId), x,
-                                      (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
-                        strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(textId));
-                        j++;
-                    } while (j < pItem->min);
+                for (j = 0; j < pItem->min; j++) {
+                    if (pItem->max == j)
+                        pColour = pSelected;
+                    else
+                        pColour = pUnselected;
+                    x = (int)(g_pGraphics->resX * 10) / 640 + x + Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
+                    if (j == 0)
+                        textId = 0x1d6;
+                    else if (j == 1)
+                        textId = 0x1d5;
+                    else
+                        textId = 0x133;
+                    Font_DrawText(1, CFrontend::GetTextString(textId), x,
+                                  (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
+                    strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(textId));
                 }
                 break;
             case 5:

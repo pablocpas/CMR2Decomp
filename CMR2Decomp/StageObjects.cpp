@@ -59,7 +59,7 @@ BYTE StageObject_GetViewWeatherStateByte(int index);
 int StageObject_GetViewWeatherField54(int index);
 void StageObject_SetScaledValue(int value, int index);
 int StageObject_GetCarWeatherRampValue(Car *pCar);
-int CarDamage_EmitBodySparkBillboards(int amount, Car *pCar);
+void CarDamage_EmitBodySparkBillboards(int amount, Car *pCar);
 void StageObject_SetLighting(const StageLightPreset *pPrimary, const StageLightPreset *pSecondary);
 int StageObject_BlendClampedByteValues(BYTE a, BYTE b, int t);
 void StageLights_InterpolatePreset(BYTE *out, BYTE *from, BYTE *to, int t);
@@ -2058,37 +2058,31 @@ void Knockout_ResetRaceStateMachine(void)
 void Knockout_ApplyCarGroundMaterials(void)
 {
     unsigned int *pState = RallyData_GetChampionshipState();
-    BYTE value;
+    int human;
     int i;
 
     switch ((*pState >> 3) & 7) {
     case 1:
-        if (RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 0x16] & 0x1f) == -1 &&
-            RallyData_GetUsableRecordCategory((BYTE)(pState[((*pState >> 0xc) & 0xf) * 3 + 0x16] >> 5) & 0x1f) == -1)
-            goto fail;
-        goto ok;
+        human = RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 0x16] & 0x1f) != -1 || RallyData_GetUsableRecordCategory((BYTE)(pState[((*pState >> 0xc) & 0xf) * 3 + 0x16] >> 5) & 0x1f) != -1;
+        break;
     case 2:
-        if (RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 10] & 0x1f) == -1 &&
-            RallyData_GetUsableRecordCategory((BYTE)(pState[((*pState >> 0xc) & 0xf) * 3 + 10] >> 5) & 0x1f) == -1)
-            goto fail;
-    ok:
-        value = 1;
+        human = RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 10] & 0x1f) != -1 || RallyData_GetUsableRecordCategory((BYTE)(pState[((*pState >> 0xc) & 0xf) * 3 + 10] >> 5) & 0x1f) != -1;
         break;
     case 3:
-        if (RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 4] & 0x1f) == -1 &&
-            RallyData_GetUsableRecordCategory((BYTE)(pState[((*pState >> 0xc) & 0xf) * 3 + 4] >> 5) & 0x1f) == -1)
-            goto fail;
-        goto ok;
+        human = RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 4] & 0x1f) != -1 || RallyData_GetUsableRecordCategory((BYTE)(pState[((*pState >> 0xc) & 0xf) * 3 + 4] >> 5) & 0x1f) != -1;
+        break;
     case 4:
-        if (RallyData_GetUsableRecordCategory((BYTE)pState[1] & 0x1f) == -1 &&
-            RallyData_GetUsableRecordCategory((BYTE)(pState[1] >> 5) & 0x1f) == -1)
-            goto fail;
-        goto ok;
+        human = RallyData_GetUsableRecordCategory((BYTE)pState[1] & 0x1f) != -1 || RallyData_GetUsableRecordCategory((BYTE)(pState[1] >> 5) & 0x1f) != -1;
+        break;
     default:
-    fail:
-        value = 2;
+        human = 0;
         break;
     }
+    BYTE value;
+    if (!human)
+        value = 2;
+    else
+        value = 1;
     RallyData_SetSelectionBits14To15(value);
     for (i = 0; i < 2; i++) {
         Car_SetDrawnFlag(i, (BYTE)Input_GetControllerSlotMapping((unsigned short)i));
@@ -2626,7 +2620,7 @@ void StageObject_DrawOutlinedStageBox(short *pRect, BYTE *pColour, BYTE *pEdgeCo
 // The original callers pass the 12-bit angle in a 16-bit slot without sign
 // extension (the definition reads a 32-bit int and masks it to 0xfff).
 #define FromAxisAngle16(pOut, pAxis, angle) \
-    (((void (__stdcall *)(FixMatrix *, FixVector *, short))FixMatrix_FromAxisAngle)((pOut), (pAxis), (angle)))
+    FixMatrix_FromAxisAngle((pOut), (pAxis), (angle))
 
 // Blends a car's stage object transform: rotates its mount nodes by the car
 // heading and interpolates the blended node's matrix between the reference
@@ -3219,46 +3213,30 @@ void StageObject_IntegrateCarMotionRecord(int index)
 // Steps every 0x3c-byte record of the ordered cars' lists: the record's +0x18
 // vector becomes its +0xc vector plus the (+0x0 - +0xc) difference scaled by
 // `scale`.
-// match 65%: same logic; register allocation and the inner loop scheduling differ
-// match 65%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00486500
 void StageObject_InterpolateOrderedMotionRecords(int scale)
 {
-    int count;
+    int i;
     int n;
-    int offset;
     short *pIndex;
     CarFlexibleLineState *p;
     FixVector v;
 
     pIndex = Car_GetOrder();
-    count = Car_GetOrderCount();
-    if (count - 1 >= 0) {
-        pIndex += count - 1;
-        do {
-            g_partCar = (Car *)Car_Get(*pIndex);
-            if (g_partCar->isGhost == 0) {
-                n = *g_carLineCounts[g_partCar->index] - 1;
-                if (n >= 0) {
-                    offset = n * sizeof(CarFlexibleLineState);
-                    n++;
-                    do {
-                        p = (CarFlexibleLineState *)((BYTE *)g_carLineStates[g_partCar->index] +
-                                    offset);
-                        v.x = p->position.x - p->previousPosition.x;
-                        v.y = p->position.y - p->previousPosition.y;
-                        v.z = p->position.z - p->previousPosition.z;
-                        FixVecScale(&v, &v, scale);
-                        p->drawPosition.x = p->previousPosition.x;
-                        p->drawPosition.x += v.x;
-                        p->drawPosition.y = p->previousPosition.y + v.y;
-                        p->drawPosition.z = p->previousPosition.z + v.z;
-                        offset -= sizeof(CarFlexibleLineState);
-                    } while (--n);
-                }
+    for (i = Car_GetOrderCount() - 1; i >= 0; i--) {
+        g_partCar = (Car *)Car_Get(pIndex[i]);
+        if (g_partCar->isGhost == 0) {
+            for (n = *g_carLineCounts[g_partCar->index] - 1; n >= 0; n--) {
+                p = (CarFlexibleLineState *)g_carLineStates[g_partCar->index] + n;
+                v.x = p->position.x - p->previousPosition.x;
+                v.y = p->position.y - p->previousPosition.y;
+                v.z = p->position.z - p->previousPosition.z;
+                FixVecScale(&v, &v, scale);
+                p->drawPosition.x = v.x + p->previousPosition.x;
+                p->drawPosition.y = v.y + p->previousPosition.y;
+                p->drawPosition.z = v.z + p->previousPosition.z;
             }
-            pIndex--;
-        } while (--count);
+        }
     }
 }
 
@@ -3305,15 +3283,14 @@ void StageObject_ApplyRecursiveFrameDelta(BYTE car, char otherCar, int *pDelta, 
 
 // Moves one stage object and its eight box corners by the current frame delta
 // and recurses over its children (each object is only moved once).
-// match 70%: same logic; the corner pointer walk uses a different base bias
-// match 70%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x0048c900
 void StageObject_MoveRecursiveBoxCorners(BYTE car)
 {
     Car *pCar;
     BYTE i;
     int j;
-    int *p;
+    FixVector *pVec;
+    CollisionBox *pBox;
 
     if (g_carMovedThisFrame[car] != 0)
         return;
@@ -3322,32 +3299,23 @@ void StageObject_MoveRecursiveBoxCorners(BYTE car)
     pCar->position.x += g_objectFrameDelta.x;
     pCar->position.y += g_objectFrameDelta.y;
     pCar->position.z += g_objectFrameDelta.z;
-    p = (int *)&pCar->corners[0].y;
-    j = 8;
-    do {
-        p[-1] += g_objectFrameDelta.x;
-        p[0] += g_objectFrameDelta.y;
-        p[1] += g_objectFrameDelta.z;
-        p += 3;
-    } while (--j);
+    for (j = 0; j < 8; j++) {
+        pCar->corners[j].x += g_objectFrameDelta.x;
+        pCar->corners[j].y += g_objectFrameDelta.y;
+        pCar->corners[j].z += g_objectFrameDelta.z;
+    }
     if (g_moveCollisionBoxes != 0) {
-        if (g_carCollisionBoxes[car].built != 0) {
-            p = &g_carCollisionBoxes[car].pointWords[1];
-            j = 4;
-            do {
-                p[-1] += g_objectFrameDelta.x;
-                p[0] += g_objectFrameDelta.y;
-                p[1] += g_objectFrameDelta.z;
-                p += 3;
-            } while (--j);
+        pBox = &g_carCollisionBoxes[car];
+        if (pBox->built != 0) {
+            for (j = 0; j < 4; j++) {
+                pBox->points[j].x += g_objectFrameDelta.x;
+                pBox->points[j].y += g_objectFrameDelta.y;
+                pBox->points[j].z += g_objectFrameDelta.z;
+            }
         }
     }
-    i = 0;
-    if (g_carContactCounts[car] != 0) {
-        do {
-            StageObject_MoveRecursiveBoxCorners(g_carContactIndices[car][i]);
-            i++;
-        } while (i < g_carContactCounts[car]);
+    for (i = 0; i < g_carContactCounts[car]; i++) {
+        StageObject_MoveRecursiveBoxCorners(g_carContactIndices[car][i]);
     }
 }
 
@@ -3831,7 +3799,7 @@ void StageObject_UpdateProjectedDistanceFade(int view)
     FixMatrix_GetPosition(&pos, &pCar->pSceneRoot->current);
     pos.y = pos.y + 0x10000;
     FixMatrix_ProjectWorldPointToView(screen, &pos, pView);
-    if (screen[0] != -0x640000 || screen[1] != -0x640000) {
+    if ((screen[0] != -0x640000 || screen[1] != -0x640000) != 0) {
         f2 = (float)(X87S_MUL(screen[0], CGraphics::m_oneOver65536));
         f4 = (float)(X87S_MUL(screen[1], CGraphics::m_oneOver65536));
         FixMatrix_GetUp(&dir, &pView->current);
@@ -4141,7 +4109,8 @@ void StageObject_AnimateCarLightLevels(int car)
 
     for (i = 0; i < 5; i++) {
         if (0 != (pRecord->channelMasks[0] & (1 << i))) {
-            value = pRecord->fadedLevels[0][i] + FixMul(0x80, g_stageObjectTimeStep);
+            value = pRecord->fadedLevels[0][i];
+            value += FixMul(0x80, g_stageObjectTimeStep);
             if (value > 0xff)
                 value = 0xff;
         } else {
@@ -4306,10 +4275,10 @@ void StageObject_SpawnCarHeadlightGlow(BYTE car)
 // Interpolates every headlight glow between its spawn record (the copy at
 // +0x28/+0x34) and the current car state by the fraction t, normalises the
 // direction and moves the light with it.
-// match 94%: operand load order in the two vector interpolations differs.
 // FUNCTION: CMR2 0x0047e1e0
 void StageObject_InterpolateHeadlightGlows(int t)
 {
+    CarHeadlightGlowRecord *pRec;
     FixVector pos;
     FixVector normal;
     FixVector delta;
@@ -4317,26 +4286,23 @@ void StageObject_InterpolateHeadlightGlows(int t)
     int length;
     int size;
     int i;
-    int k;
 
-    k = 0;
-    i = 100;
-    do {
-        if (g_carHeadlightGlowRecords[k].active != 0) {
-            delta.x = g_carHeadlightGlowRecords[k].position.x - g_carHeadlightGlowRecords[k].prevPosition.x;
-            delta.y = g_carHeadlightGlowRecords[k].position.y - g_carHeadlightGlowRecords[k].prevPosition.y;
-            delta.z = g_carHeadlightGlowRecords[k].position.z - g_carHeadlightGlowRecords[k].prevPosition.z;
+    for (i = 0, pRec = g_carHeadlightGlowRecords; i < 100; i++, pRec++) {
+        if (pRec->active != 0) {
+            delta.x = pRec->position.x - pRec->prevPosition.x;
+            delta.y = pRec->position.y - pRec->prevPosition.y;
+            delta.z = pRec->position.z - pRec->prevPosition.z;
             FixVecScale(&delta, &delta, t);
-            pos.x = delta.x + g_carHeadlightGlowRecords[k].prevPosition.x;
-            pos.y = delta.y + g_carHeadlightGlowRecords[k].prevPosition.y;
-            pos.z = delta.z + g_carHeadlightGlowRecords[k].prevPosition.z;
-            delta.x = g_carHeadlightGlowRecords[k].normal.x - g_carHeadlightGlowRecords[k].prevNormal.x;
-            delta.y = g_carHeadlightGlowRecords[k].normal.y - g_carHeadlightGlowRecords[k].prevNormal.y;
-            delta.z = g_carHeadlightGlowRecords[k].normal.z - g_carHeadlightGlowRecords[k].prevNormal.z;
+            pos.x = delta.x + pRec->prevPosition.x;
+            pos.y = delta.y + pRec->prevPosition.y;
+            pos.z = delta.z + pRec->prevPosition.z;
+            delta.x = pRec->normal.x - pRec->prevNormal.x;
+            delta.y = pRec->normal.y - pRec->prevNormal.y;
+            delta.z = pRec->normal.z - pRec->prevNormal.z;
             FixVecScale(&delta, &delta, t);
-            normal.x = delta.x + g_carHeadlightGlowRecords[k].prevNormal.x;
-            normal.y = delta.y + g_carHeadlightGlowRecords[k].prevNormal.y;
-            normal.z = delta.z + g_carHeadlightGlowRecords[k].prevNormal.z;
+            normal.x = delta.x + pRec->prevNormal.x;
+            normal.y = delta.y + pRec->prevNormal.y;
+            normal.z = delta.z + pRec->prevNormal.z;
             length = FixVecLength(&normal);
             if (length == 0) {
                 normal.x = 0;
@@ -4345,22 +4311,21 @@ void StageObject_InterpolateHeadlightGlows(int t)
             } else {
                 FixVecScaleRecip(&normal, &normal, length);
             }
-            size = FixMul(g_carHeadlightGlowRecords[k].fade - g_carHeadlightGlowRecords[k].prevFade, t) + g_carHeadlightGlowRecords[k].prevFade;
+            size = FixMul(pRec->fade - pRec->prevFade, t) + pRec->prevFade;
             if (size > 0) {
-                Glow_SetEnabled(g_carHeadlightGlowRecords[k].pGlow, 1);
-                Glow_SetIntensity(g_carHeadlightGlowRecords[k].pGlow, size);
-                Glow_SetPosition(g_carHeadlightGlowRecords[k].pGlow, &pos, &pos);
+                Glow_SetEnabled(pRec->pGlow, 1);
+                Glow_SetIntensity(pRec->pGlow, size);
+                Glow_SetPosition(pRec->pGlow, &pos, &pos);
                 ground = pos;
                 ground.y -= 0x8000;
-                Glow_SetLayerPlane(g_carHeadlightGlowRecords[k].pGlow, &ground, &normal, 0);
+                Glow_SetLayerPlane(pRec->pGlow, &ground, &normal, 0);
             } else {
-                Glow_SetEnabled(g_carHeadlightGlowRecords[k].pGlow, 0);
+                Glow_SetEnabled(pRec->pGlow, 0);
             }
         } else {
-            Glow_SetEnabled(g_carHeadlightGlowRecords[k].pGlow, 0);
+            Glow_SetEnabled(pRec->pGlow, 0);
         }
-        k++;
-    } while (--i);
+    }
 }
 
 // FUNCTION: CMR2 0x0047e490
@@ -8578,22 +8543,21 @@ int Replay_CanExtendControlPacketRun(BYTE *pPacket, BYTE car)
 }
 
 // Interpolates a stage object record between two frames.
-// match 63%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00461710
 void StageLights_InterpolatePreset(BYTE *out, BYTE *from, BYTE *to, int t)
 {
     int i;
 
-    for (i = 0x1c; i < 0x48; i += 4) {
-        out[i] = (BYTE)StageObject_BlendClampedByteValues(to[i], from[i], t);
-        out[i + 1] = (BYTE)StageObject_BlendClampedByteValues(to[i + 1], from[i + 1], t);
-        out[i + 2] = (BYTE)StageObject_BlendClampedByteValues(to[i + 2], from[i + 2], t);
-        out[i + 3] = (BYTE)StageObject_BlendClampedByteValues(to[i + 3], from[i + 3], t);
+    for (i = 0; i < 11; i++) {
+        out[0x1c + i * 4] = (BYTE)StageObject_BlendClampedByteValues(to[0x1c + i * 4], from[0x1c + i * 4], t);
+        out[0x1d + i * 4] = (BYTE)StageObject_BlendClampedByteValues(to[0x1d + i * 4], from[0x1d + i * 4], t);
+        out[0x1e + i * 4] = (BYTE)StageObject_BlendClampedByteValues(to[0x1e + i * 4], from[0x1e + i * 4], t);
+        out[0x1f + i * 4] = (BYTE)StageObject_BlendClampedByteValues(to[0x1f + i * 4], from[0x1f + i * 4], t);
     }
     for (i = 0; i < 7; i++)
         ((int *)out)[i] = ((int *)from)[i] + FixMul(((int *)to)[i] - ((int *)from)[i], t);
-    for (i = 0x48; i < 0x4e; i++)
-        out[i] = (BYTE)StageObject_BlendClampedByteValues(to[i], from[i], t);
+    for (i = 0; i < 6; i++)
+        out[0x48 + i] = (BYTE)StageObject_BlendClampedByteValues(to[0x48 + i], from[0x48 + i], t);
 }
 
 #include <stdlib.h>
@@ -9218,10 +9182,9 @@ extern Car *g_collisionCar;
 // FUNCTION: CMR2 0x00476a40
 void CarInterior_AnimateWipers(int index)
 {
-    int off = index * sizeof(CarInteriorNodes);
     // Retain the shared byte cursor and every node/profile reload.
-#define INTERIOR_NODES ((CarInteriorNodes *)((BYTE *)g_carInteriorNodeRows + off))
-#define INTERIOR_PROFILE ((CarInteriorProfilePointers *)((BYTE *)g_carInteriorProfilePointers + off))
+#define INTERIOR_NODES (&g_carInteriorNodeRows[index])
+#define INTERIOR_PROFILE (&g_carInteriorProfilePointers[index])
     SceneNode *pNode;
     FixVector axis;
     FixVector position;
@@ -9232,10 +9195,10 @@ void CarInterior_AnimateWipers(int index)
         axis.x = (INTERIOR_NODES->wiperNodes[0])->current.up.x;
         axis.y = (INTERIOR_NODES->wiperNodes[0])->current.up.y;
         axis.z = (INTERIOR_NODES->wiperNodes[0])->current.up.z;
-        short angle = g_carWiperStates[index].angle;
         if (g_carWiperDirectionReversed[index] != 0)
-            angle = -angle;
-        FixMatrix_FromAxisAngle(&g_carWiperRotationMatrix, &axis, angle);
+            FixMatrix_FromAxisAngle(&g_carWiperRotationMatrix, &axis, -g_carWiperStates[index].angle);
+        else
+            FixMatrix_FromAxisAngle(&g_carWiperRotationMatrix, &axis, g_carWiperStates[index].angle);
         position.x = (INTERIOR_NODES->wiperNodes[0])->current.position.x;
         position.y = (INTERIOR_NODES->wiperNodes[0])->current.position.y;
         position.z = (INTERIOR_NODES->wiperNodes[0])->current.position.z;
@@ -9250,17 +9213,13 @@ void CarInterior_AnimateWipers(int index)
     pNode = INTERIOR_NODES->wiperNodes[1];
     if (pNode != NULL) {
         SceneNode_SetRotation(pNode, INTERIOR_PROFILE->secondWiperRotation);
-        short *pNum = INTERIOR_PROFILE->secondWiperMaxAngle;
         axis.x = (INTERIOR_NODES->wiperNodes[1])->current.up.x;
         axis.y = (INTERIOR_NODES->wiperNodes[1])->current.up.y;
         axis.z = (INTERIOR_NODES->wiperNodes[1])->current.up.z;
-        short *pDen = INTERIOR_PROFILE->firstWiperMaxAngle;
-        int angle;
         if (g_carWiperDirectionReversed[index] != 0)
-            angle = -(*pNum * g_carWiperStates[index].angle / *pDen);
+            FixMatrix_FromAxisAngle(&g_carWiperRotationMatrix, &axis, -(g_carWiperStates[index].angle * *INTERIOR_PROFILE->secondWiperMaxAngle / *INTERIOR_PROFILE->firstWiperMaxAngle));
         else
-            angle = *pNum * g_carWiperStates[index].angle / *pDen;
-        FixMatrix_FromAxisAngle(&g_carWiperRotationMatrix, &axis, angle);
+            FixMatrix_FromAxisAngle(&g_carWiperRotationMatrix, &axis, g_carWiperStates[index].angle * *INTERIOR_PROFILE->secondWiperMaxAngle / *INTERIOR_PROFILE->firstWiperMaxAngle);
         position.x = (INTERIOR_NODES->wiperNodes[1])->current.position.x;
         position.y = (INTERIOR_NODES->wiperNodes[1])->current.position.y;
         position.z = (INTERIOR_NODES->wiperNodes[1])->current.position.z;
@@ -10379,7 +10338,10 @@ void Replay_AdvanceLiveRecordingStreams(void)
             pFrame = p->pFrames + (p->samplesPerLane * p->laneCount + *pIndex) * 4;
             if (Replay_CanExtendControlPacketRun(pFrame, p->car) == 0) {
                 (*pIndex)++;
-                if (*pIndex == p->samplesPerLane) {
+                if (*pIndex != p->samplesPerLane) {
+                    pFrame = p->pFrames + (p->samplesPerLane * p->laneCount + *pIndex) * 4;
+                    pFrame[2] &= 0xc0;
+                } else {
                     p->recordStarted = 0;
                     (*pIndex)++;
                     p->laneCount++;
@@ -10387,8 +10349,6 @@ void Replay_AdvanceLiveRecordingStreams(void)
                         Replay_StopRecording((BYTE *)p);
                     goto done;
                 }
-                pFrame = p->pFrames + (p->samplesPerLane * p->laneCount + *pIndex) * 4;
-                pFrame[2] &= 0xc0;
             }
             Replay_EncodeCarControls(pFrame, p->car);
             pInfo = StageUI_GetRaceResultTable();
@@ -10405,8 +10365,8 @@ void Replay_AdvanceLiveRecordingStreams(void)
                     pEvent->count = pFrame[2] & 0x3f;
                     pInput->eventCount++;
                     if (pEvent->count == 0) {
-                        pEvent->frame--;
                         pEvent->count = p->pFrames[(p->samplesPerLane * p->laneCount + *pIndex) * 4 - 2] & 0x3f;
+                        pEvent->frame--;
                     } else {
                         pEvent->count--;
                     }
@@ -10420,8 +10380,8 @@ void Replay_AdvanceLiveRecordingStreams(void)
                     pEvent->count = pFrame[2] & 0x3f;
                     pState->eventCount++;
                     if (pEvent->count == 0) {
-                        pEvent->frame--;
                         pEvent->count = p->pFrames[(p->samplesPerLane * p->laneCount + *pIndex) * 4 - 2] & 0x3f;
+                        pEvent->frame--;
                     } else {
                         pEvent->count--;
                     }
@@ -10794,9 +10754,7 @@ void Collision_BuildObjectPointBounds(FixVector *pBasis, FixVector *pCorners, Se
     pProjection->bottom = 0;
     pProjection->top = 0;
 
-    absRightY = pBasis[0].y;
-    if (absRightY < 0)
-        absRightY = -absRightY;
+    absRightY = FIX_ABS(pBasis[0].y);
 
     if (absRightY > 0xfd70) {
         axisA = pBasis[1];
@@ -11733,12 +11691,12 @@ void CarLight_BuildPointGlows(Car *pCar)
             k = 0;
             do {
                 pPoint = &g_carLightPoints[LCAR][lightIndex];
-                if (CarDamage_GetModelEnabled(pCar) == 0 || pPoint->part == -1) {
-                    pNode = pCar->pBodyNode;
-                } else {
+                if ((CarDamage_GetModelEnabled(pCar) == 0 || pPoint->part == -1) == 0) {
                     pNode = CarPart_GetNode(pCar, (int)pPoint->part);
                     if (pNode == NULL)
                         pNode = pCar->pBodyNode;
+                } else {
+                    pNode = pCar->pBodyNode;
                 }
                 Frontend_SetObjectField118(g_carLightTexA[pPoint->slot], 1);
                 Frontend_SetObjectField118(g_carLightTexB[pPoint->slot], 1);
@@ -12828,7 +12786,6 @@ void StageObject_TestHeadlightGlowsAgainstCarBox(Car *pCar, CollisionBox *pBox)
 }
 // Stops the stage-object records of every climbing car: cars resting on a very
 // steep ground normal get the ground-aligned step, the rest the free step.
-// match 42%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00484e00
 void CarDamage_StepClimbingCarRecords(short *pOrder, short count)
 {
@@ -12848,22 +12805,19 @@ void CarDamage_StepClimbingCarRecords(short *pOrder, short count)
         g_partCar = (Car *)Car_Get(idx);
         g_partSet = CarPart_GetSet(idx);
         if (g_partCar->isGhost == 0) {
-            if (g_partCar->skipGroundContact == 0 &&
-                g_partCar->useUpperCollisionCorners != 0 &&
-                FixVecDot(&g_partCar->groundNormal,
-                          &g_partCar->up) < -0xcccc &&
-                (g_partCar->cornerFlags[5] == 0 ||
-                 g_partCar->cornerFlags[4] == 0 ||
-                 g_partCar->cornerFlags[7] == 0 ||
-                 g_partCar->cornerFlags[6] == 0)) {
-                m = *g_carLineCounts[g_partCar->index] - 1;
-                for (; m >= 0; m--)
-                    CarPart_ResolveLocalPointGroundContact(m);
-            } else {
+            BYTE flipped = g_partCar->skipGroundContact == 0 && g_partCar->useUpperCollisionCorners != 0 &&
+                           FixVecDot(&g_partCar->groundNormal, &g_partCar->up) < -0xcccc &&
+                           (g_partCar->cornerFlags[5] == 0 || g_partCar->cornerFlags[4] == 0 ||
+                            g_partCar->cornerFlags[7] == 0 || g_partCar->cornerFlags[6] == 0);
+            if (!flipped) {
                 StageObject_ApplyRandomizedBodyImpulse(&impulse);
                 m = *g_carLineCounts[g_partCar->index] - 1;
                 for (; m >= 0; m--)
                     StageObject_IntegrateCarMotionRecord(m);
+            } else {
+                m = *g_carLineCounts[g_partCar->index] - 1;
+                for (; m >= 0; m--)
+                    CarPart_ResolveLocalPointGroundContact(m);
             }
         }
         pIndex--;
@@ -13342,10 +13296,12 @@ int Collision_ResolveSectorFaceContact(int *pContactPoint, int *pOtherPoint, int
                 haveX = 1;
             }
             if (dot1 > 0x41) {
-                yRatio = FixDiv(g_collisionFace->halfLength - posDot1, dot1);
+                yRatio = g_collisionFace->halfLength - posDot1;
+                yRatio = FixDiv(yRatio, dot1);
                 haveY = 1;
             } else if (dot1 < -0x41) {
-                yRatio = FixDiv(FIX_ABS(g_collisionFace->halfLength + posDot1), -dot1);
+                yRatio = FIX_ABS(g_collisionFace->halfLength + posDot1);
+                yRatio = FixDiv(yRatio, -dot1);
                 haveY = 1;
             }
             if (haveX && xRatio < bestRatio) {
@@ -14465,7 +14421,7 @@ int FixMatrix_RotateVector(FixVector *pOut, FixVector *pV, FixMatrix *pM);
 struct Quad2DVertices;
 struct Quad2D;
 void Quad2D_Queue(Quad2DVertices *pVerts, Texture *pTexture, UINT_PTR pDest);
-int CarDamage_EmitBodySparkBillboards(int amount, Car *pCar);
+void CarDamage_EmitBodySparkBillboards(int amount, Car *pCar);
 void Scene_GetLightColour(DWORD *pColour, int level);
 extern PrecipitationQuad g_precipitation;
 extern Texture *g_rainTexture;
@@ -14601,12 +14557,12 @@ void StageObject_DrawViewPrecipitationAndObjects(int *pViewRect, int view)
 // Sparks and glints thrown off a car's body: `amount` (per second) of random
 // points on its damage parts get a billboard of the spark texture.
 // FUNCTION: CMR2 0x00460ca0
-int CarDamage_EmitBodySparkBillboards(int amount, Car *pCar)
+void CarDamage_EmitBodySparkBillboards(int amount, Car *pCar)
 {
     CarPartSet *pParts;
     int count;
-    int result;
     int n;
+    int i;
     int part;
     FixVector point;
     FixVector rotated;
@@ -14614,29 +14570,20 @@ int CarDamage_EmitBodySparkBillboards(int amount, Car *pCar)
 
     pParts = CarPart_GetSet(pCar->index);
     count = FixMul(0x1e0000, FixMul(g_stageObjectTimeStep, amount)) >> 16;
-    result = count;
     if (count > 0) {
-        result = rand();
-        n = result % count;
-        result /= count;
-        for (; n > 0; n--) {
+        for (n = rand() % count; n > 0; n--) {
             part = rand() % pParts->count;
-            result = CarDamage_PickRandomTriangleEdgePoint(&point, pParts, part);
-            if (result != 0) {
-                result = point.y;
-                if (point.y > 0) {
-                    FixMatrix_RotateVector(&rotated, &point, &pParts->geometry.nodes[part]->world);
-                    FixMatrix_GetPosition(&origin, &pParts->geometry.nodes[part]->world);
-                    rotated.x += origin.x;
-                    rotated.y += origin.y;
-                    rotated.z += origin.z;
-                    g_bodySparkBillboard.pos = rotated;
-                    Billboard_Add(&g_bodySparkBillboard, g_splat2Texture);
-                }
+            if (CarDamage_PickRandomTriangleEdgePoint(&point, pParts, part) != 0 && point.y > 0) {
+                FixMatrix_RotateVector(&rotated, &point, &pParts->geometry.nodes[part]->world);
+                FixMatrix_GetPosition(&origin, &pParts->geometry.nodes[part]->world);
+                rotated.x += origin.x;
+                rotated.y += origin.y;
+                rotated.z += origin.z;
+                g_bodySparkBillboard.pos = rotated;
+                Billboard_Add(&g_bodySparkBillboard, g_splat2Texture);
             }
         }
     }
-    return result;
 }
 
 void Replay_RecordCarPoseSample(ReplaySample *pSample, BYTE index);
@@ -15579,7 +15526,8 @@ void Fireworks_Update(void)
                             pRocket->prevSparks[i][j + 3].z = 0;
                             pRocket->prevSparks[i][j + 3].y = 0;
                             pRocket->prevSparks[i][j + 3].x = 0;
-                            speed = pRocket->sparkSpeed + FixMul(RAND_FIX(), 0xa3d);
+                            speed = FixMul(RAND_FIX(), 0xa3d);
+                            speed += pRocket->sparkSpeed;
                             pBurstDirection = (FixVector *)g_pBurstDirections[i] + j;
                             FixVecScale(&pRocket->sparkVel[i][j], pBurstDirection, speed);
                             FixVecScale(&pRocket->sparkVel[i][j], &pRocket->sparkVel[i][j], 0x60000);

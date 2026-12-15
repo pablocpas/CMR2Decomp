@@ -3079,7 +3079,7 @@ int Frontend_AccumulateMinimumRallyStageTime(int player, int driver);
 int Frontend_CopyImprovedStageRecordAndSplits(int player, int driver, char *pName);
 int FrontendRecords_InsertStageDeviceRecord(int param1, int index, char *pName);
 int FrontendRecords_InsertStageCategoryRecord(int param1, int index, char *pName);
-char FrontendRecords_InsertArcadeDeviceRecord(int param1, int index, char *pName);
+int FrontendRecords_InsertArcadeDeviceRecord(int param1, int index, char *pName);
 unsigned char GameInfo_GetFrontendSessionFlag(void);
 void GameMenu_BuildStageResultsMenu(char showContinueItem, Menu *pParent);
 CategoryBestResults *RallyData_GetDriverBestResults(int index);

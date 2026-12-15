@@ -270,7 +270,7 @@ void FrontendDraw_Carousel(Menu *pMenu, char active, char *help)
     if (help == NULL)
         help = CFrontend::GetTextString(0x57);
     FrontendDraw_HelpText(help, 1);
-    if (state[1] != -1 && now <= 250) {
+    if ((state[1] != -1 && now <= 250) != 0) {
         CFrontend::GetTextString(pMenu->items[pMenu->cursor].id);
         x0 = (int)(g_pGraphics->resX * 102) / 640 + p->offset;
     } else {

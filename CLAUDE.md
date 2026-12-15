@@ -148,10 +148,68 @@ real function:
 - The type of a local: `short lines` and `int lines` give the same
   instructions, but C2 put the terms of a sum in another order
   (GameMenu_DrawStagePenalties).
+- The order of two function declarations: in `f() != g()` the call evaluated
+  first and the operand order of the `cmp` follow the order in which the TU
+  declares f and g, not the order in the expression
+  (StageObject_SetupWeatherRamps: swap the two prototypes).
+- A condition computed as a value before it is tested (next section).
 permute_batch has a family for each: case-split, hoist, store-move,
-local-type. Still not understood: the base/index order of an address
+local-type, cond-flag. Still not understood: the base/index order of an address
 (CarPart_ResetAttachedNodes, CGraphics::EvictManagedTextureResources) and
 the operand order of `cmp r8, r8` (StageObject_AssignMatchingCarClassSlots).
+
+## Conditions, switches and helpers (round 5)
+
+- `if (a && b) X else Y` always gives the same code as its negation with the
+  branches swapped. When the original places the two blocks the other way round
+  (or the second block after the function's `ret`), the condition was a value
+  first: `BYTE flag = a && (b || c); if (!flag) Y else X`, or `(a && b) == 0`
+  / `!= 0`. C2 threads the jumps again but keeps the other layout, and the
+  registers change with it (CarDamage_StepClimbingCarRecords,
+  CarLight_BuildPointGlows, Scene_ApplyGroundLightToMeshTree,
+  StageTiming_AdvanceJitteredClock). A switch whose cases set such a flag and an
+  `if (!flag)` after it replaces decompiled `goto ok; goto fail;`
+  (Knockout_ApplyCarGroundMaterials). permute_batch family `cond-flag`.
+- A `cmp` with no jump after it before `xor eax, eax; ret`, or `jle` to the
+  default block, in a compare tree: the source has a `case` for that value (or
+  for one more value below the `jle` constant) that returns the same as the
+  default. List the API's documented error codes
+  (CGameInfo::EnumerateNetworkSessions needed DPERR_GENERIC and
+  DPERR_INVALIDPARAMS), put `default: return 0;` before `case DP_OK:`, and nest
+  the switch in `if (pDP != NULL) { ... } return 0;`
+  (Network_HostNamedSession).
+- `mov eax, [g]; lea ecx, [eax+k]; jmp` in every case of a switch, with the copy
+  shared below, is a struct assignment in each case (`*pRect = g_p[6]; break;`),
+  not a pointer set per case (Race_DecodeCallSlotIcon).
+- The same call in each branch, `if (c) f(-x); else f(x);`, loads the condition
+  before x; a `v = -v` before one call loads x first (CarInterior_AnimateWipers).
+  permute_batch family `call-branch`.
+- `v = e; v = FixMul(v, k);` instead of `v = FixMul(e, k)`, also for FixDiv: the
+  argument home and v share one slot (Car_IntegrateWheelRotation,
+  RallyData_InterpolateGroupGrip, which reuses one `t` four times). `v = a;
+  v += b;` is the same for sums. permute_batch family `split-assign`.
+- `neg cx; push ecx` or `push dword ptr [ebp+0x10]` of a narrow value is a
+  short parameter of the callee; `unsigned short f()` gives `mov cx, ax; and
+  ecx, 0xffff`. In the callee, FixSin(angle) (the cast to unsigned short) keeps
+  `mov eax, [ebp+0x10]` without a movsx (FixMatrix_FromAxisAngle,
+  Frontend_ComputeRippleHeight).
+- Byte-offset macros of the decompiler (`(T *)((BYTE *)g_rows + off)`) change
+  the order of commutative operands: index the array (CarInterior_AnimateWipers).
+- Loads of a vector pair in the other order: source order is ignored, but a
+  record pointer stepped in the `for` (`i++, pRec++`) instead of an index
+  changed it (StageObject_InterpolateHeadlightGlows). Conversely a pointer to
+  the enclosing struct (`pBox = &g_boxes[i]; pBox->points[j]`) makes MSVC6 reload
+  globals that an access through the global array keeps in registers
+  (StageObject_MoveRecursiveBoxCorners).
+- `row++` before `p += k` at the end of a loop (or the reverse) decides which
+  counter is loaded first (FrontendDraw_RipplingDotIcon).
+- Locals that load from a parameter's slot for no reason (`mov esi, [esp+0x2c]`
+  three times) are uninitialised on that path (Race_QueuePlayerCallout,
+  InRaceMenu_RebuildMainPage).
+- A shift loop that our code jumps into one instruction late (`jne` to the
+  `push` instead of the `lea`) is a bug of ours, not an oddity of the original:
+  `for (i = 4; i > slot; i--) merge(&rec[i], &rec[i - 1])`
+  (FrontendRecords_InsertStageDeviceRecord copied one entry onto itself).
 
 Name sensitivity is the order of globals: C1XX writes the TU's globals to
 C2 in its own hash order, a global's name only moves its place in that

@@ -1606,10 +1606,6 @@ DWORD Scene_GetGroundLight(FixVector *pPos, int *pLevel);
 // and each triangle corner takes the light of its direction, clamped to the
 // light level of the node (nodeLightLevel; the ground light is blended toward
 // it when it differs by more than 0xccc).
-// match 75%: same logic; the diff is register allocation (the original keeps
-// the light level and the vector pointers in different registers) and the
-// abs() of the level difference, which MSVC compiles with a branch here
-// match 75%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004b50b0
 int Scene_ApplyGroundLightToMeshTree(SceneNode *pNode, int nodeLightLevel)
 {
@@ -1627,8 +1623,8 @@ int Scene_ApplyGroundLightToMeshTree(SceneNode *pNode, int nodeLightLevel)
     p = pNode;
     if (p != NULL) {
     do {
-        if (p->type == SCENE_NODE_MESH && p->visible != 0 && (pMesh = (Mesh *)p->pObject) != NULL &&
-            (pMesh->flags & 0x800) != 0) {
+        if ((p->type == SCENE_NODE_MESH && p->visible != 0 && (pMesh = (Mesh *)p->pObject) != NULL &&
+            (pMesh->flags & 0x800) != 0) != 0) {
             if (nodeLightLevel == -0x10000) {
                 pMatrix = &p->current;
                 FixMatrix_InverseRotateVector(&dir, &g_sceneShadowDir, pMatrix);

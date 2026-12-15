@@ -87,7 +87,7 @@ extern int g_rotAxisXZ;
 extern int g_rotAxisYZ;
 
 void FixMatrix_Interpolate(FixMatrix *pOut, FixMatrix *pA, FixMatrix *pB, int tRight, int tAxis, int tPos, int mode);
-void FixMatrix_FromAxisAngle(FixMatrix *pOut, FixVector *pAxis, int angle);
+void FixMatrix_FromAxisAngle(FixMatrix *pOut, FixVector *pAxis, short angle);
 int FixMatrix_RotateVector(FixVector *pOut, FixVector *pV, FixMatrix *pM);
 int FixMatrix_InverseRotateVector(FixVector *pOut, FixVector *pV, FixMatrix *pM);
 FixMatrix *FixMatrix_Multiply(FixMatrix *pOut, FixMatrix *pA, FixMatrix *pB);

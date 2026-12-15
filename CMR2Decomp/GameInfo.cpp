@@ -3572,24 +3572,30 @@ int CGameInfo::EnumerateNetworkSessions(void)
     ((int *)&g_networkSession.guidApplication)[2] = g_networkApplicationGuid[2];
     ((int *)&g_networkSession.guidApplication)[3] = g_networkApplicationGuid[3];
     pDP = CGame::GetDirectPlay();
-    if (pDP == NULL)
-        return 0;
-    switch (((DPMethod5GI)(*(void ***)pDP)[0x34 / 4])(pDP, (DWORD)&g_networkSession, 0,
-                                                       (DWORD)Session_EnumCallback, 0, 0x20)) {
-    case DP_OK:
-        return 1;
-    case 0x8877015e:
-        return -1;
-    case 0x88770118:
-        return -2;
-    case 0x8877005a:
-        return 0;
-    case 0x88770082:
-        return 0;
-    case 0x887700aa:
-        return 0;
-    case 0x88770140:
-        return 0;
+    if (pDP != NULL) {
+        switch (((DPMethod5GI)(*(void ***)pDP)[0x34 / 4])(pDP, (DWORD)&g_networkSession, 0,
+                                                           (DWORD)Session_EnumCallback, 0, 0x20)) {
+        case DPERR_NOCONNECTION:
+            return 0;
+        case DPERR_INVALIDPARAMS:
+            return 0;
+        case DPERR_GENERIC:
+            return 0;
+        case DPERR_EXCEPTION:
+            return 0;
+        case DPERR_INVALIDOBJECT:
+            return 0;
+        case DPERR_UNINITIALIZED:
+            return 0;
+        case DPERR_USERCANCEL:
+            return -2;
+        case DPERR_CONNECTING:
+            return -1;
+        case DP_OK:
+            return 1;
+        default:
+            return 0;
+        }
     }
     return 0;
 }
@@ -3613,21 +3619,30 @@ int CGameInfo::EnumerateNetworkSessionsWithUserData(char *pPassword)
     ((int *)&g_networkSession.guidApplication)[2] = g_networkApplicationGuid[2];
     ((int *)&g_networkSession.guidApplication)[3] = g_networkApplicationGuid[3];
     pDP = CGame::GetDirectPlay();
-    if (pDP == NULL)
-        return 0;
-    switch (((DPMethod5GI)(*(void ***)pDP)[0x34 / 4])(pDP, (DWORD)&g_networkSession, 0,
-                                                       (DWORD)Session_EnumCallback, 0, 0x51)) {
-    case DP_OK:
-        return 1;
-    case 0x8877015e:
-        return -1;
-    case 0x88770118:
-        return -2;
-    case 0x8877005a:
-    case 0x88770082:
-    case 0x887700aa:
-    case 0x88770140:
-        return 0;
+    if (pDP != NULL) {
+        switch (((DPMethod5GI)(*(void ***)pDP)[0x34 / 4])(pDP, (DWORD)&g_networkSession, 0,
+                                                           (DWORD)Session_EnumCallback, 0, 0x51)) {
+        case DPERR_NOCONNECTION:
+            return 0;
+        case DPERR_INVALIDPARAMS:
+            return 0;
+        case DPERR_GENERIC:
+            return 0;
+        case DPERR_EXCEPTION:
+            return 0;
+        case DPERR_INVALIDOBJECT:
+            return 0;
+        case DPERR_UNINITIALIZED:
+            return 0;
+        case DPERR_USERCANCEL:
+            return -2;
+        case DPERR_CONNECTING:
+            return -1;
+        case DP_OK:
+            return 1;
+        default:
+            return 0;
+        }
     }
     return 0;
 }
@@ -3860,6 +3875,8 @@ void InRaceMenu_ResumeDrawCallback(Menu *pMenu)
 {
     InRaceMenu_Close();
 }
+
+void InRaceMenu_RebuildMainPage(int param);
 
 // FUNCTION: CMR2 0x00402c40
 void InRaceMenu_BuildResumePage(void)
@@ -5150,78 +5167,6 @@ void InRaceMenu_DrawPlayerClassRows(Menu *pMenu)
         }
     }
     Font_SetBlendMode(2);
-}
-
-// Rebuilds the main in-race menu. When param is non-zero it keeps the value of
-// the item currently under the cursor and re-selects it.
-// FUNCTION: CMR2 0x00402c90
-void InRaceMenu_RebuildMainPage(int param)
-{
-    int value;
-    int index;
-    short id;
-
-    InRaceMenu_BuildResumePage();
-    g_backButtonMapping = 0;
-    value = param;
-    if ((BYTE)param != 0)
-        value = (int)g_menu0x0052ad60.items[g_menu0x0052ad60.cursor].value;
-    Menu_Init(&g_menu0x0052ad60, 0, 0, 0, NULL, NULL, 1, 0, 1);
-    if ((char)RallyDataState() == 1)
-        Menu_AddItemType2(&g_menu0x0052ad60, 0, 9, &g_menu0x00529ed8, 0, 0);
-    else
-        Menu_AddItemType2(&g_menu0x0052ad60, 0, 9, &g_menu0x00529918, 0, 0);
-    Menu_AddItemType2(&g_menu0x0052ad60, 0, 0xb, &g_menu0x0052a670, 0, 1);
-    Menu_AddItemType2(&g_menu0x0052ad60, 0, 0xd, &g_menu0x0052a490, 0, 2);
-    if (CGameInfo::GetGameModeOptionBit19() != 0) {
-        if ((Network_GetSessionStateFlag() != 0 && CGameInfo::GetConfiguredGameMode() != 0xc) ||
-            (Network_GetSessionStateFlag() == 0 && CGameInfo::GetConfiguredGameMode() == 0xa))
-            Menu_AddItemType2(&g_menu0x0052ad60, 0, 0xf, &g_menu0x00529af8, 0, 3);
-        if (Network_GetSessionStateFlag() != 0)
-            Menu_AddItemType2(&g_menu0x0052ad60, 0, 0xf6, &g_menu0x0052a2a8, 0, 5);
-    } else {
-        Menu_AddItemType2(&g_menu0x0052ad60, 0, 0xf, &g_menu0x00529af8, 0, 3);
-    }
-    Menu_AddItemType2(&g_menu0x0052ad60, 0, 0x11, &g_menu0x0052a0c0, 0, 6);
-    Menu_AddItemType4(&g_menu0x0052ad60, 0, 0x13, (MenuItemAction)InRaceMenu_ResumeWithSound, 7);
-    Menu_SetCallbacks(&g_menu0x0052ad60, (MenuCallback)InRaceMenu_RememberOptionCursor, (MenuCallback)InRaceMenu_SkipBlankOptionRow,
-                      (MenuCallback)InRaceMenu_DrawOptionList, NULL);
-    if ((BYTE)param != 0)
-        Menu_SelectItem(&g_menu0x0052ad60, value);
-    else
-        Menu_ValidateCursor(&g_menu0x0052ad60, 0);
-    switch (CGameInfo::GetConfiguredGameMode()) {
-    case 0:
-    case 1:
-    case 8:
-        id = 0x25;
-        break;
-    case 2:
-    case 3:
-    case 9:
-    case 10:
-        id = 0x23;
-        break;
-    case 4:
-        id = 0x27;
-        break;
-    case 5:
-        id = 0x2b;
-        break;
-    case 6:
-    case 7:
-    case 0xb:
-    case 0xc:
-        id = 0x29;
-        break;
-    default:
-        id = (short)param;
-        break;
-    }
-    index = Menu_FindItem(&g_menu0x0052ad60, 3);
-    g_menu0x0052ad60.items[index].id = id;
-    index = Menu_FindItem(&g_menu0x00529af8, 3);
-    g_menu0x00529af8.items[index].id = id;
 }
 
 // Builds the camera options submenu of the in-race menu.
@@ -8509,7 +8454,8 @@ void OptionMenu_DrawClampedStageTime(void)
                      (int)g_pGraphics->resY * 0x96 / 0x1e0,
                      &g_optionDefaultTextColour, &g_optionTextBrightColours[1], 0x11);
     width = Font_GetTextWidth(3, (BYTE *)CFrontend::m_stringDest);
-    x = g_optionLayoutXScale * (int)g_pGraphics->resX / 0x280 + width;
+    x = width;
+    x += g_optionLayoutXScale * (int)g_pGraphics->resX / 0x280;
     sprintf(CFrontend::m_stringDest, g_str0x005295f0);
     if (CGameInfo::IsOptionMenuTimeoutPulseOn() != 0)
         OptionMenu_DrawTransitionTextShortCoords(4, 0, 0, CFrontend::m_stringDest, x,
@@ -10126,7 +10072,7 @@ BYTE FrontendRecords_GetStageEntryPayload(StageSurfaceShare **out, int row, int 
 const char *FrontendRecords_GetStageName(int row, int column);
 StageInfoEntry *FrontendRecords_GetStageEntry(int row, int column);
 BYTE RallyData_GetDriverGridRow(BYTE param1, char param2);
-int RallyData_GetIndexedStageScoreScale(int row, int column, int variant);
+unsigned short RallyData_GetIndexedStageScoreScale(int row, int column, int variant);
 
 // Space width of the menu font (0x00516870, inside the rally text table below);
 // the original has no separate symbol for it, so it is a view into the table.

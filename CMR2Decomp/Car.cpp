@@ -2828,7 +2828,7 @@ void Car_UpdateSuspension(void)
         flat.y = 0;
         flat.z = 0x10000;
         angle = FTOI(short, X87S_MUL((double)FixMul(g_pCurrentCar->engineReactionPhase << 16, 0x3333), g_fixedDegreesToAngle12));
-        ((void (__stdcall *)(FixMatrix *, FixVector *, short))FixMatrix_FromAxisAngle)(&m, &flat, angle);
+        FixMatrix_FromAxisAngle(&m, &flat, angle);
         for (i = 0; i < 3; i++) {
             FixMatrix_RotateVector(&flat, &basis[i], &m);
             Car_NormalizeForceVector(&basis[i], &flat);
@@ -2977,7 +2977,8 @@ void Car_Integrate(void)
 
     torque.y = FixMul(torque.y, 0xb333);
     FixVecScale(&force, &force, 0xd999);
-    drag = FixMul(FIX_ABS(g_pCurrentCar->speed), g_physicsPartSet->bodyDamageDrag + g_dragBase);
+    drag = FIX_ABS(g_pCurrentCar->speed);
+    drag = FixMul(drag, g_physicsPartSet->bodyDamageDrag + g_dragBase);
     FixVecScale(&work, &g_pCurrentCar->velocity, drag);
     force.x = force.x - work.x;
     force.y = force.y - work.y;
@@ -5021,7 +5022,7 @@ void Car_UpdateSteering(void)
     if (angle == 0) {
         g_pCurrentCar->frontWheelDir = g_pCurrentCar->rearWheelDir;
     } else {
-        ((void (__stdcall *)(FixMatrix *, FixVector *, short))FixMatrix_FromAxisAngle)(&m, &g_pCurrentCar->up, angle);
+        FixMatrix_FromAxisAngle(&m, &g_pCurrentCar->up, angle);
         FixMatrix_RotateVector(&t, &g_pCurrentCar->rearWheelDir, &m);
         FixVecNormalizeLen(&g_pCurrentCar->frontWheelDir, &t);
     }
@@ -6124,42 +6125,29 @@ int g_wheelSpinning[8][4];
 
 // Integrates each car's wheel rotation angles from the wheel loads and flags
 // the wheels spinning fast.
-// match 65%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x0042b4a0
 void Car_IntegrateWheelRotation(int *pList, short count)
 {
-    int remainingCars;
-    short *pLastIndex;
-    short wheelAngleStep;
+    int i;
+    int w;
+    int v;
+    Car *carBase;
+    int carIndex;
 
-    remainingCars = count;
-    if (remainingCars - 1 >= 0) {
-        // The list holds shorts; the parameter is reused below for wheelLoad.
-        pLastIndex = (short *)pList + (remainingCars - 1);
-        do {
-            int carIndex = *pLastIndex;
-            Car *carBase = g_carBuffer + carIndex;
-            int w = 0;
-            pList = carBase->wheelLoad;
-            do {
-                int v = FixMul(*pList, g_physicsTimeStep);
-                if (carBase->standingStill == 0 || (BYTE)carBase->flag0x1d0[2] > 0 ||
-                    (BYTE)carBase->flag0x1d0[3] > 0 || carBase->handbrake > 0) {
-                    wheelAngleStep = (short)FTOI(__int64, X87S_MUL((double)v, g_minusFixedRadiansToAngle12));
-                    g_wheelRotation[carIndex][w] += wheelAngleStep;
-                }
-                if (v < 0)
-                    v = -v;
-                if (v > 0x8000)
-                    g_wheelSpinning[carIndex][w] = 1;
-                else
-                    g_wheelSpinning[carIndex][w] = 0;
-                w++;
-                pList++;
-            } while (w < 4);
-            pLastIndex--;
-            remainingCars--;
-        } while (remainingCars != 0);
+    for (i = count - 1; i >= 0; i--) {
+        carIndex = ((short *)pList)[i];
+        carBase = &g_carBuffer[carIndex];
+        for (w = 0; w < 4; w++) {
+            v = carBase->wheelLoad[w];
+            v = FixMul(v, g_physicsTimeStep);
+            if (carBase->standingStill == 0 || (BYTE)carBase->flag0x1d0[2] > 0 ||
+                (BYTE)carBase->flag0x1d0[3] > 0 || carBase->handbrake > 0)
+                g_wheelRotation[carIndex][w] += (short)FTOI(__int64, X87S_MUL((double)v, g_minusFixedRadiansToAngle12));
+            if (FIX_ABS(v) > 0x8000)
+                g_wheelSpinning[carIndex][w] = 1;
+            else
+                g_wheelSpinning[carIndex][w] = 0;
+        }
     }
 }
 
@@ -6215,20 +6203,17 @@ void Car_SmoothForceFeedback(void)
     int magnitude;
     int delta;
 
-    i = 4;
-    do {
+    for (i = 4; i >= 0; i -= 2) {
         if (g_pCurrentCar->previousWheelSurface[i] == g_pCurrentCar->wheelSurface[i] &&
             g_pCurrentCar->cornerOnGround[i] != 0 && g_pCurrentCar->contactUpright != 0) {
-            magnitude = g_pCurrentCar->wheelSlip[i];
-            if (magnitude < 0) magnitude = -magnitude;
+            magnitude = FIX_ABS(g_pCurrentCar->wheelSlip[i]);
             delta = magnitude - g_pCurrentCar->wheelSpinForWheelLean[i];
             if (delta < 0)
                 g_pCurrentCar->wheelSpinForWheelLean[i] = magnitude;
             else
                 g_pCurrentCar->wheelSpinForWheelLean[i] += FixMul(delta, g_pCurrentCar->cornerGrip[i].spinPeakDecay);
 
-            magnitude = g_pCurrentCar->wheelSlipLateral[i];
-            if (magnitude < 0) magnitude = -magnitude;
+            magnitude = FIX_ABS(g_pCurrentCar->wheelSlipLateral[i]);
             delta = magnitude - g_pCurrentCar->wheelSpinForBodyLean[i];
             if (delta < 0)
                 g_pCurrentCar->wheelSpinForBodyLean[i] = magnitude;
@@ -6238,8 +6223,7 @@ void Car_SmoothForceFeedback(void)
             g_pCurrentCar->wheelSpinForBodyLean[i] = 0;
             g_pCurrentCar->wheelSpinForWheelLean[i] = 0;
         }
-        i -= 2;
-    } while (i >= 0);
+    }
     g_pCurrentCar->wheelSpinForBodyLean[0] = g_pCurrentCar->wheelSpinForBodyLean[1];
     g_pCurrentCar->wheelSpinForWheelLean[0] = g_pCurrentCar->wheelSpinForBodyLean[1];
     g_pCurrentCar->wheelSpinForBodyLean[2] = g_pCurrentCar->wheelSpinForBodyLean[3];

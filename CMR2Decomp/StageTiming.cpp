@@ -2877,7 +2877,7 @@ void StageTiming_DrawProjectedCarMarker(int car, int view)
         flag = 0;
     else
         flag = 1;
-    if (proj[0] != -0x640000 || proj[1] != -0x640000) {
+    if ((proj[0] != -0x640000 || proj[1] != -0x640000) != 0) {
         prevX = X87S_MUL(proj[0], CGraphics::m_oneOver65536);
         prevY = X87S_MUL(proj[1], CGraphics::m_oneOver65536);
         FixMatrix_GetUp(&up, &pView->current);
@@ -3762,17 +3762,12 @@ void StageTiming_CollectDescriptorCarValues(char *pDesc, int *pValues, int *pOut
 // GLOBAL: CMR2 0x0053d1d9
 BYTE g_stageClockRunsPastHour;
 // Advances the stage clock by 4 with a little jitter, stopping at one hour.
-// match 75%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00448de0
 void StageTiming_AdvanceJitteredClock(void)
 {
     int jitter;
 
-    if (g_stageClockRunsPastHour == 0 && g_stageClockAccumulator >= 0x57e3c) {
-        g_stageClockStopped = 1;
-        g_stageClockAccumulator = 360000;
-        g_stageClock = 359999;
-    } else {
+    if ((g_stageClockRunsPastHour == 0 && g_stageClockAccumulator >= 0x57e3c) == 0) {
         g_stageClockAccumulator += 4;
         jitter = rand() % 4;
         jitter--;
@@ -3781,6 +3776,10 @@ void StageTiming_AdvanceJitteredClock(void)
             g_splitRaceGapClock += 4;
             g_pendingDriverCount = g_splitRaceGapClock + (short)jitter;
         }
+    } else {
+        g_stageClockStopped = 1;
+        g_stageClockAccumulator = 360000;
+        g_stageClock = 359999;
     }
 }
 
@@ -4793,18 +4792,16 @@ void StageTiming_InsertCarSplitRanking(int car, int driver)
         StageTiming_InsertDriverSplitRanking(driver, StageTiming_GetClockTime(), split);
 }
 
-unsigned short RallyData_GetSecondaryStageScoreScale(void);
 unsigned short RallyData_GetPrimaryStageScoreScale(void);
+unsigned short RallyData_GetSecondaryStageScoreScale(void);
 
 // Sets up the three object ramps of the stage from its weather change.
-// match 72%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x0045f260
 void StageObject_SetupWeatherRamps(void)
 {
     int *pPair = RallyData_GetDriverSettingPair(RallyDataStageIndex());
-    short a = (short)RallyData_GetSecondaryStageScoreScale();
 
-    if (((short)RallyData_GetPrimaryStageScoreScale() != a || pPair[0] != pPair[1]) && RallyData_GetRouteAdditionalState() == 0)
+    if ((RallyData_GetPrimaryStageScoreScale() != RallyData_GetSecondaryStageScoreScale() || pPair[0] != pPair[1]) && RallyData_GetRouteAdditionalState() == 0)
         StageTiming_SetSecondaryObjectRamp(0, 0x10000, 1, RallyData_GetRouteAvailabilityState() - 1);
     else
         StageTiming_SetSecondaryObjectRamp(0, 0, 0, 0);
@@ -4861,11 +4858,14 @@ void ForceFeedback_ComputeSteeringForce(void)
     } else {
         right = 0;
     }
-    force = force - right - left;
+    force -= left;
+    force -= right;
     if (FIX_ABS(force) > 0x10000)
         force = force > 0 ? 0x10000 : -0x10000;
 
-    speed = FixMul(g_pForceFeedbackCar->speed - 0x8000, 0x20000);
+    speed = g_pForceFeedbackCar->speed;
+    speed -= 0x8000;
+    speed = FixMul(speed, 0x20000);
     if (speed > 0x10000)
         speed = 0x10000;
     else if (speed < 0)
@@ -4880,7 +4880,8 @@ void ForceFeedback_ComputeSteeringForce(void)
     if (FIX_ABS(force) > 0x10000)
         force = force > 0 ? 0x10000 : -0x10000;
 
-    speed = FixMul(0x40000, g_pForceFeedbackSlot->textureForce);
+    speed = g_pForceFeedbackSlot->textureForce;
+    speed = FixMul(0x40000, speed);
     force = FixMul(force, speed);
     if (FIX_ABS(force) > 0x10000)
         force = force > 0 ? 0x10000 : -0x10000;
@@ -5687,7 +5688,7 @@ char g_strTm0Format[] = "%s.tm0";
 
 // Finds the stage's three .tm? timing profiles and copies the one selected
 // by difficulty/game mode into the stage buffer.
-// match 80%: registers differ; the extra sprintf argument is the original's (see CONOCIMIENTO 4.y)
+// The extra sprintf argument is the original's.
 // FUNCTION: CMR2 0x00455300
 void StageTiming_LoadSelectedTimeProfile(void)
 {
@@ -5712,12 +5713,10 @@ void StageTiming_LoadSelectedTimeProfile(void)
                                            CFrontend::m_stringDest, NULL, (DWORD *)&size, 0);
     sizes[2] = size;
     if ((char)RallyData_GetFlag21() != 0) {
-        dest = g_stageProfileCursor;
-        if (dest == NULL)
-            dest = bufs[0];
+        dest = g_stageProfileCursor != NULL ? g_stageProfileCursor : bufs[0];
         if (CGameInfo::GetConfiguredGameMode() == 4) {
             index = CGameInfo::GetGameModeOptionBits20To22();
-            if (index != 0)
+            if (index > 0)
                 index = index - 1;
         } else {
             index = CGameInfo::GetConfiguredDifficulty();
@@ -7722,7 +7721,8 @@ void StageTiming_RecomputeCarSplitBarSamples(Car *pCar, unsigned int mask, int *
     }
     if (mask & 2)
         result[1] = StageObject_Atan2Degrees(nodeZ[1] - pz, nodeX[1] - px);
-    baseAngle = FixDiv(pCar->speed, 0x4000000);
+    baseAngle = pCar->speed;
+    baseAngle = FixDiv(baseAngle, 0x4000000);
     baseAngle = (int)FTOI(__int64, X87S_MUL((double)baseAngle, CGraphics::m_65536));
     RallyData_GetRouteNodeGroundPosition(angles[1], (int *)&node);
     nz = node.z;

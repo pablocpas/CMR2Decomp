@@ -299,7 +299,6 @@ int Car_BreakWindow(int window, FixVector *pDir, int unused, Car *pCar)
 
 // Queues the windows broken by damage to a part of the car; the rear and
 // side part ids break two windows each.
-// match 36%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x0049a910
 void Car_QueueWindowBreak(CarPartSet *pParts, Car *pCar, unsigned int part)
 {
@@ -318,13 +317,12 @@ void Car_QueueWindowBreak(CarPartSet *pParts, Car *pCar, unsigned int part)
         g_windowSmash[0][SMASH_SLOT] = 5;
         g_windowSmashDir[0][SMASH_SLOT] = pCar->velocityDelta;
         g_windowSmashCount[pCar->index]++;
-    } else {
-        if (part == pParts->breakPartIndex[0])
-            g_windowSmash[0][SMASH_SLOT] = 0;
-        else if (part == pParts->breakPartIndex[1])
-            g_windowSmash[0][SMASH_SLOT] = 1;
-        else
-            return;
+    } else if (part == pParts->breakPartIndex[0]) {
+        g_windowSmash[0][SMASH_SLOT] = 0;
+        g_windowSmashDir[0][SMASH_SLOT] = pCar->velocityDelta;
+        g_windowSmashCount[pCar->index]++;
+    } else if (part == pParts->breakPartIndex[1]) {
+        g_windowSmash[0][SMASH_SLOT] = 1;
         g_windowSmashDir[0][SMASH_SLOT] = pCar->velocityDelta;
         g_windowSmashCount[pCar->index]++;
     }

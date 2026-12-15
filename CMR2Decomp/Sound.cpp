@@ -1048,7 +1048,6 @@ BOOL Sound_CopyBufferData(IDirectSoundBuffer *pBuffer, DWORD offset, void *pData
 
 // Builds the looping buffer of the slot from the part of the sample after
 // the loop start.
-// match 85%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004a24a0
 void Sound_BuildSlotLoopBuffer(SoundSlot *pSlot)
 {
@@ -1066,8 +1065,8 @@ void Sound_BuildSlotLoopBuffer(SoundSlot *pSlot)
     CSound::IsSoundCallSuccessful(pSlot->pBuffer->GetFormat(&format, sizeof(format), NULL));
     CSound::IsSoundCallSuccessful(pSlot->pBuffer->Lock(0, caps.dwBufferBytes, &p1, &n1, &p2, &n2, 0));
     if (Sound_CreatePcmSampleBuffer(g_pDirectSound, &pSlot->pLoopBuffer, format.nSamplesPerSec, format.wBitsPerSample,
-                     format.nChannels, pSlot->is3D, n1 - pSlot->loopStart))
-        Sound_CopyBufferData(pSlot->pLoopBuffer, 0, (BYTE *)p1 + pSlot->loopStart, n1 - pSlot->loopStart);
+                     format.nChannels, pSlot->is3D, caps.dwBufferBytes - pSlot->loopStart))
+        Sound_CopyBufferData(pSlot->pLoopBuffer, 0, (BYTE *)p1 + pSlot->loopStart, caps.dwBufferBytes - pSlot->loopStart);
     CSound::IsSoundCallSuccessful(pSlot->pBuffer->Unlock(p1, n1, p2, n2));
     if (pSlot->is3D != 0 &&
         CSound::IsSoundCallSuccessful(pSlot->pLoopBuffer->QueryInterface(IID_IDirectSound3DBuffer, (void **)&pSlot->pLoop3DBuffer)))

@@ -1769,39 +1769,30 @@ void RallyData_MarkAllDriverRecordsUnassigned(void)
 // Fills the split-marker rows of the stage-split editor menu, either with the
 // current list of splits (up to three, or four markers in the wide layout) or
 // with the empty/default layout.
-// match 69%: the original keeps the split list in EDI and the row index in ESI
-// (we get them swapped), so every register in the marker loop differs.
 // FUNCTION: CMR2 0x004efe60
 void RallyData_FillStageSplitEditorRows(Menu *pCallerMenu, int pItem, char enabled)
 {
-    Menu *pMenu;
     short *pSplits;
     int count;
     int i;
     int half;
-    short value;
 
     RallyData_RebuildDistinctValueList();
     count = RallyData_GetDistinctValueCount();
     pSplits = (short *)RallyData_GetDistinctValueList();
     RallyData_SetDriverPairingStateValues(0, 0);
-    pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-    pMenu->items[0].id = 0x156;
-    pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-    pMenu->items[0].value = 0xffff;
-    pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-    pMenu->items[0].enabled = enabled;
+    FrontendMenu_GetAlternateRallyStageSelection()->items[0].id = 0x156;
+    FrontendMenu_GetAlternateRallyStageSelection()->items[0].value = 0xffff;
+    FrontendMenu_GetAlternateRallyStageSelection()->items[0].enabled = enabled;
     if ((unsigned short)RallyData_GetPrimaryStageScoreScale() >= 0x834) {
         RallyData_SetDriverPairingStateValues(1, 2);
-        pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-        pMenu->itemCount = 0;
+        FrontendMenu_GetAlternateRallyStageSelection()->itemCount = 0;
         Menu_SetInputStateFlag(0);
         Menu_SetNextAction(FrontendMenu_GetRallyStartTransition());
         Menu_SetInputStateFlag(1);
     } else if (RallyDataStageIndex() == '\n') {
         RallyData_SetDriverPairingStateValues(1, 0);
-        pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-        pMenu->itemCount = 0;
+        FrontendMenu_GetAlternateRallyStageSelection()->itemCount = 0;
         Menu_SetInputStateFlag(0);
         Menu_SetNextAction(FrontendMenu_GetRallyStartTransition());
         Menu_SetInputStateFlag(1);
@@ -1810,48 +1801,24 @@ void RallyData_FillStageSplitEditorRows(Menu *pCallerMenu, int pItem, char enabl
         Menu_SetNextAction(FrontendMenu_GetAlternateRallyStageSelection());
         Menu_SetInputStateFlag(1);
         if (count <= 3) {
-            pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-            pMenu->itemCount = (char)count + 1;
-            if (count > 0) {
-                i = 0;
-                do {
-                    value = *pSplits;
-                    pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-                    pMenu->items[i + 1].id = value + 0x157;
-                    pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-                    pMenu->items[i + 1].value = *pSplits;
-                    pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-                    pMenu->items[i + 1].enabled = enabled;
-                    pSplits += 2;
-                    count--;
-                    i++;
-                } while (count != 0);
+            FrontendMenu_GetAlternateRallyStageSelection()->itemCount = (char)count + 1;
+            for (i = 0; i < count; i++) {
+                FrontendMenu_GetAlternateRallyStageSelection()->items[i + 1].id = pSplits[i * 2] + 0x157;
+                FrontendMenu_GetAlternateRallyStageSelection()->items[i + 1].value = pSplits[i * 2];
+                FrontendMenu_GetAlternateRallyStageSelection()->items[i + 1].enabled = enabled;
             }
         } else {
-            pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-            pMenu->itemCount = 4;
-            value = *pSplits;
-            pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-            pMenu->items[1].id = value + 0x157;
-            pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-            pMenu->items[1].value = *pSplits;
-            pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-            pMenu->items[1].enabled = enabled;
+            FrontendMenu_GetAlternateRallyStageSelection()->itemCount = 4;
             half = count / 2;
-            value = pSplits[half * 2];
-            pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-            pMenu->items[2].id = value + 0x157;
-            pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-            pMenu->items[2].enabled = enabled;
-            pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-            pMenu->items[2].value = pSplits[half * 2];
-            value = pSplits[count * 2 - 2];
-            pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-            pMenu->items[3].id = value + 0x157;
-            pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-            pMenu->items[3].value = pSplits[count * 2 - 2];
-            pMenu = FrontendMenu_GetAlternateRallyStageSelection();
-            pMenu->items[3].enabled = enabled;
+            FrontendMenu_GetAlternateRallyStageSelection()->items[1].id = *pSplits + 0x157;
+            FrontendMenu_GetAlternateRallyStageSelection()->items[1].value = *pSplits;
+            FrontendMenu_GetAlternateRallyStageSelection()->items[1].enabled = enabled;
+            FrontendMenu_GetAlternateRallyStageSelection()->items[2].id = pSplits[half * 2] + 0x157;
+            FrontendMenu_GetAlternateRallyStageSelection()->items[2].enabled = enabled;
+            FrontendMenu_GetAlternateRallyStageSelection()->items[2].value = pSplits[half * 2];
+            FrontendMenu_GetAlternateRallyStageSelection()->items[3].id = pSplits[count * 2 - 2] + 0x157;
+            FrontendMenu_GetAlternateRallyStageSelection()->items[3].value = pSplits[count * 2 - 2];
+            FrontendMenu_GetAlternateRallyStageSelection()->items[3].enabled = enabled;
         }
     }
 }
@@ -1972,7 +1939,7 @@ unsigned short RallyData_GetSecondaryStageScoreScale(void)
 }
 
 // FUNCTION: CMR2 0x004077d0
-int RallyData_GetIndexedStageScoreScale(int row, int column, int variant)
+unsigned short RallyData_GetIndexedStageScoreScale(int row, int column, int variant)
 {
     return (unsigned int)g_stageScoreScale[(column + row * 12) * 2 + variant] * 100;
 }
@@ -2303,7 +2270,6 @@ void RallyData_UpdateStageWetShares(void)
 
 // Recomputes the grip byte of the four stages of a rally group, interpolating
 // between the dry and the wet value of the group by the rally's track fade.
-// match 70%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x0040d9e0
 void RallyData_InterpolateGroupGrip(int group)
 {
@@ -2311,43 +2277,47 @@ void RallyData_InterpolateGroupGrip(int group)
     int *pPairs;
     int k;
     int m;
-    unsigned int n;
-    int fade;
-    int base;
+    int n;
+    int t;
     int track;
+    short scale;
 
     index = group << 2;
     pPairs = &g_rallyPairingTables.pairs[index][1];
     k = 4;
     do {
-        m = pPairs[-1];
-        if (m >= 6)
-            m += -3;
+        m = pPairs[-1] < 6 ? pPairs[-1] : pPairs[-1] - 3;
         if (pPairs[0] >= 6)
             m = m + -3 + pPairs[0];
         else
             m = m + pPairs[0];
-        base = FixDiv(m << 16, 0xa0000);
-        if (base < 0)
-            base = 0;
-        else if (base > 0x10000)
-            base = 0x10000;
-        fade = 0x10000 - base;
+        t = m << 16;
+        t = FixDiv(t, 0xa0000);
+        if (t < 0)
+            t = 0;
+        else if (t > 0x10000)
+            t = 0x10000;
+        t = 0x10000 - t;
         m = g_trackGripMidBase[(BYTE)RallyDataCountryIndex()] +
-            FixMul(g_trackGripMidDelta[(BYTE)RallyDataCountryIndex()], fade);
+            FixMul(g_trackGripMidDelta[(BYTE)RallyDataCountryIndex()], t);
         n = g_trackGripExtremeBase[(BYTE)RallyDataCountryIndex()] +
-            FixMul(g_trackGripExtremeDelta[(BYTE)RallyDataCountryIndex()], fade);
-        track = (unsigned short)RallyData_GetIndexedStageScoreScale((BYTE)RallyDataCountryIndex(), index, 0);
-        if (track <= 0x1f4 || track >= 0x834) {
-            g_driverGroupTable.field_0x6d4[index] = (BYTE)(n >> 16);
-        } else if (track < 0x4b0) {
-            g_driverGroupTable.field_0x6d4[index] =
-                (BYTE)((FixMul(FixDiv((track / 100 - 5) << 16, 0x70000), m - n) + n) >> 16);
-        } else if (track > 0x640) {
-            g_driverGroupTable.field_0x6d4[index] =
-                (BYTE)((FixMul(FixDiv((track / 100 - 0x10) << 16, 0x50000), n - m) + m) >> 16);
+            FixMul(g_trackGripExtremeDelta[(BYTE)RallyDataCountryIndex()], t);
+        scale = RallyData_GetIndexedStageScoreScale((BYTE)RallyDataCountryIndex(), index, 0);
+        track = (unsigned short)scale;
+        if (track > 0x1f4 && track < 0x834) {
+            if (track >= 0x4b0 && track <= 0x640) {
+                g_driverGroupTable.field_0x6d4[index] = (BYTE)(m >> 16);
+            } else if (track < 0x4b0) {
+                t = (track / 100 - 5) << 16;
+                t = FixDiv(t, 0x70000);
+                g_driverGroupTable.field_0x6d4[index] = (BYTE)((FixMul(m - n, t) + n) >> 16);
+            } else {
+                t = (track / 100 - 0x10) << 16;
+                t = FixDiv(t, 0x50000);
+                g_driverGroupTable.field_0x6d4[index] = (BYTE)((FixMul(n - m, t) + m) >> 16);
+            }
         } else {
-            g_driverGroupTable.field_0x6d4[index] = (BYTE)(m >> 16);
+            g_driverGroupTable.field_0x6d4[index] = (BYTE)(n >> 16);
         }
         index++;
         pPairs += 2;

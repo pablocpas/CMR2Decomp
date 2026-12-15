@@ -2929,7 +2929,6 @@ extern int g_networkApplicationGuid[4];
 
 // Creates (hosts) a DirectPlay session with the given name, password and user
 // values. Returns 1 when the session was created.
-// match 87%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004a0ec0
 int Network_HostNamedSession(char *pSessionName, char *pPassword, DWORD user1, DWORD user2,
                  DWORD user3, DWORD user4, DWORD maxPlayers)
@@ -2951,32 +2950,33 @@ int Network_HostNamedSession(char *pSessionName, char *pPassword, DWORD user1, D
     SESSION.dwUser3 = user3;
     SESSION.dwUser4 = user4;
     pDP = CGame::GetDirectPlay();
-    if (pDP == NULL)
+    if (pDP != NULL) {
+        hr = ((DPMethod2)(*(void ***)pDP)[0x60 / 4])(pDP, &g_networkSession, DPOPEN_CREATE);
+        switch (hr) {
+        case DPERR_INVALIDPARAM: return 0;
+        case DPERR_ALREADYINITIALIZED: return 0;
+        case DPERR_ACCESSDENIED: return 0;
+        case DPERR_INVALIDFLAGS: return 0;
+        case DPERR_NOCONNECTION: return 0;
+        case DPERR_TIMEOUT: return 0;
+        case DPERR_USERCANCEL: return 0;
+        case DPERR_UNINITIALIZED: return 0;
+        case DPERR_NONEWPLAYERS: return 0;
+        case DPERR_INVALIDPASSWORD: return 0;
+        case DPERR_CONNECTING: return 0;
+        case DPERR_AUTHENTICATIONFAILED: return 0;
+        case DPERR_CANTLOADSSPI: return 0;
+        case DPERR_ENCRYPTIONFAILED: return 0;
+        case DPERR_SIGNFAILED: return 0;
+        case DPERR_CANTLOADSECURITYPACKAGE: return 0;
+        case DPERR_CANTLOADCAPI: return 0;
+        case DPERR_LOGONDENIED: return 0;
+        case DP_OK:
+            CGameInfo::m_sessionStateFlag = 1;
+            CGameInfo::m_sessionEnumResult = 1;
+            return 1;
+        }
         return 0;
-    hr = ((DPMethod2)(*(void ***)pDP)[0x60 / 4])(pDP, &g_networkSession, DPOPEN_CREATE);
-    switch (hr) {
-    case DPERR_INVALIDPARAM: return 0;
-    case DPERR_ALREADYINITIALIZED: return 0;
-    case DPERR_ACCESSDENIED: return 0;
-    case DPERR_INVALIDFLAGS: return 0;
-    case DPERR_NOCONNECTION: return 0;
-    case DPERR_TIMEOUT: return 0;
-    case DPERR_USERCANCEL: return 0;
-    case DPERR_UNINITIALIZED: return 0;
-    case DPERR_NONEWPLAYERS: return 0;
-    case DPERR_INVALIDPASSWORD: return 0;
-    case DPERR_CONNECTING: return 0;
-    case DPERR_AUTHENTICATIONFAILED: return 0;
-    case DPERR_CANTLOADSSPI: return 0;
-    case DPERR_ENCRYPTIONFAILED: return 0;
-    case DPERR_SIGNFAILED: return 0;
-    case DPERR_CANTLOADSECURITYPACKAGE: return 0;
-    case DPERR_CANTLOADCAPI: return 0;
-    case DPERR_LOGONDENIED: return 0;
-    case DP_OK:
-        CGameInfo::m_sessionStateFlag = 1;
-        CGameInfo::m_sessionEnumResult = 1;
-        return 1;
     }
     return 0;
 }
