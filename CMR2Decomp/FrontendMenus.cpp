@@ -2703,7 +2703,7 @@ void FrontendMenu_BuildQuitConfirmation(void)
 }
 
 // FUNCTION: CMR2 0x004f7270
-void FrontendMenu_BuildSingleRallyCarClass(int unused)
+void FrontendMenu_BuildSingleRallyCarClass(char unused)
 {
     Menu_Init(&g_menu0x0081d4f8, 0, 0x1d, 0, &g_menu0x0081dc78, NULL, 1, 0, 1);
     Menu_AddItemType2(&g_menu0x0081d4f8, 0, 0xd0, &g_menu0x0081d318, (MenuItemAction)FrontendMenu_SelectCarClass, 0);
@@ -2714,7 +2714,7 @@ void FrontendMenu_BuildSingleRallyCarClass(int unused)
 }
 
 // FUNCTION: CMR2 0x004f7310
-void FrontendMenu_BuildChampionshipCarClass(int unused)
+void FrontendMenu_BuildChampionshipCarClass(char unused)
 {
     Menu_Init(&g_menu0x00824498, 0, 0x1d, 0, &g_menu0x00823a38, NULL, 1, 0, 1);
     Menu_AddItemType2(&g_menu0x00824498, 0, 0xd0, &g_menu0x00820978, (MenuItemAction)FrontendMenu_SelectCarClass, 0);
@@ -2725,7 +2725,7 @@ void FrontendMenu_BuildChampionshipCarClass(int unused)
 }
 
 // FUNCTION: CMR2 0x004f73b0
-void FrontendMenu_BuildTimeTrialCarClass(int unused)
+void FrontendMenu_BuildTimeTrialCarClass(char unused)
 {
     Menu_Init(&g_menu0x00823fd8, 0, 0x1d, 0, &g_menu0x00823a38, NULL, 1, 0, 1);
     Menu_AddItemType2(&g_menu0x00823fd8, 0, 0xd0, &g_menu0x0081f2f8, (MenuItemAction)FrontendMenu_SelectCarClass, 0);
@@ -2985,7 +2985,7 @@ void FrontendMenu_BuildNetworkLeaderboard(void)
 }
 
 // FUNCTION: CMR2 0x004f95d0
-void FrontendMenu_BuildArcadeCarClass(int unused)
+void FrontendMenu_BuildArcadeCarClass(char unused)
 {
     Menu_Init(&g_menu0x00828220, 0, 0x1d, 0, &g_menu0x008267e0, NULL, 1, 0, 1);
     Menu_AddItemType2(&g_menu0x00828220, 0, 0xd0, &g_menu0x00827320, (MenuItemAction)FrontendMenu_SelectCarClass, 0);

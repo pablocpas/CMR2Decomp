@@ -2150,8 +2150,8 @@ void CGraphics::GenerateBumpMap(Texture *pSrc, Texture *pDst)
     WORD *pOut16;
 
     memset(&srcDesc, 0, sizeof(srcDesc));
-    memset(&dstDesc, 0, sizeof(dstDesc));
     srcDesc.dwSize = sizeof(DDSURFACEDESC2);
+    memset(&dstDesc, 0, sizeof(dstDesc));
     dstDesc.dwSize = sizeof(DDSURFACEDESC2);
     pSrc->pSurface->Lock(NULL, &srcDesc, DDLOCK_READONLY | DDLOCK_WAIT, NULL);
     pDst->pSurface->Lock(NULL, &dstDesc, DDLOCK_WRITEONLY | DDLOCK_WAIT, NULL);
@@ -2599,9 +2599,7 @@ int Tri2D_Contains(int *pPoint, int *pTri)
 {
     int normal[3][2];
     int edge[3][2];
-    int side0;
-    int side1;
-    int side2;
+    int side[3];
 
     if ((pPoint[0] < pTri[0] && pPoint[0] < pTri[2] && pPoint[0] < pTri[4]) ||
         (pPoint[0] > pTri[0] && pPoint[0] > pTri[2] && pPoint[0] > pTri[4]))
@@ -2627,10 +2625,10 @@ int Tri2D_Contains(int *pPoint, int *pTri)
     edge[1][1] = FixMul(pPoint[1] - pTri[3], 0x28f);
     edge[2][0] = FixMul(pPoint[0] - pTri[4], 0x28f);
     edge[2][1] = FixMul(pPoint[1] - pTri[5], 0x28f);
-    side0 = FixMul(edge[0][0], normal[0][0]) + FixMul(edge[0][1], normal[0][1]);
-    side1 = FixMul(edge[1][0], normal[1][0]) + FixMul(edge[1][1], normal[1][1]);
-    side2 = FixMul(edge[2][0], normal[2][0]) + FixMul(edge[2][1], normal[2][1]);
-    if (side0 >= 0 && side1 >= 0 && side2 >= 0)
+    side[0] = FixMul(edge[0][0], normal[0][0]) + FixMul(edge[0][1], normal[0][1]);
+    side[1] = FixMul(edge[1][0], normal[1][0]) + FixMul(edge[1][1], normal[1][1]);
+    side[2] = FixMul(edge[2][0], normal[2][0]) + FixMul(edge[2][1], normal[2][1]);
+    if (side[0] >= 0 && side[1] >= 0 && side[2] >= 0)
         return 1;
     return 0;
 }
@@ -4139,15 +4137,13 @@ void Graphics_LoadTextureRecordList(BYTE *pRecord, char *pTextureDirectory, unsi
     char *pName;
     char fileName[260];
     unsigned int i;
-    unsigned int flags = recordCount;
+    unsigned int flags;
 
-    if (recordCount != 0) {
+    if (recordCount > 0) {
         remaining = recordCount;
         do {
-            i = 0;
-            if (*(unsigned short *)(pRecord + 0xc) > 0) {
-                pEntry = (unsigned short *)(pRecord + 0x14);
-                do {
+            for (i = 0; i < *(unsigned short *)(pRecord + 0xc); i++) {
+                pEntry = (unsigned short *)(pRecord + 0x14 + i * 8);
                     pName = pTextureDirectory + *pEntry * 0x104;
                     CGenericFileLoader::StrUpperPolish((BYTE *)pName);
                     strcpy(CFrontend::m_stringDest, CInstallInfo::GetTexturesDirectory());
@@ -4165,9 +4161,7 @@ void Graphics_LoadTextureRecordList(BYTE *pRecord, char *pTextureDirectory, unsi
                     }
                     CTexture::FindLoadTexture(archive, fileName, 0, 0, 0, flags);
 nextEntry:
-                    pEntry += 4;
-                    i++;
-                } while (i < *(unsigned short *)(pRecord + 0xc));
+                    ;
             }
             pRecord = pRecord + 0x10 + i * 8;
             remaining--;

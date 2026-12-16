@@ -378,6 +378,18 @@ nextVertex:
 
 // Updates the vehicle-local motion vector and the resulting positional correction.
 // match 89%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
+inline void Vehicle_NormalizeVector(FixVector *pOut, FixVector *pIn)
+{
+    int length = FixVecLength(pIn);
+    if (length == 0) {
+        pOut->x = 0;
+        pOut->y = 0;
+        pOut->z = 0;
+    } else {
+        FixVecScaleRecip(pOut, pIn, length);
+    }
+}
+
 // FUNCTION: CMR2 0x00482ac0
 void Vehicle_UpdateMotion(FixVector *pInput)
 {
@@ -406,19 +418,10 @@ void Vehicle_UpdateMotion(FixVector *pInput)
             g_partState->velocity.y -= direction.y;
             g_partState->velocity.z -= direction.z;
 
-            pInput = &g_partState->velocity;
-            int normalizedLength = FixVecLength(pInput);
-            if (normalizedLength == 0) {
-                pInput->x = 0;
-                pInput->y = 0;
-                pInput->z = 0;
-            } else {
-                FixVecScaleRecip(pInput, pInput, normalizedLength);
-            }
+            Vehicle_NormalizeVector(&g_partState->velocity, &g_partState->velocity);
 
-            length = FixMul(length, 0x50000);
             FixVecScale(&g_partState->velocity,
-                        &g_partState->velocity, length);
+                        &g_partState->velocity, FixMul(length, 0x50000));
         }
     }
 

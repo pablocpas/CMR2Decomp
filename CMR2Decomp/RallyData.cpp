@@ -1637,6 +1637,20 @@ void RallyData_ResetRecordOptionDefaults(int index)
     RallyData_SetDriverCameraRecord(index, &values);
 }
 
+// SaveSlot::bit26 and bit 21 of DriverProfileIdentifier::flags as fields. Kept
+// here: new types or members in SavedGame.h move code in GameInfo.cpp.
+struct SaveSlotFlagBits {
+    unsigned low : 26;
+    unsigned bit26 : 1;
+    unsigned rest : 5;
+};
+
+struct DriverProfileFlagBits {
+    unsigned low : 21;
+    unsigned bit21 : 1;
+    unsigned rest : 10;
+};
+
 // Marks record `index` (and its category's profile) as in use or not; when
 // set, the record starts again from the defaults.
 // match 65%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
@@ -1644,23 +1658,18 @@ void RallyData_ResetRecordOptionDefaults(int index)
 void RallyData_SetPlayerProfileInUse(BYTE index, char set)
 {
     unsigned int i;
-    unsigned int record;
     unsigned int category;
-    unsigned int bit;
 
     i = index;
     RallyData_ValidateIndex(i);
-    record = *(unsigned int *)&g_saveSlots[i];
-    category = record >> 0x12 & 0xf;
+    category = g_saveSlots[i].category;
     if (category != 0xf) {
-        bit = set & 1;
-        record = (record & 0xfbffffff) | bit << 0x1a;
-        g_saveProfiles[category].identifier.flags =
-            (g_saveProfiles[category].identifier.flags & 0xffdfffff) | bit << 0x15;
-        record |= 0x2000;
-        *(unsigned int *)&g_saveSlots[i] = record;
+        ((SaveSlotFlagBits *)&g_saveSlots[i])->bit26 = set;
+        ((DriverProfileFlagBits *)&g_saveProfiles[category].identifier.flags)->bit21 = set;
+        g_saveSlots[i].bit13 = 1;
         if (set != 0) {
-            *(unsigned int *)&g_saveSlots[i] = record & 0xffffe000;
+            g_saveSlots[i].car = 0;
+            g_saveSlots[i].seconds = 0;
             g_saveSlots[i].time = 0;
             RallyData_ResetRecordOptionDefaults(i);
             g_saveProfiles[i].car = GameInfo_GetField98();

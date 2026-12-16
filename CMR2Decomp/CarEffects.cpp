@@ -75,57 +75,45 @@ BYTE g_debrisColours[2][4] = {{0xff, 0xff, 0xff, 0xaa}, {0xff, 0, 0, 0xaa}};
 // FUNCTION: CMR2 0x00498dd0
 void CarEffects_Init(void)
 {
-    int *p;
-    int *pBase;
-    int *pV;
     FixVector mid;
     FixVector c;
     short *pOrder;
     int n;
+    int i;
     int j;
     int car;
 
     BYTE sparkColour[4] = {0xfe, 0xfe, 0xfe, 0xff};
 
-    p = (int *)g_sparkTri[0].colour;
-    do {
-        *p = *(DWORD *)sparkColour;
-        p += 6;
-    } while ((INT_PTR)p < (INT_PTR)g_sparkTri[3].colour);
-    pBase = (int *)g_glassShards[0] + 1; // &g_glassShards[0][0].y  (0x592d84 in the original)
-    do {
-        pV = pBase;
-
-        for (j = 3; j != 0; j--) {
-            pV[-1] = EFFECT_RAND();
-            pV[0] = EFFECT_RAND();
-            pV[1] = EFFECT_RAND();
-            pV += 3;
+    for (i = 0; i < 3; i++)
+        memcpy(g_sparkTri[i].colour, sparkColour, 4);
+    for (i = 0; i < 10; i++) {
+        for (j = 0; j < 3; j++) {
+            g_glassShards[i][j].x = EFFECT_RAND();
+            g_glassShards[i][j].y = EFFECT_RAND();
+            g_glassShards[i][j].z = EFFECT_RAND();
         }
-        mid.x = pBase[2] - pBase[-1];
-        mid.y = pBase[3] - pBase[0];
-        mid.z = pBase[4] - pBase[1];
+        mid.x = g_glassShards[i][1].x - g_glassShards[i][0].x;
+        mid.y = g_glassShards[i][1].y - g_glassShards[i][0].y;
+        mid.z = g_glassShards[i][1].z - g_glassShards[i][0].z;
         FixVecScale(&mid, &mid, 0x8000);
-        mid.x += pBase[-1];
-        mid.y += pBase[0];
-        mid.z += pBase[1];
-        c.x = pBase[5] - mid.x;
-        c.y = pBase[6] - mid.y;
-        c.z = pBase[7] - mid.z;
+        mid.x += g_glassShards[i][0].x;
+        mid.y += g_glassShards[i][0].y;
+        mid.z += g_glassShards[i][0].z;
+        c.x = g_glassShards[i][2].x - mid.x;
+        c.y = g_glassShards[i][2].y - mid.y;
+        c.z = g_glassShards[i][2].z - mid.z;
         FixVecScale(&c, &c, 0x8000);
         c.x += mid.x;
         c.y += mid.y;
         c.z += mid.z;
-        pV = pBase - 1;
-        for (j = 3; j != 0; j--) {
-            pV[0] -= c.x;
-            pV[1] -= c.y;
-            pV[2] -= c.z;
-            FixVecScale((FixVector *)pV, (FixVector *)pV, 0x3333);
-            pV += 3;
+        for (j = 0; j < 3; j++) {
+            g_glassShards[i][j].x -= c.x;
+            g_glassShards[i][j].y -= c.y;
+            g_glassShards[i][j].z -= c.z;
+            FixVecScale(&g_glassShards[i][j], &g_glassShards[i][j], 0x3333);
         }
-        pBase += 9;
-    } while (pBase < (int *)g_glassShards[10] + 1);
+    }
     n = Car_GetOrderCount();
     pOrder = Car_GetOrder();
     while (--n >= 0) {

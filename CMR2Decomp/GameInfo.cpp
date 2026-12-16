@@ -4548,8 +4548,6 @@ void RallyData_SetDriverCarSelection(BYTE index, int value);
 // FUNCTION: CMR2 0x00404f40
 void InRaceMenu_UpdateStateMachineFrame(CallbackStateMachine *param1)
 {
-    int first;
-    int second;
     int result;
     Menu *pNext;
     int i;
@@ -4557,40 +4555,41 @@ void InRaceMenu_UpdateStateMachineFrame(CallbackStateMachine *param1)
 
     ForceFeedback_StopSlotForces();
     if (g_pMenu0x0052af44 != &g_menu0x0052a870)
-        goto updateMenus;
+        goto updateCamera;
 
     result = View_GetActiveCameraMode(g_unk0x0052af58[1]);
-    if (result == 5 || result == 8)
-        goto pushCamera;
+    if (result != 5 && result != 8) {
+        int first;
+        int second;
 
-    View_SwitchCamera(g_unk0x0052af58[1], 5, 0xffff, View_GetActiveCameraFlags(g_unk0x0052af58[1]), 1);
-    switch (StageUI_GetRaceResultValue()) {
-    case 4:
-        first = (StageUI_GetRaceEndEventCount() & 0xff) + *(BYTE *)&g_unk0x0052af58[1];
-        break;
-    case 0:
-    case 1:
-        first = g_unk0x0052af58[1];
-        break;
-    case 2:
-        RallyData_GetRoundDrivers((unsigned int *)&first, (unsigned int *)&second);
-        break;
-    case 3:
-        if (g_unk0x0052af58[1] == 0)
+        View_SwitchCamera(g_unk0x0052af58[1], 5, 0xffff, View_GetActiveCameraFlags(g_unk0x0052af58[1]), 1);
+        switch (StageUI_GetRaceResultValue()) {
+        case 4:
+            first = (StageUI_GetRaceEndEventCount() & 0xff) + *(BYTE *)&g_unk0x0052af58[1];
+            break;
+        case 0:
+        case 1:
+            first = g_unk0x0052af58[1];
+            break;
+        case 2:
             RallyData_GetRoundDrivers((unsigned int *)&first, (unsigned int *)&second);
-        else
-            RallyData_GetRoundDrivers((unsigned int *)&second, (unsigned int *)&first);
-        break;
+            break;
+        case 3:
+            if (g_unk0x0052af58[1] == 0)
+                RallyData_GetRoundDrivers((unsigned int *)&first, (unsigned int *)&second);
+            else
+                RallyData_GetRoundDrivers((unsigned int *)&second, (unsigned int *)&first);
+            break;
+        }
+        RallyData_SetDriverCarSelection(first, 5);
     }
-    RallyData_SetDriverCarSelection(first, 5);
 
-pushCamera:
     g_cameraMenuCurrentLag = ChaseCamera_GetLag(g_unk0x0052af58[1]);
     ChaseCamera_GetOffset(&g_cameraMenuCurrentOffset, g_unk0x0052af58[1]);
     g_cameraMenuCurrentPitch = ChaseCamera_GetPitch(g_unk0x0052af58[1]);
     g_cameraMenuLagStep = g_cameraMenuLag - g_cameraMenuCurrentLag;
-    g_cameraMenuHeightStep = g_cameraMenuOffset.y - g_cameraMenuCurrentOffset.y;
     g_cameraMenuPitchStep = g_cameraMenuPitch - g_cameraMenuCurrentPitch;
+    g_cameraMenuHeightStep = g_cameraMenuOffset.y - g_cameraMenuCurrentOffset.y;
     g_cameraMenuDistanceStep = g_cameraMenuOffset.z - g_cameraMenuCurrentOffset.z;
     g_cameraMenuPitch = g_cameraMenuCurrentPitch + FixMul(g_cameraMenuPitchStep, 0x1999);
     g_cameraMenuOffset.x = 0;
@@ -4600,6 +4599,7 @@ pushCamera:
     ChaseCamera_SetOffset(g_unk0x0052af58[1], &g_cameraMenuOffset);
     ChaseCamera_SetPitch(g_unk0x0052af58[1], g_cameraMenuPitch);
 
+updateCamera:
     if (g_cameraMenuActive != 0) {
         View_SnapCameras(g_unk0x0052af58[1]);
         result = Race_ReadState37F60();
@@ -4609,7 +4609,6 @@ pushCamera:
         View_SetShake(g_unk0x0052af58[1], result);
     }
 
-updateMenus:
     i = 0;
     if (Car_GetOrderCount() > 0) {
         do {
@@ -4662,8 +4661,7 @@ updateMenus:
     if (CGameInfo::GetConfiguredGameMode() == 0xa || CGameInfo::GetConfiguredGameMode() == 0xc) {
         CGameInfo::GetConfiguredGameMode();
         i = CMain::GetFrameDelta();
-        result = NetPlayers_GetInputFrameDelta();
-        if ((unsigned int)(i - result) >
+        if ((unsigned int)(i - NetPlayers_GetInputFrameDelta()) >
                 (unsigned int)(GameInfo_GetSessionField397C() * 6000) &&
             Network_GetSessionStateFlag() != 0) {
             if (g_networkTimeoutFadeIssued != 0)
@@ -6968,16 +6966,17 @@ void OptionPreview_AnimatePreviewNodeTransforms(int index)
 
     pList = &g_previewDeformGeometry[index];
     pRec = &g_previewMeshRecords[index];
+    elapsed = 0;
     basis.right.x = 0x10000;
     basis.right.y = 0;
     basis.right.z = 0;
-    mirror.right.x = -0x10000;
     basis.up.x = 0;
     basis.up.y = 0x10000;
     basis.up.z = 0;
     basis.forward.x = 0;
     basis.forward.y = 0;
     basis.forward.z = 0x10000;
+    mirror.right.x = -0x10000;
     mirror.right.y = 0;
     mirror.right.z = 0;
     mirror.up.x = 0;
@@ -6988,7 +6987,6 @@ void OptionPreview_AnimatePreviewNodeTransforms(int index)
     mirror.forward.z = -0x10000;
     if (g_previewPreviousAnimationTime == 0) {
         g_previewPreviousAnimationTime = timeGetTime();
-        elapsed = 0;
     } else {
         now = timeGetTime();
         elapsed = now - g_previewPreviousAnimationTime;
@@ -6996,10 +6994,9 @@ void OptionPreview_AnimatePreviewNodeTransforms(int index)
         elapsed = FixDiv(elapsed << 16, 0x280000);
         elapsed = FixMul(0xa0000, elapsed);
     }
-    value = pList->animationPhaseDegrees + elapsed;
-    pList->animationPhaseDegrees = value;
-    if (value > 0x1680000)
-        pList->animationPhaseDegrees = value - 0x1680000;
+    pList->animationPhaseDegrees += elapsed;
+    if (pList->animationPhaseDegrees > 0x1680000)
+        pList->animationPhaseDegrees -= 0x1680000;
     for (i = 0; i < 4; i++) {
         // the original discards this result
         value = pRec->partDamageFractions[i];

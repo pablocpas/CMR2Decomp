@@ -3459,12 +3459,14 @@ int StageObject_FindClosestMeshVertex(void)
     FixVector d;
     int dist;
     int limit;
+    int none;
     int best;
     int i;
     int v;
 
     limit = 0x640000;
-    best = -1;
+    none = -1;
+    best = none;
     if (g_stageMesh2Count > 0) {
         // The point is taken into the space of the object that owns mesh 2.
         StageObject_GetCloudNodes(&object, &unused);
@@ -3490,8 +3492,9 @@ int StageObject_FindClosestMeshVertex(void)
             g_objectReferencePointZ = (int)FTOI(__int64, X87S_MUL(((DeformFloatVertex *)g_stageMesh2Copy->pVertexData)[best].pos[2], CGraphics::m_65536));
             return best;
         }
+        return best;
     }
-    return best;
+    return none;
 }
 
 // FUNCTION: CMR2 0x00492bb0
@@ -4678,24 +4681,16 @@ int Collision_FindQuadEdgeOverlap(FixVector *pVertsA, FixVector *pVertsB, FixVec
                 best = dist;
                 switch (corner & 0xff) {
                 case 0:
-                    cornerVert = g_collisionCornerOrder[i];
-                    found = 1;
-                    edge = (abs(g_collisionCornerOrder[j] - g_collisionCornerOrder[(j + 1) % 4]) == 1) ? 0 : 2;
+                    cornerVert = g_collisionCornerOrder[i]; edge = (abs(g_collisionCornerOrder[j] - g_collisionCornerOrder[(j + 1) % 4]) == 1) ? 0 : 2; found = 1;
                     break;
                 case 1:
-                    cornerVert = g_collisionCornerOrder[(i + 1) % 4];
-                    found = 1;
-                    edge = (abs(g_collisionCornerOrder[j] - g_collisionCornerOrder[(j + 1) % 4]) == 1) ? 0 : 2;
+                    cornerVert = g_collisionCornerOrder[(i + 1) % 4]; edge = (abs(g_collisionCornerOrder[j] - g_collisionCornerOrder[(j + 1) % 4]) == 1) ? 0 : 2; found = 1;
                     break;
                 case 2:
-                    cornerVert = g_collisionCornerOrder[j];
-                    found = 0;
-                    edge = (abs(g_collisionCornerOrder[i] - g_collisionCornerOrder[(i + 1) % 4]) == 1) ? 0 : 2;
+                    cornerVert = g_collisionCornerOrder[j]; edge = (abs(g_collisionCornerOrder[i] - g_collisionCornerOrder[(i + 1) % 4]) == 1) ? 0 : 2; found = 0;
                     break;
                 case 3:
-                    cornerVert = g_collisionCornerOrder[(j + 1) % 4];
-                    found = 0;
-                    edge = (abs(g_collisionCornerOrder[i] - g_collisionCornerOrder[(i + 1) % 4]) == 1) ? 0 : 2;
+                    cornerVert = g_collisionCornerOrder[(j + 1) % 4]; edge = (abs(g_collisionCornerOrder[i] - g_collisionCornerOrder[(i + 1) % 4]) == 1) ? 0 : 2; found = 0;
                     break;
                 }
             }
@@ -8857,12 +8852,12 @@ void Collision_BuildBoxFootprint(CollisionBox *pBox, FixVector *pPosition)
 
     FixVecScale(&widthAxis, &pBox->axisA, pBox->halfWidth);
     FixVecScale(&lengthAxis, &pBox->axisB, pBox->halfLength);
+    pBox->primaryPoints[1].x = widthAxis.x + lengthAxis.x;
+    pBox->primaryPoints[1].y = widthAxis.y + lengthAxis.y;
+    pBox->primaryPoints[1].z = widthAxis.z + lengthAxis.z;
     pBox->primaryPoints[0].x = widthAxis.x - lengthAxis.x;
     pBox->primaryPoints[0].y = widthAxis.y - lengthAxis.y;
     pBox->primaryPoints[0].z = widthAxis.z - lengthAxis.z;
-    pBox->primaryPoints[1].x = lengthAxis.x + widthAxis.x;
-    pBox->primaryPoints[1].y = lengthAxis.y + widthAxis.y;
-    pBox->primaryPoints[1].z = lengthAxis.z + widthAxis.z;
     FixVecScale(&widthAxis, &widthAxis, -0x10000);
     pBox->primaryPoints[2].x = widthAxis.x - lengthAxis.x;
     pBox->primaryPoints[2].y = widthAxis.y - lengthAxis.y;
@@ -9046,10 +9041,9 @@ unsigned int NetPlayers_GetPlayerFlag23(int index);
 void StageObject_ResetCarNodeViewFlags(Car *pCar)
 {
     SceneNode *node;
+    int i;
 
-    *(int *)(g_carPartViewMasks + 8) = 0;
-    *(short *)(g_carPartViewMasks + 12) = 0;
-    g_carPartViewMasks[14] = 0;
+    memset(&g_carPartViewMasks[8], 0, 7);
     g_carPartViewMasks[pCar->index] = 0;
     StageObject_SetCarVisibilityBits(g_replayLevelState.levels[pCar->index * 2], 0, pCar->index);
     StageObject_SetCarVisibilityBits(g_replayLevelState.levels[pCar->index * 2 + 1], 1, pCar->index);
@@ -10318,6 +10312,7 @@ void Replay_AdvanceLiveRecordingStreams(void)
     int flag;
     int valid;
     BYTE value;
+    BYTE ended;
 
     for (i = 0; i < 16; i++) {
         if (g_replaySlots[i] == NULL)
@@ -10336,20 +10331,17 @@ void Replay_AdvanceLiveRecordingStreams(void)
         pIndex = &p->pLaneSamples[p->laneCount];
         if (valid != 0 && p->recordStarted != 0) {
             pFrame = p->pFrames + (p->samplesPerLane * p->laneCount + *pIndex) * 4;
+            ended = 0;
             if (Replay_CanExtendControlPacketRun(pFrame, p->car) == 0) {
                 (*pIndex)++;
-                if (*pIndex != p->samplesPerLane) {
+                if (*pIndex == p->samplesPerLane) {
+                    ended = 1;
+                } else {
                     pFrame = p->pFrames + (p->samplesPerLane * p->laneCount + *pIndex) * 4;
                     pFrame[2] &= 0xc0;
-                } else {
-                    p->recordStarted = 0;
-                    (*pIndex)++;
-                    p->laneCount++;
-                    if (p->laneCount == p->laneCapacity)
-                        Replay_StopRecording((BYTE *)p);
-                    goto done;
                 }
             }
+            if (!ended) {
             Replay_EncodeCarControls(pFrame, p->car);
             pInfo = StageUI_GetRaceResultTable();
             if (CGameInfo::GetGameModeOptionBit19())
@@ -10387,8 +10379,14 @@ void Replay_AdvanceLiveRecordingStreams(void)
                     }
                 }
             }
+            } else {
+                    p->recordStarted = 0;
+                    (*pIndex)++;
+                    p->laneCount++;
+                    if (p->laneCount == p->laneCapacity)
+                        Replay_StopRecording((BYTE *)p);
+            }
         }
-done:
         if (flag != 0) {
             pFrame = p->pFrames + p->laneCount * p->samplesPerLane * 4;
             p->pLaneSamples[p->laneCount] = 0;
@@ -12346,12 +12344,17 @@ void Replay_InterpolatePoseStream(ReplayStream *p)
         if (p->flagPrev != 0)
             pCar->resetRequested = 1;
     }
-    if (p->flag != 0)
+    if (p->flag != 0) {
         t = 0;
-    else
-        t = FixDiv(p->step << 16, 0x30000);
+    } else {
+        t = p->step << 16;
+        t = FixDiv(t, 0x30000);
+    }
     FixMatrix_Interpolate(pCar->pWorld, &p->pose.from, &p->pose.to, t, t, t, 1);
-    value = FixMul(FixMul(p->headingTo - p->headingFrom, t) + p->headingFrom, pCar->maxSteeringAngleDegrees * 0x1680);
+    value = p->headingTo - p->headingFrom;
+    value = FixMul(value, t);
+    value += p->headingFrom;
+    value = FixMul(value, pCar->maxSteeringAngleDegrees * 0x1680);
     pCar->engineSpeed = 0;
     pCar->wheelSteeringAngle = (unsigned short)FTOI(__int64, X87S_MUL((double)value, g_fixedDegreesToAngle12));
     pCar->throttleTorque = FixMul(pCar->maxThrottleTorque, FixMul(p->steerTo - p->steerFrom, t) + p->steerFrom);

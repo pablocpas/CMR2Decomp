@@ -1333,9 +1333,9 @@ void FrontendMenu_BuildChampionshipDifficulty(char difficulty);
 void FrontendMenu_BuildTimeTrialDifficulty(char difficulty);
 void FrontendMenu_BuildMultiplayerDifficulty(char difficulty);
 void FrontendMenu_BuildMultiplayerExtendedDifficulty(char difficulty);
-void FrontendMenu_BuildSingleRallyCarClass(int unused);
-void FrontendMenu_BuildChampionshipCarClass(int unused);
-void FrontendMenu_BuildTimeTrialCarClass(int unused);
+void FrontendMenu_BuildSingleRallyCarClass(char unused);
+void FrontendMenu_BuildChampionshipCarClass(char unused);
+void FrontendMenu_BuildTimeTrialCarClass(char unused);
 void FrontendMenu_BuildMultiplayerCarClass(void);
 void FrontendMenu_BuildSingleRallyTransmission(char choice);
 void FrontendMenu_BuildChampionshipTransmission(char choice);
@@ -1365,7 +1365,7 @@ void FrontendMenu_BuildArcade(void);
 void FrontendMenu_BuildArcadeChampionshipPlayerCount(char players);
 void FrontendMenu_BuildArcadePlayerCount(char players);
 void FrontendMenu_BuildArcadeGameType(char unused);
-void FrontendMenu_BuildArcadeCarClass(int unused);
+void FrontendMenu_BuildArcadeCarClass(char unused);
 void FrontendMenu_BuildChampionshipRouteSelection(void);
 void FrontendMenu_BuildChampionshipEntry(void);
 void FrontendMenu_BuildAlternateChampionshipRouteSelection(void);
@@ -1488,10 +1488,11 @@ void FrontendMenu_BuildPagesAndSelectInitial(BYTE param1, BYTE back)
         }
         FrontendMenu_GetNetworkSessionSetup()->pParent = pMenu;
     lobby:
-        g_pActiveMenu = NULL;
         if (Game_GetSecondaryOptionStateByte() != 0) {
+            g_pActiveMenu = NULL;
             g_pNextMenu = FrontendMenu_GetNetworkStageTimes();
         } else {
+            g_pActiveMenu = NULL;
             g_pNextMenu = FrontendMenu_GetNetworkSessionSetup();
             FrontendMenu_GetNetworkSessionSetup()->items[Menu_FindItem(FrontendMenu_GetNetworkSessionSetup(), 3)].max = 1;
         }
@@ -1511,13 +1512,19 @@ void FrontendMenu_BuildPagesAndSelectInitial(BYTE param1, BYTE back)
     g_frontendMenuInputState = 0;
     FrontendMenu_BuildNetworkWaitingRoom();
     FrontendMenu_BuildLanguage();
-    region = CGameInfo::GetGameRegion();
-    if (region == 2 || region == 3) {
+    switch (CGameInfo::GetGameRegion()) {
+    case 2:
         Frontend_SelectTextLanguage(0);
         FrontendMenu_BuildAllControlsPages();
-    } else if (param1 != 0) {
+        break;
+    case 3:
         Frontend_SelectTextLanguage(0);
-    } else {
+        FrontendMenu_BuildAllControlsPages();
+        break;
+    default:
+      if (param1 != 0) {
+        Frontend_SelectTextLanguage(0);
+      } else {
         Frontend_SelectTextLanguage(CGameInfo::GetGameLanguage());
         Menu_SetParent(FrontendMenu_GetLanguage(), FrontendMenu_GetOptions());
         FrontendMenu_GetLanguage()->items[0].pSubMenu = FrontendMenu_GetOptions();
@@ -1526,6 +1533,7 @@ void FrontendMenu_BuildPagesAndSelectInitial(BYTE param1, BYTE back)
         FrontendMenu_GetLanguage()->items[3].pSubMenu = FrontendMenu_GetOptions();
         FrontendMenu_GetLanguage()->items[4].pSubMenu = FrontendMenu_GetOptions();
         Menu_SetCursor(FrontendMenu_GetLanguage(), CGameInfo::GetGameLanguage());
+      }
     }
     FrontendMenu_BuildRallyProfile();
     FrontendMenu_BuildRallyProfileDetails();
@@ -1620,22 +1628,10 @@ void FrontendMenu_BuildPagesAndSelectInitial(BYTE param1, BYTE back)
         FrontendScroller_SetSelection(1);
         FrontendMenu_GetRallyModes()->cursor = 2;
         FrontendMenu_GetArcade()->cursor = 1;
-        CFrontend::CacheCarClassTextLabels();
-        return;
-    }
+    } else {
     switch (CGameInfo::GetConfiguredGameMode()) {
-    case 1:
-        FrontendMenu_GetRallyModes()->cursor = CGameInfo::GetConfiguredGameMode();
-        FrontendMenu_GetMain()->cursor = 1;
-        FrontendScroller_SetSelection(1);
-        FrontendMenu_GetArcade()->cursor = 1;
-        CFrontend::CacheCarClassTextLabels();
-        return;
-    case 10:
-        FrontendMenu_GetMain()->cursor = 3;
-        FrontendScroller_SetSelection(3);
-        break;
     case 0:
+    case 1:
     case 2:
     case 3:
     case 4:
@@ -1643,8 +1639,7 @@ void FrontendMenu_BuildPagesAndSelectInitial(BYTE param1, BYTE back)
         FrontendMenu_GetMain()->cursor = 1;
         FrontendScroller_SetSelection(1);
         FrontendMenu_GetArcade()->cursor = 1;
-        CFrontend::CacheCarClassTextLabels();
-        return;
+        break;
     case 5:
     case 6:
     case 7:
@@ -1652,15 +1647,16 @@ void FrontendMenu_BuildPagesAndSelectInitial(BYTE param1, BYTE back)
         FrontendMenu_GetMain()->cursor = 2;
         FrontendScroller_SetSelection(2);
         FrontendMenu_GetRallyModes()->cursor = 2;
-        CFrontend::CacheCarClassTextLabels();
-        return;
+        break;
     case 8:
     case 9:
+    case 10:
     case 11:
     case 12:
         FrontendMenu_GetMain()->cursor = 3;
         FrontendScroller_SetSelection(3);
         break;
+    }
     }
     CFrontend::CacheCarClassTextLabels();
 }
@@ -3347,22 +3343,18 @@ void FrontendMenu_UpdateMultiplayerStageSelection(Menu *pMenu)
                 other = pMenu->items[0].min - old + index;
             }
             if (steps < other) {
-                while (steps + 1 > 1) {
-                    g_profileCarouselSlideOffset += (int)(g_pGraphics->resX * -0x50) / 640;
-                    steps--;
-                }
+                { int i; for (i = steps + 1; i > 1; i--)
+                    g_profileCarouselSlideOffset += (int)(g_pGraphics->resX * -0x50) / 640; }
             } else if (steps > other) {
                 while (other > 0) {
                     g_profileCarouselSlideOffset += (int)(g_pGraphics->resX * 0x50) / 640;
                     other--;
                 }
             } else {
-                int resX = g_pGraphics->resX;
                 if ((pMenu->moveFlags & 2) != 0)
-                    other = resX * -5;
+                    g_profileCarouselSlideOffset += (int)(g_pGraphics->resX * -0x50) / 640;
                 else
-                    other = resX * 5;
-                g_profileCarouselSlideOffset += (other << 4) / 640;
+                    g_profileCarouselSlideOffset += (int)(g_pGraphics->resX * 0x50) / 640;
             }
             g_profileCarouselSlideStart = g_profileCarouselSlideOffset;
         }
@@ -9576,13 +9568,10 @@ void FrontendProfile_ApplyStageSelectionAndAdvance(Menu *pMenu, int param)
         if (result != 0) {
             if (CGameInfo::GetGameModeOptionBit19() != 0) {
                 Menu_SetNextAction(FrontendMenu_GetNetworkConnection());
-                g_profilePlayersRemaining--;
-                return;
+            } else {
+                Menu_SetParent(pScreen, FrontendMenu_GetMultiplayerProfile());
+                Menu_SetNextAction(pScreen);
             }
-            Menu_SetParent(pScreen, FrontendMenu_GetMultiplayerProfile());
-            Menu_SetNextAction(pScreen);
-            g_profilePlayersRemaining--;
-            return;
         }
     } else {
         Menu_PlaySoundId(3);
@@ -10475,10 +10464,10 @@ void FrontendMenu_EnableRallyStageRows(Menu *pMenu, int param)
             limit = 4;
         if ((BYTE)(*pInfo >> 0xc & 0xf) >= (BYTE)RallyDataCountryIndex() + 1)
             limit = 8;
-        if ((BYTE)RallyDataCountryIndex() + 1 <= (BYTE)(*pInfo >> 0x10 & 0xf) && (*pInfo & 1) != 0)
+        if ((BYTE)(*pInfo >> 0x10 & 0xf) >= (BYTE)RallyDataCountryIndex() + 1 && (*pInfo & 1) != 0)
             limit = 10;
-        if (limit < 11)
-            memset(&g_rallyStageRowEnabled[limit], 0, 11 - limit);
+        { int i; for (i = limit; i < 11; i++)
+            g_rallyStageRowEnabled[i] = 0; }
         if (CGameInfo::GetConfiguredGameMode() == 2) {
             switch (CGameInfo::GetConfiguredDifficulty()) {
             case 0:
@@ -10491,12 +10480,11 @@ void FrontendMenu_EnableRallyStageRows(Menu *pMenu, int param)
         }
         if ((BYTE)RallyDataCountryIndex() % 2 != 0) {
             if (((1 << ((BYTE)RallyDataCountryIndex() + 1) / 2 - 1) & pInfo[1] & 0x1f) != 0 ||
-                (((pInfo[1] >> 5) & 0x1f) & (1 << ((BYTE)RallyDataCountryIndex() + 1) / 2 - 1)) != 0) {
+                ((BYTE)((pInfo[1] >> 5) & 0x1f) & (1 << ((BYTE)RallyDataCountryIndex() + 1) / 2 - 1)) != 0 ||
+                ((BYTE)((pInfo[1] >> 10) & 0x1f) & (1 << ((BYTE)RallyDataCountryIndex() + 1) / 2 - 1)) != 0) {
                 g_rallyStageRowEnabled[10] = 1;
             } else {
                 g_rallyStageRowEnabled[10] = 0;
-                if ((((pInfo[1] >> 10) & 0x1f) & (1 << ((BYTE)RallyDataCountryIndex() + 1) / 2 - 1)) != 0)
-                    g_rallyStageRowEnabled[10] = 1;
             }
             FrontendMenu_GetRallyStageSelection()->itemCount = 0xb;
         } else {

@@ -1306,9 +1306,9 @@
   },
   "0x498dd0": {
     "n": "CarEffects_Init",
-    "s": 0.7869674185463659,
-    "x": false,
-    "fz": 0.7769423558897243,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "CarEffects.cpp",
     "symbol_name": "CarEffects_Init"
@@ -5286,9 +5286,9 @@
   },
   "0x4e9f70": {
     "n": "FrontendMenu_BuildPagesAndSelectInitial",
-    "s": 0.8849270664505673,
-    "x": false,
-    "fz": 0.9627228525121556,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_BuildPagesAndSelectInitial"
@@ -5907,9 +5907,9 @@
   },
   "0x4f0620": {
     "n": "FrontendMenu_UpdateMultiplayerStageSelection",
-    "s": 0.8650519031141869,
-    "x": false,
-    "fz": 0.9688581314878892,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_UpdateMultiplayerStageSelection"
@@ -7617,9 +7617,9 @@
   },
   "0x4f0820": {
     "n": "FrontendProfile_ApplyStageSelectionAndAdvance",
-    "s": 0.7914438502673797,
-    "x": false,
-    "fz": 0.8983957219251337,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendProfile_ApplyStageSelectionAndAdvance"
@@ -7734,9 +7734,9 @@
   },
   "0x4efb70": {
     "n": "FrontendMenu_EnableRallyStageRows",
-    "s": 0.8509485094850948,
-    "x": false,
-    "fz": 0.9539295392953929,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_EnableRallyStageRows"
@@ -11640,9 +11640,9 @@
   },
   "0x404f40": {
     "n": "InRaceMenu_UpdateStateMachineFrame",
-    "s": 0.8380187416331994,
-    "x": false,
-    "fz": 0.9718875502008032,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "InRaceMenu_UpdateStateMachineFrame"
@@ -12396,9 +12396,9 @@
   },
   "0x509dc0": {
     "n": "OptionPreview_AnimatePreviewNodeTransforms",
-    "s": 0.9045226130653267,
+    "s": 0.985,
     "x": false,
-    "fz": 0.9798994974874372,
+    "fz": 0.985,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionPreview_AnimatePreviewNodeTransforms"
@@ -14338,9 +14338,9 @@
   },
   "0x4a5880": {
     "n": "CGraphics::GenerateBumpMap",
-    "s": 0.969811320754717,
-    "x": false,
-    "fz": 0.969811320754717,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Graphics.cpp",
     "symbol_name": "CGraphics::GenerateBumpMap"
@@ -14491,9 +14491,9 @@
   },
   "0x49da50": {
     "n": "Tri2D_Contains",
-    "s": 0.9156010230179028,
-    "x": false,
-    "fz": 0.9718670076726342,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Graphics.cpp",
     "symbol_name": "Tri2D_Contains"
@@ -14844,9 +14844,9 @@
   },
   "0x4b9910": {
     "n": "Graphics_LoadTextureRecordList",
-    "s": 0.8637873754152824,
-    "x": false,
-    "fz": 0.9235880398671097,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Graphics.cpp",
     "symbol_name": "Graphics_LoadTextureRecordList"
@@ -19784,9 +19784,9 @@
   },
   "0x4eb000": {
     "n": "RallyData_SetPlayerProfileInUse",
-    "s": 0.6851851851851852,
-    "x": false,
-    "fz": 0.8518518518518519,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_SetPlayerProfileInUse"
@@ -24467,9 +24467,9 @@
   },
   "0x492910": {
     "n": "StageObject_FindClosestMeshVertex",
-    "s": 0.8203753351206434,
+    "s": 0.9732620320855615,
     "x": false,
-    "fz": 0.9436997319034852,
+    "fz": 0.9946524064171123,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_FindClosestMeshVertex"
@@ -24809,9 +24809,9 @@
   },
   "0x488de0": {
     "n": "Collision_FindQuadEdgeOverlap",
-    "s": 0.9301075268817204,
-    "x": false,
-    "fz": 0.9731182795698925,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Collision_FindQuadEdgeOverlap"
@@ -25718,9 +25718,9 @@
   },
   "0x486fc0": {
     "n": "Collision_BuildBoxFootprint",
-    "s": 0.7527675276752768,
-    "x": false,
-    "fz": 0.8487084870848709,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Collision_BuildBoxFootprint"
@@ -25754,9 +25754,9 @@
   },
   "0x46b8f0": {
     "n": "StageObject_ResetCarNodeViewFlags",
-    "s": 0.6451612903225806,
-    "x": false,
-    "fz": 0.896774193548387,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_ResetCarNodeViewFlags"
@@ -25997,9 +25997,9 @@
   },
   "0x46c8e0": {
     "n": "Replay_AdvanceLiveRecordingStreams",
-    "s": 0.8590909090909091,
-    "x": false,
-    "fz": 0.9590909090909091,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Replay_AdvanceLiveRecordingStreams"
@@ -26195,9 +26195,9 @@
   },
   "0x46d610": {
     "n": "Replay_InterpolatePoseStream",
-    "s": 0.90625,
+    "s": 0.984375,
     "x": false,
-    "fz": 0.9270833333333334,
+    "fz": 0.984375,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Replay_InterpolatePoseStream"
@@ -28388,9 +28388,9 @@
   },
   "0x424360": {
     "n": "ForceFeedback_ComputeSteeringForce",
-    "s": 0.8502994011976048,
-    "x": false,
-    "fz": 0.9700598802395209,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "ForceFeedback_ComputeSteeringForce"
@@ -29722,9 +29722,9 @@
   },
   "0x482ac0": {
     "n": "Vehicle_UpdateMotion",
-    "s": 0.9090909090909091,
-    "x": false,
-    "fz": 0.9630681818181818,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "VehiclePhysics.cpp",
     "symbol_name": "Vehicle_UpdateMotion"

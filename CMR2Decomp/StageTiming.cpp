@@ -4838,8 +4838,7 @@ void ForceFeedback_ComputeSteeringForce(void)
 {
     FixVector *pForward;
     FixVector *pAxis;
-    int left;
-    int right;
+    int side[2];
     int force;
     int speed;
 
@@ -4847,19 +4846,21 @@ void ForceFeedback_ComputeSteeringForce(void)
     if (g_forceFeedbackFrontOnGround[0] != 0) {
         pAxis = &g_pForceFeedbackCar->cornerAxis[0];
         pForward = &g_pForceFeedbackCar->forward;
-        left = FixVecDot(pForward, pAxis);
+        side[0] = FixVecDot(pForward, pAxis);
     } else {
-        left = 0;
+        side[0] = 0;
     }
     if (g_forceFeedbackFrontOnGround[1] != 0) {
         pAxis = &g_pForceFeedbackCar->cornerAxis[1];
         pForward = &g_pForceFeedbackCar->forward;
-        right = FixVecDot(pForward, pAxis);
+        side[1] = FixVecDot(pForward, pAxis);
     } else {
-        right = 0;
+        side[1] = 0;
     }
-    force -= left;
-    force -= right;
+    speed = side[1];
+    force -= speed;
+    speed = side[0];
+    force -= speed;
     if (FIX_ABS(force) > 0x10000)
         force = force > 0 ? 0x10000 : -0x10000;
 
