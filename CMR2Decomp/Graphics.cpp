@@ -4128,7 +4128,6 @@ char g_str0x00521118[4] = "B2";
 // the texture directory; the file name is built from the directory of the game
 // plus the last path component of the texture entry. Resident textures are
 // skipped when the record type is 6.
-// match 62%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004b9910
 void Graphics_LoadTextureRecordList(BYTE *pRecord, char *pTextureDirectory, unsigned int recordCount, int recordType, GenericFile *archive)
 {
@@ -4137,6 +4136,8 @@ void Graphics_LoadTextureRecordList(BYTE *pRecord, char *pTextureDirectory, unsi
     char *pName;
     char fileName[260];
     unsigned int i;
+    // Not set before the loop, as in the original: a file whose name ends in
+    // one of the three suffixes is loaded with the flags of the file before it.
     unsigned int flags;
 
     if (recordCount > 0) {
@@ -4151,7 +4152,7 @@ void Graphics_LoadTextureRecordList(BYTE *pRecord, char *pTextureDirectory, unsi
                             strchr(pName, '\\') + 1);
                     if (recordType == 6) {
                         if (Graphics_FindAndEnsureResidentTexture(fileName) != 0)
-                            goto nextEntry;
+                            continue;
                         if (strncmp(fileName + strlen(fileName) - 6, CGraphics::m_strSuffixBU, 2) != 0 &&
                             strncmp(fileName + strlen(fileName) - 6, g_str0x00521118, 2) != 0 &&
                             strncmp(fileName + strlen(fileName) - 6, g_str0x00521114, 2) != 0)
@@ -4160,8 +4161,6 @@ void Graphics_LoadTextureRecordList(BYTE *pRecord, char *pTextureDirectory, unsi
                         flags = recordType != 10 ? 0x90 : 0;
                     }
                     CTexture::FindLoadTexture(archive, fileName, 0, 0, 0, flags);
-nextEntry:
-                    ;
             }
             pRecord = pRecord + 0x10 + i * 8;
             remaining--;

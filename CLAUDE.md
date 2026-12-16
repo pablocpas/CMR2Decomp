@@ -211,6 +211,75 @@ the operand order of `cmp r8, r8` (StageObject_AssignMatchingCarClassSlots).
   `for (i = 4; i > slot; i--) merge(&rec[i], &rec[i - 1])`
   (FrontendRecords_InsertStageDeviceRecord copied one entry onto itself).
 
+## Loops, flags and helpers (round 6)
+
+- One plain loop can become two. `for (i = 0; i < 6; i++) { active[i] = 1; *pFlag
+  = 0; cars[i] = Car_Get(i); }` compiles to a `rep stosd` plus the loop with the
+  call: MSVC6 takes the constant fill out. Sign: the index is zeroed before the
+  `rep stosd`, and the second loop stores by index (`[ebp+esi*4-0x40]`) where a
+  loop of its own would walk a pointer (AI_SelectCarsWithinOvertakeWindow,
+  AI_FindClosestCarInAngleWindow).
+- `dec esi; cmp esi, 0xd; ja` at a switch on a variable, where ours has `lea eax,
+  [esi-1]`: the switch has a `default: break;`, even if it does nothing
+  (Race_AssignSlotsFromCallRecord, where one `default` also fixed the next
+  large switch).
+- Callee-saved pushes after the first early return (shrink wrapping), where ours
+  pushes everything at the entry: the last part of the function has one shared
+  tail, so its cases end in `break` and the common last statement is written
+  once, not `tail(); return;` in every case
+  (FrontendMenu_BuildPagesAndSelectInitial,
+  FrontendProfile_ApplyStageSelectionAndAdvance). A two-value switch written as
+  two cases with the same body (`case 2: f(); break; case 3: f(); break;`) gives
+  `sub eax, 2; je; dec eax; je`; `case 2: case 3:` gives a range test.
+- A constant store sunk below a call and above its test (`call f; test al, al;
+  mov [g], 0; je`) is the same first statement in both branches of the `if`,
+  hoisted by C2.
+- A helper called with the same expression twice is often an inline helper with
+  two pointer parameters: `[ebp-4]` and `[ebp+8]` both hold the address of one
+  vector. `Normalize(FixVector *pOut, FixVector *pIn)` called as
+  `Normalize(&v, &v)` matched where `FIX_NORMALIZE_INTO(v, v)` did not
+  (Vehicle_UpdateMotion, Collision_BuildCarBox).
+- The dot product or FixMul result handed to another helper:
+  `FixVecScale(&d, &n, FixVecDot(&a, &n))` and `len = FixVecDot(&a, &n);
+  FixVecScale(&d, &n, len);` home the value in different slots. When only such
+  slots differ, try both forms, also reusing a variable that already exists
+  (Collision_SeparateCarBoxes, Car_UpdateGroundContact, Vehicle_UpdateMotion).
+- `x = expr_with_call - y` split into steps when the original subtracts one by
+  one: `t = side[1]; force -= t; t = side[0]; force -= t;` keeps `sub; sub`
+  where `force -= side[0]; force -= side[1];` is regrouped into one sum
+  (ForceFeedback_ComputeSteeringForce).
+- A frame 4 bytes too small or too large: locals that are one array in the
+  original (`int side[3]`, Tri2D_Contains), or a FixVector whose z is never used
+  that is really `int screen[2]` (StageObject_DrawProjectedViewIcon).
+- Several 0/0xff fills, then field writes: the order `memset(&a); a.dwSize = n;
+  memset(&b); b.dwSize = n;` matters (CGraphics::GenerateBumpMap). Bytes cleared
+  with `mov dword; mov word; mov byte` are one `memset(p, 0, 7)`
+  (StageObject_ResetCarNodeViewFlags). A 4-byte colour copied from a local array
+  is `memcpy(p, colour, 4)` (CarEffects_Init).
+- A store in a run of constant stores placed one later than ours: move the one
+  assignment in the source, the register stays the same
+  (Collision_FindQuadEdgeOverlap: `found = 1;` after the last expression,
+  CarPart_InitMovingSlot: x, y, z order of every branch, Car_StepAll,
+  InRaceMenu_UpdateStateMachineFrame: order of four `step = a - b;`).
+- Two pointers to fields of the same record, each from its own call
+  (`pTime = &f(0)->rec[i / 3][i % 3].time; pFlags = &f(0)->rec[i / 3][i % 3].header;`)
+  show as two calls with the index kept between them
+  (FrontendMenu_DrawProfileChampionshipRecords). The same function calls another
+  function before it fills a local array: declare the array after the call.
+- `int car = order[i]; p = Car_Get(car);` rather than `Car_Get(order[i])` turned
+  the registers of a whole 1.8 KB function (Car_UpdateViewNodes).
+- `x /= 128` / `x *= 128`, not `x <<= 7`: the shift works on the stack slot
+  (`shl [ebp-4], 7`), the product loads it first (Car_UpdateViewNodes).
+- Single-bit fields set from a char parameter are bitfield assignments: they load
+  the whole dword (`mov eax, [esp+0x14]; and eax, 1`)
+  (RallyData_SetPlayerProfileInUse).
+- `and eax, 0xff` before one push but not before another is the prototype: `char`
+  or `BYTE` parameters take the raw register, `int` ones do not. Fix the
+  definition and every declaration together.
+- An early exit whose target differs by a few instructions is a real difference
+  in behaviour, not noise: InRaceMenu_UpdateStateMachineFrame jumped past a test
+  that the original still makes. `diagnose.py` lists it as a branch.
+
 Name sensitivity is the order of globals: C1XX writes the TU's globals to
 C2 in its own hash order, a global's name only moves its place in that
 list, and C2's choices can depend on the place (m_unk0x005a02c0: one place

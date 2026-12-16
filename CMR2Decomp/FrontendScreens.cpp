@@ -3321,7 +3321,6 @@ void FrontendMenu_EnterProfileNameEntry(Menu *pMenu, char param)
 // Update callback of the "select stage" screen: when the row in the first
 // item moves, the list slides sideways by the distance between the old and
 // the new row (the shortest way round) and eases back to the middle.
-// match 59%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004f0620
 void FrontendMenu_UpdateMultiplayerStageSelection(Menu *pMenu)
 {
@@ -3343,8 +3342,10 @@ void FrontendMenu_UpdateMultiplayerStageSelection(Menu *pMenu)
                 other = pMenu->items[0].min - old + index;
             }
             if (steps < other) {
-                { int i; for (i = steps + 1; i > 1; i--)
-                    g_profileCarouselSlideOffset += (int)(g_pGraphics->resX * -0x50) / 640; }
+                int i;
+
+                for (i = steps + 1; i > 1; i--)
+                    g_profileCarouselSlideOffset += (int)(g_pGraphics->resX * -0x50) / 640;
             } else if (steps > other) {
                 while (other > 0) {
                     g_profileCarouselSlideOffset += (int)(g_pGraphics->resX * 0x50) / 640;
@@ -9335,8 +9336,6 @@ void FrontendMenu_DrawChampionshipRecords(Menu *pMenu)
 
 // Draws the network "championship" screen: the column headers and eight rows
 // with the player, car, gearbox and time.
-// match 85%: ranuras de pila del marco (sub esp) y de los temporales
-// match 84%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004e7120
 void FrontendMenu_DrawProfileChampionshipRecords(Menu *pMenu)
 {
@@ -10425,6 +10424,7 @@ void FrontendMenu_EnableRallyStageRows(Menu *pMenu, int param)
 {
     unsigned int *pInfo;
     int limit;
+    int i;
 
     RallyData_SetCountrySelectionBits(pMenu->cursor);
     if (CGameInfo::GetConfiguredGameMode() == 2)
@@ -10452,8 +10452,8 @@ void FrontendMenu_EnableRallyStageRows(Menu *pMenu, int param)
             limit = 8;
         if ((BYTE)(*pInfo >> 0x10 & 0xf) >= (BYTE)RallyDataCountryIndex() + 1 && (*pInfo & 1) != 0)
             limit = 10;
-        { int i; for (i = limit; i < 11; i++)
-            g_rallyStageRowEnabled[i] = 0; }
+        for (i = limit; i < 11; i++)
+            g_rallyStageRowEnabled[i] = 0;
         if (CGameInfo::GetConfiguredGameMode() == 2) {
             switch (CGameInfo::GetConfiguredDifficulty()) {
             case 0:

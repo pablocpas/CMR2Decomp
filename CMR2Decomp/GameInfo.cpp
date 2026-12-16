@@ -7370,7 +7370,6 @@ void OptionPreview_RotateSlotVector(int param1, FixVector *param2, FixVector *pa
 // current tables and converts the delta to 16.16 degrees. Beyond +/-180 it
 // reflects positive deltas around 360 or adds 360 to negative deltas once,
 // then stores the result as signed 12-bit angle units for animation.
-// match 60%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00506930
 void OptionPreview_SetTargetModelAngles(int param1, FixAngles *param2, int param3)
 {
@@ -10546,7 +10545,6 @@ void OptionMenu_ConfirmOrRevertHighlightedValue(Menu *pMenu, MenuItem *pItem)
 // Reverts one option group of the current slot: clears the group's "changed"
 // flags and subtracts the group's weight from the slot value.
 // (Not listed in functions.tsv; it is the counter part of OptionMenu_ApplyRallyRecordGroup.)
-// match 76%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00503010
 void OptionMenu_RevertRallyRecordGroup(int slot, int group)
 {

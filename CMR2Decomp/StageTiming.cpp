@@ -2096,46 +2096,44 @@ void CarDamage_AllocateImpactDeformRecord(void)
     CarDamageLinkPool *pBase;
     FixVector vA;
     FixVector vB;
-    BYTE buf[20];
+    BYTE buf[16];
     int limit;
     int count;
     int minv;
     int v;
     int scale;
 
-    pRec = NULL;
     pPrev = NULL;
-    pBase = &g_carDamageRecords[g_stageDeformCar->index].stageImpacts;
+    pRec = NULL;
+    v = g_stageDeformCar->index;
+    pBase = &g_carDamageRecords[v].stageImpacts;
     limit = (FixMul(g_stageDeformStrength, 0xff0000) >> 16);
     if (limit > 0xff)
         limit = 0xff;
-    if (g_carDamageRecords[g_stageDeformCar->index].stageSnapshotCaptured == 0) {
-        count = pBase->count;
-        if (count < (int)(sizeof(pBase->links) / sizeof(pBase->links[0]))) {
-            if (count != 0)
-                pBase->links[count - 1].next = count;
+    if (g_carDamageRecords[v].stageSnapshotCaptured == 0) {
+        if (pBase->count < sizeof(pBase->links) / sizeof(pBase->links[0])) {
+            if (pBase->count > 0)
+                pBase->links[pBase->count - 1].next = pBase->count;
             pRec = &pBase->links[pBase->count];
-            pBase->count = pBase->count + 1;
+            pBase->count++;
         }
         else {
             pWalk = &pBase->links[pBase->firstLink];
-            minv = 1000;
             pCur = NULL;
             pFound = NULL;
-            if (pWalk != NULL) {
-                do {
+            minv = 1000;
+            while (pWalk != NULL) {
+                if (pWalk->impact.strength < minv) {
+                    minv = pWalk->impact.strength;
+                    pRec = pWalk;
+                    pPrev = pCur;
+                }
+                if (pWalk->next == -1) {
                     pFound = pWalk;
-                    v = pFound->impact.strength;
-                    if (minv > v) {
-                        minv = v;
-                        pRec = pFound;
-                        pPrev = pCur;
-                    }
-                    if (pFound->next == -1)
-                        break;
-                    pCur = pFound;
-                    pWalk = &pBase->links[(char)pFound->next];
-                } while (pWalk != NULL);
+                    break;
+                }
+                pCur = pWalk;
+                pWalk = &pBase->links[(char)pWalk->next];
             }
             if (!(pRec != NULL && minv < (limit & 0xff)))
                 pRec = NULL;
@@ -2217,7 +2215,7 @@ void CarDamage_AllocateImpactDeformRecord(void)
         v = -0x7f;
     pRec->impact.axis[2] = (BYTE)v;
     pRec->impact.mode = (BYTE)g_stageDeformMode;
-    if (g_stageDeformMode == 1) {
+    if (pRec->impact.mode == 1) {
         v = FixMulShift32(g_stageDeformSpeed, FixMul(FixDiv(0x10000, 0xa0000), 0xff0000));
         if (v > 0xff)
             v = 0xff;

@@ -773,13 +773,11 @@ void Car_ApplyViewTransforms(int viewIndex)
 // Places the two view-dependent child nodes of every car (0x748 in front of
 // the body towards the view, 0x74c behind it) along the car -> view
 // direction, scaled with the distance.
-// match 75%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00429810
 void Car_UpdateViewNodes(int viewIndex)
 {
     int len;
     int nearDist;
-    int n;
     int s;
     int i;
     int farDist;
@@ -795,42 +793,43 @@ void Car_UpdateViewNodes(int viewIndex)
     farDist = 0x8000;
     FixMatrix_GetPosition(&pos, &g_viewNodes[viewIndex]->current);
     for (i = g_carOrderCount - 1; i >= 0; i--) {
-            int car = g_carOrder[i];
-            pCar = Car_Get(car);
-            if (pCar->pViewNodeNear != NULL || pCar->pViewNodeFar != NULL) {
-                FixMatrix_GetPosition(&carPos, &pCar->pBodyNode->current);
-                delta.x = carPos.x - pos.x;
-                delta.y = carPos.y - pos.y;
-                delta.z = carPos.z - pos.z;
-                if (FIX_ABS(delta.x) <= 0x800000 && FIX_ABS(delta.y) <= 0x800000 && FIX_ABS(delta.z) <= 0x800000) {
-                    len = FixVecLength(&delta);
-                    if (len == 0)
-                        continue;
-                    FixVecScaleRecip(&delta, &delta, len);
-                } else {
-                    delta.x /= 128;
-                    delta.y /= 128;
-                    delta.z /= 128;
-                    len = FixVecLength(&delta);
-                    FixVecScaleRecip(&delta, &delta, len);
-                    len *= 128;
+        int car = g_carOrder[i];
+
+        pCar = Car_Get(car);
+        if (pCar->pViewNodeNear != NULL || pCar->pViewNodeFar != NULL) {
+            FixMatrix_GetPosition(&carPos, &pCar->pBodyNode->current);
+            delta.x = carPos.x - pos.x;
+            delta.y = carPos.y - pos.y;
+            delta.z = carPos.z - pos.z;
+            if (FIX_ABS(delta.x) <= 0x800000 && FIX_ABS(delta.y) <= 0x800000 && FIX_ABS(delta.z) <= 0x800000) {
+                len = FixVecLength(&delta);
+                if (len == 0)
+                    continue;
+                FixVecScaleRecip(&delta, &delta, len);
+            } else {
+                delta.x /= 128;
+                delta.y /= 128;
+                delta.z /= 128;
+                len = FixVecLength(&delta);
+                FixVecScaleRecip(&delta, &delta, len);
+                len *= 128;
+            }
+            if (len != 0) {
+                FixMatrix_InverseRotateVector(&local, &delta, &pCar->pBodyNode->current);
+                if (pCar->pViewNodeNear != NULL) {
+                    FixVecScale(&viewPos, &local, nearDist);
+                    FixMatrix_SetPosition(&viewPos, &(pCar->pViewNodeNear)->current);
+                    s = FixDiv(nearDist, len) + 0x10000;
+                    SCALE_NODE_AXES(pCar->pViewNodeNear, s)
                 }
-                if (len != 0) {
-                    FixMatrix_InverseRotateVector(&local, &delta, &pCar->pBodyNode->current);
-                    if (pCar->pViewNodeNear != NULL) {
-                        FixVecScale(&viewPos, &local, nearDist);
-                        FixMatrix_SetPosition(&viewPos, &(pCar->pViewNodeNear)->current);
-                        s = FixDiv(nearDist, len) + 0x10000;
-                        SCALE_NODE_AXES(pCar->pViewNodeNear, s)
-                    }
-                    if (pCar->pViewNodeFar != NULL) {
-                        FixVecScale(&viewPos, &local, -farDist);
-                        FixMatrix_SetPosition(&viewPos, &(pCar->pViewNodeFar)->current);
-                        s = 0x10000 - FixDiv(farDist, len);
-                        SCALE_NODE_AXES(pCar->pViewNodeFar, s)
-                    }
+                if (pCar->pViewNodeFar != NULL) {
+                    FixVecScale(&viewPos, &local, -farDist);
+                    FixMatrix_SetPosition(&viewPos, &(pCar->pViewNodeFar)->current);
+                    s = 0x10000 - FixDiv(farDist, len);
+                    SCALE_NODE_AXES(pCar->pViewNodeFar, s)
                 }
             }
+        }
     }
 }
 

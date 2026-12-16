@@ -550,21 +550,30 @@ int FrontendControls_IsSelectedAxisBound(Menu *pMenu)
 // button or axis movement (more than 0.3 of the range), stores it for the
 // entry under the cursor and unfreezes the menu.
 // match 77%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
+static inline BYTE Controls_CountBits(DWORD mask)
+{
+    int count = 0;
+    int i;
+
+    for (i = 32; i != 0; i--) {
+        if (mask & 1)
+            count++;
+        mask >>= 1;
+    }
+    return count;
+}
+
 // FUNCTION: CMR2 0x004fc070
 void FrontendControls_UpdateBindingCapture(Menu *pMenu)
 {
     DeviceInfo *pDevice;
-    int *pPosition;
-    int *pReference;
-    unsigned int buttons;
     BOOL done;
     BOOL axisPair;
-    short axis;
-    char count;
     int key;
     int i;
 
     done = FALSE;
+    axisPair = FALSE;
     if (g_controlsBindingCaptureState == 0)
         return;
     Menu_SetFlags(pMenu, 0, 0, 0, 0);
@@ -579,25 +588,20 @@ void FrontendControls_UpdateBindingCapture(Menu *pMenu)
         if (pDevice->type != 1)
             CInput::SetIndexedWordBinding(g_controlsCopy[CONTROLS_SEL].actionMasks, pMenu->cursor, 0);
     }
-    axisPair = g_controlsCopy[CONTROLS_SEL].analogSteering != 0 && (pMenu->cursor == 0 || pMenu->cursor == 1);
+    if (g_controlsCopy[CONTROLS_SEL].analogSteering != 0 && (pMenu->cursor == 0 || pMenu->cursor == 1))
+        axisPair = TRUE;
     if (((g_controlsCopy[CONTROLS_SEL].analogPedals != 0 && (pMenu->cursor == 2 || pMenu->cursor == 3)) || axisPair)
         && (pDevice->type == 3 || pDevice->type == 2)) {
-        pPosition = &pDevice->joystick.bindings[0].position;
-        pReference = g_bindingCaptureAxisStart;
-        axis = 0;
-        do {
-            if (pPosition[-4] != 0 && abs(*pReference - *pPosition) > 0x4ccc) {
+        for (i = 0; i < 8; i++) {
+            if (pDevice->joystick.bindings[i].present != 0 && abs(g_bindingCaptureAxisStart[i] - pDevice->joystick.bindings[i].position) > 0x4ccc) {
                 done = TRUE;
-                g_controlsCopy[CONTROLS_SEL].axisBindings[pMenu->cursor] = *(ControllerDataUnk0x210 *)(pPosition - 4);
-                g_controlsCopy[CONTROLS_SEL].axisIndices[pMenu->cursor] = axis;
+                g_controlsCopy[CONTROLS_SEL].axisBindings[pMenu->cursor] = *(ControllerDataUnk0x210 *)&pDevice->joystick.bindings[i];
+                g_controlsCopy[CONTROLS_SEL].axisIndices[pMenu->cursor] = i;
                 CInput::SetIndexedWordBinding(g_controlsCopy[CONTROLS_SEL].actionMasks, pMenu->cursor, 0);
                 CInput::SetIndexedByteBinding(g_controlsCopy[CONTROLS_SEL].keys, pMenu->cursor, 0);
-                *pReference = *pPosition;
+                g_bindingCaptureAxisStart[i] = pDevice->joystick.bindings[i].position;
             }
-            axis++;
-            pPosition += 5;
-            pReference++;
-        } while (pReference < &g_bindingCaptureAxisStart[8]);
+        }
     }
     if (pDevice->type == 3 || pDevice->type == 2) {
         if (g_controlsCopy[CONTROLS_SEL].analogSteering != 0)
@@ -605,14 +609,7 @@ void FrontendControls_UpdateBindingCapture(Menu *pMenu)
         if (g_controlsCopy[CONTROLS_SEL].analogPedals != 0)
             pDevice->pressed &= ~0xc;
     }
-    buttons = pDevice->pressed;
-    count = 0;
-    for (i = 32; i != 0; i--) {
-        if (buttons & 1)
-            count++;
-        buttons >>= 1;
-    }
-    if (count == 1 && pDevice->type != 1 && FrontendControls_IsSelectedAxisBound(pMenu) == 0) {
+    if (Controls_CountBits(pDevice->pressed) == 1 && pDevice->type != 1 && FrontendControls_IsSelectedAxisBound(pMenu) == 0) {
         CInput::SetIndexedWordBinding(g_controlsCopy[CONTROLS_SEL].actionMasks, pMenu->cursor, (unsigned short)pDevice->pressed);
         CInput::SetIndexedByteBinding(g_controlsCopy[CONTROLS_SEL].keys, pMenu->cursor, 0);
     } else if (!done) {
@@ -662,7 +659,6 @@ void FrontendControls_EnterCalibration(Menu *pMenu, int param)
 // Menu callback while calibrating an axis: left/right (shift: saturation)
 // move the deadzone in steps of 50; the confirm button applies every axis to
 // the device and the reset button takes the device's current values.
-// match 68%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004fc620
 void FrontendControls_UpdateAxisCalibration(Menu *pMenu)
 {
@@ -670,7 +666,6 @@ void FrontendControls_UpdateAxisCalibration(Menu *pMenu)
     ControllerData *pData;
     JoystickBinding *pBinding;
     DeviceInfo *pDevice;
-    unsigned int held;
     int axis;
     int j;
 
@@ -694,21 +689,22 @@ void FrontendControls_UpdateAxisCalibration(Menu *pMenu)
             g_axisBindings[pMenu->cursor].saturation = pDevice->joystick.bindings[pMenu->cursor].saturation;
             g_controlsCalibrationState = 0;
         }
-        held = pKeys->held;
-        if (CInput::IsShiftPressed() == 0) {
-            if (held & 1) {
+        if (CInput::IsShiftPressed() != 0) {
+            if (pKeys->held & 1) {
+                if (g_axisBindings[pMenu->cursor].deadzone > 0x32)
+                    g_axisBindings[pMenu->cursor].deadzone -= 0x32;
+            } else if (pKeys->held & 2) {
+                if (g_axisBindings[pMenu->cursor].deadzone < 0x26de)
+                    g_axisBindings[pMenu->cursor].deadzone += 0x32;
+            }
+        } else {
+            if (pKeys->held & 1) {
                 if (g_axisBindings[pMenu->cursor].saturation < 0x26de)
                     g_axisBindings[pMenu->cursor].saturation += 0x32;
-            } else if (held & 2) {
+            } else if (pKeys->held & 2) {
                 if (g_axisBindings[pMenu->cursor].saturation > 0x32)
                     g_axisBindings[pMenu->cursor].saturation -= 0x32;
             }
-        } else if (held & 1) {
-            if (g_axisBindings[pMenu->cursor].deadzone > 0x32)
-                g_axisBindings[pMenu->cursor].deadzone -= 0x32;
-        } else if (held & 2) {
-            if (g_axisBindings[pMenu->cursor].deadzone < 0x26de)
-                g_axisBindings[pMenu->cursor].deadzone += 0x32;
         }
         if (g_controlsCalibrationState != 0)
             return;

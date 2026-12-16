@@ -4680,16 +4680,24 @@ int Collision_FindQuadEdgeOverlap(FixVector *pVertsA, FixVector *pVertsB, FixVec
                 best = dist;
                 switch (corner & 0xff) {
                 case 0:
-                    cornerVert = g_collisionCornerOrder[i]; edge = (abs(g_collisionCornerOrder[j] - g_collisionCornerOrder[(j + 1) % 4]) == 1) ? 0 : 2; found = 1;
+                    cornerVert = g_collisionCornerOrder[i];
+                    edge = (abs(g_collisionCornerOrder[j] - g_collisionCornerOrder[(j + 1) % 4]) == 1) ? 0 : 2;
+                    found = 1;
                     break;
                 case 1:
-                    cornerVert = g_collisionCornerOrder[(i + 1) % 4]; edge = (abs(g_collisionCornerOrder[j] - g_collisionCornerOrder[(j + 1) % 4]) == 1) ? 0 : 2; found = 1;
+                    cornerVert = g_collisionCornerOrder[(i + 1) % 4];
+                    edge = (abs(g_collisionCornerOrder[j] - g_collisionCornerOrder[(j + 1) % 4]) == 1) ? 0 : 2;
+                    found = 1;
                     break;
                 case 2:
-                    cornerVert = g_collisionCornerOrder[j]; edge = (abs(g_collisionCornerOrder[i] - g_collisionCornerOrder[(i + 1) % 4]) == 1) ? 0 : 2; found = 0;
+                    cornerVert = g_collisionCornerOrder[j];
+                    edge = (abs(g_collisionCornerOrder[i] - g_collisionCornerOrder[(i + 1) % 4]) == 1) ? 0 : 2;
+                    found = 0;
                     break;
                 case 3:
-                    cornerVert = g_collisionCornerOrder[(j + 1) % 4]; edge = (abs(g_collisionCornerOrder[i] - g_collisionCornerOrder[(i + 1) % 4]) == 1) ? 0 : 2; found = 0;
+                    cornerVert = g_collisionCornerOrder[(j + 1) % 4];
+                    edge = (abs(g_collisionCornerOrder[i] - g_collisionCornerOrder[(i + 1) % 4]) == 1) ? 0 : 2;
+                    found = 0;
                     break;
                 }
             }
@@ -9029,7 +9037,6 @@ unsigned int NetPlayers_IsPlayerPresent(int index);
 unsigned int NetPlayers_GetPlayerFlag23(int index);
 
 // Resets the per-view flags of a car's body, wheel and extra nodes.
-// match 69%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x0046b8f0
 void StageObject_ResetCarNodeViewFlags(Car *pCar)
 {
@@ -10108,6 +10115,18 @@ extern Texture *g_sunGlowTexture;
 // the body axes (right followed by up), world position and eight world corners.
 // When right is nearly vertical, use up as the first horizontal box axis.
 // Remaining mismatch: register allocation, temporary slots and scheduling.
+inline void Collision_NormalizeAxis(FixVector *pOut, FixVector *pIn)
+{
+    int length = FixVecLength(pIn);
+    if (length == 0) {
+        pOut->x = 0;
+        pOut->y = 0;
+        pOut->z = 0;
+    } else {
+        FixVecScaleRecip(pOut, pIn, length);
+    }
+}
+
 // FUNCTION: CMR2 0x00486c30
 void Collision_BuildCarBox(CollisionBox *pBox, int *pBodyAxes, FixVector *pPosition, FixVector *pCorners)
 {
@@ -10130,31 +10149,13 @@ void Collision_BuildCarBox(CollisionBox *pBox, int *pBodyAxes, FixVector *pPosit
     if (absRightY < 0)
         absRightY = -absRightY;
     if (absRightY > 0xfd70) {
-        pBox->axisA.x = pBodyAxes[3];
-        pBox->axisA.y = pBodyAxes[4];
-        pBox->axisA.z = pBodyAxes[5];
+        pBox->axisA = ((FixVector *)pBodyAxes)[1];
         pBox->axisA.y = 0;
-        axisLength = FixVecLength(&pBox->axisA);
-        if (axisLength == 0) {
-            pBox->axisA.x = 0;
-            pBox->axisA.y = 0;
-            pBox->axisA.z = 0;
-        } else {
-            FixVecScaleRecip(&pBox->axisA, &pBox->axisA, axisLength);
-        }
+        Collision_NormalizeAxis(&pBox->axisA, &pBox->axisA);
     } else {
-        pBox->axisA.x = pBodyAxes[0];
-        pBox->axisA.y = pBodyAxes[1];
-        pBox->axisA.z = pBodyAxes[2];
+        pBox->axisA = ((FixVector *)pBodyAxes)[0];
         pBox->axisA.y = 0;
-        axisLength = FixVecLength(&pBox->axisA);
-        if (axisLength == 0) {
-            pBox->axisA.x = 0;
-            pBox->axisA.y = 0;
-            pBox->axisA.z = 0;
-        } else {
-            FixVecScaleRecip(&pBox->axisA, &pBox->axisA, axisLength);
-        }
+        Collision_NormalizeAxis(&pBox->axisA, &pBox->axisA);
     }
     pBox->axisB.y = 0;
     pBox->axisB.x = pBox->axisA.z;
@@ -10181,8 +10182,8 @@ void Collision_BuildCarBox(CollisionBox *pBox, int *pBodyAxes, FixVector *pPosit
 
     pBox->top += pPosition->y;
     pBox->bottom += pPosition->y;
-    pBox->pArray = pCorners;
     pBox->pVertex = pPosition;
+    pBox->pArray = pCorners;
     pBox->built = 1;
     Collision_BuildBoxFootprint(pBox, pPosition);
 }
@@ -10404,7 +10405,7 @@ void StageObject_DrawProjectedViewIcon(int *pViewRect, int viewIndex)
     SpriteRect icon;
     FixVector vR;
     FixVector vP;
-    FixVector vOut;
+    int screen[2];
     BYTE colour[4];
     SceneNode *view;
     int ramp;
@@ -10429,11 +10430,11 @@ void StageObject_DrawProjectedViewIcon(int *pViewRect, int viewIndex)
     vR.x += vP.x;
     vR.y += vP.y;
     vR.z += vP.z;
-    FixMatrix_ProjectWorldPointToView((int *)&vOut, &vR, view);
-    vOut.x >>= 16;
-    vOut.y >>= 16;
-    icon.x = (short)(vOut.x - icon.w / 2);
-    icon.y = (short)(vOut.y - icon.h / 2);
+    FixMatrix_ProjectWorldPointToView(screen, &vR, view);
+    screen[0] >>= 16;
+    screen[1] >>= 16;
+    icon.x = (short)(screen[0] - icon.w / 2);
+    icon.y = (short)(screen[1] - icon.h / 2);
     StageObject_UpdateSunVisibility((short *)&icon);
     ramp = FixMul(-0x20000, g_weatherLightIntensity) + 0x20000;
     if (ramp < 0)
@@ -10462,8 +10463,8 @@ void StageObject_DrawProjectedViewIcon(int *pViewRect, int viewIndex)
     colour[3] = 0xff;
     dst.w = (short)(FixMul(g_sunIconWidthScale, *(int *)g_pGraphics << 16) >> 16);
     dst.h = (short)(FixMul(g_sunIconHeightScale, *((int *)g_pGraphics + 1) << 16) >> 16);
-    dst.x = (short)(vOut.x - dst.w / 2);
-    dst.y = (short)(vOut.y - dst.h / 2);
+    dst.x = (short)(screen[0] - dst.w / 2);
+    dst.y = (short)(screen[1] - dst.h / 2);
     Sprite_Queue(&uv, &dst, g_sunGlowTexture, 2, 0, 0, 0, colour, 8);
 }
 

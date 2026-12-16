@@ -3405,9 +3405,9 @@
   },
   "0x4fc070": {
     "n": "FrontendControls_UpdateBindingCapture",
-    "s": 0.7533333333333333,
-    "x": false,
-    "fz": 0.91,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendMenus.cpp",
     "symbol_name": "FrontendControls_UpdateBindingCapture"
@@ -3423,9 +3423,9 @@
   },
   "0x4fc620": {
     "n": "FrontendControls_UpdateAxisCalibration",
-    "s": 0.7354838709677419,
-    "x": false,
-    "fz": 0.832258064516129,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendMenus.cpp",
     "symbol_name": "FrontendControls_UpdateAxisCalibration"
@@ -25970,9 +25970,9 @@
   },
   "0x486c30": {
     "n": "Collision_BuildCarBox",
-    "s": 0.7289156626506024,
-    "x": false,
-    "fz": 0.9036144578313253,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Collision_BuildCarBox"
@@ -26006,9 +26006,9 @@
   },
   "0x462d80": {
     "n": "StageObject_DrawProjectedViewIcon",
-    "s": 0.8652173913043478,
-    "x": false,
-    "fz": 0.8652173913043478,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_DrawProjectedViewIcon"
@@ -27617,9 +27617,9 @@
   },
   "0x468520": {
     "n": "CarDamage_AllocateImpactDeformRecord",
-    "s": 0.7269681742043551,
+    "s": 0.8399311531841652,
     "x": false,
-    "fz": 0.914572864321608,
+    "fz": 0.9948364888123924,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "CarDamage_AllocateImpactDeformRecord"
@@ -29110,9 +29110,9 @@
   },
   "0x477f70": {
     "n": "StageUI_DrawStageGrid",
-    "s": 0.6736842105263158,
+    "s": 0.7062937062937062,
     "x": false,
-    "fz": 0.856140350877193,
+    "fz": 0.986013986013986,
     "unknown": [],
     "f": "StageUI.cpp",
     "symbol_name": "StageUI_DrawStageGrid"

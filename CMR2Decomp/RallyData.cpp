@@ -1653,7 +1653,6 @@ struct DriverProfileFlagBits {
 
 // Marks record `index` (and its category's profile) as in use or not; when
 // set, the record starts again from the defaults.
-// match 65%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004eb000
 void RallyData_SetPlayerProfileInUse(BYTE index, char set)
 {
@@ -8372,7 +8371,6 @@ void RallyData_DrawSplitStandingsPanel(int car, short *pRect)
 {
     short panel[4];
     int *pPosition;
-    int *p;
     int textY;
     int rows;
     int time;

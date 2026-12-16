@@ -71,7 +71,6 @@ BYTE g_debrisColours[2][4] = {{0xff, 0xff, 0xff, 0xaa}, {0xff, 0, 0, 0xaa}};
 
 // Prepares the effects for a stage: random glass shards and the window
 // data of every car.
-// match 79%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00498dd0
 void CarEffects_Init(void)
 {
