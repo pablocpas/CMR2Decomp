@@ -655,8 +655,8 @@ void FrontendMenu_DrawNetworkConnection(Menu *pMenu)
 void FrontendMenu_DrawAdvancedGraphicsOptions(Menu *pMenu)
 {
     short rect[4];
-    MenuItem *pItem;
     BYTE *pColour;
+    BYTE *pChoiceColour;
     BYTE *pSelColour;
     BYTE *pUnselColour;
     BYTE *pLineColour;
@@ -690,7 +690,6 @@ void FrontendMenu_DrawAdvancedGraphicsOptions(Menu *pMenu)
     Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, pLineShadow, 1);
     g_frontendDrawRect[1]++;
     Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, pLineColour, 1);
-    pItem = pMenu->items;
     for (i = 0; i < pMenu->itemCount; i++) {
         x = (int)(g_pGraphics->resX * 122) / 640;
         rect[1] = y + (int)(g_pGraphics->resY * 2) / 480 + (int)(g_pGraphics->resY * 18) / 480 +
@@ -703,7 +702,7 @@ void FrontendMenu_DrawAdvancedGraphicsOptions(Menu *pMenu)
             Sprite_Queue((SpriteRect *)&CFrontend::m_pAr640ATexture->field_0x11c, (SpriteRect *)rect, CFrontend::m_pAr640ATexture, 1, 0, 0,
                          NULL, pColour, 8);
         } else {
-            if (pItem->enabled) {
+            if (pMenu->items[i].enabled) {
                 pColour = g_colourText0x0052496c;
                 pSelColour = g_colourWhite0x00524968;
                 pUnselColour = g_colourText0x0052496c;
@@ -715,62 +714,60 @@ void FrontendMenu_DrawAdvancedGraphicsOptions(Menu *pMenu)
             Sprite_Queue((SpriteRect *)&CFrontend::m_pAr640DTexture->field_0x11c, (SpriteRect *)rect, CFrontend::m_pAr640DTexture, 1, 0, 0,
                          NULL, pColour, 8);
         }
-        switch (pItem->value) {
+        switch (pMenu->items[i].value) {
         case 8:
-            strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(pItem->id));
+            strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(pMenu->items[i].id));
             Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 122) / 640,
                           (int)(g_pGraphics->resY * 24) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
-            for (j = 0; j < pItem->min; j++) {
-                if (pItem->max == j)
-                    pColour = pSelColour;
+            for (j = 0; j < pMenu->items[i].min; j++) {
+                if (pMenu->items[i].max == j)
+                    pChoiceColour = pSelColour;
                 else
-                    pColour = pUnselColour;
+                    pChoiceColour = pUnselColour;
                 x += (int)(g_pGraphics->resX * 10) / 640 +
                      Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
                 Font_DrawText(1, CFrontend::GetTextString(j + 0x1b9), x,
-                              (int)(g_pGraphics->resY * 24) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
+                              (int)(g_pGraphics->resY * 24) / 480 + g_frontendDrawRect[1], (int *)pChoiceColour, 0x11);
                 strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(j + 0x1b9));
             }
             break;
         case 9:
-            strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(pItem->id));
+            strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(pMenu->items[i].id));
             Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 122) / 640,
                           (int)(g_pGraphics->resY * 24) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
-            index = 0x1b3;
-            for (j = 0; j < pItem->min; j++) {
-                if (j == pItem->max)
-                    pColour = pSelColour;
+            for (j = 0; j < pMenu->items[i].min; j++) {
+                if (pMenu->items[i].max == j)
+                    pChoiceColour = pSelColour;
                 else
-                    pColour = pUnselColour;
+                    pChoiceColour = pUnselColour;
                 x += (int)(g_pGraphics->resX * 10) / 640 +
                      Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
-                Font_DrawText(1, CFrontend::GetTextString(index), x,
-                              (int)(g_pGraphics->resY * 24) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
-                strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(index));
-                index--;
+                Font_DrawText(1, CFrontend::GetTextString(0x1b3 - j), x,
+                              (int)(g_pGraphics->resY * 24) / 480 + g_frontendDrawRect[1], (int *)pChoiceColour, 0x11);
+                strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(0x1b3 - j));
             }
             break;
         case 10:
-            strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(pItem->id));
+            strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(pMenu->items[i].id));
             Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 122) / 640,
                           (int)(g_pGraphics->resY * 24) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
-            for (j = 0; j < pItem->min; j++) {
+            for (j = 0; j < pMenu->items[i].min; j++) {
                 if (CFrontend::IsTextureWidthSupported(0x400) && CFrontend::IsTextureHeightSupported(0x400)) {
-                    if (pItem->max == j)
-                        pColour = pSelColour;
+                    if (pMenu->items[i].max == j)
+                        pChoiceColour = pSelColour;
                     else
-                        pColour = pUnselColour;
+                        pChoiceColour = pUnselColour;
                 } else {
                     if (j == 0) {
-                        pColour = g_colourDim0x00524970;
+                        pChoiceColour = g_colourDim0x00524970;
                     } else {
-                        pColour = g_colourWhite0x00524968;
+                        pChoiceColour = g_colourWhite0x00524968;
                     }
                 }
                 x += (int)(g_pGraphics->resX * 10) / 640 +
                      Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
                 Font_DrawText(1, CFrontend::GetTextString(0x1b3 - j), x,
-                              (int)(g_pGraphics->resY * 24) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
+                              (int)(g_pGraphics->resY * 24) / 480 + g_frontendDrawRect[1], (int *)pChoiceColour, 0x11);
                 strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(0x1b3 - j));
             }
             break;
@@ -778,11 +775,11 @@ void FrontendMenu_DrawAdvancedGraphicsOptions(Menu *pMenu)
             strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(0x1d2));
             Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 122) / 640,
                           (int)(g_pGraphics->resY * 24) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
-            for (j = 0; j < pItem->min; j++) {
-                if (pItem->max == j)
-                    pColour = pSelColour;
+            for (j = 0; j < pMenu->items[i].min; j++) {
+                if (pMenu->items[i].max == j)
+                    pChoiceColour = pSelColour;
                 else
-                    pColour = pUnselColour;
+                    pChoiceColour = pUnselColour;
                 x += (int)(g_pGraphics->resX * 10) / 640 +
                      Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
                 switch (j) {
@@ -797,12 +794,12 @@ void FrontendMenu_DrawAdvancedGraphicsOptions(Menu *pMenu)
                     break;
                 }
                 Font_DrawText(1, CFrontend::GetTextString(index), x,
-                              (int)(g_pGraphics->resY * 24) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
+                              (int)(g_pGraphics->resY * 24) / 480 + g_frontendDrawRect[1], (int *)pChoiceColour, 0x11);
                 strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(index));
             }
             break;
         default:
-            Font_DrawText(1, CFrontend::GetTextString(pItem->id), (int)(g_pGraphics->resX * 122) / 640,
+            Font_DrawText(1, CFrontend::GetTextString(pMenu->items[i].id), (int)(g_pGraphics->resX * 122) / 640,
                           (int)(g_pGraphics->resY * 24) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
             break;
         }
@@ -817,7 +814,6 @@ void FrontendMenu_DrawAdvancedGraphicsOptions(Menu *pMenu)
         Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, pLineShadow, 1);
         g_frontendDrawRect[1]++;
         Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, pLineColour, 1);
-        pItem++;
     }
     FrontendDraw_Carousel(FrontendMenu_GetMain(), 0, NULL);
 }
@@ -1333,9 +1329,9 @@ void FrontendMenu_BuildChampionshipDifficulty(char difficulty);
 void FrontendMenu_BuildTimeTrialDifficulty(char difficulty);
 void FrontendMenu_BuildMultiplayerDifficulty(char difficulty);
 void FrontendMenu_BuildMultiplayerExtendedDifficulty(char difficulty);
-void FrontendMenu_BuildSingleRallyCarClass(int unused);
-void FrontendMenu_BuildChampionshipCarClass(int unused);
-void FrontendMenu_BuildTimeTrialCarClass(int unused);
+void FrontendMenu_BuildSingleRallyCarClass(char unused);
+void FrontendMenu_BuildChampionshipCarClass(char unused);
+void FrontendMenu_BuildTimeTrialCarClass(char unused);
 void FrontendMenu_BuildMultiplayerCarClass(void);
 void FrontendMenu_BuildSingleRallyTransmission(char choice);
 void FrontendMenu_BuildChampionshipTransmission(char choice);
@@ -1365,7 +1361,7 @@ void FrontendMenu_BuildArcade(void);
 void FrontendMenu_BuildArcadeChampionshipPlayerCount(char players);
 void FrontendMenu_BuildArcadePlayerCount(char players);
 void FrontendMenu_BuildArcadeGameType(char unused);
-void FrontendMenu_BuildArcadeCarClass(int unused);
+void FrontendMenu_BuildArcadeCarClass(char unused);
 void FrontendMenu_BuildChampionshipRouteSelection(void);
 void FrontendMenu_BuildChampionshipEntry(void);
 void FrontendMenu_BuildAlternateChampionshipRouteSelection(void);
@@ -1488,10 +1484,11 @@ void FrontendMenu_BuildPagesAndSelectInitial(BYTE param1, BYTE back)
         }
         FrontendMenu_GetNetworkSessionSetup()->pParent = pMenu;
     lobby:
-        g_pActiveMenu = NULL;
         if (Game_GetSecondaryOptionStateByte() != 0) {
+            g_pActiveMenu = NULL;
             g_pNextMenu = FrontendMenu_GetNetworkStageTimes();
         } else {
+            g_pActiveMenu = NULL;
             g_pNextMenu = FrontendMenu_GetNetworkSessionSetup();
             FrontendMenu_GetNetworkSessionSetup()->items[Menu_FindItem(FrontendMenu_GetNetworkSessionSetup(), 3)].max = 1;
         }
@@ -1511,13 +1508,19 @@ void FrontendMenu_BuildPagesAndSelectInitial(BYTE param1, BYTE back)
     g_frontendMenuInputState = 0;
     FrontendMenu_BuildNetworkWaitingRoom();
     FrontendMenu_BuildLanguage();
-    region = CGameInfo::GetGameRegion();
-    if (region == 2 || region == 3) {
+    switch (CGameInfo::GetGameRegion()) {
+    case 2:
         Frontend_SelectTextLanguage(0);
         FrontendMenu_BuildAllControlsPages();
-    } else if (param1 != 0) {
+        break;
+    case 3:
         Frontend_SelectTextLanguage(0);
-    } else {
+        FrontendMenu_BuildAllControlsPages();
+        break;
+    default:
+      if (param1 != 0) {
+        Frontend_SelectTextLanguage(0);
+      } else {
         Frontend_SelectTextLanguage(CGameInfo::GetGameLanguage());
         Menu_SetParent(FrontendMenu_GetLanguage(), FrontendMenu_GetOptions());
         FrontendMenu_GetLanguage()->items[0].pSubMenu = FrontendMenu_GetOptions();
@@ -1526,6 +1529,7 @@ void FrontendMenu_BuildPagesAndSelectInitial(BYTE param1, BYTE back)
         FrontendMenu_GetLanguage()->items[3].pSubMenu = FrontendMenu_GetOptions();
         FrontendMenu_GetLanguage()->items[4].pSubMenu = FrontendMenu_GetOptions();
         Menu_SetCursor(FrontendMenu_GetLanguage(), CGameInfo::GetGameLanguage());
+      }
     }
     FrontendMenu_BuildRallyProfile();
     FrontendMenu_BuildRallyProfileDetails();
@@ -1620,22 +1624,10 @@ void FrontendMenu_BuildPagesAndSelectInitial(BYTE param1, BYTE back)
         FrontendScroller_SetSelection(1);
         FrontendMenu_GetRallyModes()->cursor = 2;
         FrontendMenu_GetArcade()->cursor = 1;
-        CFrontend::CacheCarClassTextLabels();
-        return;
-    }
+    } else {
     switch (CGameInfo::GetConfiguredGameMode()) {
-    case 1:
-        FrontendMenu_GetRallyModes()->cursor = CGameInfo::GetConfiguredGameMode();
-        FrontendMenu_GetMain()->cursor = 1;
-        FrontendScroller_SetSelection(1);
-        FrontendMenu_GetArcade()->cursor = 1;
-        CFrontend::CacheCarClassTextLabels();
-        return;
-    case 10:
-        FrontendMenu_GetMain()->cursor = 3;
-        FrontendScroller_SetSelection(3);
-        break;
     case 0:
+    case 1:
     case 2:
     case 3:
     case 4:
@@ -1643,8 +1635,7 @@ void FrontendMenu_BuildPagesAndSelectInitial(BYTE param1, BYTE back)
         FrontendMenu_GetMain()->cursor = 1;
         FrontendScroller_SetSelection(1);
         FrontendMenu_GetArcade()->cursor = 1;
-        CFrontend::CacheCarClassTextLabels();
-        return;
+        break;
     case 5:
     case 6:
     case 7:
@@ -1652,15 +1643,16 @@ void FrontendMenu_BuildPagesAndSelectInitial(BYTE param1, BYTE back)
         FrontendMenu_GetMain()->cursor = 2;
         FrontendScroller_SetSelection(2);
         FrontendMenu_GetRallyModes()->cursor = 2;
-        CFrontend::CacheCarClassTextLabels();
-        return;
+        break;
     case 8:
     case 9:
+    case 10:
     case 11:
     case 12:
         FrontendMenu_GetMain()->cursor = 3;
         FrontendScroller_SetSelection(3);
         break;
+    }
     }
     CFrontend::CacheCarClassTextLabels();
 }
@@ -3325,7 +3317,6 @@ void FrontendMenu_EnterProfileNameEntry(Menu *pMenu, char param)
 // Update callback of the "select stage" screen: when the row in the first
 // item moves, the list slides sideways by the distance between the old and
 // the new row (the shortest way round) and eases back to the middle.
-// match 59%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004f0620
 void FrontendMenu_UpdateMultiplayerStageSelection(Menu *pMenu)
 {
@@ -3347,22 +3338,20 @@ void FrontendMenu_UpdateMultiplayerStageSelection(Menu *pMenu)
                 other = pMenu->items[0].min - old + index;
             }
             if (steps < other) {
-                while (steps + 1 > 1) {
+                int i;
+
+                for (i = steps + 1; i > 1; i--)
                     g_profileCarouselSlideOffset += (int)(g_pGraphics->resX * -0x50) / 640;
-                    steps--;
-                }
             } else if (steps > other) {
                 while (other > 0) {
                     g_profileCarouselSlideOffset += (int)(g_pGraphics->resX * 0x50) / 640;
                     other--;
                 }
             } else {
-                int resX = g_pGraphics->resX;
                 if ((pMenu->moveFlags & 2) != 0)
-                    other = resX * -5;
+                    g_profileCarouselSlideOffset += (int)(g_pGraphics->resX * -0x50) / 640;
                 else
-                    other = resX * 5;
-                g_profileCarouselSlideOffset += (other << 4) / 640;
+                    g_profileCarouselSlideOffset += (int)(g_pGraphics->resX * 0x50) / 640;
             }
             g_profileCarouselSlideStart = g_profileCarouselSlideOffset;
         }
@@ -4476,26 +4465,24 @@ void FrontendScroller_UpdateCursorSlide(MenuScroller *p)
                 fwd = pMenu->itemCount - cur + target;
             }
             if (back < fwd) {
-                while (back-- >= 1) {
-                    cur--;
-                    idx = cur;
+                for (i = 1; i < back + 1; i++) {
+                    idx = cur - i;
                     if (idx < 0)
-                        idx = p->count + cur;
+                        idx += p->count;
                     p->offset -= p->widths[idx] + p->spacing;
                 }
             } else if (back > fwd) {
-                while (fwd-- > 0) {
-                    idx = cur;
+                for (i = cur; i < cur + fwd; i++) {
+                    idx = i;
                     if (idx >= p->count)
-                        idx = cur - p->count;
+                        idx -= p->count;
                     p->offset += p->widths[idx] + p->spacing;
-                    cur++;
                 }
             } else if (pMenu->moveFlags & 1) {
-                cur--;
-                if (cur < 0)
-                    cur += p->count;
-                p->offset -= p->widths[cur] + p->spacing;
+                idx = cur - 1;
+                if (idx < 0)
+                    idx += p->count;
+                p->offset -= p->widths[idx] + p->spacing;
             } else {
                 if (cur >= p->count)
                     cur -= p->count;
@@ -5856,9 +5843,8 @@ void FrontendMenu_DrawProfileBestStageTimes(Menu *pMenu)
 {
     unsigned int *pRecord;
     unsigned int time;
-    CategoryBestResults *pRecords;
-    char rally;
-    int odd;
+    unsigned int *pTime;
+    int count;
     int y0;
     int y;
     int i;
@@ -5866,7 +5852,7 @@ void FrontendMenu_DrawProfileBestStageTimes(Menu *pMenu)
     FrontendRecords_GetTableMode();
     FrontendDraw_PlayTime();
     FrontendDraw_MenuTitle(pMenu);
-    odd = pMenu->cursor % 2;
+    count = (pMenu->cursor % 2 != 0) + 10;
     g_frontendDrawRect[0] = (int)(g_pGraphics->resX * 30) / 640;
     g_frontendDrawRect[1] = (int)(g_pGraphics->resY * 90) / 480 - (int)(g_pGraphics->resY * 25) / 480;
     g_frontendDrawRect[2] = (int)(g_pGraphics->resX * 640) / 640 + (int)(g_pGraphics->resX * 30) / 640 * -2;
@@ -5880,13 +5866,11 @@ void FrontendMenu_DrawProfileBestStageTimes(Menu *pMenu)
     Font_DrawText(0, CFrontend::GetTextString(0x170), (int)(g_pGraphics->resX * 520) / 640, y0, (int *)g_colourTitle0x00524984, 0x12);
     g_frontendDrawRect[0] = (int)(g_pGraphics->resX * 30) / 640;
     g_frontendDrawRect[1] = (int)(g_pGraphics->resY * 90) / 480;
-    g_frontendDrawRect[3] = 1;
     g_frontendDrawRect[2] = (int)(g_pGraphics->resX * 640) / 640 + (int)(g_pGraphics->resX * 30) / 640 * -2;
-    i = 0;
-    do {
+    g_frontendDrawRect[3] = 1;
+    for (i = 0; i < count; i++) {
         y = (int)(g_pGraphics->resY * 19) / 480 + (int)(g_pGraphics->resY * 90) / 480 + (int)(g_pGraphics->resY * 25) / 480 * i;
-        pRecords = RallyData_GetDriverBestResults(0);
-        rally = pMenu->cursor;
+        pTime = &RallyData_GetDriverBestResults(0)->rallyStageTimes[pMenu->cursor][i].time;
         pRecord = &RallyData_GetDriverBestResults(0)->rallyStageTimes[pMenu->cursor][i].header;
         sprintf(CFrontend::m_stringDest, g_strTwoDigits, i + 1);
         Font_DrawText(3, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 100) / 640, y, (int *)g_colourText0x0052496c, 0x12);
@@ -5899,7 +5883,7 @@ void FrontendMenu_DrawProfileBestStageTimes(Menu *pMenu)
             else
                 Font_DrawText(1, g_strGearboxManual,
                               (int)(g_pGraphics->resX * 355) / 640, y, (int *)g_colourWhite0x00524968, 0x12);
-            time = pRecords->rallyStageTimes[rally][i].time;
+            time = *pTime;
             sprintf(CFrontend::m_stringDest, g_loadRecordTimeFormat, time / 6000, time / 100 % 60, time % 100);
             Font_DrawText(3, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 415) / 640, y, (int *)g_colourWhite0x00524968, 0x12);
             Font_DrawText(0, (char *)FrontendRecords_GetStageRecordText(pMenu->cursor, i), (int)(g_pGraphics->resX * 520) / 640, y,
@@ -5909,8 +5893,7 @@ void FrontendMenu_DrawProfileBestStageTimes(Menu *pMenu)
         }
         g_frontendDrawRect[1] = (short)((int)(g_pGraphics->resY * 90) / 480) + (short)((int)(g_pGraphics->resY * 25) / 480) * ((short)i + 1);
         Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, g_colourText0x0052496c, 1);
-        i++;
-    } while (i < (odd != 0) + 10);
+    }
     FrontendDraw_ScrollerRow(FrontendScroller_GetBestStageTimesScroller(), 1);
     FrontendDraw_HelpText(CFrontend::GetTextString(0x172), 1);
 }
@@ -5937,14 +5920,13 @@ short g_dotIconPhase;
 
 
 void FrontendChampionship_InitEntries(void);
-int Frontend_ComputeRippleHeight(int *pCentre, int x, int y, int phase, int wavelength);
+int Frontend_ComputeRippleHeight(int *pCentre, int x, int y, short phase, int wavelength);
 void Profile_AssignAvailableCategory(int index, int profile);
 void Profile_ResetCategoryData(int index);
 void RallyData_SetPlayerProfileInUse(BYTE index, char set);
 void RallyData_MarkAllDriverRecordsUnassigned(void);
 
 // Draws one 7x15 dot icon at (x, y), each dot shaded by the ripple.
-// match 71%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004d5ad0
 void FrontendDraw_RipplingDotIcon(int x, int y, short phase)
 {
@@ -5952,6 +5934,7 @@ void FrontendDraw_RipplingDotIcon(int x, int y, short phase)
     int centre[2];
     char *pDot;
     int u;
+    int v;
     int b;
     int col;
     int row;
@@ -5975,9 +5958,9 @@ void FrontendDraw_RipplingDotIcon(int x, int y, short phase)
         pDot = &g_dotIconMap[col];
         do {
             if (*pDot != 0) {
+                v = (int)FTOI(__int64, X87S_MUL(((int)(g_pGraphics->resY * 18) / 480 * row + y), CGraphics::m_65536)) / (int)g_pGraphics->resX;
                 b = Frontend_ComputeRippleHeight(centre, u,
-                                 (int)FTOI(__int64, X87S_MUL(((int)(g_pGraphics->resY * 18) / 480 * row + y), CGraphics::m_65536))
-                                     / (int)g_pGraphics->resX,
+                                 v,
                                  phase, 0x140000) / 4 + 0xc000;
                 colour[0] = FixMulShift32(0xff0000, b);
                 colour[1] = colour[0];
@@ -5986,8 +5969,8 @@ void FrontendDraw_RipplingDotIcon(int x, int y, short phase)
                              CFrontend::m_pSmMatrixTexture, 1, 0, NULL, NULL, colour, 8);
             }
             g_frontendDrawRect[1] += (int)(g_pGraphics->resY * 8) / 480;
-            pDot += 7;
             row++;
+            pDot += 7;
         } while (row < 15);
         g_frontendDrawRect[0] += (int)(g_pGraphics->resX * 8) / 640;
         col++;
@@ -8336,100 +8319,6 @@ void FrontendMenu_DrawSingleRallySelection(Menu *pMenu)
     FrontendDraw_Carousel(FrontendMenu_GetMain(), 0, NULL);
 }
 
-// Refreshes the "car setup" network menu: rebuilds the transmission item, its
-// range and the list of available gearbox types.
-// match 57%: asignacion de registros en el recuento y en la tabla de niveles
-// FUNCTION: CMR2 0x004ee170
-void FrontendMenu_UpdateNetworkCarSetup(Menu *pMenu)
-{
-    unsigned int *pFlags;
-    int max;
-    int level;
-    unsigned int mask;
-    BYTE bits;
-    int count;
-    int n;
-    int i;
-    char *pDest;
-    int *pList;
-
-    pFlags = CGameInfo::GetGameInfoField9CAddress();
-    max = Menu_GetItem(pMenu, 0)->max;
-    if (max != g_setupRouteIndex) {
-        Menu_GetItem(pMenu, 2)->max = 0;
-        g_setupRouteIndex = max;
-    }
-    if (CGameInfo::IsRecordFlagSet(0xd) == 0) {
-        level = max + 1;
-        count = 1;
-        if ((int)(*pFlags >> 8 & 0xf) >= level)
-            count = 4;
-        if ((int)(*pFlags >> 0xc & 0xf) >= level)
-            count = 8;
-        if ((*pFlags & 1) != 0 && (int)(*pFlags >> 0x10 & 0xf) >= level)
-            count = 10;
-    } else {
-        count = 10;
-    }
-    i = 0;
-    if (count > 0) {
-        pDest = g_stageNumberTexts;
-        do {
-            i++;
-            sprintf(pDest, g_stageNumberFormat, i);
-            pDest += 3;
-        } while (i < count);
-    }
-    sprintf(&g_stageNumberTexts[i * 3], g_strFlagSS);
-    if (!(CGameInfo::IsRecordFlagSet(0xd) == 0)) {
-        count = (max % 2 != 0) + 10;
-    } else {
-        if (max % 2 != 0) {
-            mask = 1 << ((max + 1) / 2 - 1);
-            bits = (BYTE)mask;
-            if ((pFlags[1] & mask & 0x1f) != 0 ||
-                ((BYTE)(pFlags[1] >> 5 & 0x1f) & bits) != 0 ||
-                ((BYTE)(pFlags[1] >> 10 & 0x1f) & bits) != 0)
-                count++;
-        }
-    }
-    Menu_GetItem(pMenu, 1)->min = (char)count;
-    if (Menu_GetItem(pMenu, 1)->max >= Menu_GetItem(pMenu, 1)->min)
-        Menu_GetItem(pMenu, 1)->max = Menu_GetItem(pMenu, 1)->min - 1;
-    if ((Menu_GetItem(pMenu, 1)->min == 5 && Menu_GetItem(pMenu, 1)->max == 4) ||
-        (Menu_GetItem(pMenu, 1)->min == 9 && Menu_GetItem(pMenu, 1)->max == 8) ||
-        (Menu_GetItem(pMenu, 1)->min == 0xb && Menu_GetItem(pMenu, 1)->max == 0xa))
-        Menu_GetItem(pMenu, 2)->enabled = 0;
-    else
-        Menu_GetItem(pMenu, 2)->enabled = 1;
-    RallyData_SetCountrySelectionBits((BYTE)max);
-    RallyData_RebuildDistinctValueList();
-    n = RallyData_GetDistinctValueCount();
-    pList = (int *)RallyData_GetDistinctValueList();
-    g_setupRouteTextIds[0] = 0x156;
-    g_setupSelectedRouteIds[0] = -1;
-    if (n <= 3) {
-        Menu_GetItem(pMenu, 2)->min = (char)n + 1;
-        if (0 < n) {
-            for (i = 1; i <= n; i++) {
-                g_setupRouteTextIds[i] = pList[i - 1] + 0x157;
-                g_setupSelectedRouteIds[i] = pList[i - 1];
-            }
-            FrontendNetwork_DrainMessageQueue();
-            return;
-        }
-    } else {
-        Menu_GetItem(pMenu, 2)->min = 4;
-        g_setupRouteTextIds[1] = pList[0] + 0x157;
-        g_setupSelectedRouteIds[1] = pList[0];
-        g_setupRouteTextIds[2] = pList[n / 2] + 0x157;
-        g_setupSelectedRouteIds[2] = pList[n / 2];
-        g_setupRouteTextIds[3] = pList[n - 1] + 0x157;
-        g_setupSelectedRouteIds[3] = pList[n - 1];
-    }
-    FrontendNetwork_DrainMessageQueue();
-}
-
 // Draws one row of the championship standings: the profile at
 // (selectedProfile + rowOffset) wrapped into the profile count, placed
 // rowOffset widths from the centre and faded by the distance; returns whether
@@ -8696,7 +8585,10 @@ void FrontendMenu_UpdateNetworkSessionDetails(Menu *pMenu)
         if (Input_PopQueuedCharacter(&key) != 0) {
             if (key != 8) {
                 i = Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
-                n = ((g_pGraphics->resX < 0x400) - 1 & 0x54) + 0x8c;
+                if (g_pGraphics->resX >= 0x400)
+                    n = 0xe0;
+                else
+                    n = 0x8c;
                 len = strlen(CFrontend::m_stringDest);
                 if ((int)len < 0x13 && i < n) {
                     pc = strchr(g_strValidLetters, (char)key);
@@ -8708,10 +8600,9 @@ void FrontendMenu_UpdateNetworkSessionDetails(Menu *pMenu)
                 }
             } else {
                 if (CFrontend::m_stringDest[0] != 0) {
-                    n = 2;
-                    len = strlen(CFrontend::m_stringDest);
+                        len = strlen(CFrontend::m_stringDest);
                     CFrontend::m_stringDest[len - 1] = 0;
-                    Menu_PlaySoundId(n);
+                    Menu_PlaySoundId(2);
                 }
             }
         }
@@ -8758,10 +8649,11 @@ void FrontendMenu_DrawArcadeChampionshipTransmission(Menu *pMenu)
     int *pLineColour;
     int *pShadow;
     int count;
+    int next;
     int baseY;
 
-    rect[0] = (short)((int)(g_pGraphics->resX * 100) / 0x280);
     rect[1] = 0;
+    rect[0] = (short)((int)(g_pGraphics->resX * 100) / 0x280);
     rect[2] = CFrontend::m_pAr640ATexture->width;
     rect[3] = CFrontend::m_pAr640ATexture->height;
     FrontendDraw_PlayTime();
@@ -8786,62 +8678,58 @@ void FrontendMenu_DrawArcadeChampionshipTransmission(Menu *pMenu)
     Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, (BYTE *)pShadow, 1);
     g_frontendDrawRect[1] = g_frontendDrawRect[1] + 1;
     Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, (BYTE *)pColour, 1);
-    count = 0;
     pItem = pMenu->items;
-    if (pMenu->itemCount > 0) {
-        do {
-            rect[1] = (short)((int)(g_pGraphics->resY * 0x14) / 0x1e0 + baseY +
-                ((int)(g_pGraphics->resY * 0x24) / 0x1e0) * count -
-                CFrontend::m_pAr640ATexture->height / 2);
-            if (pMenu->cursor == count) {
-                pColour = (int *)g_colourWhite0x00524968;
-                Sprite_Queue((SpriteRect *)&CFrontend::m_pAr640ATexture->field_0x11c, (SpriteRect *)rect, CFrontend::m_pAr640ATexture, 1, 0, NULL, NULL,
-                             (BYTE *)pColour, 8);
-            } else {
-                pColour = (int *)g_colourText0x0052496c;
-                if ((pItem->enabled & 1) == 0)
-                    pColour = (int *)g_colourDim0x00524970;
-                Sprite_Queue((SpriteRect *)&CFrontend::m_pAr640DTexture->field_0x11c, (SpriteRect *)rect, CFrontend::m_pAr640DTexture, 1, 0, NULL, NULL,
-                             (BYTE *)pColour, 8);
-            }
-            switch (pItem->value) {
-            case 0:
-                    sprintf(CFrontend::m_stringDest, g_strClassRowFormat,
-                            CFrontend::GetTextString(0xe8), CFrontend::GetTextString(0x2b),
-                            CFrontend::GetTextString(0x27), CFrontend::GetTextString(0x29));
-                    Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 0x280,
-                                  (int)(g_pGraphics->resY * 0x18) / 0x1e0 + g_frontendDrawRect[1], pColour, 0x11);
-                break;
-            case 1:
-                    sprintf(CFrontend::m_stringDest, g_strClassRowFormat,
-                            CFrontend::GetTextString(0xe9), CFrontend::GetTextString(0x2d),
-                            CFrontend::GetTextString(0x2a), CFrontend::GetTextString(0x28));
-                    Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 0x280,
-                                  (int)(g_pGraphics->resY * 0x18) / 0x1e0 + g_frontendDrawRect[1], pColour, 0x11);
-                break;
-            default:
-                    Font_DrawText(1, CFrontend::GetTextString(pItem->id), (int)(g_pGraphics->resX * 0x7a) / 0x280,
-                                  (int)(g_pGraphics->resY * 0x18) / 0x1e0 + g_frontendDrawRect[1], pColour, 0x11);
+    for (count = 0; count < pMenu->itemCount; count = next, pItem++) {
+        rect[1] = (short)((int)(g_pGraphics->resY * 0x14) / 0x1e0 + baseY +
+            ((int)(g_pGraphics->resY * 0x24) / 0x1e0) * count -
+            CFrontend::m_pAr640ATexture->height / 2);
+        next = count + 1;
+        if (pMenu->cursor == count) {
+            pColour = (int *)g_colourWhite0x00524968;
+            Sprite_Queue((SpriteRect *)&CFrontend::m_pAr640ATexture->field_0x11c, (SpriteRect *)rect, CFrontend::m_pAr640ATexture, 1, 0, NULL, NULL,
+                         (BYTE *)pColour, 8);
+        } else {
+            pColour = (int *)g_colourText0x0052496c;
+            if ((pItem->enabled & 1) == 0)
+                pColour = (int *)g_colourDim0x00524970;
+            Sprite_Queue((SpriteRect *)&CFrontend::m_pAr640DTexture->field_0x11c, (SpriteRect *)rect, CFrontend::m_pAr640DTexture, 1, 0, NULL, NULL,
+                         (BYTE *)pColour, 8);
+        }
+        switch (pItem->value) {
+        case 0:
+                sprintf(CFrontend::m_stringDest, g_strClassRowFormat,
+                        CFrontend::GetTextString(0xe8), CFrontend::GetTextString(0x2b),
+                        CFrontend::GetTextString(0x27), CFrontend::GetTextString(0x29));
+                Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 0x280,
+                              (int)(g_pGraphics->resY * 0x18) / 0x1e0 + g_frontendDrawRect[1], pColour, 0x11);
+            break;
+        case 1:
+                sprintf(CFrontend::m_stringDest, g_strClassRowFormat,
+                        CFrontend::GetTextString(0xe9), CFrontend::GetTextString(0x2d),
+                        CFrontend::GetTextString(0x2a), CFrontend::GetTextString(0x28));
+                Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 0x280,
+                              (int)(g_pGraphics->resY * 0x18) / 0x1e0 + g_frontendDrawRect[1], pColour, 0x11);
+            break;
+        default:
+                Font_DrawText(1, CFrontend::GetTextString(pItem->id), (int)(g_pGraphics->resX * 0x7a) / 0x280,
+                              (int)(g_pGraphics->resY * 0x18) / 0x1e0 + g_frontendDrawRect[1], pColour, 0x11);
 
-                break;
-            }
-            if (pMenu->cursor == count || pMenu->cursor == count + 1) {
-                pLineColour = (int *)g_colourWhite0x00524968;
-                pShadow = (int *)g_colourShadowWhite0x00524974;
-            } else if ((pItem->enabled & 1) == 0 && (pItem[1].enabled & 1) == 0) {
-                pLineColour = (int *)g_colourDim0x00524970;
-                pShadow = (int *)g_colourShadowDim0x0052497c;
-            } else {
-                pLineColour = (int *)g_colourText0x0052496c;
-                pShadow = (int *)g_colourShadowText0x00524978;
-            }
-            g_frontendDrawRect[1] = (short)(((int)(g_pGraphics->resY * 0x24) / 0x1e0) * (count + 1)) + baseY;
-            Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, (BYTE *)pShadow, 1);
-            g_frontendDrawRect[1] = g_frontendDrawRect[1] + 1;
-            Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, (BYTE *)pLineColour, 1);
-            pItem++;
-            count++;
-        } while (count < pMenu->itemCount);
+            break;
+        }
+        if (pMenu->cursor == count || pMenu->cursor == next) {
+            pLineColour = (int *)g_colourWhite0x00524968;
+            pShadow = (int *)g_colourShadowWhite0x00524974;
+        } else if ((pItem->enabled & 1) == 0 && (pItem[1].enabled & 1) == 0) {
+            pLineColour = (int *)g_colourDim0x00524970;
+            pShadow = (int *)g_colourShadowDim0x0052497c;
+        } else {
+            pLineColour = (int *)g_colourText0x0052496c;
+            pShadow = (int *)g_colourShadowText0x00524978;
+        }
+        g_frontendDrawRect[1] = (short)(((int)(g_pGraphics->resY * 0x24) / 0x1e0) * (count + 1)) + baseY;
+        Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, (BYTE *)pShadow, 1);
+        g_frontendDrawRect[1] = g_frontendDrawRect[1] + 1;
+        Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, (BYTE *)pLineColour, 1);
     }
 }
 
@@ -9355,13 +9243,10 @@ void FrontendMenu_DrawChampionshipRecords(Menu *pMenu)
 
 // Draws the network "championship" screen: the column headers and eight rows
 // with the player, car, gearbox and time.
-// match 85%: ranuras de pila del marco (sub esp) y de los temporales
-// match 84%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004e7120
 void FrontendMenu_DrawProfileChampionshipRecords(Menu *pMenu)
 {
-    int order[8] = {6, 3, 1, 4, 0, 2, 5, 7};
-    CategoryBestResults *pBase;
+    unsigned int *pTime;
     unsigned int *pFlags;
     unsigned int time;
     int i;
@@ -9370,6 +9255,7 @@ void FrontendMenu_DrawProfileChampionshipRecords(Menu *pMenu)
     int y;
 
     FrontendRecords_GetTableMode();
+    int order[8] = {6, 3, 1, 4, 0, 2, 5, 7};
     FrontendDraw_PlayTime();
     FrontendDraw_MenuTitle(pMenu);
     g_frontendDrawRect[0] = (short)((int)(g_pGraphics->resX * 0x1e) / 0x280);
@@ -9400,9 +9286,8 @@ void FrontendMenu_DrawProfileChampionshipRecords(Menu *pMenu)
     for (i = 0; i < 8; i++) {
         y = (int)(g_pGraphics->resY * 0x13) / 0x1e0 + (int)(g_pGraphics->resY * 0xa0) / 0x1e0 +
             ((int)(g_pGraphics->resY * 0x19) / 0x1e0) * i;
-        n = (i / 3) * 3 + i % 3; // [group][stage] as one index
-        pBase = RallyData_GetDriverBestResults(0);
-        pFlags = &RallyData_GetDriverBestResults(0)->arcadeStageTimes[0][n].header;
+        pTime = &RallyData_GetDriverBestResults(0)->arcadeStageTimes[i / 3][i % 3].time;
+        pFlags = &RallyData_GetDriverBestResults(0)->arcadeStageTimes[i / 3][i % 3].header;
         Font_DrawText(1, CFrontend::GetTextString(order[i] + 0x27), (int)(g_pGraphics->resX * 100) / 0x280,
                       y, (int *)g_colourText0x0052496c, 0x12);
         if ((*pFlags & 0x80) != 0) {
@@ -9414,9 +9299,8 @@ void FrontendMenu_DrawProfileChampionshipRecords(Menu *pMenu)
             else
                 Font_DrawText(1, g_strGearboxManual, (int)(g_pGraphics->resX * 0x181) / 0x280, y,
                               (int *)g_colourWhite0x00524968, 0x12);
-            time = pBase->arcadeStageTimes[0][n].time;
-            sprintf(CFrontend::m_stringDest, g_loadRecordTimeFormat, time / 6000,
-                    (int)((time / 100) % 0x3c), time % 100);
+            sprintf(CFrontend::m_stringDest, g_loadRecordTimeFormat, *pTime / 6000,
+                    (int)((*pTime / 100) % 0x3c), *pTime % 100);
             Font_DrawText(3, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x1b8) / 0x280, y,
                           (int *)g_colourWhite0x00524968, 0x12);
             Font_DrawText(0, (char *)FrontendRecords_GetChampionshipRecordText(i), (int)(g_pGraphics->resX * 0x21c) / 0x280, y,
@@ -9576,13 +9460,10 @@ void FrontendProfile_ApplyStageSelectionAndAdvance(Menu *pMenu, int param)
         if (result != 0) {
             if (CGameInfo::GetGameModeOptionBit19() != 0) {
                 Menu_SetNextAction(FrontendMenu_GetNetworkConnection());
-                g_profilePlayersRemaining--;
-                return;
+            } else {
+                Menu_SetParent(pScreen, FrontendMenu_GetMultiplayerProfile());
+                Menu_SetNextAction(pScreen);
             }
-            Menu_SetParent(pScreen, FrontendMenu_GetMultiplayerProfile());
-            Menu_SetNextAction(pScreen);
-            g_profilePlayersRemaining--;
-            return;
         }
     } else {
         Menu_PlaySoundId(3);
@@ -10065,7 +9946,6 @@ void FrontendMenu_DrawProfileRenameEntry(Menu *pMenu)
 {
     char *text[2];
     char ch[2];
-    MenuItem *pItem;
     int *pColour;
     unsigned char font;
     int row;
@@ -10079,11 +9959,14 @@ void FrontendMenu_DrawProfileRenameEntry(Menu *pMenu)
     for (row = 0; row < 3; row++) {
         for (col = 0; col < 10; col++) {
             font = 2;
-            if (row == 0) {
+            switch (row) {
+            case 0:
                 sprintf(CFrontend::m_stringDest, g_strCharFormat0x00524d08, g_strNameRow0x005249a8[col]);
-            } else if (row == 1) {
+                break;
+            case 1:
                 sprintf(CFrontend::m_stringDest, g_strCharFormat0x00524d08, g_strNameRow0x005249b4[col]);
-            } else {
+                break;
+            case 2:
                 if (g_strNameRow0x005249c0[col] == '<') {
                     font = 1;
                     strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(0x13f));
@@ -10093,12 +9976,12 @@ void FrontendMenu_DrawProfileRenameEntry(Menu *pMenu)
                 } else {
                     sprintf(CFrontend::m_stringDest, g_strCharFormat0x00524d08, g_strNameRow0x005249c0[col]);
                 }
+                break;
             }
-            pItem = &pMenu->items[pMenu->cursor];
-            if (col != pItem->max || row != pItem->value)
-                pColour = (int *)g_colourText0x0052496c;
-            else
+            if (col == pMenu->items[pMenu->cursor].max && pMenu->items[pMenu->cursor].value == row)
                 pColour = (int *)g_colourWhite0x00524968;
+            else
+                pColour = (int *)g_colourText0x0052496c;
             if (g_strNameRow0x005249c0[col] == ' ' && row == 2) {
                 g_frontendDrawRect[0] = (short)(((col + 2) * g_pGraphics->resX) / 0xe);
                 g_frontendDrawRect[1] = (short)((int)(g_pGraphics->resY * 6) / 8) -
@@ -10109,7 +9992,7 @@ void FrontendMenu_DrawProfileRenameEntry(Menu *pMenu)
             }
             Font_DrawText(font, CFrontend::m_stringDest,
                           g_pGraphics->resX / 0x1c + ((col + 2) * g_pGraphics->resX) / 0xe,
-                          (int)(g_pGraphics->resY * (row + 4)) / 8, pColour, 0x12);
+                          (int)g_pGraphics->resY / 8 * (row + 4), pColour, 0x12);
         }
     }
     strcpy(CFrontend::m_stringDest, (char *)FrontendProfile_GetEnteredNameBuffer());
@@ -10344,9 +10227,9 @@ void FrontendMenu_DrawProfileRecordsSummary(Menu *pMenu)
         g_frontendDrawRect[0] = (int)(g_pGraphics->resX * 0xb4) / 0x280 +
                              ((int)(g_pGraphics->resX * 0x32) / 0x280) * i -
                              src.w / 2;
-        g_frontendDrawRect[2] = src.w;
         g_frontendDrawRect[1] = (int)(g_pGraphics->resY * 10) / 0x1e0 +
                              (int)(g_pGraphics->resY * 0xa0) / 0x1e0;
+        g_frontendDrawRect[2] = src.w;
         g_frontendDrawRect[3] = src.h;
         Sprite_Queue(&src, (SpriteRect *)g_frontendDrawRect,
                      CFrontend::m_pTinyFlags[i], 1, 0, NULL, NULL,
@@ -10450,6 +10333,7 @@ void FrontendMenu_EnableRallyStageRows(Menu *pMenu, int param)
 {
     unsigned int *pInfo;
     int limit;
+    int i;
 
     RallyData_SetCountrySelectionBits(pMenu->cursor);
     if (CGameInfo::GetConfiguredGameMode() == 2)
@@ -10475,10 +10359,10 @@ void FrontendMenu_EnableRallyStageRows(Menu *pMenu, int param)
             limit = 4;
         if ((BYTE)(*pInfo >> 0xc & 0xf) >= (BYTE)RallyDataCountryIndex() + 1)
             limit = 8;
-        if ((BYTE)RallyDataCountryIndex() + 1 <= (BYTE)(*pInfo >> 0x10 & 0xf) && (*pInfo & 1) != 0)
+        if ((BYTE)(*pInfo >> 0x10 & 0xf) >= (BYTE)RallyDataCountryIndex() + 1 && (*pInfo & 1) != 0)
             limit = 10;
-        if (limit < 11)
-            memset(&g_rallyStageRowEnabled[limit], 0, 11 - limit);
+        for (i = limit; i < 11; i++)
+            g_rallyStageRowEnabled[i] = 0;
         if (CGameInfo::GetConfiguredGameMode() == 2) {
             switch (CGameInfo::GetConfiguredDifficulty()) {
             case 0:
@@ -10491,12 +10375,11 @@ void FrontendMenu_EnableRallyStageRows(Menu *pMenu, int param)
         }
         if ((BYTE)RallyDataCountryIndex() % 2 != 0) {
             if (((1 << ((BYTE)RallyDataCountryIndex() + 1) / 2 - 1) & pInfo[1] & 0x1f) != 0 ||
-                (((pInfo[1] >> 5) & 0x1f) & (1 << ((BYTE)RallyDataCountryIndex() + 1) / 2 - 1)) != 0) {
+                ((BYTE)((pInfo[1] >> 5) & 0x1f) & (1 << ((BYTE)RallyDataCountryIndex() + 1) / 2 - 1)) != 0 ||
+                ((BYTE)((pInfo[1] >> 10) & 0x1f) & (1 << ((BYTE)RallyDataCountryIndex() + 1) / 2 - 1)) != 0) {
                 g_rallyStageRowEnabled[10] = 1;
             } else {
                 g_rallyStageRowEnabled[10] = 0;
-                if ((((pInfo[1] >> 10) & 0x1f) & (1 << ((BYTE)RallyDataCountryIndex() + 1) / 2 - 1)) != 0)
-                    g_rallyStageRowEnabled[10] = 1;
             }
             FrontendMenu_GetRallyStageSelection()->itemCount = 0xb;
         } else {
@@ -11122,10 +11005,12 @@ void FrontendMenu_DrawGraphicsOptions(Menu *pMenu)
     char name[80];
     short icon[4];
     BYTE *pColour;
+    BYTE *pLineColour;
     BYTE *pSelected;
     BYTE *pUnselected;
     BYTE *pShadow;
-    MenuItem *pItem;
+    BYTE *pChoiceColour;
+    BYTE *pRowShadow;
     int textId;
     int width;
     int y0;
@@ -11133,8 +11018,8 @@ void FrontendMenu_DrawGraphicsOptions(Menu *pMenu)
     int i;
     int j;
 
-    icon[1] = 0;
     icon[0] = (int)(g_pGraphics->resX * 100) / 640;
+    icon[1] = 0;
     icon[2] = CFrontend::m_pAr640ATexture->width;
     icon[3] = CFrontend::m_pAr640ATexture->height;
     y0 = ((int)(g_pGraphics->resY * 8) / 480 + (int)(g_pGraphics->resY * 38) / 480 +
@@ -11143,151 +11028,142 @@ void FrontendMenu_DrawGraphicsOptions(Menu *pMenu)
     FrontendDraw_PlayTime();
     FrontendDraw_MenuPath(pMenu, (int)(g_pGraphics->resX * 24) / 640, (int)(g_pGraphics->resY * 38) / 480, 1, 2, NULL, -1);
     if (pMenu->cursor == 0) {
-        pColour = g_colourWhite0x00524968;
+        pLineColour = g_colourWhite0x00524968;
         pShadow = g_colourShadowWhite0x00524974;
     } else {
-        pColour = g_colourText0x0052496c;
+        pLineColour = g_colourText0x0052496c;
         pShadow = g_colourShadowText0x00524978;
     }
     g_frontendDrawRect[0] = (int)(g_pGraphics->resX * 99) / 640;
+    g_frontendDrawRect[1] = y0;
     g_frontendDrawRect[2] = (int)(g_pGraphics->resX * 282) / 640;
 
     g_frontendDrawRect[3] = 1;
-    g_frontendDrawRect[1] = y0;
     Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, pShadow, 1);
     g_frontendDrawRect[1]++;
-    Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, pColour, 1);
-    i = 0;
-    pItem = pMenu->items;
-    if (pMenu->itemCount > 0) {
-        do {
-            x = (int)(g_pGraphics->resX * 0x7a) / 640;
-            icon[1] = (int)(g_pGraphics->resY * 2) / 480 + (int)(g_pGraphics->resY * 18) / 480 + y0 +
-                      ((int)(g_pGraphics->resY * 36) / 480 * i - CFrontend::m_pAr640ATexture->height / 2);
-            if (pMenu->cursor == i) {
-                pColour = g_colourWhite0x00524968;
+    Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, pLineColour, 1);
+    for (i = 0; i < pMenu->itemCount; i++) {
+        x = (int)(g_pGraphics->resX * 0x7a) / 640;
+        icon[1] = (int)(g_pGraphics->resY * 2) / 480 + (int)(g_pGraphics->resY * 18) / 480 + y0 +
+                  ((int)(g_pGraphics->resY * 36) / 480 * i - CFrontend::m_pAr640ATexture->height / 2);
+        if (pMenu->cursor == i) {
+            pColour = g_colourWhite0x00524968;
+            pSelected = g_colourWhite0x00524968;
+            pUnselected = g_colourText0x0052496c;
+            Sprite_Queue((SpriteRect *)&CFrontend::m_pAr640ATexture->field_0x11c, (SpriteRect *)icon,
+                         CFrontend::m_pAr640ATexture, 1, 0, 0, NULL, pColour, 8);
+        } else {
+            if (pMenu->items[i].enabled) {
+                pColour = g_colourText0x0052496c;
                 pSelected = g_colourWhite0x00524968;
                 pUnselected = g_colourText0x0052496c;
-                Sprite_Queue((SpriteRect *)&CFrontend::m_pAr640ATexture->field_0x11c, (SpriteRect *)icon,
-                             CFrontend::m_pAr640ATexture, 1, 0, 0, NULL, pColour, 8);
             } else {
-                if (pItem->enabled) {
-                    pColour = g_colourText0x0052496c;
-                    pSelected = g_colourWhite0x00524968;
-                } else {
-                    pColour = g_colourDim0x00524970;
-                    pSelected = g_colourDim0x00524970;
-                }
-                pUnselected = pColour;
-                Sprite_Queue((SpriteRect *)&CFrontend::m_pAr640DTexture->field_0x11c, (SpriteRect *)icon,
-                             CFrontend::m_pAr640DTexture, 1, 0, 0, NULL, pColour, 8);
+                pColour = g_colourDim0x00524970;
+                pSelected = g_colourDim0x00524970;
+                pUnselected = g_colourDim0x00524970;
             }
-            switch (pItem->value) {
-            case 0:
-                switch (CGameInfo::GetGraphicsOptionBits1To2()) {
-                case 1:
-                    sprintf(CFrontend::m_stringDest, g_strEllipsisFormat, CFrontend::GetTextString(0x1cd));
-                    break;
-                case 2:
-                    sprintf(CFrontend::m_stringDest, g_strEllipsisFormat, CFrontend::GetTextString(0x1cc));
-                    break;
-                case 3:
-                    sprintf(CFrontend::m_stringDest, g_strEllipsisFormat, CFrontend::GetTextString(0x1cb));
-                    break;
-                default:
-                    sprintf(CFrontend::m_stringDest, g_strEllipsisFormat, CFrontend::GetTextString(0x1ce));
-                    break;
-                }
-                Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 640,
-                              (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
-                break;
+            Sprite_Queue((SpriteRect *)&CFrontend::m_pAr640DTexture->field_0x11c, (SpriteRect *)icon,
+                         CFrontend::m_pAr640DTexture, 1, 0, 0, NULL, pColour, 8);
+        }
+        switch (pMenu->items[i].value) {
+        case 0:
+            switch (CGameInfo::GetGraphicsOptionBits1To2()) {
             case 1:
-                strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(0x1cf));
-                Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 640,
-                              (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
-                j = 0;
-                if (pItem->min != 0) {
-                    textId = 0x134;
-                    do {
-                        pColour = pSelected;
-                        if (pItem->max != j)
-                            pColour = pUnselected;
-                        x = (int)(g_pGraphics->resX * 10) / 640 + x + Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
-                        Font_DrawText(1, CFrontend::GetTextString(textId), x,
-                                      (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
-                        strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(textId));
-                        j++;
-                        textId--;
-                    } while (j < pItem->min);
-                }
+                sprintf(CFrontend::m_stringDest, g_strEllipsisFormat, CFrontend::GetTextString(0x1cd));
                 break;
             case 2:
-                CGraphics::GetDisplayDeviceNames(CGraphics::GetSelectedDisplayDriverIndex(), description, name);
-                sprintf(CFrontend::m_stringDest, g_strDeviceOptionFormat, CFrontend::GetTextString(0x1d0), description);
-                Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 640,
-                              (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
+                sprintf(CFrontend::m_stringDest, g_strEllipsisFormat, CFrontend::GetTextString(0x1cc));
                 break;
             case 3:
-                sprintf(CFrontend::m_stringDest,
-                        CInput::FormatString(g_strResModeFormat, CFrontend::GetTextString(0x1d1), g_pGraphics->resX,
-                                             g_pGraphics->resY, g_pGraphics->depth));
-                Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 640,
-                              (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
-                break;
-            case 4:
-                strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(0x1d2));
-                Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 640,
-                              (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
-                j = 0;
-                if (pItem->min != 0) {
-                    do {
-                        if (pItem->max == j)
-                            pColour = pSelected;
-                        else
-                            pColour = pUnselected;
-                        x = (int)(g_pGraphics->resX * 10) / 640 + x + Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
-                        if (j == 0)
-                            textId = 0x1d6;
-                        else if (j == 1)
-                            textId = 0x1d5;
-                        else
-                            textId = 0x133;
-                        Font_DrawText(1, CFrontend::GetTextString(textId), x,
-                                      (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
-                        strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(textId));
-                        j++;
-                    } while (j < pItem->min);
-                }
-                break;
-            case 5:
-                sprintf(CFrontend::m_stringDest, g_strSwitchOptionFormat, CFrontend::GetTextString(0x1d3),
-                        Menu_GetItem(pMenu, 5)->max + 1);
-                Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 640,
-                              (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
-                break;
-            case 6:
-            case 7:
-            case 0xe:
-                Font_DrawText(1, CFrontend::GetTextString(pItem->id), (int)(g_pGraphics->resX * 0x7a) / 640,
-                              (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
+                sprintf(CFrontend::m_stringDest, g_strEllipsisFormat, CFrontend::GetTextString(0x1cb));
                 break;
             default:
+                sprintf(CFrontend::m_stringDest, g_strEllipsisFormat, CFrontend::GetTextString(0x1ce));
                 break;
             }
-            if (pMenu->cursor == i + 1 || pMenu->cursor == i) {
-                pColour = g_colourWhite0x00524968;
-                pShadow = g_colourShadowWhite0x00524974;
-            } else {
-                pColour = g_colourText0x0052496c;
-                pShadow = g_colourShadowText0x00524978;
+            Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 640,
+                          (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
+            break;
+        case 1:
+            strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(0x1cf));
+            Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 640,
+                          (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
+            for (j = 0; j < pMenu->items[i].min; j++) {
+                if (pMenu->items[i].max == j)
+                    pChoiceColour = pSelected;
+                else
+                    pChoiceColour = pUnselected;
+                x = (int)(g_pGraphics->resX * 10) / 640 + x + Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
+                Font_DrawText(1, CFrontend::GetTextString(0x134 - j), x,
+                              (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pChoiceColour, 0x11);
+                strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(0x134 - j));
             }
-            g_frontendDrawRect[1] = (int)(g_pGraphics->resY * 36) / 480 * (i + 1) + y0;
-            Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, pShadow, 1);
-            g_frontendDrawRect[1]++;
-            Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, pColour, 1);
-            pItem++;
-            i++;
-        } while (i < pMenu->itemCount);
+            break;
+        case 2:
+            CGraphics::GetDisplayDeviceNames(CGraphics::GetSelectedDisplayDriverIndex(), description, name);
+            sprintf(CFrontend::m_stringDest, g_strDeviceOptionFormat, CFrontend::GetTextString(0x1d0), description);
+            Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 640,
+                          (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
+            break;
+        case 3:
+            sprintf(CFrontend::m_stringDest,
+                    CInput::FormatString(g_strResModeFormat, CFrontend::GetTextString(0x1d1), g_pGraphics->resX,
+                                         g_pGraphics->resY, g_pGraphics->depth));
+            Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 640,
+                          (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
+            break;
+        case 4:
+            strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(0x1d2));
+            Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 640,
+                          (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
+            for (j = 0; j < pMenu->items[i].min; j++) {
+                if (pMenu->items[i].max == j)
+                    pChoiceColour = pSelected;
+                else
+                    pChoiceColour = pUnselected;
+                x = (int)(g_pGraphics->resX * 10) / 640 + x + Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
+                switch (j) {
+                case 0:
+                    textId = 0x1d6;
+                    break;
+                case 1:
+                    textId = 0x1d5;
+                    break;
+                default:
+                    textId = 0x133;
+                    break;
+                }
+                Font_DrawText(1, CFrontend::GetTextString(textId), x,
+                              (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pChoiceColour, 0x11);
+                strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(textId));
+            }
+            break;
+        case 5:
+            sprintf(CFrontend::m_stringDest, g_strSwitchOptionFormat, CFrontend::GetTextString(0x1d3),
+                    Menu_GetItem(pMenu, 5)->max + 1);
+            Font_DrawText(1, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x7a) / 640,
+                          (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
+            break;
+        case 6:
+        case 7:
+        case 0xe:
+            Font_DrawText(1, CFrontend::GetTextString(pMenu->items[i].id), (int)(g_pGraphics->resX * 0x7a) / 640,
+                          (int)(g_pGraphics->resY * 0x18) / 480 + g_frontendDrawRect[1], (int *)pColour, 0x11);
+            break;
+        default:
+            break;
+        }
+        if (pMenu->cursor == i + 1 || pMenu->cursor == i) {
+            pLineColour = g_colourWhite0x00524968;
+            pRowShadow = g_colourShadowWhite0x00524974;
+        } else {
+            pLineColour = g_colourText0x0052496c;
+            pRowShadow = g_colourShadowText0x00524978;
+        }
+        g_frontendDrawRect[1] = (int)(g_pGraphics->resY * 36) / 480 * (i + 1) + y0;
+        Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, pRowShadow, 1);
+        g_frontendDrawRect[1]++;
+        Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, pLineColour, 1);
     }
     FrontendDraw_Carousel(FrontendMenu_GetMain(), 0, NULL);
 }

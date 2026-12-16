@@ -2074,13 +2074,13 @@ void CGraphics::SetProjection(int fovX, int fovY, int farPlane, int nearPlane)
 
     scale = m_projectionScale;
     if (fovX != 0)
-        m_fovX = X87S_MUL(X87S_FILD(float, fovX), m_oneOver65536);
+        m_fovX = X87S_MUL(X87S_FILD(float, fovX), (1.0 / 65536.0));
     if (fovY != 0)
-        m_fovY = X87S_MUL(X87S_FILD(float, fovY), m_oneOver65536);
+        m_fovY = X87S_MUL(X87S_FILD(float, fovY), (1.0 / 65536.0));
     if (farPlane != 0)
-        m_farPlane = X87S_MUL(X87S_FILD(float, farPlane), m_oneOver65536);
+        m_farPlane = X87S_MUL(X87S_FILD(float, farPlane), (1.0 / 65536.0));
     if (nearPlane != 0)
-        m_nearPlane = X87S_MUL(X87S_FILD(float, nearPlane), m_oneOver65536);
+        m_nearPlane = X87S_MUL(X87S_FILD(float, nearPlane), (1.0 / 65536.0));
 
     matrix._12 = 0.0f;
     matrix._13 = 0.0f;
@@ -2096,27 +2096,27 @@ void CGraphics::SetProjection(int fovX, int fovY, int farPlane, int nearPlane)
     matrix._41 = 0.0f;
     matrix._42 = 0.0f;
     matrix._44 = 0.0f;
-    m_projection43 = -(m_nearPlane * m_farPlane) / range;
-    matrix._33 = m_projection33;
+    m_projection43 = (-(m_nearPlane * m_farPlane)) / range;
     m_projection11 = m_fovX * scale;
     matrix._11 = m_projection11;
+    matrix._33 = m_projection33;
     matrix._22 = m_projection22 = scale * m_fovY;
     matrix._43 = m_projection43;
-    m_pTextureManager->fixedProjection[0] = (int)FTOI(__int64, X87S_MUL(m_projection11, m_65536));
+    m_pTextureManager->fixedProjection[0] = (int)FTOI(__int64, X87S_MUL(m_projection11, 65536.0));
     m_pTextureManager->fixedProjection[1] = 0;
     m_pTextureManager->fixedProjection[2] = 0;
     m_pTextureManager->fixedProjection[3] = 0;
     m_pTextureManager->fixedProjection[4] = 0;
-    m_pTextureManager->fixedProjection[5] = (int)FTOI(__int64, X87S_MUL(matrix._22, m_65536));
+    m_pTextureManager->fixedProjection[5] = (int)FTOI(__int64, X87S_MUL(matrix._22, 65536.0));
     m_pTextureManager->fixedProjection[6] = 0;
     m_pTextureManager->fixedProjection[7] = 0;
     m_pTextureManager->fixedProjection[8] = 0;
     m_pTextureManager->fixedProjection[8] = 0;
-    m_pTextureManager->fixedProjection[10] = (int)FTOI(__int64, X87S_MUL(matrix._33, m_65536));
+    m_pTextureManager->fixedProjection[10] = (int)FTOI(__int64, X87S_MUL(matrix._33, 65536.0));
     m_pTextureManager->fixedProjection[11] = 0x10000;
     m_pTextureManager->fixedProjection[12] = 0;
     m_pTextureManager->fixedProjection[12] = 0;
-    m_pTextureManager->fixedProjection[14] = (int)FTOI(__int64, X87S_MUL(matrix._43, m_65536));
+    m_pTextureManager->fixedProjection[14] = (int)FTOI(__int64, X87S_MUL(matrix._43, 65536.0));
     m_pTextureManager->fixedProjection[15] = 0;
 
     tmp = matrix;
@@ -2150,8 +2150,8 @@ void CGraphics::GenerateBumpMap(Texture *pSrc, Texture *pDst)
     WORD *pOut16;
 
     memset(&srcDesc, 0, sizeof(srcDesc));
-    memset(&dstDesc, 0, sizeof(dstDesc));
     srcDesc.dwSize = sizeof(DDSURFACEDESC2);
+    memset(&dstDesc, 0, sizeof(dstDesc));
     dstDesc.dwSize = sizeof(DDSURFACEDESC2);
     pSrc->pSurface->Lock(NULL, &srcDesc, DDLOCK_READONLY | DDLOCK_WAIT, NULL);
     pDst->pSurface->Lock(NULL, &dstDesc, DDLOCK_WRITEONLY | DDLOCK_WAIT, NULL);
@@ -2599,9 +2599,7 @@ int Tri2D_Contains(int *pPoint, int *pTri)
 {
     int normal[3][2];
     int edge[3][2];
-    int side0;
-    int side1;
-    int side2;
+    int side[3];
 
     if ((pPoint[0] < pTri[0] && pPoint[0] < pTri[2] && pPoint[0] < pTri[4]) ||
         (pPoint[0] > pTri[0] && pPoint[0] > pTri[2] && pPoint[0] > pTri[4]))
@@ -2627,10 +2625,10 @@ int Tri2D_Contains(int *pPoint, int *pTri)
     edge[1][1] = FixMul(pPoint[1] - pTri[3], 0x28f);
     edge[2][0] = FixMul(pPoint[0] - pTri[4], 0x28f);
     edge[2][1] = FixMul(pPoint[1] - pTri[5], 0x28f);
-    side0 = FixMul(edge[0][0], normal[0][0]) + FixMul(edge[0][1], normal[0][1]);
-    side1 = FixMul(edge[1][0], normal[1][0]) + FixMul(edge[1][1], normal[1][1]);
-    side2 = FixMul(edge[2][0], normal[2][0]) + FixMul(edge[2][1], normal[2][1]);
-    if (side0 >= 0 && side1 >= 0 && side2 >= 0)
+    side[0] = FixMul(edge[0][0], normal[0][0]) + FixMul(edge[0][1], normal[0][1]);
+    side[1] = FixMul(edge[1][0], normal[1][0]) + FixMul(edge[1][1], normal[1][1]);
+    side[2] = FixMul(edge[2][0], normal[2][0]) + FixMul(edge[2][1], normal[2][1]);
+    if (side[0] >= 0 && side[1] >= 0 && side[2] >= 0)
         return 1;
     return 0;
 }
@@ -4130,7 +4128,6 @@ char g_str0x00521118[4] = "B2";
 // the texture directory; the file name is built from the directory of the game
 // plus the last path component of the texture entry. Resident textures are
 // skipped when the record type is 6.
-// match 62%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004b9910
 void Graphics_LoadTextureRecordList(BYTE *pRecord, char *pTextureDirectory, unsigned int recordCount, int recordType, GenericFile *archive)
 {
@@ -4139,15 +4136,15 @@ void Graphics_LoadTextureRecordList(BYTE *pRecord, char *pTextureDirectory, unsi
     char *pName;
     char fileName[260];
     unsigned int i;
-    unsigned int flags = recordCount;
+    // Not set before the loop, as in the original: a file whose name ends in
+    // one of the three suffixes is loaded with the flags of the file before it.
+    unsigned int flags;
 
-    if (recordCount != 0) {
+    if (recordCount > 0) {
         remaining = recordCount;
         do {
-            i = 0;
-            if (*(unsigned short *)(pRecord + 0xc) > 0) {
-                pEntry = (unsigned short *)(pRecord + 0x14);
-                do {
+            for (i = 0; i < *(unsigned short *)(pRecord + 0xc); i++) {
+                pEntry = (unsigned short *)(pRecord + 0x14 + i * 8);
                     pName = pTextureDirectory + *pEntry * 0x104;
                     CGenericFileLoader::StrUpperPolish((BYTE *)pName);
                     strcpy(CFrontend::m_stringDest, CInstallInfo::GetTexturesDirectory());
@@ -4155,7 +4152,7 @@ void Graphics_LoadTextureRecordList(BYTE *pRecord, char *pTextureDirectory, unsi
                             strchr(pName, '\\') + 1);
                     if (recordType == 6) {
                         if (Graphics_FindAndEnsureResidentTexture(fileName) != 0)
-                            goto nextEntry;
+                            continue;
                         if (strncmp(fileName + strlen(fileName) - 6, CGraphics::m_strSuffixBU, 2) != 0 &&
                             strncmp(fileName + strlen(fileName) - 6, g_str0x00521118, 2) != 0 &&
                             strncmp(fileName + strlen(fileName) - 6, g_str0x00521114, 2) != 0)
@@ -4164,10 +4161,6 @@ void Graphics_LoadTextureRecordList(BYTE *pRecord, char *pTextureDirectory, unsi
                         flags = recordType != 10 ? 0x90 : 0;
                     }
                     CTexture::FindLoadTexture(archive, fileName, 0, 0, 0, flags);
-nextEntry:
-                    pEntry += 4;
-                    i++;
-                } while (i < *(unsigned short *)(pRecord + 0xc));
             }
             pRecord = pRecord + 0x10 + i * 8;
             remaining--;
@@ -4411,24 +4404,23 @@ extern int g_billboardsEnabled;
 void Billboard_Reset(void);
 
 // Builds the 800-entry triangle-strip index table.
-// match 76%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004b1150
 void Particle_BuildTriangleStripIndices(void)
 {
     g_billboardCount = 0;
     g_billboardRunCount = 0;
     int vertex = 3;
-    WORD *pIndex = g_billboardIndices + 1;
+    int j = 0;
     int remaining = 800;
     do {
         int previous = vertex - 2;
-        pIndex[-1] = (WORD)(vertex - 3);
-        pIndex[0] = vertex;
-        pIndex[1] = previous + 1;
-        pIndex[2] = vertex - 3;
-        pIndex[3] = previous;
-        pIndex[4] = vertex;
-        pIndex += 6;
+        g_billboardIndices[j + 0] = (WORD)(vertex - 3);
+        g_billboardIndices[j + 1] = vertex;
+        g_billboardIndices[j + 2] = previous + 1;
+        g_billboardIndices[j + 3] = vertex - 3;
+        g_billboardIndices[j + 4] = previous;
+        g_billboardIndices[j + 5] = vertex;
+        j += 6;
         vertex += 4;
     } while (--remaining);
     g_billboardsEnabled = 1;
@@ -5856,9 +5848,13 @@ void Particle_UpdateAll(SceneNode *pView)
                 p->position.z = rel.z + wind.z;
             }
             p->position.y -= pType->gravity;
-            p->sourceVector.x += p->position.x;
-            p->sourceVector.y += p->position.y + pType->gravity / 2;
-            p->sourceVector.z += p->position.z;
+            {
+                FixVector v = p->position;
+                v.y += pType->gravity / 2;
+                p->sourceVector.x += v.x;
+                p->sourceVector.y += v.y;
+                p->sourceVector.z += v.z;
+            }
             if (pType->flags & 0x40) {
                 p->type0x52 = p->type0x56;
                 a = p->type0x56;
@@ -7377,16 +7373,16 @@ void Graphics_DrawMeshTextureBatches(Mesh *pMesh)
 
     for (n = total; n > 0; n--) {
         int texture = pTri->textures[pTri->field_0x2c];
-        if (texture != currentTexture) {
+        if (currentTexture != texture) {
             if (count > 0) {
                 CGraphics::m_pTextureManager->pD3D->DrawIndexedPrimitiveVB(
                     D3DPT_TRIANGLELIST,
                     CGraphics::m_pTextureManager->pVertexBuffers[pMesh->vertexBufferIndex],
                     pMesh->vertexOffset, pMesh->field_0x10, g_meshDrawIndices, count, 0);
             }
+            currentTexture = texture;
             count = 0;
             CGraphics::ApplyTextureStageChange(0, CGraphics::m_pTextureManager->textureBuffer[texture]);
-            currentTexture = texture;
         }
         g_meshDrawIndices[count++] = pTri->vertexIndex[0];
         g_meshDrawIndices[count++] = pTri->vertexIndex[1];

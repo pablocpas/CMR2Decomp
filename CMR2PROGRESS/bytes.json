@@ -190,9 +190,9 @@
   },
   "0x429810": {
     "n": "Car_UpdateViewNodes",
-    "s": 0.8923933209647495,
-    "x": false,
-    "fz": 0.9777365491651205,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_UpdateViewNodes"
@@ -271,9 +271,9 @@
   },
   "0x42eae0": {
     "n": "Car_UpdateGroundContact",
-    "s": 0.8787366046249295,
-    "x": false,
-    "fz": 0.9858996051889453,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_UpdateGroundContact"
@@ -388,18 +388,18 @@
   },
   "0x43c640": {
     "n": "Car_UpdateWheelLoads",
-    "s": 0.8984375,
+    "s": 0.9140625,
     "x": false,
-    "fz": 0.9921875,
+    "fz": 0.9999,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_UpdateWheelLoads"
   },
   "0x440840": {
     "n": "Car_Integrate",
-    "s": 0.7331536388140162,
+    "s": 0.7374663072776281,
     "x": false,
-    "fz": 0.8204851752021564,
+    "fz": 0.8237196765498652,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_Integrate"
@@ -757,9 +757,9 @@
   },
   "0x433890": {
     "n": "Car_StepAll",
-    "s": 0.9290780141843972,
-    "x": false,
-    "fz": 0.983451536643026,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_StepAll"
@@ -802,9 +802,9 @@
   },
   "0x434140": {
     "n": "Car_UpdateSteering",
-    "s": 0.9844961240310077,
-    "x": false,
-    "fz": 0.9875968992248062,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_UpdateSteering"
@@ -1090,9 +1090,9 @@
   },
   "0x42b4a0": {
     "n": "Car_IntegrateWheelRotation",
-    "s": 0.6419753086419753,
-    "x": false,
-    "fz": 0.8024691358024691,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_IntegrateWheelRotation"
@@ -1108,9 +1108,9 @@
   },
   "0x442e90": {
     "n": "Car_SmoothForceFeedback",
-    "s": 0.7058823529411765,
-    "x": false,
-    "fz": 0.788235294117647,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_SmoothForceFeedback"
@@ -1135,9 +1135,9 @@
   },
   "0x42e450": {
     "n": "Car_IntegrateWheelTravel",
-    "s": 0.476056338028169,
+    "s": 0.6462395543175488,
     "x": false,
-    "fz": 0.7633802816901408,
+    "fz": 0.8328690807799443,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_IntegrateWheelTravel"
@@ -1180,9 +1180,9 @@
   },
   "0x42ce60": {
     "n": "Car_StepGroundContact",
-    "s": 0.7762803234501348,
+    "s": 0.7770504428186369,
     "x": false,
-    "fz": 0.8648440508278783,
+    "fz": 0.8656141701963804,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_StepGroundContact"
@@ -1261,9 +1261,9 @@
   },
   "0x4219b0": {
     "n": "View_UpdateCamera",
-    "s": 0.7821612349914236,
+    "s": 0.7855917667238422,
     "x": false,
-    "fz": 0.9605488850771869,
+    "fz": 0.9639794168096055,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "View_UpdateCamera"
@@ -1306,16 +1306,16 @@
   },
   "0x498dd0": {
     "n": "CarEffects_Init",
-    "s": 0.7869674185463659,
-    "x": false,
-    "fz": 0.7769423558897243,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "CarEffects.cpp",
     "symbol_name": "CarEffects_Init"
   },
   "0x499de0": {
     "n": "Car_ShatterWindow",
-    "s": 0.6944596818431158,
+    "s": 0.6955567745474492,
     "x": false,
     "fz": 0.7833241908941305,
     "unknown": [],
@@ -1333,9 +1333,9 @@
   },
   "0x49a910": {
     "n": "Car_QueueWindowBreak",
-    "s": 0.7601476014760148,
-    "x": false,
-    "fz": 0.9446494464944649,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "CarEffects.cpp",
     "symbol_name": "Car_QueueWindowBreak"
@@ -1432,9 +1432,9 @@
   },
   "0x49b0d0": {
     "n": "WheelSpray_GetEffect",
-    "s": 0.8117154811715481,
-    "x": false,
-    "fz": 0.9037656903765691,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "CarEffects.cpp",
     "symbol_name": "WheelSpray_GetEffect"
@@ -1495,9 +1495,9 @@
   },
   "0x45d2d0": {
     "n": "CarEffect_SpawnExhaustParticle",
-    "s": 0.6564885496183206,
-    "x": false,
-    "fz": 0.916030534351145,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "CarEffects.cpp",
     "symbol_name": "CarEffect_SpawnExhaustParticle"
@@ -1603,9 +1603,9 @@
   },
   "0x495f50": {
     "n": "CarShadow_OffsetPointsTowardsCamera",
-    "s": 0.8947368421052632,
-    "x": false,
-    "fz": 0.9605263157894737,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "CarPhysics.cpp",
     "symbol_name": "CarShadow_OffsetPointsTowardsCamera"
@@ -1650,9 +1650,9 @@
   },
   "0x4894b0": {
     "n": "Collision_SplitBoxSeparationMovement",
-    "s": 0.7493917274939172,
+    "s": 0.9804878048780488,
     "x": false,
-    "fz": 0.9391727493917275,
+    "fz": 0.9999,
     "unknown": [],
     "f": "Collision2D.cpp",
     "symbol_name": "Collision_SplitBoxSeparationMovement"
@@ -1704,9 +1704,9 @@
   },
   "0x48a5f0": {
     "n": "Collision_SeparateCarBoxes",
-    "s": 0.9104151493080845,
-    "x": false,
-    "fz": 0.9803350327749454,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Collision2D.cpp",
     "symbol_name": "Collision_SeparateCarBoxes"
@@ -1758,7 +1758,7 @@
   },
   "0x4aa220": {
     "n": "CFileBuffer::GetGenericFileBuffer",
-    "s": 0.7559808612440191,
+    "s": 0.7607655502392344,
     "x": false,
     "fz": 0.9617224880382775,
     "unknown": [],
@@ -2289,9 +2289,9 @@
   },
   "0x486910": {
     "n": "StageObject_RebuildMirroredTiltMatrix",
-    "s": 0.7516778523489933,
-    "x": false,
-    "fz": 0.8322147651006712,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FixedPoint.cpp",
     "symbol_name": "StageObject_RebuildMirroredTiltMatrix"
@@ -2316,9 +2316,9 @@
   },
   "0x470580": {
     "n": "StageObject_UpdateMovingTransforms",
-    "s": 0.537279453614115,
+    "s": 0.5443651925820256,
     "x": false,
-    "fz": 0.7108708025042686,
+    "fz": 0.7132667617689016,
     "unknown": [],
     "f": "FixedPoint.cpp",
     "symbol_name": "StageObject_UpdateMovingTransforms"
@@ -2640,9 +2640,9 @@
   },
   "0x4d28c0": {
     "n": "FrontendDraw_AnimatedMatrixBackground",
-    "s": 0.8041666666666667,
-    "x": false,
-    "fz": 0.875,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Frontend.cpp",
     "symbol_name": "FrontendDraw_AnimatedMatrixBackground"
@@ -2955,9 +2955,9 @@
   },
   "0x4cfb30": {
     "n": "FrontendRecords_InsertStageDeviceRecord",
-    "s": 0.792,
+    "s": 0.704,
     "x": false,
-    "fz": 0.872,
+    "fz": 0.888,
     "unknown": [],
     "f": "Frontend.cpp",
     "symbol_name": "FrontendRecords_InsertStageDeviceRecord"
@@ -2991,9 +2991,9 @@
   },
   "0x4cfff0": {
     "n": "FrontendRecords_InsertArcadeDeviceRecord",
-    "s": 0.6268656716417911,
+    "s": 0.7238805970149254,
     "x": false,
-    "fz": 0.9552238805970149,
+    "fz": 0.9925373134328358,
     "unknown": [],
     "f": "Frontend.cpp",
     "symbol_name": "FrontendRecords_InsertArcadeDeviceRecord"
@@ -3189,36 +3189,36 @@
   },
   "0x4d45b0": {
     "n": "FrontendDraw_Carousel",
-    "s": 0.8740740740740741,
+    "s": 0.8761904761904762,
     "x": false,
-    "fz": 0.9333333333333333,
+    "fz": 0.9354497354497354,
     "unknown": [],
     "f": "FrontendDraw.cpp",
     "symbol_name": "FrontendDraw_Carousel"
   },
   "0x4d3360": {
     "n": "FrontendDraw_MenuList",
-    "s": 0.8403525954946132,
+    "s": 0.9158512720156555,
     "x": false,
-    "fz": 0.8677766895200784,
+    "fz": 0.9686888454011742,
     "unknown": [],
     "f": "FrontendDraw.cpp",
     "symbol_name": "FrontendDraw_MenuList"
   },
   "0x4d39a0": {
     "n": "FrontendDraw_RallyEntryList",
-    "s": 0.9824561403508771,
-    "x": false,
-    "fz": 0.9824561403508771,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendDraw.cpp",
     "symbol_name": "FrontendDraw_RallyEntryList"
   },
   "0x4d2cd0": {
     "n": "FrontendDraw_ScrollerRow",
-    "s": 0.7730426164519326,
+    "s": 0.7750247770069376,
     "x": false,
-    "fz": 0.8800792864222002,
+    "fz": 0.8840436075322101,
     "unknown": [],
     "f": "FrontendDraw.cpp",
     "symbol_name": "FrontendDraw_ScrollerRow"
@@ -3405,27 +3405,27 @@
   },
   "0x4fc070": {
     "n": "FrontendControls_UpdateBindingCapture",
-    "s": 0.7533333333333333,
-    "x": false,
-    "fz": 0.91,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendMenus.cpp",
     "symbol_name": "FrontendControls_UpdateBindingCapture"
   },
   "0x4fc500": {
     "n": "FrontendControls_EnterCalibration",
-    "s": 0.8641975308641975,
-    "x": false,
-    "fz": 0.9259259259259259,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendMenus.cpp",
     "symbol_name": "FrontendControls_EnterCalibration"
   },
   "0x4fc620": {
     "n": "FrontendControls_UpdateAxisCalibration",
-    "s": 0.7354838709677419,
-    "x": false,
-    "fz": 0.832258064516129,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendMenus.cpp",
     "symbol_name": "FrontendControls_UpdateAxisCalibration"
@@ -3477,9 +3477,9 @@
   },
   "0x4fc9f0": {
     "n": "FrontendControls_UpdateDeviceConfiguration",
-    "s": 0.6171428571428571,
-    "x": false,
-    "fz": 0.6628571428571428,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendMenus.cpp",
     "symbol_name": "FrontendControls_UpdateDeviceConfiguration"
@@ -5041,6 +5041,15 @@
     "f": "FrontendNetworkRally.cpp",
     "symbol_name": "FrontendMenu_UpdateNetworkRallySetup"
   },
+  "0x4ee170": {
+    "n": "FrontendMenu_UpdateNetworkCarSetup",
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
+    "unknown": [],
+    "f": "FrontendNetworkSetup.cpp",
+    "symbol_name": "FrontendMenu_UpdateNetworkCarSetup"
+  },
   "0x4d27c0": {
     "n": "FrontendRecords_SetProfileMode",
     "s": 1.0,
@@ -5151,9 +5160,9 @@
   },
   "0x4e0770": {
     "n": "FrontendMenu_DrawAdvancedGraphicsOptions",
-    "s": 0.9113218070273285,
-    "x": false,
-    "fz": 0.9492470719464584,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_DrawAdvancedGraphicsOptions"
@@ -5286,9 +5295,9 @@
   },
   "0x4e9f70": {
     "n": "FrontendMenu_BuildPagesAndSelectInitial",
-    "s": 0.8849270664505673,
-    "x": false,
-    "fz": 0.9627228525121556,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_BuildPagesAndSelectInitial"
@@ -5907,9 +5916,9 @@
   },
   "0x4f0620": {
     "n": "FrontendMenu_UpdateMultiplayerStageSelection",
-    "s": 0.8650519031141869,
-    "x": false,
-    "fz": 0.9688581314878892,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_UpdateMultiplayerStageSelection"
@@ -6465,9 +6474,9 @@
   },
   "0x4f37c0": {
     "n": "FrontendScroller_UpdateCursorSlide",
-    "s": 0.6126126126126126,
+    "s": 0.6445783132530121,
     "x": false,
-    "fz": 0.8528528528528528,
+    "fz": 0.891566265060241,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendScroller_UpdateCursorSlide"
@@ -6924,18 +6933,18 @@
   },
   "0x4e5630": {
     "n": "FrontendMenu_DrawProfileBestStageTimes",
-    "s": 0.6967741935483871,
-    "x": false,
-    "fz": 0.9271889400921659,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_DrawProfileBestStageTimes"
   },
   "0x4d5ad0": {
     "n": "FrontendDraw_RipplingDotIcon",
-    "s": 0.8707482993197279,
-    "x": false,
-    "fz": 0.9319727891156463,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendDraw_RipplingDotIcon"
@@ -7480,15 +7489,6 @@
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_DrawSingleRallySelection"
   },
-  "0x4ee170": {
-    "n": "FrontendMenu_UpdateNetworkCarSetup",
-    "s": 0.7003891050583657,
-    "x": false,
-    "fz": 0.9416342412451362,
-    "unknown": [],
-    "f": "FrontendScreens.cpp",
-    "symbol_name": "FrontendMenu_UpdateNetworkCarSetup"
-  },
   "0x4d6870": {
     "n": "FrontendDraw_ChampionshipEntryRow",
     "s": 0.718562874251497,
@@ -7518,9 +7518,9 @@
   },
   "0x4ed100": {
     "n": "FrontendMenu_UpdateNetworkSessionDetails",
-    "s": 0.8825065274151436,
+    "s": 0.9405684754521964,
     "x": false,
-    "fz": 0.9242819843342036,
+    "fz": 0.9819121447028424,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_UpdateNetworkSessionDetails"
@@ -7536,9 +7536,9 @@
   },
   "0x4db850": {
     "n": "FrontendMenu_DrawArcadeChampionshipTransmission",
-    "s": 0.8894230769230769,
+    "s": 0.9507803121248499,
     "x": false,
-    "fz": 0.9350961538461539,
+    "fz": 0.9843937575030012,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_DrawArcadeChampionshipTransmission"
@@ -7599,9 +7599,9 @@
   },
   "0x4e7120": {
     "n": "FrontendMenu_DrawProfileChampionshipRecords",
-    "s": 0.9013282732447818,
-    "x": false,
-    "fz": 0.9563567362428842,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_DrawProfileChampionshipRecords"
@@ -7617,9 +7617,9 @@
   },
   "0x4f0820": {
     "n": "FrontendProfile_ApplyStageSelectionAndAdvance",
-    "s": 0.7914438502673797,
-    "x": false,
-    "fz": 0.8983957219251337,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendProfile_ApplyStageSelectionAndAdvance"
@@ -7689,9 +7689,9 @@
   },
   "0x4d7380": {
     "n": "FrontendMenu_DrawProfileRenameEntry",
-    "s": 0.8,
-    "x": false,
-    "fz": 0.921875,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_DrawProfileRenameEntry"
@@ -7716,9 +7716,9 @@
   },
   "0x4d50a0": {
     "n": "FrontendMenu_DrawProfileRecordsSummary",
-    "s": 0.7984665936473165,
+    "s": 0.8427397260273972,
     "x": false,
-    "fz": 0.8817086527929902,
+    "fz": 0.903013698630137,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_DrawProfileRecordsSummary"
@@ -7734,9 +7734,9 @@
   },
   "0x4efb70": {
     "n": "FrontendMenu_EnableRallyStageRows",
-    "s": 0.8509485094850948,
-    "x": false,
-    "fz": 0.9539295392953929,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_EnableRallyStageRows"
@@ -7788,9 +7788,9 @@
   },
   "0x4dfe20": {
     "n": "FrontendMenu_DrawGraphicsOptions",
-    "s": 0.928763440860215,
-    "x": false,
-    "fz": 0.9354838709677419,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_DrawGraphicsOptions"
@@ -8175,9 +8175,9 @@
   },
   "0x41b060": {
     "n": "CGame::UpdateInRaceCallbackMachine",
-    "s": 0.7868020304568528,
+    "s": 0.789873417721519,
     "x": false,
-    "fz": 0.9187817258883249,
+    "fz": 0.9417721518987342,
     "unknown": [],
     "f": "Game.cpp",
     "symbol_name": "CGame::UpdateInRaceCallbackMachine"
@@ -8607,9 +8607,9 @@
   },
   "0x49c510": {
     "n": "Game_DrawMeshTextureRuns",
-    "s": 0.9469026548672567,
-    "x": false,
-    "fz": 0.9469026548672567,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Game.cpp",
     "symbol_name": "Game_DrawMeshTextureRuns"
@@ -8859,9 +8859,9 @@
   },
   "0x4a0ec0": {
     "n": "Network_HostNamedSession",
-    "s": 0.8036529680365296,
-    "x": false,
-    "fz": 0.9223744292237442,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Game.cpp",
     "symbol_name": "Network_HostNamedSession"
@@ -9930,9 +9930,9 @@
   },
   "0x406580": {
     "n": "CGameInfo::ApplyStageOptionUnlockFlags",
-    "s": 0.8599033816425121,
+    "s": 0.9901960784313726,
     "x": false,
-    "fz": 0.9468599033816425,
+    "fz": 0.9999,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "CGameInfo::ApplyStageOptionUnlockFlags"
@@ -10470,9 +10470,9 @@
   },
   "0x500c80": {
     "n": "OptionMenu_EnterStartState",
-    "s": 0.98,
-    "x": false,
-    "fz": 0.99,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionMenu_EnterStartState"
@@ -11280,18 +11280,18 @@
   },
   "0x4a13b0": {
     "n": "CGameInfo::EnumerateNetworkSessions",
-    "s": 0.6796116504854369,
-    "x": false,
-    "fz": 0.7378640776699029,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "CGameInfo::EnumerateNetworkSessions"
   },
   "0x4a12d0": {
     "n": "CGameInfo::EnumerateNetworkSessionsWithUserData",
-    "s": 0.6915887850467289,
-    "x": false,
-    "fz": 0.7476635514018691,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "CGameInfo::EnumerateNetworkSessionsWithUserData"
@@ -11343,9 +11343,9 @@
   },
   "0x502570": {
     "n": "OptionMenu_LoadCarSetups",
-    "s": 0.8695652173913043,
-    "x": false,
-    "fz": 0.8695652173913043,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionMenu_LoadCarSetups"
@@ -11640,9 +11640,9 @@
   },
   "0x404f40": {
     "n": "InRaceMenu_UpdateStateMachineFrame",
-    "s": 0.8380187416331994,
-    "x": false,
-    "fz": 0.9718875502008032,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "InRaceMenu_UpdateStateMachineFrame"
@@ -11730,9 +11730,9 @@
   },
   "0x401b60": {
     "n": "InRaceMenu_DrawHeaderBar",
-    "s": 0.8413793103448276,
-    "x": false,
-    "fz": 0.903448275862069,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "InRaceMenu_DrawHeaderBar"
@@ -11748,18 +11748,18 @@
   },
   "0x401d20": {
     "n": "InRaceMenu_DrawMenuRows",
-    "s": 0.7910750507099391,
-    "x": false,
-    "fz": 0.9087221095334685,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "InRaceMenu_DrawMenuRows"
   },
   "0x402460": {
     "n": "InRaceMenu_DrawNetworkPlayerList",
-    "s": 0.8844086021505376,
-    "x": false,
-    "fz": 0.9247311827956989,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "InRaceMenu_DrawNetworkPlayerList"
@@ -11772,15 +11772,6 @@
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "InRaceMenu_DrawPlayerClassRows"
-  },
-  "0x402c90": {
-    "n": "InRaceMenu_RebuildMainPage",
-    "s": 0.8480565371024735,
-    "x": false,
-    "fz": 0.9681978798586572,
-    "unknown": [],
-    "f": "GameInfo.cpp",
-    "symbol_name": "InRaceMenu_RebuildMainPage"
   },
   "0x403090": {
     "n": "InRaceMenu_BuildCameraModeOptions",
@@ -12396,18 +12387,18 @@
   },
   "0x507080": {
     "n": "OptionPreview_RebuildMeshRecord",
-    "s": 0.8722741433021807,
-    "x": false,
-    "fz": 0.9781931464174455,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionPreview_RebuildMeshRecord"
   },
   "0x509dc0": {
     "n": "OptionPreview_AnimatePreviewNodeTransforms",
-    "s": 0.9045226130653267,
+    "s": 0.985,
     "x": false,
-    "fz": 0.9798994974874372,
+    "fz": 0.985,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionPreview_AnimatePreviewNodeTransforms"
@@ -12441,9 +12432,9 @@
   },
   "0x506720": {
     "n": "OptionPreview_AnimateModelRotations",
-    "s": 0.9170305676855895,
+    "s": 0.9432314410480349,
     "x": false,
-    "fz": 0.9606986899563319,
+    "fz": 0.9868995633187773,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionPreview_AnimateModelRotations"
@@ -12459,9 +12450,9 @@
   },
   "0x506930": {
     "n": "OptionPreview_SetTargetModelAngles",
-    "s": 0.5892857142857143,
-    "x": false,
-    "fz": 0.8125,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionPreview_SetTargetModelAngles"
@@ -12675,9 +12666,9 @@
   },
   "0x50a3f0": {
     "n": "OptionMenu_DrawClampedStageTime",
-    "s": 0.8846153846153846,
+    "s": 0.9530516431924883,
     "x": false,
-    "fz": 0.9134615384615384,
+    "fz": 0.9530516431924883,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionMenu_DrawClampedStageTime"
@@ -12720,27 +12711,27 @@
   },
   "0x402000": {
     "n": "InRaceMenu_DrawLabelAndValueRows",
-    "s": 0.7852062588904695,
-    "x": false,
-    "fz": 0.8591749644381224,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "InRaceMenu_DrawLabelAndValueRows"
   },
   "0x403890": {
     "n": "InRaceMenu_DrawSliderRows",
-    "s": 0.6455122393472348,
-    "x": false,
-    "fz": 0.8921124206708976,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "InRaceMenu_DrawSliderRows"
   },
   "0x4041e0": {
     "n": "InRaceMenu_DrawCarSetupChoices",
-    "s": 0.7051744885679904,
-    "x": false,
-    "fz": 0.8435619735258725,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "InRaceMenu_DrawCarSetupChoices"
@@ -12765,9 +12756,9 @@
   },
   "0x505b40": {
     "n": "OptionMenu_AnimateSelectedPanel",
-    "s": 0.7295597484276729,
+    "s": 0.9301310043668122,
     "x": false,
-    "fz": 0.9308176100628931,
+    "fz": 0.9999,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionMenu_AnimateSelectedPanel"
@@ -12909,9 +12900,9 @@
   },
   "0x50f650": {
     "n": "OptionMenu_DrawStageSummaryPanel",
-    "s": 0.895870736086176,
+    "s": 0.9411764705882353,
     "x": false,
-    "fz": 0.9389587073608617,
+    "fz": 0.9750445632798574,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionMenu_DrawStageSummaryPanel"
@@ -12954,18 +12945,18 @@
   },
   "0x500270": {
     "n": "OptionMenu_ConfirmOrRevertHighlightedValue",
-    "s": 0.9019607843137255,
+    "s": 0.925,
     "x": false,
-    "fz": 0.954248366013072,
+    "fz": 0.975,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionMenu_ConfirmOrRevertHighlightedValue"
   },
   "0x503010": {
     "n": "OptionMenu_RevertRallyRecordGroup",
-    "s": 0.7802690582959642,
-    "x": false,
-    "fz": 0.9207772795216741,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionMenu_RevertRallyRecordGroup"
@@ -12999,17 +12990,10 @@
   },
   "0x5062d0": {
     "n": "OptionPreview_LoadStageGeometryRecord",
-    "s": 0.6379821958456974,
+    "s": 0.8820058997050148,
     "x": false,
-    "fz": 0.8011869436201781,
-    "unknown": [
-      "??_C@_05DPOJ@L?4c3d?$AA@",
-      "??_C@_05FMGM@S?4c3d?$AA@",
-      "??_C@_06CPOC@?$CFs?4c3d?$AA@",
-      "??_C@_06GGND@A1?4bfl?$AA@",
-      "??_C@_06KFEA@?$CFs?4bfl?$AA@",
-      "??_C@_07IPPI@A1N?4c3d?$AA@"
-    ],
+    "fz": 0.9941002949852508,
+    "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionPreview_LoadStageGeometryRecord"
   },
@@ -13276,9 +13260,9 @@
   },
   "0x44bcd0": {
     "n": "GameMenu_DrawSplitTimes",
-    "s": 0.80711743772242,
+    "s": 0.8095407618369527,
     "x": false,
-    "fz": 0.9252669039145908,
+    "fz": 0.9277322890708437,
     "unknown": [],
     "f": "GameMenus.cpp",
     "symbol_name": "GameMenu_DrawSplitTimes"
@@ -13294,9 +13278,9 @@
   },
   "0x44d790": {
     "n": "GameMenu_DrawStageWinner",
-    "s": 0.9506172839506173,
-    "x": false,
-    "fz": 0.9999,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameMenus.cpp",
     "symbol_name": "GameMenu_DrawStageWinner"
@@ -13501,9 +13485,9 @@
   },
   "0x454df0": {
     "n": "GameMenus_DrawTextRow",
-    "s": 0.9468085106382979,
-    "x": false,
-    "fz": 0.9468085106382979,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameMenus.cpp",
     "symbol_name": "GameMenus_DrawTextRow"
@@ -14338,18 +14322,18 @@
   },
   "0x4a8890": {
     "n": "CGraphics::SetProjection",
-    "s": 0.8527131782945736,
+    "s": 0.9844961240310077,
     "x": false,
-    "fz": 0.8837209302325582,
+    "fz": 0.9844961240310077,
     "unknown": [],
     "f": "Graphics.cpp",
     "symbol_name": "CGraphics::SetProjection"
   },
   "0x4a5880": {
     "n": "CGraphics::GenerateBumpMap",
-    "s": 0.969811320754717,
-    "x": false,
-    "fz": 0.969811320754717,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Graphics.cpp",
     "symbol_name": "CGraphics::GenerateBumpMap"
@@ -14500,9 +14484,9 @@
   },
   "0x49da50": {
     "n": "Tri2D_Contains",
-    "s": 0.9156010230179028,
-    "x": false,
-    "fz": 0.9718670076726342,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Graphics.cpp",
     "symbol_name": "Tri2D_Contains"
@@ -14853,9 +14837,9 @@
   },
   "0x4b9910": {
     "n": "Graphics_LoadTextureRecordList",
-    "s": 0.8637873754152824,
-    "x": false,
-    "fz": 0.9235880398671097,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Graphics.cpp",
     "symbol_name": "Graphics_LoadTextureRecordList"
@@ -14889,9 +14873,9 @@
   },
   "0x4b1150": {
     "n": "Particle_BuildTriangleStripIndices",
-    "s": 0.7586206896551724,
-    "x": false,
-    "fz": 0.896551724137931,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Graphics.cpp",
     "symbol_name": "Particle_BuildTriangleStripIndices"
@@ -15315,9 +15299,9 @@
   },
   "0x4b0110": {
     "n": "Particle_UpdateAll",
-    "s": 0.4727272727272727,
+    "s": 0.4868421052631579,
     "x": false,
-    "fz": 0.7471074380165289,
+    "fz": 0.756578947368421,
     "unknown": [],
     "f": "Graphics.cpp",
     "symbol_name": "Particle_UpdateAll"
@@ -15549,9 +15533,9 @@
   },
   "0x49c680": {
     "n": "Graphics_DrawMeshTextureBatches",
-    "s": 0.8934010152284264,
-    "x": false,
-    "fz": 0.934010152284264,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Graphics.cpp",
     "symbol_name": "Graphics_DrawMeshTextureBatches"
@@ -15753,6 +15737,15 @@
     "unknown": [],
     "f": "HudDash.cpp",
     "symbol_name": "StageTiming_ResetRaceDriverTimes"
+  },
+  "0x402c90": {
+    "n": "InRaceMenu_RebuildMainPage",
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
+    "unknown": [],
+    "f": "InRaceMenuPages.cpp",
+    "symbol_name": "InRaceMenu_RebuildMainPage"
   },
   "0x49fd30": {
     "n": "CInput::DInputCreate",
@@ -16260,9 +16253,9 @@
   },
   "0x40c610": {
     "n": "CInput::InitDetectedControllerSlot",
-    "s": 0.9920424403183024,
-    "x": false,
-    "fz": 0.9920424403183024,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Input.cpp",
     "symbol_name": "CInput::InitDetectedControllerSlot"
@@ -16989,9 +16982,9 @@
   },
   "0x4b1ac0": {
     "n": "Mesh_BuildParts",
-    "s": 0.8557213930348259,
-    "x": false,
-    "fz": 0.9701492537313433,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Mesh.cpp",
     "symbol_name": "Mesh_BuildParts"
@@ -18137,9 +18130,9 @@
   },
   "0x425c40": {
     "n": "NetRace_DecodeReceivedCarState",
-    "s": 0.614019520851819,
+    "s": 0.6157941437444543,
     "x": false,
-    "fz": 0.7400177462289264,
+    "fz": 0.7417923691215617,
     "unknown": [],
     "f": "NetRace.cpp",
     "symbol_name": "NetRace_DecodeReceivedCarState"
@@ -18542,9 +18535,9 @@
   },
   "0x41f560": {
     "n": "Race_BuildSelectionPaths",
-    "s": 0.9772256728778468,
-    "x": false,
-    "fz": 0.9937888198757764,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Race.cpp",
     "symbol_name": "Race_BuildSelectionPaths"
@@ -18650,9 +18643,9 @@
   },
   "0x4174e0": {
     "n": "Race_QueuePlayerCallout",
-    "s": 0.746031746031746,
-    "x": false,
-    "fz": 0.9047619047619048,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Race.cpp",
     "symbol_name": "Race_QueuePlayerCallout"
@@ -18695,9 +18688,9 @@
   },
   "0x418000": {
     "n": "Race_AssignSlotsFromCallRecord",
-    "s": 0.8267326732673267,
-    "x": false,
-    "fz": 0.9826732673267327,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Race.cpp",
     "symbol_name": "Race_AssignSlotsFromCallRecord"
@@ -18731,9 +18724,9 @@
   },
   "0x418580": {
     "n": "Race_DecodeCallSlotIcon",
-    "s": 0.864516129032258,
-    "x": false,
-    "fz": 0.9741935483870968,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Race.cpp",
     "symbol_name": "Race_DecodeCallSlotIcon"
@@ -18812,9 +18805,9 @@
   },
   "0x41a340": {
     "n": "Race_UpdateCarSurfaceSoundState",
-    "s": 0.6052631578947368,
+    "s": 0.6246719160104987,
     "x": false,
-    "fz": 0.7684210526315789,
+    "fz": 0.7926509186351706,
     "unknown": [],
     "f": "Race.cpp",
     "symbol_name": "Race_UpdateCarSurfaceSoundState"
@@ -18983,9 +18976,9 @@
   },
   "0x41db10": {
     "n": "Race_UpdateDriverReadyAndRecordState",
-    "s": 0.8215919487648673,
+    "s": 0.8226691042047533,
     "x": false,
-    "fz": 0.9441903019213175,
+    "fz": 0.9488117001828154,
     "unknown": [],
     "f": "Race.cpp",
     "symbol_name": "Race_UpdateDriverReadyAndRecordState"
@@ -19235,9 +19228,9 @@
   },
   "0x41a5c0": {
     "n": "Race_ComputeWheelSurfaceSoundVolumes",
-    "s": 0.6959199384141648,
+    "s": 0.7097767513471901,
     "x": false,
-    "fz": 0.8329484218629715,
+    "fz": 0.8483448806774442,
     "unknown": [],
     "f": "Race.cpp",
     "symbol_name": "Race_ComputeWheelSurfaceSoundVolumes"
@@ -19280,9 +19273,9 @@
   },
   "0x40d6c0": {
     "n": "RallyData_SelectOpponentSkillClasses",
-    "s": 0.9523809523809523,
+    "s": 0.9920634920634921,
     "x": false,
-    "fz": 0.9523809523809523,
+    "fz": 0.9920634920634921,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_SelectOpponentSkillClasses"
@@ -19784,9 +19777,9 @@
   },
   "0x4eb000": {
     "n": "RallyData_SetPlayerProfileInUse",
-    "s": 0.6851851851851852,
-    "x": false,
-    "fz": 0.8518518518518519,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_SetPlayerProfileInUse"
@@ -19838,9 +19831,9 @@
   },
   "0x4efe60": {
     "n": "RallyData_FillStageSplitEditorRows",
-    "s": 0.7476038338658147,
-    "x": false,
-    "fz": 0.8690095846645367,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_FillStageSplitEditorRows"
@@ -20072,9 +20065,9 @@
   },
   "0x40d9e0": {
     "n": "RallyData_InterpolateGroupGrip",
-    "s": 0.752411575562701,
-    "x": false,
-    "fz": 0.8295819935691319,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_InterpolateGroupGrip"
@@ -20225,9 +20218,9 @@
   },
   "0x4129d0": {
     "n": "RallyData_DrawCarStageGapPanel",
-    "s": 0.8580645161290322,
+    "s": 0.9238171611868484,
     "x": false,
-    "fz": 0.9129032258064517,
+    "fz": 0.9591018444266239,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_DrawCarStageGapPanel"
@@ -20351,9 +20344,9 @@
   },
   "0x471bf0": {
     "n": "RallyData_ApplyPlayerFlagsToObjects",
-    "s": 0.6851851851851852,
+    "s": 0.7777777777777778,
     "x": false,
-    "fz": 0.7777777777777778,
+    "fz": 0.8703703703703703,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_ApplyPlayerFlagsToObjects"
@@ -20459,7 +20452,7 @@
   },
   "0x420a30": {
     "n": "RallyData_UpdateCarRoute",
-    "s": 0.5903448275862069,
+    "s": 0.5917241379310345,
     "x": false,
     "fz": 0.8110344827586207,
     "unknown": [],
@@ -20927,9 +20920,9 @@
   },
   "0x40dfa0": {
     "n": "RallyData_FillEventSlotSelections",
-    "s": 0.9172413793103448,
-    "x": false,
-    "fz": 0.9999,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_FillEventSlotSelections"
@@ -21188,9 +21181,9 @@
   },
   "0x40e210": {
     "n": "RallyData_PickUnexcludedGroupEvent",
-    "s": 0.8904109589041096,
-    "x": false,
-    "fz": 0.9452054794520548,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_PickUnexcludedGroupEvent"
@@ -21260,7 +21253,7 @@
   },
   "0x40f0c0": {
     "n": "RallyData_UpdateViewFrameAndDebugOverlay",
-    "s": 0.7210994341147938,
+    "s": 0.7227162489894907,
     "x": false,
     "fz": 0.9118835893290218,
     "unknown": [],
@@ -21287,9 +21280,9 @@
   },
   "0x413e00": {
     "n": "RallyData_DrawRacePositionMarker",
-    "s": 0.8354430379746836,
-    "x": false,
-    "fz": 0.9873417721518988,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_DrawRacePositionMarker"
@@ -21458,9 +21451,9 @@
   },
   "0x414ed0": {
     "n": "RallyData_DrawSplitStandingsPanel",
-    "s": 0.86875,
+    "s": 0.9896049896049897,
     "x": false,
-    "fz": 0.9375,
+    "fz": 0.9999,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_DrawSplitStandingsPanel"
@@ -21476,18 +21469,18 @@
   },
   "0x5043b0": {
     "n": "RallyData_EnterSelectedOptionPanel",
-    "s": 0.9012345679012346,
-    "x": false,
-    "fz": 0.9012345679012346,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_EnterSelectedOptionPanel"
   },
   "0x420630": {
     "n": "RallyData_LoadSelectedRouteNodes",
-    "s": 0.7722772277227723,
-    "x": false,
-    "fz": 0.9306930693069307,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_LoadSelectedRouteNodes"
@@ -21503,9 +21496,9 @@
   },
   "0x4201d0": {
     "n": "RallyRoute_GetNodeDirection",
-    "s": 0.7173100871731009,
+    "s": 0.8674101610904585,
     "x": false,
-    "fz": 0.8542963885429639,
+    "fz": 0.8996282527881041,
     "unknown": [],
     "f": "RallyRoute.cpp",
     "symbol_name": "RallyRoute_GetNodeDirection"
@@ -22088,9 +22081,9 @@
   },
   "0x4b45d0": {
     "n": "Scene_AddShadowCaster",
-    "s": 0.6081871345029239,
+    "s": 0.69140625,
     "x": false,
-    "fz": 0.935672514619883,
+    "fz": 0.95703125,
     "unknown": [],
     "f": "SceneNode.cpp",
     "symbol_name": "Scene_AddShadowCaster"
@@ -22124,9 +22117,9 @@
   },
   "0x4b50b0": {
     "n": "Scene_ApplyGroundLightToMeshTree",
-    "s": 0.990990990990991,
-    "x": false,
-    "fz": 0.9954954954954955,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "SceneNode.cpp",
     "symbol_name": "Scene_ApplyGroundLightToMeshTree"
@@ -22349,10 +22342,12 @@
   },
   "0x4b4180": {
     "n": "Scene_EmitProjectedShadowMesh",
-    "s": 0.7217741935483871,
+    "s": 0.7338709677419355,
     "x": false,
-    "fz": 0.7741935483870968,
-    "unknown": [],
+    "fz": 0.7862903225806451,
+    "unknown": [
+      "__real@4@4002a000000000000000"
+    ],
     "f": "SceneNode.cpp",
     "symbol_name": "Scene_EmitProjectedShadowMesh"
   },
@@ -22466,9 +22461,9 @@
   },
   "0x4b8270": {
     "n": "Sector_RebuildStageGrid",
-    "s": 0.9016949152542373,
-    "x": false,
-    "fz": 0.9694915254237289,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Sector.cpp",
     "symbol_name": "Sector_RebuildStageGrid"
@@ -22901,9 +22896,9 @@
   },
   "0x4a24a0": {
     "n": "Sound_BuildSlotLoopBuffer",
-    "s": 0.9105691056910569,
-    "x": false,
-    "fz": 0.9186991869918699,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Sound.cpp",
     "symbol_name": "Sound_BuildSlotLoopBuffer"
@@ -23261,9 +23256,9 @@
   },
   "0x4a5e40": {
     "n": "Sprite_FillRect",
-    "s": 0.24,
+    "s": 0.272,
     "x": false,
-    "fz": 0.752,
+    "fz": 0.784,
     "unknown": [],
     "f": "Sprite.cpp",
     "symbol_name": "Sprite_FillRect"
@@ -23954,9 +23949,9 @@
   },
   "0x46f060": {
     "n": "StageObjects_LoadSkyAndGround",
-    "s": 0.8976377952755905,
-    "x": false,
-    "fz": 0.9921259842519685,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObjects_LoadSkyAndGround"
@@ -24035,9 +24030,9 @@
   },
   "0x472cb0": {
     "n": "Knockout_ApplyCarGroundMaterials",
-    "s": 0.8017241379310345,
-    "x": false,
-    "fz": 0.896551724137931,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Knockout_ApplyCarGroundMaterials"
@@ -24098,9 +24093,9 @@
   },
   "0x4752f0": {
     "n": "StageObject_FormatAnimatedLapTime",
-    "s": 0.9026548672566371,
+    "s": 0.6403508771929824,
     "x": false,
-    "fz": 0.9646017699115044,
+    "fz": 0.9999,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_FormatAnimatedLapTime"
@@ -24269,9 +24264,9 @@
   },
   "0x480600": {
     "n": "StageObject_UpdateDebris",
-    "s": 0.888268156424581,
+    "s": 0.9888268156424581,
     "x": false,
-    "fz": 0.9217877094972067,
+    "fz": 0.994413407821229,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_UpdateDebris"
@@ -24323,9 +24318,9 @@
   },
   "0x486500": {
     "n": "StageObject_InterpolateOrderedMotionRecords",
-    "s": 0.6341463414634146,
-    "x": false,
-    "fz": 0.8390243902439024,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_InterpolateOrderedMotionRecords"
@@ -24368,9 +24363,9 @@
   },
   "0x48c900": {
     "n": "StageObject_MoveRecursiveBoxCorners",
-    "s": 0.7176470588235294,
-    "x": false,
-    "fz": 0.788235294117647,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_MoveRecursiveBoxCorners"
@@ -24467,9 +24462,9 @@
   },
   "0x492910": {
     "n": "StageObject_FindClosestMeshVertex",
-    "s": 0.8203753351206434,
-    "x": false,
-    "fz": 0.9436997319034852,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_FindClosestMeshVertex"
@@ -24503,9 +24498,9 @@
   },
   "0x47cc50": {
     "n": "StageObject_UpdateApproachingCar",
-    "s": 0.8181818181818182,
-    "x": false,
-    "fz": 0.9636363636363636,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_UpdateApproachingCar"
@@ -24521,9 +24516,9 @@
   },
   "0x47d0e0": {
     "n": "AI_SelectCarsWithinOvertakeWindow",
-    "s": 0.8144329896907216,
-    "x": false,
-    "fz": 0.9587628865979382,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "AI_SelectCarsWithinOvertakeWindow"
@@ -24593,9 +24588,9 @@
   },
   "0x466100": {
     "n": "StageObject_UpdateProjectedDistanceFade",
-    "s": 0.7287671232876712,
-    "x": false,
-    "fz": 0.7890410958904109,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_UpdateProjectedDistanceFade"
@@ -24656,9 +24651,9 @@
   },
   "0x477ce0": {
     "n": "StageObject_AnimateCarLightLevels",
-    "s": 0.5244215938303342,
+    "s": 0.6361323155216285,
     "x": false,
-    "fz": 0.8431876606683805,
+    "fz": 0.8804071246819338,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_AnimateCarLightLevels"
@@ -24683,9 +24678,9 @@
   },
   "0x47e1e0": {
     "n": "StageObject_InterpolateHeadlightGlows",
-    "s": 0.9446640316205533,
-    "x": false,
-    "fz": 0.9565217391304348,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_InterpolateHeadlightGlows"
@@ -24809,9 +24804,9 @@
   },
   "0x488de0": {
     "n": "Collision_FindQuadEdgeOverlap",
-    "s": 0.9301075268817204,
-    "x": false,
-    "fz": 0.9731182795698925,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Collision_FindQuadEdgeOverlap"
@@ -24899,9 +24894,9 @@
   },
   "0x464cb0": {
     "n": "StageObject_UpdateSkidTrails",
-    "s": 0.831306990881459,
+    "s": 0.8404255319148937,
     "x": false,
-    "fz": 0.9240121580547113,
+    "fz": 0.9361702127659575,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_UpdateSkidTrails"
@@ -25043,9 +25038,9 @@
   },
   "0x464960": {
     "n": "StageObject_PositionRearViewLightNodes",
-    "s": 0.8286852589641435,
-    "x": false,
-    "fz": 0.9243027888446215,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_PositionRearViewLightNodes"
@@ -25367,9 +25362,9 @@
   },
   "0x46ef50": {
     "n": "StageObject_BuildCloudTexturePath",
-    "s": 0.7950310559006211,
-    "x": false,
-    "fz": 0.9565217391304348,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_BuildCloudTexturePath"
@@ -25385,9 +25380,9 @@
   },
   "0x46f330": {
     "n": "StageObject_PositionSplitViewNodes",
-    "s": 0.9014084507042254,
-    "x": false,
-    "fz": 0.9859154929577465,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_PositionSplitViewNodes"
@@ -25484,9 +25479,9 @@
   },
   "0x46bdc0": {
     "n": "Replay_EncodeControlPacket",
-    "s": 0.7448979591836735,
-    "x": false,
-    "fz": 0.9387755102040817,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Replay_EncodeControlPacket"
@@ -25502,9 +25497,9 @@
   },
   "0x46ec40": {
     "n": "StageObject_QueueTimedEventDraw",
-    "s": 0.8,
-    "x": false,
-    "fz": 0.9428571428571428,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_QueueTimedEventDraw"
@@ -25556,9 +25551,9 @@
   },
   "0x4657d0": {
     "n": "StageObject_RebuildCarExhaustPoints",
-    "s": 0.8901098901098901,
-    "x": false,
-    "fz": 0.967032967032967,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_RebuildCarExhaustPoints"
@@ -25610,9 +25605,9 @@
   },
   "0x461710": {
     "n": "StageLights_InterpolatePreset",
-    "s": 0.6306306306306306,
-    "x": false,
-    "fz": 0.8108108108108109,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageLights_InterpolatePreset"
@@ -25718,9 +25713,9 @@
   },
   "0x486fc0": {
     "n": "Collision_BuildBoxFootprint",
-    "s": 0.7527675276752768,
-    "x": false,
-    "fz": 0.8487084870848709,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Collision_BuildBoxFootprint"
@@ -25736,27 +25731,27 @@
   },
   "0x47f510": {
     "n": "Firework_InterpolateRocketColours",
-    "s": 0.7188264058679706,
+    "s": 0.9789473684210527,
     "x": false,
-    "fz": 0.9046454767726161,
+    "fz": 0.9789473684210527,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Firework_InterpolateRocketColours"
   },
   "0x46b790": {
     "n": "StageObject_SetCarVisibilityBits",
-    "s": 0.6764705882352942,
+    "s": 0.7480916030534351,
     "x": false,
-    "fz": 0.7205882352941176,
+    "fz": 0.8244274809160306,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_SetCarVisibilityBits"
   },
   "0x46b8f0": {
     "n": "StageObject_ResetCarNodeViewFlags",
-    "s": 0.6451612903225806,
-    "x": false,
-    "fz": 0.896774193548387,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_ResetCarNodeViewFlags"
@@ -25772,9 +25767,9 @@
   },
   "0x476a40": {
     "n": "CarInterior_AnimateWipers",
-    "s": 0.816793893129771,
-    "x": false,
-    "fz": 0.9389312977099237,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "CarInterior_AnimateWipers"
@@ -25790,9 +25785,9 @@
   },
   "0x48df50": {
     "n": "CarPhysics_UpdateWheelSlipAndVelocityDamping",
-    "s": 0.8823529411764706,
-    "x": false,
-    "fz": 0.9901960784313726,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "CarPhysics_UpdateWheelSlipAndVelocityDamping"
@@ -25835,9 +25830,9 @@
   },
   "0x47ca30": {
     "n": "StageObject_ProjectRotationTableRows",
-    "s": 0.3543307086614173,
+    "s": 0.4728682170542636,
     "x": false,
-    "fz": 0.5748031496062992,
+    "fz": 0.6589147286821705,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_ProjectRotationTableRows"
@@ -25907,9 +25902,9 @@
   },
   "0x492bd0": {
     "n": "StageObject_OrientLightNodesToView",
-    "s": 0.98989898989899,
-    "x": false,
-    "fz": 0.9949494949494949,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_OrientLightNodesToView"
@@ -25970,9 +25965,9 @@
   },
   "0x486c30": {
     "n": "Collision_BuildCarBox",
-    "s": 0.7289156626506024,
-    "x": false,
-    "fz": 0.9036144578313253,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Collision_BuildCarBox"
@@ -25997,18 +25992,18 @@
   },
   "0x46c8e0": {
     "n": "Replay_AdvanceLiveRecordingStreams",
-    "s": 0.8409090909090909,
-    "x": false,
-    "fz": 0.9363636363636364,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Replay_AdvanceLiveRecordingStreams"
   },
   "0x462d80": {
     "n": "StageObject_DrawProjectedViewIcon",
-    "s": 0.8652173913043478,
-    "x": false,
-    "fz": 0.8652173913043478,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_DrawProjectedViewIcon"
@@ -26024,9 +26019,9 @@
   },
   "0x46afe0": {
     "n": "CarDamage_BuildPartVertexBuffer",
-    "s": 0.9970238095238095,
-    "x": false,
-    "fz": 0.9970238095238095,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "CarDamage_BuildPartVertexBuffer"
@@ -26042,9 +26037,9 @@
   },
   "0x4873f0": {
     "n": "Collision_BuildObjectPointBounds",
-    "s": 0.7779433681073026,
-    "x": false,
-    "fz": 0.9448584202682563,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Collision_BuildObjectPointBounds"
@@ -26060,9 +26055,9 @@
   },
   "0x47cd10": {
     "n": "AI_FindClosestCarInAngleWindow",
-    "s": 0.790273556231003,
+    "s": 0.9451219512195121,
     "x": false,
-    "fz": 0.9179331306990881,
+    "fz": 0.9451219512195121,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "AI_FindClosestCarInAngleWindow"
@@ -26105,27 +26100,29 @@
   },
   "0x46d8d0": {
     "n": "Replay_EncodeCarPoseSample",
-    "s": 0.6397146254458977,
+    "s": 0.6492271105826397,
     "x": false,
-    "fz": 0.8323424494649228,
+    "fz": 0.8418549346016647,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Replay_EncodeCarPoseSample"
   },
   "0x46de20": {
     "n": "Replay_DecodeCarPoseSample",
-    "s": 0.7958477508650519,
+    "s": 0.798154555940023,
     "x": false,
-    "fz": 0.8765859284890427,
-    "unknown": [],
+    "fz": 0.8788927335640139,
+    "unknown": [
+      "__real@4@3ffeb4b4b50000000000"
+    ],
     "f": "StageObjects.cpp",
     "symbol_name": "Replay_DecodeCarPoseSample"
   },
   "0x463fe0": {
     "n": "CarLight_BuildPointGlows",
-    "s": 0.9673202614379085,
-    "x": false,
-    "fz": 0.9803921568627451,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "CarLight_BuildPointGlows"
@@ -26195,9 +26192,9 @@
   },
   "0x46d610": {
     "n": "Replay_InterpolatePoseStream",
-    "s": 0.90625,
+    "s": 0.984375,
     "x": false,
-    "fz": 0.9270833333333334,
+    "fz": 0.984375,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Replay_InterpolatePoseStream"
@@ -26213,18 +26210,18 @@
   },
   "0x47aa70": {
     "n": "SurfaceSound_UpdateNearestLocalCarEngines",
-    "s": 0.735632183908046,
+    "s": 0.8551724137931035,
     "x": false,
-    "fz": 0.8873563218390804,
+    "fz": 0.9241379310344827,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "SurfaceSound_UpdateNearestLocalCarEngines"
   },
   "0x47ad20": {
     "n": "SurfaceSound_UpdateNearestNetworkCarEngines",
-    "s": 0.6861924686192469,
+    "s": 0.7653276955602537,
     "x": false,
-    "fz": 0.8493723849372385,
+    "fz": 0.8879492600422833,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "SurfaceSound_UpdateNearestNetworkCarEngines"
@@ -26249,9 +26246,9 @@
   },
   "0x484e00": {
     "n": "CarDamage_StepClimbingCarRecords",
-    "s": 0.7358490566037735,
-    "x": false,
-    "fz": 0.9245283018867925,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "CarDamage_StepClimbingCarRecords"
@@ -26285,9 +26282,9 @@
   },
   "0x48e730": {
     "n": "Collision_ResolveSectorFaceContact",
-    "s": 0.877,
+    "s": 0.912,
     "x": false,
-    "fz": 0.908,
+    "fz": 0.942,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Collision_ResolveSectorFaceContact"
@@ -26303,9 +26300,9 @@
   },
   "0x48cc30": {
     "n": "View_UpdateTracksideZoomAndShake",
-    "s": 0.9204819277108434,
-    "x": false,
-    "fz": 0.9783132530120482,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "View_UpdateTracksideZoomAndShake"
@@ -26330,9 +26327,9 @@
   },
   "0x4760a0": {
     "n": "StageObject_LoadAndAttachCarInterior",
-    "s": 0.8037825059101655,
+    "s": 0.976303317535545,
     "x": false,
-    "fz": 0.9361702127659575,
+    "fz": 0.976303317535545,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "StageObject_LoadAndAttachCarInterior"
@@ -26357,18 +26354,18 @@
   },
   "0x47b000": {
     "n": "CarInput_UpdateRaceOrderSlot",
-    "s": 0.7017543859649122,
-    "x": false,
-    "fz": 0.9999,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "CarInput_UpdateRaceOrderSlot"
   },
   "0x47b640": {
     "n": "CarInput_UpdateWaitingStartSlot",
-    "s": 0.5930232558139535,
-    "x": false,
-    "fz": 0.9186046511627907,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "CarInput_UpdateWaitingStartSlot"
@@ -26384,9 +26381,9 @@
   },
   "0x47c2f0": {
     "n": "AI_LoadStageRouteTables",
-    "s": 0.756152125279642,
-    "x": false,
-    "fz": 0.9530201342281879,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "AI_LoadStageRouteTables"
@@ -26438,9 +26435,9 @@
   },
   "0x469c30": {
     "n": "CarDamage_PickRandomTriangleEdgePoint",
-    "s": 0.6305084745762712,
-    "x": false,
-    "fz": 0.752542372881356,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "CarDamage_PickRandomTriangleEdgePoint"
@@ -26465,9 +26462,9 @@
   },
   "0x460ca0": {
     "n": "CarDamage_EmitBodySparkBillboards",
-    "s": 0.72,
-    "x": false,
-    "fz": 0.83,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "CarDamage_EmitBodySparkBillboards"
@@ -26528,9 +26525,9 @@
   },
   "0x47e4d0": {
     "n": "Fireworks_Init",
-    "s": 0.8183079056865464,
-    "x": false,
-    "fz": 0.8654646324549237,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Fireworks_Init"
@@ -26555,9 +26552,9 @@
   },
   "0x47eab0": {
     "n": "Fireworks_Update",
-    "s": 0.9189889825016202,
+    "s": 0.9974059662775616,
     "x": false,
-    "fz": 0.9850939727802981,
+    "fz": 0.9974059662775616,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Fireworks_Update"
@@ -26897,9 +26894,9 @@
   },
   "0x456250": {
     "n": "StageTiming_RebuildSplitPositions",
-    "s": 0.267515923566879,
+    "s": 0.2802547770700637,
     "x": false,
-    "fz": 0.8535031847133758,
+    "fz": 0.8662420382165605,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_RebuildSplitPositions"
@@ -27617,9 +27614,9 @@
   },
   "0x468520": {
     "n": "CarDamage_AllocateImpactDeformRecord",
-    "s": 0.7269681742043551,
+    "s": 0.8399311531841652,
     "x": false,
-    "fz": 0.914572864321608,
+    "fz": 0.9948364888123924,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "CarDamage_AllocateImpactDeformRecord"
@@ -27644,19 +27641,23 @@
   },
   "0x467700": {
     "n": "StageDeform_ApplyRadialDent",
-    "s": 0.6071146245059289,
+    "s": 0.6102766798418973,
     "x": false,
-    "fz": 0.6671936758893281,
-    "unknown": [],
+    "fz": 0.6703557312252965,
+    "unknown": [
+      "__real@8@3fef8000000000000000"
+    ],
     "f": "StageTiming.cpp",
     "symbol_name": "StageDeform_ApplyRadialDent"
   },
   "0x467e90": {
     "n": "StageDeform_ApplyPlanarDent",
-    "s": 0.8051948051948052,
+    "s": 0.8089053803339518,
     "x": false,
-    "fz": 0.8998144712430427,
-    "unknown": [],
+    "fz": 0.9035250463821892,
+    "unknown": [
+      "__real@8@3fef8000000000000000"
+    ],
     "f": "StageTiming.cpp",
     "symbol_name": "StageDeform_ApplyPlanarDent"
   },
@@ -27734,9 +27735,9 @@
   },
   "0x459790": {
     "n": "StageTiming_DrawProjectedCarMarker",
-    "s": 0.7178770949720671,
+    "s": 0.7932960893854749,
     "x": false,
-    "fz": 0.7877094972067039,
+    "fz": 0.8994413407821229,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_DrawProjectedCarMarker"
@@ -28078,9 +28079,9 @@
   },
   "0x448de0": {
     "n": "StageTiming_AdvanceJitteredClock",
-    "s": 0.75,
-    "x": false,
-    "fz": 0.8125,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_AdvanceJitteredClock"
@@ -28105,9 +28106,9 @@
   },
   "0x45f530": {
     "n": "StageObject_ScaleViewValueByRoute",
-    "s": 0.8518518518518519,
-    "x": false,
-    "fz": 0.9999,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageObject_ScaleViewValueByRoute"
@@ -28222,9 +28223,9 @@
   },
   "0x448550": {
     "n": "StageTiming_EstimateElapsedStageTime",
-    "s": 0.796875,
-    "x": false,
-    "fz": 0.921875,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_EstimateElapsedStageTime"
@@ -28294,18 +28295,18 @@
   },
   "0x456110": {
     "n": "StageTiming_RandomizeAndSortDriverTimeTuning",
-    "s": 0.9078014184397163,
-    "x": false,
-    "fz": 0.950354609929078,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_RandomizeAndSortDriverTimeTuning"
   },
   "0x458fd0": {
     "n": "StageTiming_AdvanceTimedLapCheckpoint",
-    "s": 0.9024390243902439,
-    "x": false,
-    "fz": 0.9999,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_AdvanceTimedLapCheckpoint"
@@ -28366,9 +28367,9 @@
   },
   "0x45f260": {
     "n": "StageObject_SetupWeatherRamps",
-    "s": 0.7027027027027027,
-    "x": false,
-    "fz": 0.8468468468468469,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageObject_SetupWeatherRamps"
@@ -28384,18 +28385,18 @@
   },
   "0x424360": {
     "n": "ForceFeedback_ComputeSteeringForce",
-    "s": 0.8323353293413174,
-    "x": false,
-    "fz": 0.9461077844311377,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "ForceFeedback_ComputeSteeringForce"
   },
   "0x4247a0": {
     "n": "ForceFeedback_ComputeAxleRumble",
-    "s": 0.8368794326241135,
-    "x": false,
-    "fz": 0.9219858156028369,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "ForceFeedback_ComputeAxleRumble"
@@ -28456,9 +28457,9 @@
   },
   "0x480cb0": {
     "n": "CarPart_UpdateVibrationAngle",
-    "s": 0.9239130434782609,
-    "x": false,
-    "fz": 0.9565217391304348,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "CarPart_UpdateVibrationAngle"
@@ -28528,27 +28529,27 @@
   },
   "0x455300": {
     "n": "StageTiming_LoadSelectedTimeProfile",
-    "s": 0.7843137254901961,
-    "x": false,
-    "fz": 0.9019607843137255,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_LoadSelectedTimeProfile"
   },
   "0x4483e0": {
     "n": "StageTiming_EstimateRemainingDriverTimes",
-    "s": 0.48598130841121495,
+    "s": 0.5209302325581395,
     "x": false,
-    "fz": 0.8691588785046729,
+    "fz": 0.8744186046511628,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_EstimateRemainingDriverTimes"
   },
   "0x458a00": {
     "n": "StageTiming_BuildCheckpointSplitPositions",
-    "s": 0.7142857142857143,
-    "x": false,
-    "fz": 0.9495798319327731,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_BuildCheckpointSplitPositions"
@@ -28636,9 +28637,9 @@
   },
   "0x480e50": {
     "n": "CarPart_InitMovingSlot",
-    "s": 0.8632218844984803,
-    "x": false,
-    "fz": 0.9787234042553191,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "CarPart_InitMovingSlot"
@@ -28654,9 +28655,9 @@
   },
   "0x484f40": {
     "n": "CarPart_ResolveLocalPointGroundContact",
-    "s": 0.9038701622971286,
-    "x": false,
-    "fz": 0.9937578027465668,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "CarPart_ResolveLocalPointGroundContact"
@@ -28708,9 +28709,9 @@
   },
   "0x498620": {
     "n": "StageTiming_RecomputeCarSplitBarSamples",
-    "s": 0.6023329798515377,
+    "s": 0.6150583244962884,
     "x": false,
-    "fz": 0.8207847295864263,
+    "fz": 0.8398727465535525,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_RecomputeCarSplitBarSamples"
@@ -28807,10 +28808,12 @@
   },
   "0x456710": {
     "n": "StageTiming_PerturbComputerSplitDeltas",
-    "s": 0.508557457212714,
+    "s": 0.58679706601467,
     "x": false,
-    "fz": 0.6210268948655256,
-    "unknown": [],
+    "fz": 0.7188264058679706,
+    "unknown": [
+      "__real@8@400f8000000000000000"
+    ],
     "f": "StageTiming.cpp",
     "symbol_name": "StageTiming_PerturbComputerSplitDeltas"
   },
@@ -29104,9 +29107,9 @@
   },
   "0x477f70": {
     "n": "StageUI_DrawStageGrid",
-    "s": 0.6736842105263158,
-    "x": false,
-    "fz": 0.856140350877193,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageUI.cpp",
     "symbol_name": "StageUI_DrawStageGrid"
@@ -29194,7 +29197,7 @@
   },
   "0x4781d0": {
     "n": "Car_UpdateSurfaceParams",
-    "s": 0.6002728512960437,
+    "s": 0.616643929058663,
     "x": false,
     "fz": 0.7285129604365621,
     "unknown": [],
@@ -29284,9 +29287,9 @@
   },
   "0x47a710": {
     "n": "SurfaceSound_UpdatePlayerLoops",
-    "s": 0.8997772828507795,
+    "s": 0.9443207126948775,
     "x": false,
-    "fz": 0.9621380846325167,
+    "fz": 0.9710467706013363,
     "unknown": [],
     "f": "SurfaceTypes.cpp",
     "symbol_name": "SurfaceSound_UpdatePlayerLoops"
@@ -29320,18 +29323,18 @@
   },
   "0x478a20": {
     "n": "SurfaceText_LoadRegionalStringTable",
-    "s": 0.8403361344537815,
-    "x": false,
-    "fz": 0.9243697478991597,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "SurfaceTypes.cpp",
     "symbol_name": "SurfaceText_LoadRegionalStringTable"
   },
   "0x4786b0": {
     "n": "Surface_BlendWheelContactParameters",
-    "s": 0.8662131519274376,
+    "s": 0.9638009049773756,
     "x": false,
-    "fz": 0.9297052154195011,
+    "fz": 0.9728506787330317,
     "unknown": [],
     "f": "SurfaceTypes.cpp",
     "symbol_name": "Surface_BlendWheelContactParameters"
@@ -29707,18 +29710,18 @@
   },
   "0x490720": {
     "n": "Collision_ClassifyFaceVertices",
-    "s": 0.9702702702702702,
-    "x": false,
-    "fz": 0.9756756756756757,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "VehiclePhysics.cpp",
     "symbol_name": "Collision_ClassifyFaceVertices"
   },
   "0x482ac0": {
     "n": "Vehicle_UpdateMotion",
-    "s": 0.9090909090909091,
-    "x": false,
-    "fz": 0.9630681818181818,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "VehiclePhysics.cpp",
     "symbol_name": "Vehicle_UpdateMotion"
@@ -29743,9 +29746,9 @@
   },
   "0x48fb80": {
     "n": "Collision_ResolveSectorEdgeContact",
-    "s": 0.8228080931943593,
+    "s": 0.8142244022072348,
     "x": false,
-    "fz": 0.9160024524831392,
+    "fz": 0.9172286940527283,
     "unknown": [],
     "f": "VehiclePhysics.cpp",
     "symbol_name": "Collision_ResolveSectorEdgeContact"

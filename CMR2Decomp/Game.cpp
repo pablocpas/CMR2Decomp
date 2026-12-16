@@ -1446,65 +1446,74 @@ BOOL CGame::UpdateInRaceCallbackMachine(void)
     if (c == 4) {
         switch ((int)((*pState >> 3) & 7) - 1) {
         case 0:
-            if (RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 0x16] & 0x1f) == -1 &&
-                RallyData_GetUsableRecordCategory((pState[((*pState >> 0xc) & 0xf) * 3 + 0x16] >> 5) & 0x1f) == -1)
-                goto fail;
-            level = 2;
-            goto state1;
+            if (RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 0x16] & 0x1f) != -1 ||
+                RallyData_GetUsableRecordCategory((pState[((*pState >> 0xc) & 0xf) * 3 + 0x16] >> 5) & 0x1f) != -1) {
+                level = 2;
+                state = 1;
+            } else {
+                level = 3;
+                state = 2;
+            }
+            break;
         case 1:
-            if (RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 10] & 0x1f) == -1 &&
-                RallyData_GetUsableRecordCategory((pState[((*pState >> 0xc) & 0xf) * 3 + 10] >> 5) & 0x1f) == -1)
-                goto fail;
-            level = 2;
-            goto state1;
+            if (RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 10] & 0x1f) != -1 ||
+                RallyData_GetUsableRecordCategory((pState[((*pState >> 0xc) & 0xf) * 3 + 10] >> 5) & 0x1f) != -1) {
+                level = 2;
+                state = 1;
+            } else {
+                level = 3;
+                state = 2;
+            }
+            break;
         case 2:
-            if (RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 4] & 0x1f) == -1 &&
-                RallyData_GetUsableRecordCategory((pState[((*pState >> 0xc) & 0xf) * 3 + 4] >> 5) & 0x1f) == -1)
-                goto fail;
-            level = 2;
-            goto state1;
+            if (RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 4] & 0x1f) != -1 ||
+                RallyData_GetUsableRecordCategory((pState[((*pState >> 0xc) & 0xf) * 3 + 4] >> 5) & 0x1f) != -1) {
+                level = 2;
+                state = 1;
+            } else {
+                level = 3;
+                state = 2;
+            }
+            break;
         case 3:
-            if (RallyData_GetUsableRecordCategory((BYTE)pState[1] & 0x1f) == -1 &&
-                RallyData_GetUsableRecordCategory((pState[1] >> 5) & 0x1f) == -1)
-                goto fail;
-            level = 2;
-            goto state1;
+            if (RallyData_GetUsableRecordCategory((BYTE)pState[1] & 0x1f) != -1 ||
+                RallyData_GetUsableRecordCategory((pState[1] >> 5) & 0x1f) != -1) {
+                level = 2;
+                state = 1;
+            } else {
+                level = 3;
+                state = 2;
+            }
+            break;
         default:
-fail:
             level = 3;
             state = 2;
-            goto done;
+            break;
+        }
+    } else if ((BYTE)RallyData_IsChampionshipFinalStage() == 0 && state > 1) {
+        if (CGameInfo::GetConfiguredGameMode() != 3 && 2 >= state && CGameInfo::IsConfiguredMultiplayer() == 0) {
+            level = 1;
+            state = 2;
+        } else {
+            level = 4;
+            state = 1;
         }
     } else {
-        if ((BYTE)RallyData_IsChampionshipFinalStage() == 0 && state > 1) {
-            if (CGameInfo::GetConfiguredGameMode() != 3 && 2 >= state && CGameInfo::IsConfiguredMultiplayer() == 0) {
-                state = 2;
-                level = 1;
-                goto done;
-            }
-            level = 4;
-        } else {
-            level = 0;
-        }
+        level = 0;
+        state = 1;
     }
-state1:
-    state = 1;
-done:
     RallyData_SetSelectionBits14To15(state);
     g_raceResultLevel = level;
-    if (state > 0) {
-        pSlot = g_raceCallbackStorage.records;
-        i = state;
-        do {
-            if (g_raceEndPending != 0) {
-                g_raceEndState = 1;
-                InitializeCallbackStateRecord(pSlot, 5, level);
-            } else {
-                InitializeCallbackStateRecord(pSlot, 0, level);
-            }
-            pSlot++;
-            i--;
-        } while (i != 0);
+    pSlot = g_raceCallbackStorage.records;
+    for (i = 0; i < state; i++, pSlot++) {
+        if (g_raceEndPending != 0) {
+            g_raceEndState = 1;
+            InitializeCallbackStateRecord(pSlot, 5, level);
+        } else if (g_raceEndLatch == 0) {
+            InitializeCallbackStateRecord(pSlot, 0, level);
+        } else {
+            InitializeCallbackStateRecord(pSlot, 0, level);
+        }
     }
     InitializeCallbackStateMachine(&g_raceCallbackStorage.machine, state, g_raceCallbackStorage.records,
                  g_raceStateCallbacks, g_raceStateRules);
@@ -2111,15 +2120,14 @@ extern unsigned short g_meshDrawIndices[];
 // FUNCTION: CMR2 0x0049c510
 void Game_DrawMeshTextureRuns(Mesh *pMesh)
 {
-    int i;
-    int texture;
-    int prev = -1;
-    int count = 0;
-    int total = pMesh->triangleCount;
     MeshTriangle *pTri = pMesh->pTriangles;
+    int total = pMesh->triangleCount;
+    int count = 0;
+    int prev = -1;
+    int i;
 
     for (i = total; i > 0; i--) {
-        texture = pTri->textures[pTri->field_0x2c];
+        int texture = pTri->textures[pTri->field_0x2c];
         if (prev != texture) {
             if (count > 0) {
                 CGraphics::m_pTextureManager->pD3D->DrawIndexedPrimitiveVB(
@@ -2930,7 +2938,6 @@ extern int g_networkApplicationGuid[4];
 
 // Creates (hosts) a DirectPlay session with the given name, password and user
 // values. Returns 1 when the session was created.
-// match 87%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004a0ec0
 int Network_HostNamedSession(char *pSessionName, char *pPassword, DWORD user1, DWORD user2,
                  DWORD user3, DWORD user4, DWORD maxPlayers)
@@ -2952,32 +2959,33 @@ int Network_HostNamedSession(char *pSessionName, char *pPassword, DWORD user1, D
     SESSION.dwUser3 = user3;
     SESSION.dwUser4 = user4;
     pDP = CGame::GetDirectPlay();
-    if (pDP == NULL)
+    if (pDP != NULL) {
+        hr = ((DPMethod2)(*(void ***)pDP)[0x60 / 4])(pDP, &g_networkSession, DPOPEN_CREATE);
+        switch (hr) {
+        case DPERR_INVALIDPARAM: return 0;
+        case DPERR_ALREADYINITIALIZED: return 0;
+        case DPERR_ACCESSDENIED: return 0;
+        case DPERR_INVALIDFLAGS: return 0;
+        case DPERR_NOCONNECTION: return 0;
+        case DPERR_TIMEOUT: return 0;
+        case DPERR_USERCANCEL: return 0;
+        case DPERR_UNINITIALIZED: return 0;
+        case DPERR_NONEWPLAYERS: return 0;
+        case DPERR_INVALIDPASSWORD: return 0;
+        case DPERR_CONNECTING: return 0;
+        case DPERR_AUTHENTICATIONFAILED: return 0;
+        case DPERR_CANTLOADSSPI: return 0;
+        case DPERR_ENCRYPTIONFAILED: return 0;
+        case DPERR_SIGNFAILED: return 0;
+        case DPERR_CANTLOADSECURITYPACKAGE: return 0;
+        case DPERR_CANTLOADCAPI: return 0;
+        case DPERR_LOGONDENIED: return 0;
+        case DP_OK:
+            CGameInfo::m_sessionStateFlag = 1;
+            CGameInfo::m_sessionEnumResult = 1;
+            return 1;
+        }
         return 0;
-    hr = ((DPMethod2)(*(void ***)pDP)[0x60 / 4])(pDP, &g_networkSession, DPOPEN_CREATE);
-    switch (hr) {
-    case DPERR_INVALIDPARAM: return 0;
-    case DPERR_ALREADYINITIALIZED: return 0;
-    case DPERR_ACCESSDENIED: return 0;
-    case DPERR_INVALIDFLAGS: return 0;
-    case DPERR_NOCONNECTION: return 0;
-    case DPERR_TIMEOUT: return 0;
-    case DPERR_USERCANCEL: return 0;
-    case DPERR_UNINITIALIZED: return 0;
-    case DPERR_NONEWPLAYERS: return 0;
-    case DPERR_INVALIDPASSWORD: return 0;
-    case DPERR_CONNECTING: return 0;
-    case DPERR_AUTHENTICATIONFAILED: return 0;
-    case DPERR_CANTLOADSSPI: return 0;
-    case DPERR_ENCRYPTIONFAILED: return 0;
-    case DPERR_SIGNFAILED: return 0;
-    case DPERR_CANTLOADSECURITYPACKAGE: return 0;
-    case DPERR_CANTLOADCAPI: return 0;
-    case DPERR_LOGONDENIED: return 0;
-    case DP_OK:
-        CGameInfo::m_sessionStateFlag = 1;
-        CGameInfo::m_sessionEnumResult = 1;
-        return 1;
     }
     return 0;
 }

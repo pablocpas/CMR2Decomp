@@ -71,61 +71,48 @@ BYTE g_debrisColours[2][4] = {{0xff, 0xff, 0xff, 0xaa}, {0xff, 0, 0, 0xaa}};
 
 // Prepares the effects for a stage: random glass shards and the window
 // data of every car.
-// match 79%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00498dd0
 void CarEffects_Init(void)
 {
-    int *p;
-    int *pBase;
-    int *pV;
     FixVector mid;
     FixVector c;
     short *pOrder;
     int n;
+    int i;
     int j;
     int car;
 
     BYTE sparkColour[4] = {0xfe, 0xfe, 0xfe, 0xff};
 
-    p = (int *)g_sparkTri[0].colour;
-    do {
-        *p = *(DWORD *)sparkColour;
-        p += 6;
-    } while ((INT_PTR)p < (INT_PTR)g_sparkTri[3].colour);
-    pBase = (int *)g_glassShards[0] + 1; // &g_glassShards[0][0].y  (0x592d84 in the original)
-    do {
-        pV = pBase;
-
-        for (j = 3; j != 0; j--) {
-            pV[-1] = EFFECT_RAND();
-            pV[0] = EFFECT_RAND();
-            pV[1] = EFFECT_RAND();
-            pV += 3;
+    for (i = 0; i < 3; i++)
+        memcpy(g_sparkTri[i].colour, sparkColour, 4);
+    for (i = 0; i < 10; i++) {
+        for (j = 0; j < 3; j++) {
+            g_glassShards[i][j].x = EFFECT_RAND();
+            g_glassShards[i][j].y = EFFECT_RAND();
+            g_glassShards[i][j].z = EFFECT_RAND();
         }
-        mid.x = pBase[2] - pBase[-1];
-        mid.y = pBase[3] - pBase[0];
-        mid.z = pBase[4] - pBase[1];
+        mid.x = g_glassShards[i][1].x - g_glassShards[i][0].x;
+        mid.y = g_glassShards[i][1].y - g_glassShards[i][0].y;
+        mid.z = g_glassShards[i][1].z - g_glassShards[i][0].z;
         FixVecScale(&mid, &mid, 0x8000);
-        mid.x += pBase[-1];
-        mid.y += pBase[0];
-        mid.z += pBase[1];
-        c.x = pBase[5] - mid.x;
-        c.y = pBase[6] - mid.y;
-        c.z = pBase[7] - mid.z;
+        mid.x += g_glassShards[i][0].x;
+        mid.y += g_glassShards[i][0].y;
+        mid.z += g_glassShards[i][0].z;
+        c.x = g_glassShards[i][2].x - mid.x;
+        c.y = g_glassShards[i][2].y - mid.y;
+        c.z = g_glassShards[i][2].z - mid.z;
         FixVecScale(&c, &c, 0x8000);
         c.x += mid.x;
         c.y += mid.y;
         c.z += mid.z;
-        pV = pBase - 1;
-        for (j = 3; j != 0; j--) {
-            pV[0] -= c.x;
-            pV[1] -= c.y;
-            pV[2] -= c.z;
-            FixVecScale((FixVector *)pV, (FixVector *)pV, 0x3333);
-            pV += 3;
+        for (j = 0; j < 3; j++) {
+            g_glassShards[i][j].x -= c.x;
+            g_glassShards[i][j].y -= c.y;
+            g_glassShards[i][j].z -= c.z;
+            FixVecScale(&g_glassShards[i][j], &g_glassShards[i][j], 0x3333);
         }
-        pBase += 9;
-    } while (pBase < (int *)g_glassShards[10] + 1);
+    }
     n = Car_GetOrderCount();
     pOrder = Car_GetOrder();
     while (--n >= 0) {
@@ -259,7 +246,7 @@ void Car_ShatterWindow(FixVector *pQuad, FixVector *pDir, int window, Car *pCar)
                 len = 0xcccc;
             r = FixMul(EFFECT_RAND(), 0x10000 - len);
             a = FixMul(facing, 0x1999);
-            a = FixMul(r, a);
+            a = FixMul(a, r);
             b = FixMul(0x10000 - r, FixMul(facing, 0x1999));
             FixVecScale(&t, &t, b);
             FixVecScale(&vel, &n, a);
@@ -299,7 +286,6 @@ int Car_BreakWindow(int window, FixVector *pDir, int unused, Car *pCar)
 
 // Queues the windows broken by damage to a part of the car; the rear and
 // side part ids break two windows each.
-// match 36%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x0049a910
 void Car_QueueWindowBreak(CarPartSet *pParts, Car *pCar, unsigned int part)
 {
@@ -318,13 +304,12 @@ void Car_QueueWindowBreak(CarPartSet *pParts, Car *pCar, unsigned int part)
         g_windowSmash[0][SMASH_SLOT] = 5;
         g_windowSmashDir[0][SMASH_SLOT] = pCar->velocityDelta;
         g_windowSmashCount[pCar->index]++;
-    } else {
-        if (part == pParts->breakPartIndex[0])
-            g_windowSmash[0][SMASH_SLOT] = 0;
-        else if (part == pParts->breakPartIndex[1])
-            g_windowSmash[0][SMASH_SLOT] = 1;
-        else
-            return;
+    } else if (part == pParts->breakPartIndex[0]) {
+        g_windowSmash[0][SMASH_SLOT] = 0;
+        g_windowSmashDir[0][SMASH_SLOT] = pCar->velocityDelta;
+        g_windowSmashCount[pCar->index]++;
+    } else if (part == pParts->breakPartIndex[1]) {
+        g_windowSmash[0][SMASH_SLOT] = 1;
         g_windowSmashDir[0][SMASH_SLOT] = pCar->velocityDelta;
         g_windowSmashCount[pCar->index]++;
     }
@@ -814,12 +799,16 @@ int WheelSpray_GetEffect(int surface)
         case 2:
             switch (surface) {
             case 0x1a:
-            case 0x22:
                 g_sprayEffect = 0;
                 break;
             case 0x1c:
+                g_sprayEffect = 1;
+                break;
             case 0x1d:
                 g_sprayEffect = 1;
+                break;
+            case 0x22:
+                g_sprayEffect = 0;
                 break;
             }
             break;
@@ -828,10 +817,15 @@ int WheelSpray_GetEffect(int surface)
             case 3:
                 g_sprayEffect = 6;
                 break;
-            case 6:
+            case 4:
                 g_sprayEffect = 7;
                 break;
             case 5:
+                g_sprayEffect = 8;
+                break;
+            case 6:
+                g_sprayEffect = 7;
+                break;
             case 7:
                 g_sprayEffect = 8;
                 break;
@@ -839,18 +833,19 @@ int WheelSpray_GetEffect(int surface)
                 g_sprayEffect = 2;
                 break;
             case 9:
-            case 0xb:
                 g_sprayEffect = 9;
                 break;
             case 10:
+                g_sprayEffect = 10;
+                break;
+            case 0xb:
+                g_sprayEffect = 9;
+                break;
             case 0xc:
                 g_sprayEffect = 10;
                 break;
             case 0x1b:
                 g_sprayEffect = 1;
-                break;
-            case 4:
-                g_sprayEffect = 7;
                 break;
             }
             break;
@@ -871,14 +866,18 @@ int WheelSpray_GetEffect(int surface)
             break;
         case 7:
             switch (surface) {
-            case 0xf:
-                g_sprayEffect = 9;
-                break;
             case 0x13:
+                g_sprayEffect = 0xb;
+                break;
             case 0x14:
                 g_sprayEffect = 0xb;
                 break;
+            case 0xf:
+                g_sprayEffect = 9;
+                break;
             case 0x1a:
+                g_sprayEffect = 0xc;
+                break;
             case 0x1f:
                 g_sprayEffect = 0xc;
                 break;
@@ -1195,10 +1194,7 @@ void CarEffect_SpawnExhaustParticle(Particle *p, ParticleType *pType, SceneNode 
 {
     int car = p->field0x64;
     Car *pCar;
-    FixMatrix *pM;
-    int x;
-    int y;
-    int z;
+    FixVector pos;
 
     if (car < 8) {
         if (g_carExhaustPoints[car][1] != 0)
@@ -1207,16 +1203,15 @@ void CarEffect_SpawnExhaustParticle(Particle *p, ParticleType *pType, SceneNode 
             g_exhaustParticleSide = 0;
         pCar = Car_Get(car);
         FixMatrix_RotateVector(&g_carExhaustWorldPositions[car], &g_carExhaustPoints[car][g_exhaustParticleSide]->pos, pCar->pBodyMatrix);
-        pM = pCar->pBodyMatrix;
-        x = p->vector0x28.x + pM->position.x;
-        p->vector0x28.x = x;
-        y = p->vector0x28.y + pM->position.y;
-        z = p->vector0x28.z + pM->position.z;
-        p->vector0x28.y = y;
-        p->vector0x28.z = z;
-        p->vector0x28.x = g_carExhaustWorldPositions[car].x + x;
-        p->vector0x28.y = g_carExhaustWorldPositions[car].y + y;
-        p->vector0x28.z = g_carExhaustWorldPositions[car].z + z;
+        pos.x = pCar->pBodyMatrix->position.x;
+        pos.y = pCar->pBodyMatrix->position.y;
+        pos.z = pCar->pBodyMatrix->position.z;
+        p->vector0x28.x += pos.x;
+        p->vector0x28.y += pos.y;
+        p->vector0x28.z += pos.z;
+        p->vector0x28.x += g_carExhaustWorldPositions[car].x;
+        p->vector0x28.y += g_carExhaustWorldPositions[car].y;
+        p->vector0x28.z += g_carExhaustWorldPositions[car].z;
     }
 }
 

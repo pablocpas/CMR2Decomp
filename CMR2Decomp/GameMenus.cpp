@@ -677,7 +677,7 @@ int NetRace_GetLastSentSplit(void);
 int NetRace_GetLastSentStageIndex(void);
 int StageTiming_GetCarSplitTime(int car, int index);
 unsigned int RallyData_GetSelectionBits12To13(void);
-unsigned int RallyData_GetSelectionBits16To19(void);
+BYTE RallyData_GetSelectionBits16To19(void);
 extern BYTE g_menuTextColour[4];
 extern char g_noTimeText[];
 
@@ -960,6 +960,12 @@ void GameMenu_DrawStageWinner(Menu *pMenu)
         GameMenus_DrawTextRow((int)(g_pGraphics->resX * 30) / 640, (int)(g_pGraphics->resY * 242) / 480,
                               CFrontend::GetTextString(0x49), CFrontend::GetTextString(0x46), (char *)NULL);
         sprintf(CFrontend::m_stringDest, g_winnerFormat, g_stageRecordHolder, CFrontend::GetTextString(0x4a));
+        CGenericFileLoader::StrUpperPolish((BYTE *)CFrontend::m_stringDest);
+        resY = g_pGraphics->resY;
+        Font_DrawText(0, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 30) / 640,
+                      (resY * 10) / 480 + (resY * 242) / 480 + Font_GetLineHeight(0), (int *)g_menuFrameColour, 0x11);
+        Font_SetBlendMode(2);
+        return;
     } else {
         GameMenus_DrawTextRow((int)(g_pGraphics->resX * 30) / 640, (int)(g_pGraphics->resY * 242) / 480,
                               CFrontend::GetTextString(0x49), (char *)NULL);
@@ -2034,7 +2040,7 @@ void GameMenu_DrawRallyPointsTable(Menu *pMenu)
 }
 
 int RallyTiming_GetChampionshipPointsByPosition(int index);
-unsigned int RallyData_GetSelectionBits10To11(void);
+BYTE RallyData_GetSelectionBits10To11(void);
 
 // Draw callback of the rally results screen: "stage N of the rally" with the
 // rally name between two separator bars (before the first driver in the top
@@ -2250,7 +2256,7 @@ int NetPlayers_GetStandingPlayerIndex(int index, int total);
 unsigned int NetPlayers_GetStandingCar(int index, int total);
 int NetPlayers_GetPlayerRank(int index, int total);
 unsigned int NetPlayers_GetStandingTime(int index, int total);
-unsigned int RallyData_GetSelectionBits10To11(void);
+BYTE RallyData_GetSelectionBits10To11(void);
 unsigned int RallyData_GetSelectionBits12To13(void);
 void GameMenu_DrawInGameBreadcrumb(Menu *pMenu);
 void GameMenus_FormatModeName(char *unused, int mode);
@@ -2758,24 +2764,25 @@ void GameMenus_DrawRowFrame(short row, short yOffset, char compact)
 // FUNCTION: CMR2 0x00454df0
 void GameMenus_DrawTextRow(int x, int y, char *pText, ...)
 {
-    g_menuRect[2] = 2;
-    g_menuRect[1] = y - (int)(g_pGraphics->resY * 0x1e) / 0x1e0;
-    g_menuRect[3] = (int)(g_pGraphics->resY * 0x29) / 0x1e0;
     char *pCur = pText;
+    int px = x;
+    g_menuRect[1] = y - (int)(g_pGraphics->resY * 0x1e) / 0x1e0;
+    g_menuRect[2] = 2;
+    g_menuRect[3] = (int)(g_pGraphics->resY * 0x29) / 0x1e0;
     va_list ppNext;
     va_start(ppNext, pText);
     while (pCur != NULL) {
         CGenericFileLoader::StrLowerPolish(pCur);
-        Font_DrawText(2, pCur, x, y, (int *)g_menuFrameColour, 0x11);
+        Font_DrawText(2, pCur, px, y, (int *)g_menuFrameColour, 0x11);
         sprintf(CFrontend::m_stringDest, pCur);
         pCur = va_arg(ppNext, char *);
         if (pCur == NULL) {
             break;
         }
-        x += (int)(g_pGraphics->resX * 8) / 0x280 + Font_GetTextWidth(2, (BYTE *)CFrontend::m_stringDest);
-        g_menuRect[0] = (short)x;
+        px += (int)(g_pGraphics->resX * 8) / 0x280 + Font_GetTextWidth(2, (BYTE *)CFrontend::m_stringDest);
+        g_menuRect[0] = (short)px;
         Sprite_FillRect(&g_pGraphics->field309_0x150, g_menuRect, g_menuFrameColour, 2);
-        x += (int)(g_pGraphics->resX * 8) / 0x280 + 2;
+        px += (int)(g_pGraphics->resX * 8) / 0x280 + 2;
     }
     va_end(ppNext);
 }
@@ -3043,7 +3050,7 @@ unsigned char CGameInfo::GetGameModeOptionBit19(void);
 unsigned char CGameInfo::GetSoundOptionBit30(void);
 unsigned int CGameInfo::GetActiveCheatMask(void);
 unsigned int CGameInfo::GetNetworkOptionBit11(void);
-unsigned int RallyData_GetSelectionBits10To11(void);
+BYTE RallyData_GetSelectionBits10To11(void);
 unsigned char RallyData_GetSelectionFlag28(void);
 unsigned int RallyData_GetSetupModeBits(void);
 unsigned int RallyData_GetSetupFlag11(void);
@@ -3072,7 +3079,7 @@ int Frontend_AccumulateMinimumRallyStageTime(int player, int driver);
 int Frontend_CopyImprovedStageRecordAndSplits(int player, int driver, char *pName);
 int FrontendRecords_InsertStageDeviceRecord(int param1, int index, char *pName);
 int FrontendRecords_InsertStageCategoryRecord(int param1, int index, char *pName);
-char FrontendRecords_InsertArcadeDeviceRecord(int param1, int index, char *pName);
+int FrontendRecords_InsertArcadeDeviceRecord(int param1, int index, char *pName);
 unsigned char GameInfo_GetFrontendSessionFlag(void);
 void GameMenu_BuildStageResultsMenu(char showContinueItem, Menu *pParent);
 CategoryBestResults *RallyData_GetDriverBestResults(int index);

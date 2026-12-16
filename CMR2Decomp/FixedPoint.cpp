@@ -450,13 +450,11 @@ void FixBasis_Rotate(FixBasis *pBasis, unsigned short *pAngles)
 // Builds the rotation matrix for a rotation of angle (12-bit) about the
 // unit axis (Rodrigues), with the scratch products left in the globals.
 // FUNCTION: CMR2 0x004adb10
-void FixMatrix_FromAxisAngle(FixMatrix *pOut, FixVector *pAxis, int angle)
+void FixMatrix_FromAxisAngle(FixMatrix *pOut, FixVector *pAxis, short angle)
 {
-    int neg;
-
-    neg = -angle;
-    g_rotSin = g_sinTable[neg & 0xfff];
-    g_rotCos = g_sinTable[(neg + 0x400) & 0xfff];
+    angle = -angle;
+    g_rotSin = FixSin(angle);
+    g_rotCos = FixSin(angle + 0x400);
     g_rotOneMinusCos = 0x10000 - g_rotCos;
     g_rotAxisXX = FixMul(pAxis->x, pAxis->x);
     g_rotAxisYY = FixMul(pAxis->y, pAxis->y);
@@ -1173,33 +1171,31 @@ extern double g_fixedDegreesToAngle12;
 // FUNCTION: CMR2 0x00486910
 void StageObject_RebuildMirroredTiltMatrix(CameraRecord *pObj, int *pSrc)
 {
-    FixMatrix *pMat = &pObj->matrix;
     FixMatrix *pRef = (FixMatrix *)pSrc;
     int idx;
     int angle;
     int v;
 
-    memcpy(pMat, pSrc, 0x40);
+    memcpy(&pObj->matrix, pSrc, 0x40);
     idx = pObj->index;
     if (g_carPartStateTables.modes[idx] == 2) {
-        pMat->right.x = pRef->forward.x;
-        pMat->right.y = pRef->forward.y;
-        pMat->right.z = pRef->forward.z;
-        pMat->forward.x = -pRef->right.x;
-        pMat->forward.y = -pRef->right.y;
-        angle = -pRef->right.z;
+        pObj->matrix.right.x = pRef->forward.x;
+        pObj->matrix.right.y = pRef->forward.y;
+        pObj->matrix.right.z = pRef->forward.z;
+        pObj->matrix.forward.x = -pRef->right.x;
+        pObj->matrix.forward.y = -pRef->right.y;
+        pObj->matrix.forward.z = -pRef->right.z;
     } else {
-        pMat->right.x = -pRef->forward.x;
-        pMat->right.y = -pRef->forward.y;
-        pMat->right.z = -pRef->forward.z;
-        pMat->forward.x = pRef->right.x;
-        pMat->forward.y = pRef->right.y;
-        angle = pRef->right.z;
+        pObj->matrix.right.x = -pRef->forward.x;
+        pObj->matrix.right.y = -pRef->forward.y;
+        pObj->matrix.right.z = -pRef->forward.z;
+        pObj->matrix.forward.x = pRef->right.x;
+        pObj->matrix.forward.y = pRef->right.y;
+        pObj->matrix.forward.z = pRef->right.z;
     }
-    pMat->forward.z = angle;
     angle = g_carPartStateTables.modes[idx] == 0 ? 10 : 0;
     v = (int)FTOI(__int64, X87S_MUL((double)angle, CGraphics::m_65536));
-    FixMatrix_RotateAboutRight((FixMatrix *)pMat,
+    FixMatrix_RotateAboutRight(&pObj->matrix,
                                (unsigned short)FTOI(__int64, X87S_MUL((double)v, g_fixedDegreesToAngle12)));
     View_PositionFromCarProfile(pObj, (FixMatrix *)pSrc);
 }
@@ -1447,7 +1443,6 @@ void StageObject_UpdateMovingTransforms(void)
     FixVector pos;
     FixVector step;
     FixVector grav;
-    FixVector v;
     FixAngles angles;
     FixMatrix *pMatrix;
     MovingObject *pObj;
@@ -1480,9 +1475,9 @@ void StageObject_UpdateMovingTransforms(void)
             FixMatrix_GetUp(&basis.up, pMatrix);
             FixMatrix_GetForward(&basis.forward, pMatrix);
 
-            angles.x = FIX_ANGLE(FixMul(g_physicsTimeStep, vecE0.x));
-            angles.y = FIX_ANGLE(FixMul(g_physicsTimeStep, vecE0.y));
-            angles.z = FIX_ANGLE(FixMul(g_physicsTimeStep, vecE0.z));
+            angles.x = FIX_ANGLE(FixMul(vecE0.x, g_physicsTimeStep));
+            angles.y = FIX_ANGLE(FixMul(vecE0.y, g_physicsTimeStep));
+            angles.z = FIX_ANGLE(FixMul(vecE0.z, g_physicsTimeStep));
             FixBasis_Rotate(&basis, (unsigned short *)&angles);
 
             // Rebuilds an orthonormal basis out of up/right unless the object is
@@ -1559,9 +1554,9 @@ void StageObject_UpdateMovingTransforms(void)
 
             FILL_PROBE_TABLE(pObj)
             vecE0 = pObj->spin;
-            angles.x = FIX_ANGLE(FixMul(g_physicsTimeStep, vecE0.x));
-            angles.y = FIX_ANGLE(FixMul(g_physicsTimeStep, vecE0.y));
-            angles.z = FIX_ANGLE(FixMul(g_physicsTimeStep, vecE0.z));
+            angles.x = FIX_ANGLE(FixMul(vecE0.x, g_physicsTimeStep));
+            angles.y = FIX_ANGLE(FixMul(vecE0.y, g_physicsTimeStep));
+            angles.z = FIX_ANGLE(FixMul(vecE0.z, g_physicsTimeStep));
             FixBasis_Rotate(&basis, (unsigned short *)&angles);
 
             // Gravity of the object (zeroed while its "on the ground" flag at
@@ -1598,6 +1593,7 @@ void StageObject_UpdateMovingTransforms(void)
                 len2 = FixVecLength(&vecE0);
 
                 if (len < 0x28f && len2 < 0x28f) {
+                    FixVector v;
                     pObj->spin.x = 0;
                     pObj->spin.y = 0;
                     pObj->spin.z = 0;

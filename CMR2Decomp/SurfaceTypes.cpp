@@ -235,11 +235,14 @@ void Car_UpdateSurfaceParams(Car *pCar, int blend)
         diff = g_surfaceGrip2[s1][1] - g_surfaceGrip2[s0][1];
         grip2B = FixMul(diff, blend) + g_surfaceGrip2[s0][1];
         diff = g_surface0x51e2b8[s1] - g_surface0x51e2b8[s0];
-        v2b8 = FixMul(diff, blend) + g_surface0x51e2b8[s0];
+        v2b8 = FixMul(diff, blend);
+        v2b8 += g_surface0x51e2b8[s0];
         diff = g_surface0x51e4f8[s1] - g_surface0x51e4f8[s0];
-        v4f8 = FixMul(diff, blend) + g_surface0x51e4f8[s0];
+        v4f8 = FixMul(diff, blend);
+        v4f8 += g_surface0x51e4f8[s0];
         diff = g_surface0x51e5b8[s1] - g_surface0x51e5b8[s0];
-        v5b8 = FixMul(diff, blend) + g_surface0x51e5b8[s0];
+        v5b8 = FixMul(diff, blend);
+        v5b8 += g_surface0x51e5b8[s0];
         diff = g_surface0x51e738[s1] - g_surface0x51e738[s0];
         v738 = FixMul(diff, blend) + g_surface0x51e738[s0];
         diff = g_surfaceSoftness[s1][0] - g_surfaceSoftness[s0][0];
@@ -1259,6 +1262,7 @@ void SurfaceSound_UpdatePlayerLoops(int player, int listener)
     Car *pCar;
     int pitch;
     int speed;
+    int load;
     int clampedPitch;
     int state[7];
 
@@ -1316,10 +1320,14 @@ void SurfaceSound_UpdatePlayerLoops(int player, int listener)
         speed = 0;
     else if (speed > 0x104)
         speed = 0x104;
-    state[4] = (FixDiv(FixMul(pCar->throttleTorque, 0x640000), pCar->maxThrottleTorque) < 0x50000 ? 0 : 0x640000) >> 16;
+    if (!(FixDiv(FixMul(pCar->throttleTorque, 0x640000), pCar->maxThrottleTorque) < 0x50000))
+        load = 0x640000;
+    else
+        load = 0;
     state[0] = pitch;
     state[2] = speed;
     state[3] = pCar->gear;
+    state[4] = load >> 16;
     state[5] = 0;
     state[6] = 0;
     Surface_UpdatePlayerEngineSounds(state, player, listener);
@@ -1493,41 +1501,30 @@ BYTE Surface_FreeTextureData(void);
 
 // Loads the game text of the region's language and splits it into the
 // string table (release callback Surface_FreeTextureData).
-// match 80%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00478a20
 BYTE SurfaceText_LoadRegionalStringTable(void)
 {
-    char *names[10];
+    char *region0Languages[5] = { g_strLangEnglish, g_strLangFrench, g_strLangSpanish, g_strLangItalian, g_strLangGerman };
+    char *region1Languages[3] = { g_strLangEngUsa, g_strLangFrench, g_strLangSpanish };
+    char *region2Languages[1] = { g_strLangEnglish };
+    char *region3Languages[1] = { g_strLangPolish };
     char **pList;
 
-    names[5] = g_strLangEnglish;
-    names[6] = g_strLangFrench;
-    names[7] = g_strLangSpanish;
-    names[8] = g_strLangItalian;
-    names[9] = g_strLangGerman;
-    names[2] = g_strLangEngUsa;
-    names[3] = g_strLangFrench;
-    names[4] = g_strLangSpanish;
-    names[0] = g_strLangEnglish;
-    names[1] = g_strLangPolish;
     switch (CGameInfo::GetGameRegion()) {
     case 0:
-        pList = &names[5];
+        pList = region0Languages;
         break;
     case 1:
-        pList = &names[2];
+        pList = region1Languages;
         break;
     case 2:
-        pList = &names[0];
+        pList = region2Languages;
         break;
     case 3:
-        pList = &names[1];
-        break;
-    default:
-        // the original loads names[1] itself as the list (a region outside 0..3)
-        pList = (char **)names[1];
+        pList = region3Languages;
         break;
     }
+    // A region outside 0..3 leaves pList unset, as in the original.
     sprintf(CFrontend::m_stringDest, g_strTxtFormat, pList[CGameInfo::GetGameLanguage()]);
     g_pRegionalTextFile = CGenericFileLoader::FindFile((GenericFile *)StageTiming_GetStageFile6(), CFrontend::m_stringDest,
                                                    (BYTE *)g_surfaceTexturePath, 0, 0);
@@ -1555,6 +1552,7 @@ void Surface_BlendWheelContactParameters(Car *pWheel, int unused)
     BYTE *pOut2;
     int id;
     int blend;
+    int scale;
 
     pMix = &pWheel->surfaceCompressionWords[(offsetof(Car, wheelSpinForBodyLean) + 3 * sizeof(int) - offsetof(Car, surfaceCompressionWords)) / sizeof(int)];
     pId = &pWheel->wheelSurface[3];
@@ -1605,6 +1603,7 @@ void Surface_BlendWheelContactParameters(Car *pWheel, int unused)
         pId -= 2;
     } while (--i);
 
+    scale = 0x51e;
     pId = &pWheel->wheelSurface[3];
     pOut2 = &pWheel->surfaceOutputBytes[offsetof(Car, wheelSurfaceFx) + 3 * sizeof(CarWheelSurface) + offsetof(CarWheelSurface, effect) + 1];
     i = 2;
@@ -1613,7 +1612,7 @@ void Surface_BlendWheelContactParameters(Car *pWheel, int unused)
         CarSurfacePairedWheelOutput(pOut2)->effect[0] = g_surfaceEffect[id][0];
         CarSurfacePairedWheelOutput(pOut2)->effect[1] = g_surfaceEffect[id][1];
         CarSurfacePairedWheelOutput(pOut2)->drag =
-            FixMul(0x51e, g_surfaceDrag[g_surfaceDragIndex[id] + pWheel->surfaceDragLevel * 9]);
+            FixMul(g_surfaceDrag[g_surfaceDragIndex[id] + pWheel->surfaceDragLevel * 9], scale);
         CarSurfacePairedWheelOutput(pOut2)->extraGrip = 0;
         total += g_surfaceNoise[id] * 2;
         CarSurfacePairedWheelOutput(pOut2)[-1].effect[0] = CarSurfacePairedWheelOutput(pOut2)->effect[0];
@@ -1624,9 +1623,8 @@ void Surface_BlendWheelContactParameters(Car *pWheel, int unused)
         pOut2 -= 2 * sizeof(CarWheelSurface);
     } while (--i);
 
-    total = (total & 0xfffffffc) << 14;
-    pWheel->surfaceNoiseTarget = total;
-    v = FixMul(total, 0x28f);
+    pWheel->surfaceNoiseTarget = (total >> 2) << 16;
+    v = FixMul(pWheel->surfaceNoiseTarget, 0x28f);
     blend = pWheel->surfaceNoise;
     pWheel->surfaceNoiseTarget = v;
     i = v - blend;

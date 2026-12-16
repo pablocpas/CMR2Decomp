@@ -773,14 +773,11 @@ void Car_ApplyViewTransforms(int viewIndex)
 // Places the two view-dependent child nodes of every car (0x748 in front of
 // the body towards the view, 0x74c behind it) along the car -> view
 // direction, scaled with the distance.
-// match 75%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00429810
 void Car_UpdateViewNodes(int viewIndex)
 {
     int len;
-    short *pOrder;
     int nearDist;
-    int n;
     int s;
     int i;
     int farDist;
@@ -795,50 +792,44 @@ void Car_UpdateViewNodes(int viewIndex)
     nearDist = 0x1999;
     farDist = 0x8000;
     FixMatrix_GetPosition(&pos, &g_viewNodes[viewIndex]->current);
-    i = g_carOrderCount - 1;
-    if (i >= 0) {
-        n = i + 1;
-        pOrder = &g_carOrder[i];
-        do {
-            pCar = Car_Get(*pOrder);
-            if (pCar->pViewNodeNear != NULL || pCar->pViewNodeFar != NULL) {
-                FixMatrix_GetPosition(&carPos, &pCar->pBodyNode->current);
-                delta.x = carPos.x - pos.x;
-                delta.y = carPos.y - pos.y;
-                delta.z = carPos.z - pos.z;
-                if (FIX_ABS(delta.x) <= 0x800000 && FIX_ABS(delta.y) <= 0x800000 && FIX_ABS(delta.z) <= 0x800000) {
-                    len = FixVecLength(&delta);
-                    if (len == 0)
-                        goto next;
-                    FixVecScaleRecip(&delta, &delta, len);
-                } else {
-                    delta.x /= 128;
-                    delta.y /= 128;
-                    delta.z /= 128;
-                    len = FixVecLength(&delta);
-                    FixVecScaleRecip(&delta, &delta, len);
-                    len <<= 7;
+    for (i = g_carOrderCount - 1; i >= 0; i--) {
+        int car = g_carOrder[i];
+
+        pCar = Car_Get(car);
+        if (pCar->pViewNodeNear != NULL || pCar->pViewNodeFar != NULL) {
+            FixMatrix_GetPosition(&carPos, &pCar->pBodyNode->current);
+            delta.x = carPos.x - pos.x;
+            delta.y = carPos.y - pos.y;
+            delta.z = carPos.z - pos.z;
+            if (FIX_ABS(delta.x) <= 0x800000 && FIX_ABS(delta.y) <= 0x800000 && FIX_ABS(delta.z) <= 0x800000) {
+                len = FixVecLength(&delta);
+                if (len == 0)
+                    continue;
+                FixVecScaleRecip(&delta, &delta, len);
+            } else {
+                delta.x /= 128;
+                delta.y /= 128;
+                delta.z /= 128;
+                len = FixVecLength(&delta);
+                FixVecScaleRecip(&delta, &delta, len);
+                len *= 128;
+            }
+            if (len != 0) {
+                FixMatrix_InverseRotateVector(&local, &delta, &pCar->pBodyNode->current);
+                if (pCar->pViewNodeNear != NULL) {
+                    FixVecScale(&viewPos, &local, nearDist);
+                    FixMatrix_SetPosition(&viewPos, &(pCar->pViewNodeNear)->current);
+                    s = FixDiv(nearDist, len) + 0x10000;
+                    SCALE_NODE_AXES(pCar->pViewNodeNear, s)
                 }
-                if (len != 0) {
-                    FixMatrix_InverseRotateVector(&local, &delta, &pCar->pBodyNode->current);
-                    if (pCar->pViewNodeNear != NULL) {
-                        FixVecScale(&viewPos, &local, nearDist);
-                        FixMatrix_SetPosition(&viewPos, &(pCar->pViewNodeNear)->current);
-                        s = FixDiv(nearDist, len) + 0x10000;
-                        SCALE_NODE_AXES(pCar->pViewNodeNear, s)
-                    }
-                    if (pCar->pViewNodeFar != NULL) {
-                        FixVecScale(&viewPos, &local, -farDist);
-                        FixMatrix_SetPosition(&viewPos, &(pCar->pViewNodeFar)->current);
-                        s = 0x10000 - FixDiv(farDist, len);
-                        SCALE_NODE_AXES(pCar->pViewNodeFar, s)
-                    }
+                if (pCar->pViewNodeFar != NULL) {
+                    FixVecScale(&viewPos, &local, -farDist);
+                    FixMatrix_SetPosition(&viewPos, &(pCar->pViewNodeFar)->current);
+                    s = 0x10000 - FixDiv(farDist, len);
+                    SCALE_NODE_AXES(pCar->pViewNodeFar, s)
                 }
             }
-next:
-            n--;
-            pOrder--;
-        } while (n != 0);
+        }
     }
 }
 
@@ -1502,11 +1493,10 @@ void Car_UpdateGroundContact(void)
         }
         g_pCurrentCar->groundRightDot = FixVecDot(&g_pCurrentCar->right, &g_pCurrentCar->groundNormal);
         g_pCurrentCar->groundUpDot = FixVecDot(&g_pCurrentCar->up, &g_pCurrentCar->groundNormal);
-        dot = FixVecDot(&g_pCurrentCar->forward, &g_pCurrentCar->groundNormal);
+        g_pCurrentCar->groundForwardDot = FixVecDot(&g_pCurrentCar->forward, &g_pCurrentCar->groundNormal);
     } else {
         for (i = 0; i < 8; i++) {
-            d = g_pCurrentCar->corners[i].y - g_pCurrentCar->cornerHeight[i];
-            if (FIX_ABS(d) < 0x3333) {
+            if (FIX_ABS(g_pCurrentCar->corners[i].y - g_pCurrentCar->cornerHeight[i]) < 0x3333) {
                 Car_UpdateGroundNormal();
                 Car_SolveUpright();
                 flag = 1;
@@ -1515,9 +1505,8 @@ void Car_UpdateGroundContact(void)
         }
         g_pCurrentCar->groundRightDot = FixVecDot(&g_pCurrentCar->right, &g_pCurrentCar->groundNormal);
         g_pCurrentCar->groundUpDot = FixVecDot(&g_pCurrentCar->up, &g_pCurrentCar->groundNormal);
-        dot = FixVecDot(&g_pCurrentCar->forward, &g_pCurrentCar->groundNormal);
+        g_pCurrentCar->groundForwardDot = FixVecDot(&g_pCurrentCar->forward, &g_pCurrentCar->groundNormal);
     }
-    g_pCurrentCar->groundForwardDot = dot;
 
     if (flag == 0) {
         g_pCurrentCar->flipActive[2] = 0;
@@ -1557,8 +1546,8 @@ void Car_UpdateGroundContact(void)
     if (g_pCurrentCar->deepestCorner != -1 && g_pCurrentCar->deepestCorner != prevDeepest) {
         FixMatrix_InverseRotateVector(&g_carContactWork, &g_pCurrentCar->groundNormal,
                                       g_pCurrentCar->pWorld);
-        dot = FixVecDot(&g_carContactWork, &g_pCurrentCar->angularVelocity);
-        FixVecScale(&g_carContactWork, &g_carContactWork, dot);
+        d = FixVecDot(&g_carContactWork, &g_pCurrentCar->angularVelocity);
+        FixVecScale(&g_carContactWork, &g_carContactWork, d);
         g_carContactWork.x = g_pCurrentCar->angularVelocity.x - g_carContactWork.x;
         g_carContactWork.y = g_pCurrentCar->angularVelocity.y - g_carContactWork.y;
         g_carContactWork.z = g_pCurrentCar->angularVelocity.z - g_carContactWork.z;
@@ -1588,7 +1577,7 @@ void Car_UpdateGroundContact(void)
         if (FIX_ABS(g_pCurrentCar->angularVelocity.z) >= 0x28f)
             return;
     }
-    if (g_pCurrentCar->wheelsOnGround != 0) {
+    if (g_pCurrentCar->wheelsOnGround > 0) {
         g_pCurrentCar->useUpperCollisionCorners = 0;
         g_pCurrentCar->upperCornerHoldTimer = 0;
         g_pCurrentCar->field_0xc04[0] = 0;
@@ -2828,7 +2817,7 @@ void Car_UpdateSuspension(void)
         flat.y = 0;
         flat.z = 0x10000;
         angle = FTOI(short, X87S_MUL((double)FixMul(g_pCurrentCar->engineReactionPhase << 16, 0x3333), g_fixedDegreesToAngle12));
-        ((void (__stdcall *)(FixMatrix *, FixVector *, short))FixMatrix_FromAxisAngle)(&m, &flat, angle);
+        FixMatrix_FromAxisAngle(&m, &flat, angle);
         for (i = 0; i < 3; i++) {
             FixMatrix_RotateVector(&flat, &basis[i], &m);
             Car_NormalizeForceVector(&basis[i], &flat);
@@ -2880,9 +2869,9 @@ void Car_UpdateWheelLoads(void)
     }
 
     for (i = 0; i < 4; i++) {
-        int heightTerm = FixMul(g_pCurrentCar->wheelLeanHeight[i], 0x40000);
-        heightTerm += g_pCurrentCar->wheelTravelLoadBias[i];
-        g_pCurrentCar->cornerWeight[i] = quarterMass - FixMul(heightTerm, g_pCurrentCar->suspensionLoadScale);
+        maxHeightOffset = FixMul(g_pCurrentCar->wheelLeanHeight[i], 0x40000);
+        maxHeightOffset += g_pCurrentCar->wheelTravelLoadBias[i];
+        g_pCurrentCar->cornerWeight[i] = quarterMass - FixMul(g_pCurrentCar->suspensionLoadScale, maxHeightOffset);
     }
 
     if (CarPart_GetHiddenState(g_pCurrentCar, 3) != 0) {
@@ -2977,7 +2966,8 @@ void Car_Integrate(void)
 
     torque.y = FixMul(torque.y, 0xb333);
     FixVecScale(&force, &force, 0xd999);
-    drag = FixMul(FIX_ABS(g_pCurrentCar->speed), g_physicsPartSet->bodyDamageDrag + g_dragBase);
+    drag = FIX_ABS(g_pCurrentCar->speed);
+    drag = FixMul(drag, g_physicsPartSet->bodyDamageDrag + g_dragBase);
     FixVecScale(&work, &g_pCurrentCar->velocity, drag);
     force.x = force.x - work.x;
     force.y = force.y - work.y;
@@ -4762,11 +4752,11 @@ void Car_StepAll(Car *pCars, short *pOrder, short count)
 
     Car_BalanceTwoPlayerRideHeight(pCars, pOrder, count);
     for (orderIndex = count - 1; orderIndex >= 0; orderIndex--) {
-        g_slopeGripFactor = 0;
         g_pCurrentCar = pCars + pOrder[orderIndex];
         g_carStepAccel.x = 0;
         g_carStepAccel.y = 0;
         g_carStepAccel.z = 0;
+        g_slopeGripFactor = 0;
         Car_ScaleRatesByTimeStep(g_pCurrentCar);
         for (cornerIndex = 0; cornerIndex < 4; cornerIndex++) {
             g_pCurrentCar->cornerPrev2[cornerIndex] = g_pCurrentCar->cornerPrev[cornerIndex];
@@ -4799,14 +4789,14 @@ void Car_StepAll(Car *pCars, short *pOrder, short count)
         g_pCurrentCar = pCars + pOrder[orderIndex];
         g_pCurrentCar->contactUpright = 1;
         FixMatrix_InverseRotateVector(&bodyGroundNormal, &g_pCurrentCar->groundNormal, g_pCurrentCar->pWorld);
-        if (bodyGroundNormal.y <= 0x106 || FIX_ABS(bodyGroundNormal.x) > FixMul(abs(bodyGroundNormal.y), 0x93cd) ||
+        if (bodyGroundNormal.y <= 0x106 || FIX_ABS(bodyGroundNormal.x) > FixMul(FIX_ABS(bodyGroundNormal.y), 0x93cd) ||
             FIX_ABS(bodyGroundNormal.z) > FixMul(FIX_ABS(bodyGroundNormal.y), 0x10000))
             g_pCurrentCar->contactUpright = 0;
     }
     for (orderIndex = count - 1; orderIndex >= 0; orderIndex--) {
         g_pCurrentCar = pCars + pOrder[orderIndex];
         g_physicsPartSet = CarPart_GetSet((int)g_pCurrentCar->index);
-        if (g_physicsPartSet->glassDebrisEmitted == 0 && g_physicsPartSet->glassCooldown != 0)
+        if (g_physicsPartSet->glassDebrisEmitted == 0 && g_physicsPartSet->glassCooldown > 0)
             g_physicsPartSet->glassCooldown -= 1;
         g_physicsPartSet->glassDebrisEmitted = 0;
         Car_UpdateCornerVelocities();
@@ -5005,14 +4995,13 @@ void Car_UpdateSteering(void)
     t.y = right.y - g_pCurrentCar->rearWheelDir.y;
     t.z = right.z - g_pCurrentCar->rearWheelDir.z;
     w = FixVecLength(&t);
-    w = FixMul(w, 0x13333);
-    s = FixMul(0xcccd, g_pCurrentCar->throttleTorque) + 0x3333;
-    s = FixMul(s, g_physicsTimeStep);
-    w = FixMul(w, s);
-    if (w >= 0x10000) {
+    s = FixMul(w, 0x13333);
+    w = FixMul(0xcccd, g_pCurrentCar->throttleTorque) + 0x3333;
+    s = FixMul(s, FixMul(w, g_physicsTimeStep));
+    if (s >= 0x10000) {
         g_pCurrentCar->rearWheelDir = right;
     } else {
-        FixVecScale(&t, &t, w);
+        FixVecScale(&t, &t, s);
         g_pCurrentCar->rearWheelDir.x += t.x;
         g_pCurrentCar->rearWheelDir.y += t.y;
         g_pCurrentCar->rearWheelDir.z += t.z;
@@ -5021,7 +5010,7 @@ void Car_UpdateSteering(void)
     if (angle == 0) {
         g_pCurrentCar->frontWheelDir = g_pCurrentCar->rearWheelDir;
     } else {
-        ((void (__stdcall *)(FixMatrix *, FixVector *, short))FixMatrix_FromAxisAngle)(&m, &g_pCurrentCar->up, angle);
+        FixMatrix_FromAxisAngle(&m, &g_pCurrentCar->up, angle);
         FixMatrix_RotateVector(&t, &g_pCurrentCar->rearWheelDir, &m);
         FixVecNormalizeLen(&g_pCurrentCar->frontWheelDir, &t);
     }
@@ -6124,42 +6113,29 @@ int g_wheelSpinning[8][4];
 
 // Integrates each car's wheel rotation angles from the wheel loads and flags
 // the wheels spinning fast.
-// match 65%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x0042b4a0
 void Car_IntegrateWheelRotation(int *pList, short count)
 {
-    int remainingCars;
-    short *pLastIndex;
-    short wheelAngleStep;
+    int i;
+    int w;
+    int v;
+    Car *carBase;
+    int carIndex;
 
-    remainingCars = count;
-    if (remainingCars - 1 >= 0) {
-        // The list holds shorts; the parameter is reused below for wheelLoad.
-        pLastIndex = (short *)pList + (remainingCars - 1);
-        do {
-            int carIndex = *pLastIndex;
-            Car *carBase = g_carBuffer + carIndex;
-            int w = 0;
-            pList = carBase->wheelLoad;
-            do {
-                int v = FixMul(*pList, g_physicsTimeStep);
-                if (carBase->standingStill == 0 || (BYTE)carBase->flag0x1d0[2] > 0 ||
-                    (BYTE)carBase->flag0x1d0[3] > 0 || carBase->handbrake > 0) {
-                    wheelAngleStep = (short)FTOI(__int64, X87S_MUL((double)v, g_minusFixedRadiansToAngle12));
-                    g_wheelRotation[carIndex][w] += wheelAngleStep;
-                }
-                if (v < 0)
-                    v = -v;
-                if (v > 0x8000)
-                    g_wheelSpinning[carIndex][w] = 1;
-                else
-                    g_wheelSpinning[carIndex][w] = 0;
-                w++;
-                pList++;
-            } while (w < 4);
-            pLastIndex--;
-            remainingCars--;
-        } while (remainingCars != 0);
+    for (i = count - 1; i >= 0; i--) {
+        carIndex = ((short *)pList)[i];
+        carBase = &g_carBuffer[carIndex];
+        for (w = 0; w < 4; w++) {
+            v = carBase->wheelLoad[w];
+            v = FixMul(v, g_physicsTimeStep);
+            if (carBase->standingStill == 0 || (BYTE)carBase->flag0x1d0[2] > 0 ||
+                (BYTE)carBase->flag0x1d0[3] > 0 || carBase->handbrake > 0)
+                g_wheelRotation[carIndex][w] += (short)FTOI(__int64, X87S_MUL((double)v, g_minusFixedRadiansToAngle12));
+            if (FIX_ABS(v) > 0x8000)
+                g_wheelSpinning[carIndex][w] = 1;
+            else
+                g_wheelSpinning[carIndex][w] = 0;
+        }
     }
 }
 
@@ -6215,20 +6191,17 @@ void Car_SmoothForceFeedback(void)
     int magnitude;
     int delta;
 
-    i = 4;
-    do {
+    for (i = 4; i >= 0; i -= 2) {
         if (g_pCurrentCar->previousWheelSurface[i] == g_pCurrentCar->wheelSurface[i] &&
             g_pCurrentCar->cornerOnGround[i] != 0 && g_pCurrentCar->contactUpright != 0) {
-            magnitude = g_pCurrentCar->wheelSlip[i];
-            if (magnitude < 0) magnitude = -magnitude;
+            magnitude = FIX_ABS(g_pCurrentCar->wheelSlip[i]);
             delta = magnitude - g_pCurrentCar->wheelSpinForWheelLean[i];
             if (delta < 0)
                 g_pCurrentCar->wheelSpinForWheelLean[i] = magnitude;
             else
                 g_pCurrentCar->wheelSpinForWheelLean[i] += FixMul(delta, g_pCurrentCar->cornerGrip[i].spinPeakDecay);
 
-            magnitude = g_pCurrentCar->wheelSlipLateral[i];
-            if (magnitude < 0) magnitude = -magnitude;
+            magnitude = FIX_ABS(g_pCurrentCar->wheelSlipLateral[i]);
             delta = magnitude - g_pCurrentCar->wheelSpinForBodyLean[i];
             if (delta < 0)
                 g_pCurrentCar->wheelSpinForBodyLean[i] = magnitude;
@@ -6238,8 +6211,7 @@ void Car_SmoothForceFeedback(void)
             g_pCurrentCar->wheelSpinForBodyLean[i] = 0;
             g_pCurrentCar->wheelSpinForWheelLean[i] = 0;
         }
-        i -= 2;
-    } while (i >= 0);
+    }
     g_pCurrentCar->wheelSpinForBodyLean[0] = g_pCurrentCar->wheelSpinForBodyLean[1];
     g_pCurrentCar->wheelSpinForWheelLean[0] = g_pCurrentCar->wheelSpinForBodyLean[1];
     g_pCurrentCar->wheelSpinForBodyLean[2] = g_pCurrentCar->wheelSpinForBodyLean[3];
@@ -6550,8 +6522,6 @@ void Car_IntegrateWheelTravel(void)
     int t;
     int d;
     int i;
-    int a;
-    int b;
 
 
     sum = 0;
@@ -6576,14 +6546,14 @@ void Car_IntegrateWheelTravel(void)
         avg = sum / 4;
         max = 0;
         for (i = 0; i < 4; i++) {
-            t = FixMul(g_pCurrentCar->wheelTravelLoadScale, v[i] - avg);
-            g_pCurrentCar->wheelTravelLoadBias[i] = t;
-            if (max < FIX_ABS(t))
-                max = FIX_ABS(t);
+            g_pCurrentCar->wheelTravelLoadBias[i] = FixMul(v[i] - avg, g_pCurrentCar->wheelTravelLoadScale);
+            if (FIX_ABS(g_pCurrentCar->wheelTravelLoadBias[i]) > max)
+                max = FIX_ABS(g_pCurrentCar->wheelTravelLoadBias[i]);
         }
         if (max > 0x10000) {
+            max = FixDiv(0x10000, max);
             for (i = 0; i < 4; i++)
-                g_pCurrentCar->wheelTravelLoadBias[i] = FixMul(FixDiv(0x10000, max), g_pCurrentCar->wheelTravelLoadBias[i]);
+                g_pCurrentCar->wheelTravelLoadBias[i] = FixMul(g_pCurrentCar->wheelTravelLoadBias[i], max);
         }
     } else {
         for (i = 0; i < 4; i++) {
@@ -6598,27 +6568,22 @@ void Car_IntegrateWheelTravel(void)
         }
     } else {
         for (i = 0; i < 4; i++) {
-            if (g_pCurrentCar->cornerGrip[i].wobbleOffsetScale < 1 || g_pCurrentCar->cornerFlags[i] != 0 ||
-                g_pCurrentCar->contactUpright == 0) {
-                g_pCurrentCar->wheelWobbleOffset[i] = 0;
-                g_pCurrentCar->wheelWobbleTimer[i] = 0;
-            } else {
+            if (g_pCurrentCar->cornerGrip[i].wobbleOffsetScale > 0 && g_pCurrentCar->cornerFlags[i] == 0 &&
+                g_pCurrentCar->contactUpright != 0) {
                 t = g_pCurrentCar->speed - FixVecDot(&g_pCurrentCar->cornerVelocity[i], &g_pCurrentCar->groundNormal);
                 if (t > 0x10000)
                     t = 0x10000;
                 else if (t < 0xccc)
                     t = 0;
-                if (g_pCurrentCar->wheelWobbleTimer[i] < 1) {
-                    a = g_pCurrentCar->corners[i].x;
-                    b = g_pCurrentCar->corners[i].z;
+                if (g_pCurrentCar->wheelWobbleTimer[i] <= 0) {
                     if (g_pCurrentCar->wheelWobbleOffset[i] == 0) {
                         g_pCurrentCar->wheelWobbleOffset[i] =
-                            FixMul(FixMul((FIX_ABS(FIX_ABS(a) - FIX_ABS(b)) % 0x401) << 6, t),
+                            FixMul(FixMul((FIX_ABS(FIX_ABS(g_pCurrentCar->corners[i].x) - FIX_ABS(g_pCurrentCar->corners[i].z)) % 0x401) << 6, t),
                                    g_pCurrentCar->cornerGrip[i].wobbleOffsetScale);
                     } else {
                         g_pCurrentCar->wheelWobbleOffset[i] = 0;
                         g_pCurrentCar->wheelWobbleTimer[i] =
-                            FixMul(FixMul((FIX_ABS(FIX_ABS(a) - FIX_ABS(b)) % 0x201) << 7, 0x320000),
+                            FixMul(FixMul((FIX_ABS(FIX_ABS(g_pCurrentCar->corners[i].x) - FIX_ABS(g_pCurrentCar->corners[i].z)) % 0x201) << 7, 0x320000),
                                    g_pCurrentCar->cornerGrip[i].wobbleTimeScale);
                     }
                 } else {
@@ -6626,6 +6591,9 @@ void Car_IntegrateWheelTravel(void)
                     if (g_pCurrentCar->wheelWobbleTimer[i] < 0)
                         g_pCurrentCar->wheelWobbleTimer[i] = 0;
                 }
+            } else {
+                g_pCurrentCar->wheelWobbleOffset[i] = 0;
+                g_pCurrentCar->wheelWobbleTimer[i] = 0;
             }
         }
     }
@@ -8304,9 +8272,10 @@ void View_UpdateCamera(BYTE view)
                 nextFree = 1;
             else
                 nextFree = 0;
-            nextTracked = 0;
             if (typeB == 1 || typeB == 2)
                 nextTracked = 1;
+            else
+                nextTracked = 0;
             t = 0x10000 - FixMul(VIEW_EASE(*pTimer), VIEW_EASE(*pTimer));
             CameraState_Interpolate(VIEW_STATE(index), pActive, pNext, t);
             if ((activeFree && nextTracked) || (activeTracked && nextFree))

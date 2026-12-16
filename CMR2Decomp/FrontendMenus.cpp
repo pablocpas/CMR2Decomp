@@ -550,21 +550,30 @@ int FrontendControls_IsSelectedAxisBound(Menu *pMenu)
 // button or axis movement (more than 0.3 of the range), stores it for the
 // entry under the cursor and unfreezes the menu.
 // match 77%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
+static inline BYTE Controls_CountBits(DWORD mask)
+{
+    int count = 0;
+    int i;
+
+    for (i = 32; i != 0; i--) {
+        if (mask & 1)
+            count++;
+        mask >>= 1;
+    }
+    return count;
+}
+
 // FUNCTION: CMR2 0x004fc070
 void FrontendControls_UpdateBindingCapture(Menu *pMenu)
 {
     DeviceInfo *pDevice;
-    int *pPosition;
-    int *pReference;
-    unsigned int buttons;
     BOOL done;
     BOOL axisPair;
-    short axis;
-    char count;
     int key;
     int i;
 
     done = FALSE;
+    axisPair = FALSE;
     if (g_controlsBindingCaptureState == 0)
         return;
     Menu_SetFlags(pMenu, 0, 0, 0, 0);
@@ -579,25 +588,20 @@ void FrontendControls_UpdateBindingCapture(Menu *pMenu)
         if (pDevice->type != 1)
             CInput::SetIndexedWordBinding(g_controlsCopy[CONTROLS_SEL].actionMasks, pMenu->cursor, 0);
     }
-    axisPair = g_controlsCopy[CONTROLS_SEL].analogSteering != 0 && (pMenu->cursor == 0 || pMenu->cursor == 1);
+    if (g_controlsCopy[CONTROLS_SEL].analogSteering != 0 && (pMenu->cursor == 0 || pMenu->cursor == 1))
+        axisPair = TRUE;
     if (((g_controlsCopy[CONTROLS_SEL].analogPedals != 0 && (pMenu->cursor == 2 || pMenu->cursor == 3)) || axisPair)
         && (pDevice->type == 3 || pDevice->type == 2)) {
-        pPosition = &pDevice->joystick.bindings[0].position;
-        pReference = g_bindingCaptureAxisStart;
-        axis = 0;
-        do {
-            if (pPosition[-4] != 0 && abs(*pReference - *pPosition) > 0x4ccc) {
+        for (i = 0; i < 8; i++) {
+            if (pDevice->joystick.bindings[i].present != 0 && abs(g_bindingCaptureAxisStart[i] - pDevice->joystick.bindings[i].position) > 0x4ccc) {
                 done = TRUE;
-                g_controlsCopy[CONTROLS_SEL].axisBindings[pMenu->cursor] = *(ControllerDataUnk0x210 *)(pPosition - 4);
-                g_controlsCopy[CONTROLS_SEL].axisIndices[pMenu->cursor] = axis;
+                g_controlsCopy[CONTROLS_SEL].axisBindings[pMenu->cursor] = *(ControllerDataUnk0x210 *)&pDevice->joystick.bindings[i];
+                g_controlsCopy[CONTROLS_SEL].axisIndices[pMenu->cursor] = i;
                 CInput::SetIndexedWordBinding(g_controlsCopy[CONTROLS_SEL].actionMasks, pMenu->cursor, 0);
                 CInput::SetIndexedByteBinding(g_controlsCopy[CONTROLS_SEL].keys, pMenu->cursor, 0);
-                *pReference = *pPosition;
+                g_bindingCaptureAxisStart[i] = pDevice->joystick.bindings[i].position;
             }
-            axis++;
-            pPosition += 5;
-            pReference++;
-        } while (pReference < &g_bindingCaptureAxisStart[8]);
+        }
     }
     if (pDevice->type == 3 || pDevice->type == 2) {
         if (g_controlsCopy[CONTROLS_SEL].analogSteering != 0)
@@ -605,14 +609,7 @@ void FrontendControls_UpdateBindingCapture(Menu *pMenu)
         if (g_controlsCopy[CONTROLS_SEL].analogPedals != 0)
             pDevice->pressed &= ~0xc;
     }
-    buttons = pDevice->pressed;
-    count = 0;
-    for (i = 32; i != 0; i--) {
-        if (buttons & 1)
-            count++;
-        buttons >>= 1;
-    }
-    if (count == 1 && pDevice->type != 1 && FrontendControls_IsSelectedAxisBound(pMenu) == 0) {
+    if (Controls_CountBits(pDevice->pressed) == 1 && pDevice->type != 1 && FrontendControls_IsSelectedAxisBound(pMenu) == 0) {
         CInput::SetIndexedWordBinding(g_controlsCopy[CONTROLS_SEL].actionMasks, pMenu->cursor, (unsigned short)pDevice->pressed);
         CInput::SetIndexedByteBinding(g_controlsCopy[CONTROLS_SEL].keys, pMenu->cursor, 0);
     } else if (!done) {
@@ -628,20 +625,19 @@ void FrontendControls_UpdateBindingCapture(Menu *pMenu)
 // Menu callback of the calibration page: one entry per axis the device has,
 // with the stored calibration of the axis; the last entry leads to the
 // pad or the joystick page.
-// match 63%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004fc500
 void FrontendControls_EnterCalibration(Menu *pMenu, int param)
 {
     ControllerData *pData;
     WORD dev;
     int axis;
-    int *pFlag;
+    DeviceInfo *pDev;
     int j;
 
     dev = CONTROLS_SEL;
-    pFlag = (int *)((BYTE *)CInput::GetAvailableDeviceRecord(dev) + 0x46c);
+    pDev = CInput::GetAvailableDeviceRecord(dev);
     for (axis = 0; axis < 8; axis++) {
-        if (*pFlag != 0) {
+        if (pDev->joystick.bindings[axis].present != 0) {
             pData = &Input_GetControllerTable()[dev];
             pMenu->items[axis].enabled = 1;
             pMenu->items[axis].visible = 1;
@@ -653,7 +649,6 @@ void FrontendControls_EnterCalibration(Menu *pMenu, int param)
             pMenu->items[axis].enabled = 0;
             pMenu->items[axis].visible = 0;
         }
-        pFlag += 5;
     }
     if (g_controlsCopy[dev].forceFeedback != 0)
         pMenu->items[axis].pSubMenu = FrontendMenu_GetPadSettings();
@@ -664,7 +659,6 @@ void FrontendControls_EnterCalibration(Menu *pMenu, int param)
 // Menu callback while calibrating an axis: left/right (shift: saturation)
 // move the deadzone in steps of 50; the confirm button applies every axis to
 // the device and the reset button takes the device's current values.
-// match 68%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004fc620
 void FrontendControls_UpdateAxisCalibration(Menu *pMenu)
 {
@@ -672,7 +666,6 @@ void FrontendControls_UpdateAxisCalibration(Menu *pMenu)
     ControllerData *pData;
     JoystickBinding *pBinding;
     DeviceInfo *pDevice;
-    unsigned int held;
     int axis;
     int j;
 
@@ -696,21 +689,22 @@ void FrontendControls_UpdateAxisCalibration(Menu *pMenu)
             g_axisBindings[pMenu->cursor].saturation = pDevice->joystick.bindings[pMenu->cursor].saturation;
             g_controlsCalibrationState = 0;
         }
-        held = pKeys->held;
-        if (CInput::IsShiftPressed() == 0) {
-            if (held & 1) {
+        if (CInput::IsShiftPressed() != 0) {
+            if (pKeys->held & 1) {
+                if (g_axisBindings[pMenu->cursor].deadzone > 0x32)
+                    g_axisBindings[pMenu->cursor].deadzone -= 0x32;
+            } else if (pKeys->held & 2) {
+                if (g_axisBindings[pMenu->cursor].deadzone < 0x26de)
+                    g_axisBindings[pMenu->cursor].deadzone += 0x32;
+            }
+        } else {
+            if (pKeys->held & 1) {
                 if (g_axisBindings[pMenu->cursor].saturation < 0x26de)
                     g_axisBindings[pMenu->cursor].saturation += 0x32;
-            } else if (held & 2) {
+            } else if (pKeys->held & 2) {
                 if (g_axisBindings[pMenu->cursor].saturation > 0x32)
                     g_axisBindings[pMenu->cursor].saturation -= 0x32;
             }
-        } else if (held & 1) {
-            if (g_axisBindings[pMenu->cursor].deadzone > 0x32)
-                g_axisBindings[pMenu->cursor].deadzone -= 0x32;
-        } else if (held & 2) {
-            if (g_axisBindings[pMenu->cursor].deadzone < 0x26de)
-                g_axisBindings[pMenu->cursor].deadzone += 0x32;
         }
         if (g_controlsCalibrationState != 0)
             return;
@@ -830,39 +824,35 @@ void FrontendControls_EnterDeviceConfiguration(Menu *pMenu, int param)
 // FUNCTION: CMR2 0x004fc9f0
 void FrontendControls_UpdateDeviceConfiguration(Menu *pMenu)
 {
-    unsigned int dev;
-
     if (Input_GetAssignedController() == 0) {
         Menu_SetNextAction(FrontendMenu_GetOptions());
         return;
     }
-    if (CGame::IsActive() == 0) {
-        if (g_controlsRereadDevices != 0) {
-            CInput::RebuildAvailableInputDevices();
-            CInput::RefreshControllerConfigurations();
-            FrontendControls_EnterDeviceConfiguration(pMenu, 0);
-            Input_GetAssignedController();
-            g_controlsRereadDevices = 0;
-        }
+    if (CGame::IsActive() != 0) {
+        if (g_controlsRereadDevices != 0)
+            return;
     } else if (g_controlsRereadDevices != 0) {
-        return;
+        CInput::RebuildAvailableInputDevices();
+        CInput::RefreshControllerConfigurations();
+        FrontendControls_EnterDeviceConfiguration(pMenu, 0);
+        Input_GetAssignedController();
+        g_controlsRereadDevices = 0;
     }
-    if (pMenu->items[0].max == g_controlsDeviceSelection.lastDevice) {
-        dev = CONTROLS_SEL;
-        g_controlsCopy[dev].analogSteering = pMenu->items[1].max;
-        g_controlsCopy[dev].analogPedals = pMenu->items[2].max;
-        g_controlsCopy[dev].forceFeedback = 1 - pMenu->items[3].max;
-        g_controlsCopy[dev].throttleOnPositive = 1 - pMenu->items[4].max;
-        g_controlsCopy[dev].smoothSteering = 1 - pMenu->items[5].max;
-        return;
+    if (pMenu->items[0].max != g_controlsDeviceSelection.lastDevice) {
+        if (pMenu->items[0].max == 0 && (short)g_controlsSelectedSlot == 1)
+            pMenu->items[0].max = (char)g_controlsSelectedSlot;
+        if (pMenu->items[0].max == 1 && (short)g_controlsSelectedSlot == 0)
+            pMenu->items[0].max = g_controlsDeviceSelection.lastDevice == 0 ? 2 : 0;
+        CONTROLS_SEL = pMenu->items[0].max;
+        FrontendControls_FillDeviceConfiguration();
+        g_controlsDeviceSelection.lastDevice = pMenu->items[0].max;
+    } else {
+        g_controlsCopy[CONTROLS_SEL].analogSteering = pMenu->items[1].max;
+        g_controlsCopy[CONTROLS_SEL].analogPedals = pMenu->items[2].max;
+        g_controlsCopy[CONTROLS_SEL].forceFeedback = 1 - pMenu->items[3].max;
+        g_controlsCopy[CONTROLS_SEL].throttleOnPositive = 1 - pMenu->items[4].max;
+        g_controlsCopy[CONTROLS_SEL].smoothSteering = 1 - pMenu->items[5].max;
     }
-    if (pMenu->items[0].max == 0 && (short)g_controlsSelectedSlot == 1)
-        pMenu->items[0].max = (char)g_controlsSelectedSlot;
-    if (pMenu->items[0].max == 1 && (short)g_controlsSelectedSlot == 0)
-        pMenu->items[0].max = g_controlsDeviceSelection.lastDevice != 0 ? 0 : 2;
-    CONTROLS_SEL = pMenu->items[0].max;
-    FrontendControls_FillDeviceConfiguration();
-    g_controlsDeviceSelection.lastDevice = pMenu->items[0].max;
 }
 
 // Starts calibrating: freezes the menu and waits for the keys to be released.
@@ -2705,7 +2695,7 @@ void FrontendMenu_BuildQuitConfirmation(void)
 }
 
 // FUNCTION: CMR2 0x004f7270
-void FrontendMenu_BuildSingleRallyCarClass(int unused)
+void FrontendMenu_BuildSingleRallyCarClass(char unused)
 {
     Menu_Init(&g_menu0x0081d4f8, 0, 0x1d, 0, &g_menu0x0081dc78, NULL, 1, 0, 1);
     Menu_AddItemType2(&g_menu0x0081d4f8, 0, 0xd0, &g_menu0x0081d318, (MenuItemAction)FrontendMenu_SelectCarClass, 0);
@@ -2716,7 +2706,7 @@ void FrontendMenu_BuildSingleRallyCarClass(int unused)
 }
 
 // FUNCTION: CMR2 0x004f7310
-void FrontendMenu_BuildChampionshipCarClass(int unused)
+void FrontendMenu_BuildChampionshipCarClass(char unused)
 {
     Menu_Init(&g_menu0x00824498, 0, 0x1d, 0, &g_menu0x00823a38, NULL, 1, 0, 1);
     Menu_AddItemType2(&g_menu0x00824498, 0, 0xd0, &g_menu0x00820978, (MenuItemAction)FrontendMenu_SelectCarClass, 0);
@@ -2727,7 +2717,7 @@ void FrontendMenu_BuildChampionshipCarClass(int unused)
 }
 
 // FUNCTION: CMR2 0x004f73b0
-void FrontendMenu_BuildTimeTrialCarClass(int unused)
+void FrontendMenu_BuildTimeTrialCarClass(char unused)
 {
     Menu_Init(&g_menu0x00823fd8, 0, 0x1d, 0, &g_menu0x00823a38, NULL, 1, 0, 1);
     Menu_AddItemType2(&g_menu0x00823fd8, 0, 0xd0, &g_menu0x0081f2f8, (MenuItemAction)FrontendMenu_SelectCarClass, 0);
@@ -2987,7 +2977,7 @@ void FrontendMenu_BuildNetworkLeaderboard(void)
 }
 
 // FUNCTION: CMR2 0x004f95d0
-void FrontendMenu_BuildArcadeCarClass(int unused)
+void FrontendMenu_BuildArcadeCarClass(char unused)
 {
     Menu_Init(&g_menu0x00828220, 0, 0x1d, 0, &g_menu0x008267e0, NULL, 1, 0, 1);
     Menu_AddItemType2(&g_menu0x00828220, 0, 0xd0, &g_menu0x00827320, (MenuItemAction)FrontendMenu_SelectCarClass, 0);

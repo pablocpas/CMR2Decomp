@@ -25,7 +25,8 @@ int g_collisionSelectBackSide;
 BYTE g_collisionNegativeVertexCount;
 // GLOBAL: CMR2 0x00591935
 BYTE g_collisionPositiveVertexCount;
-extern BYTE g_collisionNegativeCandidateCount;
+// GLOBAL: CMR2 0x00591944
+BYTE g_collisionNegativeCandidateCount;
 extern BYTE g_collisionPositiveCandidateCount;
 // GLOBAL: CMR2 0x00591984
 CollisionBox *g_collisionFace;
@@ -289,8 +290,7 @@ void Collision_ClassifyFaceVertices(void)
     int sideAtStart;
     int secondaryDistance;
     int vertexIndex;
-    int *pDistance;
-
+    int k;
     if (g_collisionDirectionDirty != 0) {
         g_collisionDirectionDirty = 0;
         newDirection.x = g_collisionLineStart.z - g_collisionTarget.z;
@@ -300,8 +300,7 @@ void Collision_ClassifyFaceVertices(void)
         directionLength = Collision_FixSqrt(FixMul(newDirection.x, newDirection.x) +
                                    FixMul(newDirection.z, newDirection.z));
         if (FixVecDot(&newDirection, &g_collisionDirection) <= 0) {
-            directionLength = -directionLength;
-            FixVecScaleRecip(&newDirection, &newDirection, directionLength);
+            FixVecScaleRecip(&newDirection, &newDirection, -directionLength);
         } else {
             FixVecScaleRecip(&newDirection, &newDirection, directionLength);
         }
@@ -317,7 +316,7 @@ void Collision_ClassifyFaceVertices(void)
     g_collisionNegativeVertexCount = 0;
     g_collisionPositiveVertexCount = 0;
     vertexIndex = 0;
-    pDistance = g_collisionVertexDistances;
+    k = 0;
 
     do {
         targetDelta.x = g_collisionTarget.x - g_collisionFace->primaryPoints[vertexIndex].x;
@@ -329,8 +328,8 @@ void Collision_ClassifyFaceVertices(void)
 
         sideAtTarget = FixVecDot(&targetDelta, &sideDirection);
         sideAtStart = FixVecDot(&startDelta, &sideDirection);
-        *pDistance = FixVecDot(&targetDelta, &g_collisionDirection);
-        if (*pDistance >= 0)
+        g_collisionVertexDistances[k] = FixVecDot(&targetDelta, &g_collisionDirection);
+        if (g_collisionVertexDistances[k] >= 0)
             g_collisionPositiveVertexCount++;
         else
             g_collisionNegativeVertexCount++;
@@ -340,7 +339,7 @@ void Collision_ClassifyFaceVertices(void)
             ((sideAtTarget >= 0) || (sideAtStart <= 0)))
             goto nextVertex;
 
-        if (*pDistance >= 0) {
+        if (g_collisionVertexDistances[k] >= 0) {
             if (g_collisionSelectBackSide == 0)
                 goto checkSecondary;
             goto addVertex;
@@ -355,16 +354,16 @@ checkSecondary:
             secondaryDelta.y = g_collisionTarget.y - g_collisionFace->secondaryPoints[vertexIndex].y;
             secondaryDelta.z = g_collisionTarget.z - g_collisionFace->secondaryPoints[vertexIndex].z;
             secondaryDistance = FixVecDot(&secondaryDelta, &g_collisionDirection);
-            if (*pDistance > 0) {
-                if (secondaryDistance <= *pDistance)
+            if (g_collisionVertexDistances[k] > 0) {
+                if (secondaryDistance <= g_collisionVertexDistances[k])
                     goto addVertex;
-            } else if ((*pDistance >= 0) || (secondaryDistance >= *pDistance))
+            } else if ((g_collisionVertexDistances[k] >= 0) || (secondaryDistance >= g_collisionVertexDistances[k]))
                 goto addVertex;
             goto nextVertex;
         }
 
 addVertex:
-        if (*pDistance >= 0)
+        if (g_collisionVertexDistances[k] >= 0)
             g_collisionPositiveCandidates[g_collisionPositiveCandidateCount++] = (BYTE)vertexIndex;
         else {
             g_collisionNegativeCandidates[g_collisionNegativeCandidateCount] = (BYTE)vertexIndex;
@@ -373,12 +372,24 @@ addVertex:
 
 nextVertex:
         vertexIndex++;
-        pDistance++;
-    } while ((INT_PTR)pDistance < (INT_PTR)(g_collisionVertexDistances + 4)); // 0x5919b4 in the original
+        k++;
+    } while (k < 4); // 0x5919b4 in the original
 }
 
 // Updates the vehicle-local motion vector and the resulting positional correction.
 // match 89%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
+inline void Vehicle_NormalizeVector(FixVector *pOut, FixVector *pIn)
+{
+    int length = FixVecLength(pIn);
+    if (length == 0) {
+        pOut->x = 0;
+        pOut->y = 0;
+        pOut->z = 0;
+    } else {
+        FixVecScaleRecip(pOut, pIn, length);
+    }
+}
+
 // FUNCTION: CMR2 0x00482ac0
 void Vehicle_UpdateMotion(FixVector *pInput)
 {
@@ -407,19 +418,10 @@ void Vehicle_UpdateMotion(FixVector *pInput)
             g_partState->velocity.y -= direction.y;
             g_partState->velocity.z -= direction.z;
 
-            pInput = &g_partState->velocity;
-            int normalizedLength = FixVecLength(pInput);
-            if (normalizedLength == 0) {
-                pInput->x = 0;
-                pInput->y = 0;
-                pInput->z = 0;
-            } else {
-                FixVecScaleRecip(pInput, pInput, normalizedLength);
-            }
+            Vehicle_NormalizeVector(&g_partState->velocity, &g_partState->velocity);
 
-            length = FixMul(length, 0x50000);
             FixVecScale(&g_partState->velocity,
-                        &g_partState->velocity, length);
+                        &g_partState->velocity, FixMul(length, 0x50000));
         }
     }
 

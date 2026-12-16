@@ -150,9 +150,9 @@ void Menu_AddItemType2(Menu *pMenu, char *text, short id, Menu *pSubMenu, MenuIt
 }
 
 // FUNCTION: CMR2 0x004a0360
-void Menu_SetCursor(Menu *pMenu, BYTE cursor)
+void Menu_SetCursor(Menu *pMenu, int cursor)
 {
-    pMenu->cursor = cursor;
+    pMenu->cursor = (BYTE)cursor;
 }
 
 // FUNCTION: CMR2 0x004a0370

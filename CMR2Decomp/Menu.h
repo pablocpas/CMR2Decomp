@@ -73,7 +73,7 @@ void Menu_AddItemType6(Menu *pMenu, char *text, short id, BYTE min, BYTE max, BY
 void Menu_AddItemType4(Menu *pMenu, char *text, short id, MenuItemAction action, short value);
 void Menu_AddItemType1(Menu *pMenu, char *text, short id, MenuItemAction action, short value);
 void Menu_AddItemType2(Menu *pMenu, char *text, short id, Menu *pSubMenu, MenuItemAction action, short value);
-void Menu_SetCursor(Menu *pMenu, BYTE cursor);
+void Menu_SetCursor(Menu *pMenu, int cursor);
 void Menu_SetParent(Menu *pMenu, Menu *pParent);
 int Menu_FindItem(Menu *pMenu, int id);
 MenuItem *Menu_GetItem(Menu *pMenu, int id);

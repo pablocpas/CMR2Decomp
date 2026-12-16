@@ -983,8 +983,6 @@ int g_raceWrongWayFlags[2];
 // Queues a race call (radio message) of the given call id and player.
 extern unsigned int *g_coDriverCalls;
 int Race_DecodeCallSlotIcon(unsigned int id, Texture **pTexture, SpriteRect *pRect, unsigned int *pFlag, BYTE *pColour);
-// match 69%: the original keeps `player` in memory and a zero constant in ebx
-// (register allocation only; logic matches the asm).
 // FUNCTION: CMR2 0x004174e0
 void Race_QueuePlayerCallout(unsigned int player, BYTE callId, BYTE prevCallId, BYTE unused)
 {
@@ -1011,9 +1009,9 @@ void Race_QueuePlayerCallout(unsigned int player, BYTE callId, BYTE prevCallId, 
         id = g_coDriverCalls[callId];
         if (prevCallId != 0xff)
             prev = g_coDriverCalls[prevCallId];
-        type = id >> 0x11 & 0xf;
         b2 = id & 0xf;
         b1 = id >> 4 & 3;
+        type = id >> 0x11 & 0xf;
         b3 = id >> 0x15 & 3;
         if ((type == 0xe || type == 2 || type == 1) && b1 != 0)
             typeCall = 1;
@@ -1033,10 +1031,9 @@ void Race_QueuePlayerCallout(unsigned int player, BYTE callId, BYTE prevCallId, 
             }
         }
     } else {
+        // type, b1 and b2 stay unset here in the original too: it then reads their
+        // home, the slot of `player`, so the test below never holds.
         id = 0;
-        type = player;
-        b1 = player;
-        b2 = player;
     }
 
     if (b2 == 6 && b1 == 0 && type == 0)
@@ -1044,8 +1041,8 @@ void Race_QueuePlayerCallout(unsigned int player, BYTE callId, BYTE prevCallId, 
 
     for (i = 0; i < 5; i++) {
         if ((g_raceCallRecords[player * 5 + i].flags & 0x100) == 0) {
-            g_raceCallRecords[player * 5 + i].primaryCallId = id;
             g_raceCallRecords[player * 5 + i].flags = (g_raceCallRecords[player * 5 + i].flags & 0xfffffd32) | 0x132;
+            g_raceCallRecords[player * 5 + i].primaryCallId = id;
             if (prev != 0) {
                 g_raceCallRecords[player * 5 + i].secondaryCallId = prev;
                 if (Race_DecodeCallSlotIcon(prev, &texture, &rect, &flag, colour) != 0)
@@ -1483,6 +1480,8 @@ void Race_AssignSlotsFromCallRecord(unsigned int id)
     case 14:
         Race_AssignUnusedSlot(g_coDriverFirstSample + 0x16);
         break;
+    default:
+        break;
     }
 
 
@@ -1743,32 +1742,31 @@ int Race_DecodeCallSlotIcon(unsigned int id, Texture **pTexture, SpriteRect *pRe
 
     switch (type) {
     case 1:
-        pSrc = &g_pArrowRects[6];
+        *pRect = g_pArrowRects[6];
         break;
     case 2:
-        pSrc = &g_pArrowRects[5];
+        *pRect = g_pArrowRects[5];
         break;
     case 3:
-        pSrc = &g_pArrowRects[4];
+        *pRect = g_pArrowRects[4];
         break;
     case 4:
-        pSrc = &g_pArrowRects[3];
+        *pRect = g_pArrowRects[3];
         break;
     case 5:
     case 6:
-        pSrc = &g_pArrowRects[2];
+        *pRect = g_pArrowRects[2];
         break;
     case 7:
-        pSrc = &g_pArrowRects[1];
+        *pRect = g_pArrowRects[1];
         break;
     case 8:
-        pSrc = &g_pArrowRects[0];
+        *pRect = g_pArrowRects[0];
         break;
     default:
-        pSrc = &g_pArrowRects[6];
+        *pRect = g_pArrowRects[6];
         break;
     }
-    *pRect = *pSrc;
 
     if (b2 != 0 && b1 == 0) {
         *pFlag = 0;
@@ -2149,7 +2147,7 @@ void Race_UpdateCarSurfaceSoundState(int car, int unused)
     short v;
     short *pSrc;
     int *pFlags;
-    short *pSlot;
+    int k;
     int *pTime;
     int counts[4];
     char allTwo;
@@ -2167,18 +2165,18 @@ void Race_UpdateCarSurfaceSoundState(int car, int unused)
     pCar = Car_Get(car);
     pSrc = pCar->wheelSurface;
     pFlags = pCar->cornerOnGround;
-    pSlot = pState->slotState;
+    k = 0;
     pTime = pState->slotTime;
     for (i = 4; i != 0; i--) {
         value = *pSrc;
         if (*pFlags == 0 || value > 0x1e || value < 0 || value == 0x10)
             value = -1;
-        if (*pSlot != value)
+        if (pState->slotState[k] != value)
             *pTime = StageObject_GetCarSoundElapsedTime(car);
-        *pSlot = value;
+        pState->slotState[k] = value;
         pSrc++;
         pFlags++;
-        pSlot++;
+        k++;
         pTime++;
     }
     bestCount = 0;
@@ -3130,8 +3128,10 @@ label4:
             if (CNetworkLeaderboards::GetLeaderboardId() != -1 && Network_GetSessionStateFlag() != 0) {
                 NetworkLeaderboard_AddWins(CNetworkLeaderboards::GetLeaderboardId(), NetPlayers_GetStandingName(0, 0), 1);
                 for (i = 1; i < NetPlayers_GetStandingCount(); i++)
-                    NetworkLeaderboard_AddWins(CNetworkLeaderboards::GetLeaderboardId(), NetPlayers_GetStandingName(i, 0),
-                                 NetPlayers_GetStandingTime(i, 0) == NetPlayers_GetStandingTime(0, 0));
+                    if (NetPlayers_GetStandingTime(i, 0) == NetPlayers_GetStandingTime(0, 0))
+                        NetworkLeaderboard_AddWins(CNetworkLeaderboards::GetLeaderboardId(), NetPlayers_GetStandingName(i, 0), 1);
+                    else
+                        NetworkLeaderboard_AddWins(CNetworkLeaderboards::GetLeaderboardId(), NetPlayers_GetStandingName(i, 0), 0);
                 if (CGameInfo::GetConfiguredGameMode() == 8 && (char)RallyData_IsLastAvailableStageSelected() != 0) {
                     NetworkLeaderboard_AddWins(CNetworkLeaderboards::GetLeaderboardId(), NetPlayers_GetStandingName(0, 1), 3);
                     for (i = 1; i < NetPlayers_GetStandingCount(); i++)
@@ -4866,7 +4866,8 @@ void Race_ComputeWheelSurfaceSoundVolumes(int car, int listener)
         total += ownVolume[i];
     }
     ownVolumeSum = FixDiv(total, 0x40000);
-    speedFrac = FixMulShift32(pCar->speed, 0x431168);
+    speedFrac = pCar->speed;
+    speedFrac = FixMulShift32(speedFrac, 0x431168);
     g_surfaceSlotMax = 0;
     g_carMaxVolume[car] = 0;
     for (i = 0; i < 4; i++) {
@@ -4944,7 +4945,8 @@ void Race_ComputeWheelSurfaceSoundVolumes(int car, int listener)
                 g_surfaceVolD[car] = 0;
                 g_surfaceVolC[car] = 0;
             }
-            speedFrac = FixMulShift32(pCar->speed, 0x431168);
+            speedFrac = pCar->speed;
+            speedFrac = FixMulShift32(speedFrac, 0x431168);
             if (speedFrac < 0x32 && speedFrac >= 0)
                 g_carSoundPan = (speedFrac - 0x32) * 11025 / 50 + 0x5622;
             else

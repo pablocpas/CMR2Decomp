@@ -57,8 +57,8 @@ void RallyRoute_GetNodeDirection(FixVector *pOut, unsigned int nodeIndex)
     sum.y = 0;
     sum.z = 0;
     if (hasPrev != 0) {
-        d.y = 0;
         d.x = pNode->position.x - pPrev->position.x;
+        d.y = 0;
         d.z = pNode->position.z - pPrev->position.z;
         len = FixVecLength(&d);
         if (len == 0) {
@@ -68,12 +68,12 @@ void RallyRoute_GetNodeDirection(FixVector *pOut, unsigned int nodeIndex)
         } else {
             FixVecScaleRecip(&d, &d, len);
         }
-        sum.x = sum.x + d.x;
-        sum.z = sum.z + d.z;
+        sum.x += d.x;
+        sum.z += d.z;
     }
     if (hasNext != 0) {
-        d.y = 0;
         d.x = pNext->position.x - pNode->position.x;
+        d.y = 0;
         d.z = pNext->position.z - pNode->position.z;
         len = FixVecLength(&d);
         if (len == 0) {
@@ -83,8 +83,8 @@ void RallyRoute_GetNodeDirection(FixVector *pOut, unsigned int nodeIndex)
         } else {
             FixVecScaleRecip(&d, &d, len);
         }
-        sum.x = sum.x + d.x;
-        sum.z = sum.z + d.z;
+        sum.x += d.x;
+        sum.z += d.z;
     }
 
     len = FixVecLength(&sum);
@@ -95,16 +95,11 @@ void RallyRoute_GetNodeDirection(FixVector *pOut, unsigned int nodeIndex)
         FixVecScaleRecip(&sum, &sum, len);
     }
 
-    index = g_routeDirCount;
-    g_routeDirKey[index] = (short)nodeIndex;
-    g_routeDirCount = (short)(index + 1);
-    g_routeDir[index].x = sum.x;
-    g_routeDir[index].y = sum.y;
-    g_routeDir[index].z = sum.z;
+    g_routeDir[g_routeDirCount] = sum;
+    g_routeDirKey[g_routeDirCount] = (short)nodeIndex;
+    g_routeDirCount++;
     if (g_routeDirCount > 2) {
         g_routeDirCount = (short)(g_routeDirCount - 3);
     }
-    pOut->x = sum.x;
-    pOut->y = sum.y;
-    pOut->z = sum.z;
+    *pOut = sum;
 }

@@ -1235,7 +1235,7 @@ void Scene_AddShadowCaster(SceneNode *pNode, int exactMeshes)
     if (CASTS_SHADOW(pNode)) {
         pPart->pMesh = (Mesh *)pNode->pObject;
         if (exactMeshes == 0 && (pNode->flags & 0xff) <= 4)
-            pPart->pMesh = Mesh_GetShadowCylinder((Mesh *)pNode->pObject);
+            pPart->pMesh = Mesh_GetShadowCylinder(pPart->pMesh);
         ShadowPart_Init(pPart);
         pPart->faceCount = 0;
         pPart->pNode = pNode;
@@ -1245,10 +1245,9 @@ void Scene_AddShadowCaster(SceneNode *pNode, int exactMeshes)
     for (pChild = pNode->pFirstChild; pChild != NULL; pChild = pChild->pNext) {
         for (p = pChild; p != NULL; p = p->pFirstChild) {
             if (CASTS_SHADOW(p)) {
+                pPart->pMesh = (Mesh *)p->pObject;
                 if (exactMeshes == 0 && (pNode->flags & 0xff) <= 4)
-                    pPart->pMesh = Mesh_GetShadowCylinder((Mesh *)p->pObject);
-                else
-                    pPart->pMesh = (Mesh *)p->pObject;
+                    pPart->pMesh = Mesh_GetShadowCylinder(pPart->pMesh);
                 ShadowPart_Init(pPart);
                 pPart->pNode = p;
                 pPart->faceCount = 0;
@@ -1606,10 +1605,6 @@ DWORD Scene_GetGroundLight(FixVector *pPos, int *pLevel);
 // and each triangle corner takes the light of its direction, clamped to the
 // light level of the node (nodeLightLevel; the ground light is blended toward
 // it when it differs by more than 0xccc).
-// match 75%: same logic; the diff is register allocation (the original keeps
-// the light level and the vector pointers in different registers) and the
-// abs() of the level difference, which MSVC compiles with a branch here
-// match 75%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004b50b0
 int Scene_ApplyGroundLightToMeshTree(SceneNode *pNode, int nodeLightLevel)
 {
@@ -1627,8 +1622,8 @@ int Scene_ApplyGroundLightToMeshTree(SceneNode *pNode, int nodeLightLevel)
     p = pNode;
     if (p != NULL) {
     do {
-        if (p->type == SCENE_NODE_MESH && p->visible != 0 && (pMesh = (Mesh *)p->pObject) != NULL &&
-            (pMesh->flags & 0x800) != 0) {
+        if ((p->type == SCENE_NODE_MESH && p->visible != 0 && (pMesh = (Mesh *)p->pObject) != NULL &&
+            (pMesh->flags & 0x800) != 0) != 0) {
             if (nodeLightLevel == -0x10000) {
                 pMatrix = &p->current;
                 FixMatrix_InverseRotateVector(&dir, &g_sceneShadowDir, pMatrix);
@@ -2650,7 +2645,7 @@ void Scene_EmitProjectedShadowMesh(ShadowPart *pPart, int intensity)
     if (intensity > 0x10000)
         intensity = 0x10000;
     intensity = FixMul(g_shadowLevel, intensity);
-    alphaScale = (float)(X87S_MUL((double)intensity, CGraphics::m_oneOver65536));
+    alphaScale = (float)(X87S_MUL((double)intensity, (1.0 / 65536.0)));
     baseAlpha = (BYTE)FTOI(__int64, alphaScale);
     pPart->faceCount = 0;
     pPart->vertexCount = 0;
@@ -2717,7 +2712,7 @@ void Scene_EmitProjectedShadowMesh(ShadowPart *pPart, int intensity)
                             if (lightDot < g_netZero)
                                 colour[3] = 0;
                             else if (lightDot < g_float0_1)
-                                colour[3] = (BYTE)FTOI(__int64, lightDot * g_float10 * alphaScale);
+                                colour[3] = (BYTE)FTOI(__int64, lightDot * 1e+01f * alphaScale);
                         }
                         pVertex->diffuseColour =
                             ((((DWORD)colour[3] << 8 | colour[0]) << 8 | colour[1]) << 8) | colour[2];

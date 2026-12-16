@@ -138,7 +138,6 @@ char g_strVertexBufferFull[] =
 // FUNCTION: CMR2 0x004b1ac0
 void Mesh_BuildParts(Mesh *pMesh)
 {
-    MeshPart **ppPart;
     int count;
     int last;
     int i;
@@ -159,71 +158,55 @@ void Mesh_BuildParts(Mesh *pMesh)
         }
     }
     pMesh->partCount = count;
-    if (count > 0) {
-        ppPart = pMesh->pParts;
-        for (i = count; i != 0; i--)
-            *ppPart++ = (MeshPart *)CFileBuffer::AllocateLockedBuffer(sizeof(MeshPart));
-    }
+    for (i = 0; i < count; i++)
+        pMesh->pParts[i] = (MeshPart *)CFileBuffer::AllocateLockedBuffer(sizeof(MeshPart));
     count = 0;
     last = -99;
-    ppPart = pMesh->pParts - 1;
     for (i = 0; i < pMesh->triangleCount; i++) {
-        n = pMesh->pTriangles[i].textures[0];
-        if (last != n) {
+        if (last != pMesh->pTriangles[i].textures[0]) {
             count++;
-            ppPart++;
-            last = n;
-            (*ppPart)->indexCount = 0;
-            (*ppPart)->texture = pMesh->pTriangles[i].textures[0];
-            (*ppPart)->field_0x4 = pMesh->pTriangles[i].textures[1];
+            last = pMesh->pTriangles[i].textures[0];
+            pMesh->pParts[count - 1]->indexCount = 0;
+            pMesh->pParts[count - 1]->texture = pMesh->pTriangles[i].textures[0];
+            pMesh->pParts[count - 1]->field_0x4 = pMesh->pTriangles[i].textures[1];
         }
         for (k = 3; k != 0; k--)
-            (*ppPart)->indexCount++;
+            pMesh->pParts[count - 1]->indexCount++;
     }
-    if (count > 0) {
-        ppPart = pMesh->pParts;
-        for (i = count; i != 0; i--) {
-            (*ppPart)->pData = (unsigned short *)CFileBuffer::AllocateLockedBuffer((*ppPart)->indexCount << 1);
-            ppPart++;
-        }
-    }
+    for (i = 0; i < count; i++)
+        pMesh->pParts[i]->pData = (unsigned short *)CFileBuffer::AllocateLockedBuffer(pMesh->pParts[i]->indexCount << 1);
     count = 0;
     last = -99;
-    ppPart = pMesh->pParts - 1;
     for (i = 0; i < pMesh->triangleCount; i++) {
-        n = pMesh->pTriangles[i].textures[0];
-        if (last != n) {
-            last = n;
+        if (last != pMesh->pTriangles[i].textures[0]) {
+            last = pMesh->pTriangles[i].textures[0];
             count++;
-            ppPart++;
-            (*ppPart)->indexCount = 0;
+            pMesh->pParts[count - 1]->indexCount = 0;
         }
         for (k = 0; k < 3; k++) {
-            (*ppPart)->pData[(*ppPart)->indexCount] = pMesh->pTriangles[i].vertexIndex[k];
-            (*ppPart)->indexCount++;
+            pMesh->pParts[count - 1]->pData[pMesh->pParts[count - 1]->indexCount] = pMesh->pTriangles[i].vertexIndex[k];
+            pMesh->pParts[count - 1]->indexCount++;
         }
     }
-    if (count > 0) {
-        for (i = 0; i < count; i++) {
-            hi = -1;
-            lo = 999;
-            n = pMesh->pParts[i]->indexCount;
-            for (k = 0; k < n; k++) {
-                if (pMesh->pParts[i]->pData[k] < lo) {
-                    lo = pMesh->pParts[i]->pData[k];
-                    pMesh->pParts[i]->minIndex = lo;
-                }
-                if ((int)pMesh->pParts[i]->pData[k] > hi) {
-                    hi = pMesh->pParts[i]->pData[k];
-                    pMesh->pParts[i]->maxIndex = hi;
-                }
+    for (i = 0; i < count; i++) {
+        hi = -1;
+        lo = 999;
+        n = pMesh->pParts[i]->indexCount;
+        for (k = 0; k < n; k++) {
+            if (pMesh->pParts[i]->pData[k] < lo) {
+                lo = pMesh->pParts[i]->pData[k];
+                pMesh->pParts[i]->minIndex = lo;
+            }
+            if ((int)pMesh->pParts[i]->pData[k] > hi) {
+                hi = pMesh->pParts[i]->pData[k];
+                pMesh->pParts[i]->maxIndex = hi;
             }
         }
-        for (i = 0; i < count; i++) {
-            n = pMesh->pParts[i]->indexCount;
-            for (k = 0; k < n; k++)
-                pMesh->pParts[i]->pData[k] -= (short)pMesh->pParts[i]->minIndex;
-        }
+    }
+    for (i = 0; i < count; i++) {
+        n = pMesh->pParts[i]->indexCount;
+        for (k = 0; k < n; k++)
+            pMesh->pParts[i]->pData[k] -= (short)pMesh->pParts[i]->minIndex;
     }
 }
 

@@ -592,9 +592,8 @@ void StageTiming_RebuildSplitPositions(void)
 
     iSplit = GetStageSplitCount();
     for (i = 0; i < g_stageSplit.driverCount; i++) {
-        d = g_stageSplitDriverIndices[iSplit][i];
-        aiDriverForSlot[g_stageSplitTimesRawDriverIx[iSplit][i]] = d;
-        g_stageSplitPositions[iSplit][d] = i;
+        aiDriverForSlot[g_stageSplitTimesRawDriverIx[iSplit][i]] = g_stageSplitDriverIndices[iSplit][i];
+        g_stageSplitPositions[iSplit][g_stageSplitDriverIndices[iSplit][i]] = i;
     }
     for (i = g_stageSplit.driverCount; i < 16; i++) {
         g_stageSplitDriverIndices[iSplit][i] = i;
@@ -2097,46 +2096,44 @@ void CarDamage_AllocateImpactDeformRecord(void)
     CarDamageLinkPool *pBase;
     FixVector vA;
     FixVector vB;
-    BYTE buf[20];
+    BYTE buf[16];
     int limit;
     int count;
     int minv;
     int v;
     int scale;
 
-    pRec = NULL;
     pPrev = NULL;
-    pBase = &g_carDamageRecords[g_stageDeformCar->index].stageImpacts;
+    pRec = NULL;
+    v = g_stageDeformCar->index;
+    pBase = &g_carDamageRecords[v].stageImpacts;
     limit = (FixMul(g_stageDeformStrength, 0xff0000) >> 16);
     if (limit > 0xff)
         limit = 0xff;
-    if (g_carDamageRecords[g_stageDeformCar->index].stageSnapshotCaptured == 0) {
-        count = pBase->count;
-        if (count < (int)(sizeof(pBase->links) / sizeof(pBase->links[0]))) {
-            if (count != 0)
-                pBase->links[count - 1].next = count;
+    if (g_carDamageRecords[v].stageSnapshotCaptured == 0) {
+        if (pBase->count < sizeof(pBase->links) / sizeof(pBase->links[0])) {
+            if (pBase->count > 0)
+                pBase->links[pBase->count - 1].next = pBase->count;
             pRec = &pBase->links[pBase->count];
-            pBase->count = pBase->count + 1;
+            pBase->count++;
         }
         else {
             pWalk = &pBase->links[pBase->firstLink];
-            minv = 1000;
             pCur = NULL;
             pFound = NULL;
-            if (pWalk != NULL) {
-                do {
+            minv = 1000;
+            while (pWalk != NULL) {
+                if (pWalk->impact.strength < minv) {
+                    minv = pWalk->impact.strength;
+                    pRec = pWalk;
+                    pPrev = pCur;
+                }
+                if (pWalk->next == -1) {
                     pFound = pWalk;
-                    v = pFound->impact.strength;
-                    if (minv > v) {
-                        minv = v;
-                        pRec = pFound;
-                        pPrev = pCur;
-                    }
-                    if (pFound->next == -1)
-                        break;
-                    pCur = pFound;
-                    pWalk = &pBase->links[(char)pFound->next];
-                } while (pWalk != NULL);
+                    break;
+                }
+                pCur = pWalk;
+                pWalk = &pBase->links[(char)pWalk->next];
             }
             if (!(pRec != NULL && minv < (limit & 0xff)))
                 pRec = NULL;
@@ -2218,7 +2215,7 @@ void CarDamage_AllocateImpactDeformRecord(void)
         v = -0x7f;
     pRec->impact.axis[2] = (BYTE)v;
     pRec->impact.mode = (BYTE)g_stageDeformMode;
-    if (g_stageDeformMode == 1) {
+    if (pRec->impact.mode == 1) {
         v = FixMulShift32(g_stageDeformSpeed, FixMul(FixDiv(0x10000, 0xa0000), 0xff0000));
         if (v > 0xff)
             v = 0xff;
@@ -2405,9 +2402,9 @@ void StageDeform_ApplyRadialDent(void)
             limit.x += scaled.x;
             limit.y += scaled.y;
             limit.z += scaled.z;
-            ((DeformFloatVertex *)(*pSlot)->pVertexData)[vertexIndex].normal[0] = (float)(X87S_MUL((double)limit.x, CGraphics::m_oneOver65536));
-            ((DeformFloatVertex *)(*pSlot)->pVertexData)[vertexIndex].normal[1] = (float)(X87S_MUL((double)limit.y, CGraphics::m_oneOver65536));
-            ((DeformFloatVertex *)(*pSlot)->pVertexData)[vertexIndex].normal[2] = (float)(X87S_MUL((double)limit.z, CGraphics::m_oneOver65536));
+            ((DeformFloatVertex *)(*pSlot)->pVertexData)[vertexIndex].normal[0] = (float)(X87S_MUL((double)limit.x, (1.0 / 65536.0)));
+            ((DeformFloatVertex *)(*pSlot)->pVertexData)[vertexIndex].normal[1] = (float)(X87S_MUL((double)limit.y, (1.0 / 65536.0)));
+            ((DeformFloatVertex *)(*pSlot)->pVertexData)[vertexIndex].normal[2] = (float)(X87S_MUL((double)limit.z, (1.0 / 65536.0)));
             changed = 1;
         }
         if (changed) {
@@ -2524,9 +2521,9 @@ void StageDeform_ApplyPlanarDent(void)
             limit.x += scaled.x;
             limit.y += scaled.y;
             limit.z += scaled.z;
-            DENT_NORMAL(0) = (float)(X87S_MUL((double)limit.x, CGraphics::m_oneOver65536));
-            DENT_NORMAL(1) = (float)(X87S_MUL((double)limit.y, CGraphics::m_oneOver65536));
-            DENT_NORMAL(2) = (float)(X87S_MUL((double)limit.z, CGraphics::m_oneOver65536));
+            DENT_NORMAL(0) = (float)(X87S_MUL((double)limit.x, (1.0 / 65536.0)));
+            DENT_NORMAL(1) = (float)(X87S_MUL((double)limit.y, (1.0 / 65536.0)));
+            DENT_NORMAL(2) = (float)(X87S_MUL((double)limit.z, (1.0 / 65536.0)));
             changed = 1;
         }
         if (changed) {
@@ -2878,7 +2875,7 @@ void StageTiming_DrawProjectedCarMarker(int car, int view)
         flag = 0;
     else
         flag = 1;
-    if (proj[0] != -0x640000 || proj[1] != -0x640000) {
+    if ((proj[0] != -0x640000 || proj[1] != -0x640000) != 0) {
         prevX = X87S_MUL(proj[0], CGraphics::m_oneOver65536);
         prevY = X87S_MUL(proj[1], CGraphics::m_oneOver65536);
         FixMatrix_GetUp(&up, &pView->current);
@@ -3763,17 +3760,12 @@ void StageTiming_CollectDescriptorCarValues(char *pDesc, int *pValues, int *pOut
 // GLOBAL: CMR2 0x0053d1d9
 BYTE g_stageClockRunsPastHour;
 // Advances the stage clock by 4 with a little jitter, stopping at one hour.
-// match 75%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00448de0
 void StageTiming_AdvanceJitteredClock(void)
 {
     int jitter;
 
-    if (g_stageClockRunsPastHour == 0 && g_stageClockAccumulator >= 0x57e3c) {
-        g_stageClockStopped = 1;
-        g_stageClockAccumulator = 360000;
-        g_stageClock = 359999;
-    } else {
+    if ((g_stageClockRunsPastHour == 0 && g_stageClockAccumulator >= 0x57e3c) == 0) {
         g_stageClockAccumulator += 4;
         jitter = rand() % 4;
         jitter--;
@@ -3782,6 +3774,10 @@ void StageTiming_AdvanceJitteredClock(void)
             g_splitRaceGapClock += 4;
             g_pendingDriverCount = g_splitRaceGapClock + (short)jitter;
         }
+    } else {
+        g_stageClockStopped = 1;
+        g_stageClockAccumulator = 360000;
+        g_stageClock = 359999;
     }
 }
 
@@ -3853,27 +3849,24 @@ BYTE View_GetActiveCameraFlags(BYTE index);
 int RallyData_GetRouteAdditionalState(void);
 
 // Scales a view's object value by the car's route position between two limits.
-// match 84%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x0045f530
 void StageObject_ScaleViewValueByRoute(ViewWeatherState *pObject, int view)
 {
     unsigned int position;
+    int value;
 
     if (RallyData_GetRouteAdditionalState() == 0) {
         position = RallyData_GetActiveCarRaceRecordField0(Car_Get(View_GetActiveCameraFlags(view)));
         pObject->routePosition = position;
         if (position != pObject->lastRoutePosition) {
             pObject->lastRoutePosition = position;
-            if (position <= g_weatherIntensityRouteFrom) {
-                StageObject_SetScaledValue(g_weatherIntensityFrom, view);
-                return;
-            }
-            if (position >= g_weatherIntensityRouteTo) {
-                StageObject_SetScaledValue(g_weatherIntensityTo, view);
-                return;
-            }
-            StageObject_SetScaledValue(FixMul((position - g_weatherIntensityRouteFrom) << 16, g_weatherIntensityRouteScale) + g_weatherIntensityFrom,
-                                       view);
+            if (position <= g_weatherIntensityRouteFrom)
+                value = g_weatherIntensityFrom;
+            else if (position >= g_weatherIntensityRouteTo)
+                value = g_weatherIntensityTo;
+            else
+                value = FixMul((position - g_weatherIntensityRouteFrom) << 16, g_weatherIntensityRouteScale) + g_weatherIntensityFrom;
+            StageObject_SetScaledValue(value, view);
         }
     }
 }
@@ -4255,11 +4248,10 @@ void StageTiming_UpdateThirdObjectRampValues(void)
 }
 
 short StageTiming_GetCheckpointField10(int index);
-unsigned int RallyData_GetSelectionBits16To19(void);
+BYTE RallyData_GetSelectionBits16To19(void);
 int Timing_CentisecondsToFixedSeconds(int hundredths);
 
 // Estimates the stage time from the progress so far (at least halfway).
-// match 75%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00448550
 int StageTiming_EstimateElapsedStageTime(void)
 {
@@ -4274,7 +4266,8 @@ int StageTiming_EstimateElapsedStageTime(void)
         total = RallyData_GetRouteAvailabilityState() << 16;
     progress = FixDiv((unsigned short)StageTiming_GetCheckpointField10(0) << 16, total);
     if (progress > 0x8000) {
-        return (g_driverFinishTimes[0] = ConvertRawTimeToCentiseconds(FixMul(Timing_CentisecondsToFixedSeconds(g_stageClock), FixDiv(0x10000, progress))));
+        total = Timing_CentisecondsToFixedSeconds(g_stageClock);
+        return (g_driverFinishTimes[0] = ConvertRawTimeToCentiseconds(FixMul(FixDiv(0x10000, progress), total)));
     }
     return (g_driverFinishTimes[0] = g_stageClock * 2);
 }
@@ -4575,7 +4568,6 @@ void StageTiming_BlendDriverTimeTuning(StageTimingSpread *pSpread, int *pOut)
 
 // Adds the signed tuning range to the sixteen ordering values and sorts
 // driver indices. The endpoints are randomAdd and -randomSubtract.
-// match 84%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x00456110
 void StageTiming_RandomizeAndSortDriverTimeTuning(int *pTimes)
 {
@@ -4587,10 +4579,11 @@ void StageTiming_RandomizeAndSortDriverTimeTuning(int *pTimes)
     unsigned int r;
 
     for (i = 0; i < 16; i++, p++) {
-        low = (int)FTOI(__int64, X87S_MUL(g_stageTimeProfile->drivers[i].randomAdd, CGraphics::m_65536));
-        high = (int)FTOI(__int64, X87S_MUL(g_stageTimeProfile->drivers[i].randomSubtract, g_minus65536));
-        r = (unsigned int)FTOI(__int64, X87S_MUL(rand(), CGraphics::m_65536));
-        *p += FixMul(FixDiv(r, 0x7fff0000), -low - high) + low;
+        low = (int)FTOI(__int64, X87S_MUL(g_stageTimeProfile->drivers[i].randomAdd, 65536.0));
+        high = (int)FTOI(__int64, X87S_MUL(g_stageTimeProfile->drivers[i].randomSubtract, -65536.0));
+        high = -low - high;
+        r = (unsigned int)FTOI(__int64, X87S_MUL(rand(), 65536.0));
+        *p += FixMul(FixDiv(r, 0x7fff0000), high) + low;
     }
     RallyTiming_SortOrder(pTimes, g_stageSplitDriverIndices[split], 0, g_stageSplit.driverCount, 1);
 }
@@ -4605,7 +4598,7 @@ void StageTiming_AdvanceTimedLapCheckpoint(int car, int time)
     int count;
 
     if (g_playerCheckpointRecords[car].lap == g_playerCheckpointRecords[car].nextSplitLap &&
-        (int)FTOI(__int64, X87S_MUL(time, CGraphics::m_65536)) == g_splitPositions[g_playerCheckpointRecords[car].nextSplitIndex]) {
+        (int)FTOI(__int64, X87S_MUL(time, 65536.0)) == g_splitPositions[g_playerCheckpointRecords[car].nextSplitIndex]) {
         g_playerCheckpointRecords[car].splitCrossed = 1;
         g_playerCheckpointRecords[car].lastSplitLap = g_playerCheckpointRecords[car].nextSplitLap;
         g_playerCheckpointRecords[car].lastSplitIndex = g_playerCheckpointRecords[car].nextSplitIndex;
@@ -4797,31 +4790,19 @@ void StageTiming_InsertCarSplitRanking(int car, int driver)
         StageTiming_InsertDriverSplitRanking(driver, StageTiming_GetClockTime(), split);
 }
 
-unsigned short RallyData_GetSecondaryStageScoreScale(void);
 unsigned short RallyData_GetPrimaryStageScoreScale(void);
+unsigned short RallyData_GetSecondaryStageScoreScale(void);
 
 // Sets up the three object ramps of the stage from its weather change.
-// match 72%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x0045f260
 void StageObject_SetupWeatherRamps(void)
 {
     int *pPair = RallyData_GetDriverSettingPair(RallyDataStageIndex());
-    short a = (short)RallyData_GetSecondaryStageScoreScale();
-    short b = (short)RallyData_GetPrimaryStageScoreScale();
-    int last;
-    int from;
-    int v2;
 
-    if ((b != a || pPair[0] != pPair[1]) && RallyData_GetRouteAdditionalState() == 0) {
-        last = RallyData_GetRouteAvailabilityState() - 1;
-        from = 1;
-        v2 = 0x10000;
-    } else {
-        last = 0;
-        from = 0;
-        v2 = 0;
-    }
-    StageTiming_SetSecondaryObjectRamp(0, v2, from, last);
+    if ((RallyData_GetPrimaryStageScoreScale() != RallyData_GetSecondaryStageScoreScale() || pPair[0] != pPair[1]) && RallyData_GetRouteAdditionalState() == 0)
+        StageTiming_SetSecondaryObjectRamp(0, 0x10000, 1, RallyData_GetRouteAvailabilityState() - 1);
+    else
+        StageTiming_SetSecondaryObjectRamp(0, 0, 0, 0);
     StageTiming_SetPrimaryObjectRamp(g_weatherPrimaryBlendFrom, g_weatherPrimaryBlendTo, g_weatherRampRouteFrom, g_weatherRampRouteTo, g_weatherPrimaryKind);
     StageTiming_SetThirdObjectRamp(g_weatherSecondaryBlendFrom, g_weatherSecondaryBlendTo, g_weatherRampRouteFrom, g_weatherRampRouteTo);
 }
@@ -4855,8 +4836,7 @@ void ForceFeedback_ComputeSteeringForce(void)
 {
     FixVector *pForward;
     FixVector *pAxis;
-    int left;
-    int right;
+    int side[2];
     int force;
     int speed;
 
@@ -4864,22 +4844,27 @@ void ForceFeedback_ComputeSteeringForce(void)
     if (g_forceFeedbackFrontOnGround[0] != 0) {
         pAxis = &g_pForceFeedbackCar->cornerAxis[0];
         pForward = &g_pForceFeedbackCar->forward;
-        left = FixVecDot(pForward, pAxis);
+        side[0] = FixVecDot(pForward, pAxis);
     } else {
-        left = 0;
+        side[0] = 0;
     }
     if (g_forceFeedbackFrontOnGround[1] != 0) {
         pAxis = &g_pForceFeedbackCar->cornerAxis[1];
         pForward = &g_pForceFeedbackCar->forward;
-        right = FixVecDot(pForward, pAxis);
+        side[1] = FixVecDot(pForward, pAxis);
     } else {
-        right = 0;
+        side[1] = 0;
     }
-    force = force - right - left;
+    speed = side[1];
+    force -= speed;
+    speed = side[0];
+    force -= speed;
     if (FIX_ABS(force) > 0x10000)
         force = force > 0 ? 0x10000 : -0x10000;
 
-    speed = FixMul(g_pForceFeedbackCar->speed - 0x8000, 0x20000);
+    speed = g_pForceFeedbackCar->speed;
+    speed -= 0x8000;
+    speed = FixMul(speed, 0x20000);
     if (speed > 0x10000)
         speed = 0x10000;
     else if (speed < 0)
@@ -4894,7 +4879,8 @@ void ForceFeedback_ComputeSteeringForce(void)
     if (FIX_ABS(force) > 0x10000)
         force = force > 0 ? 0x10000 : -0x10000;
 
-    speed = FixMul(0x40000, g_pForceFeedbackSlot->textureForce);
+    speed = g_pForceFeedbackSlot->textureForce;
+    speed = FixMul(0x40000, speed);
     force = FixMul(force, speed);
     if (FIX_ABS(force) > 0x10000)
         force = force > 0 ? 0x10000 : -0x10000;
@@ -4903,7 +4889,6 @@ void ForceFeedback_ComputeSteeringForce(void)
 
 // Computes each axle's rumble from its suspension travel and stiffness,
 // plus the ground roughness, and their average.
-// match 77%: below the 90% bar; kept as FUNCTION on purpose so reccmp measures it (see CONVENCIONES)
 // FUNCTION: CMR2 0x004247a0
 void ForceFeedback_ComputeAxleRumble(void)
 {
@@ -4916,9 +4901,8 @@ void ForceFeedback_ComputeAxleRumble(void)
             g_roadRumbleStrength[i] = 0;
         } else {
             g_roadRumbleStrength[i] = p->wheelSurfaceFx[i].extraGrip + p->cornerGrip[i].grip2B;
+            g_roadRumbleStrength[i] = FixMul(g_roadRumbleStrength[i], p->wheelSurfaceFx[i].drag + p->cornerGrip[i].grip2A);
             v = g_roadRumbleStrength[i];
-            v = FixMul(p->wheelSurfaceFx[i].drag + p->cornerGrip[i].grip2A, v);
-            g_roadRumbleStrength[i] = v;
             v = FixMul(v, 0x16e14);
             g_roadRumbleStrength[i] = v;
             if (v < 0)
@@ -4931,7 +4915,7 @@ void ForceFeedback_ComputeAxleRumble(void)
                 g_roadRumbleStrength[i] = 0x10000;
         }
     }
-    g_forceFeedbackRoadRumble = FixMul(g_roadRumbleStrength[1] + g_roadRumbleStrength[0], 0x8000);
+    g_forceFeedbackRoadRumble = FixMul(g_roadRumbleStrength[0] + g_roadRumbleStrength[1], 0x8000);
 }
 
 // Builds the two condition-effect coefficients from the car's velocity,
@@ -5153,9 +5137,7 @@ void CarPart_UpdateVibrationAngle(void)
         speed = 0x10000;
     step = FixMul(FixMul(speed, g_physicsTimeStep), 0xf5c);
     target = FixMul(FixMul(speed, g_physicsTimeStep), 0x3333);
-    phase = g_partCar->position.x + g_partCar->position.z;
-    phase %= 1024;
-    phase = FIX_ABS(phase);
+    phase = FIX_ABS(g_partCar->position.x + g_partCar->position.z) % 1024;
     target = FixMul(target, phase << 6);
     index = g_partCar->index;
     delta = target - g_carPartVibrationOffsets[index];
@@ -5705,7 +5687,7 @@ char g_strTm0Format[] = "%s.tm0";
 
 // Finds the stage's three .tm? timing profiles and copies the one selected
 // by difficulty/game mode into the stage buffer.
-// match 80%: registers differ; the extra sprintf argument is the original's (see CONOCIMIENTO 4.y)
+// The extra sprintf argument is the original's.
 // FUNCTION: CMR2 0x00455300
 void StageTiming_LoadSelectedTimeProfile(void)
 {
@@ -5730,12 +5712,10 @@ void StageTiming_LoadSelectedTimeProfile(void)
                                            CFrontend::m_stringDest, NULL, (DWORD *)&size, 0);
     sizes[2] = size;
     if ((char)RallyData_GetFlag21() != 0) {
-        dest = g_stageProfileCursor;
-        if (dest == NULL)
-            dest = bufs[0];
+        dest = g_stageProfileCursor != NULL ? g_stageProfileCursor : bufs[0];
         if (CGameInfo::GetConfiguredGameMode() == 4) {
             index = CGameInfo::GetGameModeOptionBits20To22();
-            if (index != 0)
+            if (index > 0)
                 index = index - 1;
         } else {
             index = CGameInfo::GetConfiguredDifficulty();
@@ -5812,7 +5792,6 @@ int g_timingSplitCount;
 // FUNCTION: CMR2 0x00458a00
 void StageTiming_BuildCheckpointSplitPositions(void)
 {
-    int count = 0;
     int i;
     int unit;
     int scale;
@@ -5821,20 +5800,20 @@ void StageTiming_BuildCheckpointSplitPositions(void)
     g_stageCheckpointCount = RallyData_GetRouteAvailabilityState();
     if (g_stageCheckpointCount == 0)
         return;
-    for (i = 0; i < g_stageCheckpointCount; i++) {
-        if ((RallyData_GetAvailableRouteNodeRecord(i)->flags & 1) != 0) {
-            g_splitPositions[count] = (int)FTOI(__int64, X87S_MUL((double)i, CGraphics::m_65536));
-            count++;
+    {
+        int count = 0;
+        for (i = 0; i < g_stageCheckpointCount; i++) {
+            if ((RallyData_GetAvailableRouteNodeRecord(i)->flags & 1) != 0) {
+                g_splitPositions[count] = (int)FTOI(__int64, X87S_MUL((double)i, CGraphics::m_65536));
+                count++;
+            }
         }
+        g_splitPositionCount = count;
     }
-    g_splitPositionCount = count;
-    if ((char)RallyData_GetFlag24() != 0) {
-        g_stageLooped = 1;
-    } else {
+    if ((char)RallyData_GetFlag24() == 0 && (char)RallyData_GetFlag25() == 0)
         g_stageLooped = 0;
-        if ((char)RallyData_GetFlag25() != 0)
-            g_stageLooped = 1;
-    }
+    else
+        g_stageLooped = 1;
     if ((char)RallyData_GetFlag24() != 0 || (char)RallyData_GetFlag25() != 0) {
         g_splitPositionCount = (char)RallyData_GetFlag24() != 0 ? 4 : 2;
         g_timingSplitCount = g_splitPositionCount;
@@ -6870,8 +6849,8 @@ void CarPart_InitMovingSlot(int slot)
     FixVector pivotOffset;
 
     pivotOffset.x = 0;
-    pivotOffset.z = 0;
     pivotOffset.y = 0;
+    pivotOffset.z = 0;
 
     g_partState =
         g_carPartStateTables.parts[slot] + g_partCar->index;
@@ -6933,16 +6912,17 @@ void CarPart_InitMovingSlot(int slot)
         g_partState->flags |= 2;
         if (g_partCar->type == 8) {
             pivotOffset.x = 0;
-            pivotOffset.z = 0;
             pivotOffset.y = g_partSet->halfExtents[modelIndex].y;
+            pivotOffset.z = 0;
         } else {
-            pivotOffset.x = 0;
             if (g_partSet->damageValues[2] > g_partSet->damageValues[3]) {
+                pivotOffset.x = 0;
+                pivotOffset.y = -g_partSet->halfExtents[modelIndex].y;
                 pivotOffset.z = g_partSet->halfExtents[modelIndex].z;
-                pivotOffset.y = -g_partSet->halfExtents[modelIndex].y;
             } else {
-                pivotOffset.z = -g_partSet->halfExtents[modelIndex].z;
+                pivotOffset.x = 0;
                 pivotOffset.y = -g_partSet->halfExtents[modelIndex].y;
+                pivotOffset.z = -g_partSet->halfExtents[modelIndex].z;
             }
         }
         g_partState->angle = 0;
@@ -7028,8 +7008,8 @@ int Track_GetGroundHeight(FixVector *pPoint, FixVector *pNormal, short *pTri, un
 // FUNCTION: CMR2 0x00484f40
 void CarPart_ResolveLocalPointGroundContact(unsigned int lineIndex)
 {
-    unsigned int index = lineIndex & 0xff;
-    int idx = g_partCar->index;
+    BYTE index = (BYTE)lineIndex;
+    char idx = g_partCar->index;
     CarFlexibleLineState *pPoint = g_carLineStates[idx] + index;
     CarFlexibleLineDescriptor *pLocal = g_carLineDescriptors[idx] + index;
     FixVector normal;
@@ -7741,7 +7721,8 @@ void StageTiming_RecomputeCarSplitBarSamples(Car *pCar, unsigned int mask, int *
     }
     if (mask & 2)
         result[1] = StageObject_Atan2Degrees(nodeZ[1] - pz, nodeX[1] - px);
-    baseAngle = FixDiv(pCar->speed, 0x4000000);
+    baseAngle = pCar->speed;
+    baseAngle = FixDiv(baseAngle, 0x4000000);
     baseAngle = (int)FTOI(__int64, X87S_MUL((double)baseAngle, CGraphics::m_65536));
     RallyData_GetRouteNodeGroundPosition(angles[1], (int *)&node);
     nz = node.z;
@@ -8966,9 +8947,9 @@ void StageTiming_PerturbComputerSplitDeltas(int *pDeltas)
         amplitude = top;
         limits[1] = top;
         if (splits >= 3) {
-            step = (int)FTOI(__int64, X87S_MUL((double)(splits - 1), CGraphics::m_65536));
+            step = (int)FTOI(__int64, X87S_MUL((double)(splits - 1), 65536.0));
             for (k = 2; k < splits; k++)
-                limits[k] = limits[1] - FixMul(FixDiv(limits[1] - scale, step), (int)FTOI(__int64, X87S_MUL((double)(k - 1), CGraphics::m_65536)));
+                limits[k] = limits[1] - FixMul(FixDiv(limits[1] - scale, step), (int)FTOI(__int64, X87S_MUL((double)(k - 1), 65536.0)));
         }
     } else {
         amplitude = FixMul(scale, 0x8000);
@@ -8982,7 +8963,7 @@ void StageTiming_PerturbComputerSplitDeltas(int *pDeltas)
             total += value;
             sum += value;
             range = FixMul(FixMul(amplitude, FixDiv(value, 0x640000)), 0x20000);
-            error = FixMul(FixDiv((int)FTOI(__int64, X87S_MUL((double)rand(), CGraphics::m_65536)), 0x7fff0000), range) -
+            error = FixMul(FixDiv((int)FTOI(__int64, X87S_MUL((double)rand(), 65536.0)), 0x7fff0000), range) -
                     FixDiv(range, 0x20000);
             if ((char)RallyData_GetFlag25() == 0) {
                 mid = FixMul(FixDiv(limits[row + 1], 0x640000), total);

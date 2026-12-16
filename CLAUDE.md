@@ -148,16 +148,211 @@ real function:
 - The type of a local: `short lines` and `int lines` give the same
   instructions, but C2 put the terms of a sum in another order
   (GameMenu_DrawStagePenalties).
+- The order of two function declarations: in `f() != g()` the call evaluated
+  first and the operand order of the `cmp` follow the order in which the TU
+  declares f and g, not the order in the expression
+  (StageObject_SetupWeatherRamps: swap the two prototypes).
+- A condition computed as a value before it is tested (next section).
 permute_batch has a family for each: case-split, hoist, store-move,
-local-type. Still not understood: the base/index order of an address
+local-type, cond-flag. Still not understood: the base/index order of an address
 (CarPart_ResetAttachedNodes, CGraphics::EvictManagedTextureResources) and
 the operand order of `cmp r8, r8` (StageObject_AssignMatchingCarClassSlots).
+
+## Conditions, switches and helpers (round 5)
+
+- `if (a && b) X else Y` always gives the same code as its negation with the
+  branches swapped. When the original places the two blocks the other way round
+  (or the second block after the function's `ret`), the condition was a value
+  first: `BYTE flag = a && (b || c); if (!flag) Y else X`, or `(a && b) == 0`
+  / `!= 0`. C2 threads the jumps again but keeps the other layout, and the
+  registers change with it (CarDamage_StepClimbingCarRecords,
+  CarLight_BuildPointGlows, Scene_ApplyGroundLightToMeshTree,
+  StageTiming_AdvanceJitteredClock). A switch whose cases set such a flag and an
+  `if (!flag)` after it replaces decompiled `goto ok; goto fail;`
+  (Knockout_ApplyCarGroundMaterials). permute_batch family `cond-flag`.
+- A `cmp` with no jump after it before `xor eax, eax; ret`, or `jle` to the
+  default block, in a compare tree: the source has a `case` for that value (or
+  for one more value below the `jle` constant) that returns the same as the
+  default. List the API's documented error codes
+  (CGameInfo::EnumerateNetworkSessions needed DPERR_GENERIC and
+  DPERR_INVALIDPARAMS), put `default: return 0;` before `case DP_OK:`, and nest
+  the switch in `if (pDP != NULL) { ... } return 0;`
+  (Network_HostNamedSession).
+- `mov eax, [g]; lea ecx, [eax+k]; jmp` in every case of a switch, with the copy
+  shared below, is a struct assignment in each case (`*pRect = g_p[6]; break;`),
+  not a pointer set per case (Race_DecodeCallSlotIcon).
+- The same call in each branch, `if (c) f(-x); else f(x);`, loads the condition
+  before x; a `v = -v` before one call loads x first (CarInterior_AnimateWipers).
+  permute_batch family `call-branch`.
+- `v = e; v = FixMul(v, k);` instead of `v = FixMul(e, k)`, also for FixDiv: the
+  argument home and v share one slot (Car_IntegrateWheelRotation,
+  RallyData_InterpolateGroupGrip, which reuses one `t` four times). `v = a;
+  v += b;` is the same for sums. permute_batch family `split-assign`.
+- `neg cx; push ecx` or `push dword ptr [ebp+0x10]` of a narrow value is a
+  short parameter of the callee; `unsigned short f()` gives `mov cx, ax; and
+  ecx, 0xffff`. In the callee, FixSin(angle) (the cast to unsigned short) keeps
+  `mov eax, [ebp+0x10]` without a movsx (FixMatrix_FromAxisAngle,
+  Frontend_ComputeRippleHeight).
+- Byte-offset macros of the decompiler (`(T *)((BYTE *)g_rows + off)`) change
+  the order of commutative operands: index the array (CarInterior_AnimateWipers).
+- Loads of a vector pair in the other order: source order is ignored, but a
+  record pointer stepped in the `for` (`i++, pRec++`) instead of an index
+  changed it (StageObject_InterpolateHeadlightGlows). Conversely a pointer to
+  the enclosing struct (`pBox = &g_boxes[i]; pBox->points[j]`) makes MSVC6 reload
+  globals that an access through the global array keeps in registers
+  (StageObject_MoveRecursiveBoxCorners).
+- `row++` before `p += k` at the end of a loop (or the reverse) decides which
+  counter is loaded first (FrontendDraw_RipplingDotIcon).
+- Locals that load from a parameter's slot for no reason (`mov esi, [esp+0x2c]`
+  three times) are uninitialised on that path (Race_QueuePlayerCallout,
+  InRaceMenu_RebuildMainPage).
+- A shift loop that our code jumps into one instruction late (`jne` to the
+  `push` instead of the `lea`) is a bug of ours, not an oddity of the original:
+  `for (i = 4; i > slot; i--) merge(&rec[i], &rec[i - 1])`
+  (FrontendRecords_InsertStageDeviceRecord copied one entry onto itself).
+
+## Loops, flags and helpers (round 6)
+
+- One plain loop can become two. `for (i = 0; i < 6; i++) { active[i] = 1; *pFlag
+  = 0; cars[i] = Car_Get(i); }` compiles to a `rep stosd` plus the loop with the
+  call: MSVC6 takes the constant fill out. Sign: the index is zeroed before the
+  `rep stosd`, and the second loop stores by index (`[ebp+esi*4-0x40]`) where a
+  loop of its own would walk a pointer (AI_SelectCarsWithinOvertakeWindow,
+  AI_FindClosestCarInAngleWindow).
+- `dec esi; cmp esi, 0xd; ja` at a switch on a variable, where ours has `lea eax,
+  [esi-1]`: the switch has a `default: break;`, even if it does nothing
+  (Race_AssignSlotsFromCallRecord, where one `default` also fixed the next
+  large switch).
+- Callee-saved pushes after the first early return (shrink wrapping), where ours
+  pushes everything at the entry: the last part of the function has one shared
+  tail, so its cases end in `break` and the common last statement is written
+  once, not `tail(); return;` in every case
+  (FrontendMenu_BuildPagesAndSelectInitial,
+  FrontendProfile_ApplyStageSelectionAndAdvance). A two-value switch written as
+  two cases with the same body (`case 2: f(); break; case 3: f(); break;`) gives
+  `sub eax, 2; je; dec eax; je`; `case 2: case 3:` gives a range test.
+- A constant store sunk below a call and above its test (`call f; test al, al;
+  mov [g], 0; je`) is the same first statement in both branches of the `if`,
+  hoisted by C2.
+- A helper called with the same expression twice is often an inline helper with
+  two pointer parameters: `[ebp-4]` and `[ebp+8]` both hold the address of one
+  vector. `Normalize(FixVector *pOut, FixVector *pIn)` called as
+  `Normalize(&v, &v)` matched where `FIX_NORMALIZE_INTO(v, v)` did not
+  (Vehicle_UpdateMotion, Collision_BuildCarBox).
+- The dot product or FixMul result handed to another helper:
+  `FixVecScale(&d, &n, FixVecDot(&a, &n))` and `len = FixVecDot(&a, &n);
+  FixVecScale(&d, &n, len);` home the value in different slots. When only such
+  slots differ, try both forms, also reusing a variable that already exists
+  (Collision_SeparateCarBoxes, Car_UpdateGroundContact, Vehicle_UpdateMotion).
+- `x = expr_with_call - y` split into steps when the original subtracts one by
+  one: `t = side[1]; force -= t; t = side[0]; force -= t;` keeps `sub; sub`
+  where `force -= side[0]; force -= side[1];` is regrouped into one sum
+  (ForceFeedback_ComputeSteeringForce).
+- A frame 4 bytes too small or too large: locals that are one array in the
+  original (`int side[3]`, Tri2D_Contains), or a FixVector whose z is never used
+  that is really `int screen[2]` (StageObject_DrawProjectedViewIcon).
+- Several 0/0xff fills, then field writes: the order `memset(&a); a.dwSize = n;
+  memset(&b); b.dwSize = n;` matters (CGraphics::GenerateBumpMap). Bytes cleared
+  with `mov dword; mov word; mov byte` are one `memset(p, 0, 7)`
+  (StageObject_ResetCarNodeViewFlags). A 4-byte colour copied from a local array
+  is `memcpy(p, colour, 4)` (CarEffects_Init).
+- A store in a run of constant stores placed one later than ours: move the one
+  assignment in the source, the register stays the same
+  (Collision_FindQuadEdgeOverlap: `found = 1;` after the last expression,
+  CarPart_InitMovingSlot: x, y, z order of every branch, Car_StepAll,
+  InRaceMenu_UpdateStateMachineFrame: order of four `step = a - b;`).
+- Two pointers to fields of the same record, each from its own call
+  (`pTime = &f(0)->rec[i / 3][i % 3].time; pFlags = &f(0)->rec[i / 3][i % 3].header;`)
+  show as two calls with the index kept between them
+  (FrontendMenu_DrawProfileChampionshipRecords). The same function calls another
+  function before it fills a local array: declare the array after the call.
+- `int car = order[i]; p = Car_Get(car);` rather than `Car_Get(order[i])` turned
+  the registers of a whole 1.8 KB function (Car_UpdateViewNodes).
+- `x /= 128` / `x *= 128`, not `x <<= 7`: the shift works on the stack slot
+  (`shl [ebp-4], 7`), the product loads it first (Car_UpdateViewNodes).
+- Single-bit fields set from a char parameter are bitfield assignments: they load
+  the whole dword (`mov eax, [esp+0x14]; and eax, 1`)
+  (RallyData_SetPlayerProfileInUse).
+- `and eax, 0xff` before one push but not before another is the prototype: `char`
+  or `BYTE` parameters take the raw register, `int` ones do not. Fix the
+  definition and every declaration together.
+- An early exit whose target differs by a few instructions is a real difference
+  in behaviour, not noise: InRaceMenu_UpdateStateMachineFrame jumped past a test
+  that the original still makes. `diagnose.py` lists it as a branch.
 
 Name sensitivity is the order of globals: C1XX writes the TU's globals to
 C2 in its own hash order, a global's name only moves its place in that
 list, and C2's choices can depend on the place (m_unk0x005a02c0: one place
 out of ~260 passes). Patching a same-length name into C1's output changes
 nothing.
+
+## Loops, branches and fresh variables (round 7)
+
+Read the side-by-side diff of one function and undo what the decompiler did;
+the permuter found none of these. Each entry names functions that went from
+the given score to exact.
+
+- Write list loops as `for (i = 0; i < pMenu->itemCount; i++)` over
+  `pMenu->items[i].field`, with no `pItem` pointer, no `i = 0; if (n > 0) { do
+  ... while }` and no hand-stepped counters: `index = 0x1b3; ... index--` is
+  `0x1b3 - j`. The same in other arrays: `pContact->points[i].x`
+  (CarShadow_OffsetPointsTowardsCamera), `pMesh->pParts[count - 1]->f` instead of
+  `ppPart` (Mesh_BuildParts, 85%). Where the original does step a pointer, it is
+  set per iteration: `pItem = &pMenu->items[i];` (InRaceMenu_DrawMenuRows, 79%).
+- Code after a choice belongs in both branches: `if (single == 0) { draw(sub[j]);
+  strcpy(dest, sub[j]); } else { draw(sub[1 - j]); strcpy(dest, sub[1 - j]); }`.
+  C2 merges the tails again, but the variables count twice, which changes the
+  registers of the whole function (InRaceMenu_DrawNetworkPlayerList, 88%;
+  InRaceMenu_DrawLabelAndValueRows, 78%). A constant argument that differs is two
+  calls, `if (max == 0) f(.., pColour); else f(.., &g_dim);`
+  (InRaceMenu_DrawSliderRows 64%, InRaceMenu_DrawCarSetupChoices 70%).
+- Assign every variable in every branch. `pUnselected = pColour;` after the `if`
+  gave other stack slots than one assignment per branch
+  (FrontendMenu_DrawGraphicsOptions).
+- `c = x == j ? a : b` (or `if/else`) is not `c = a; if (x != j) c = b;`.
+- A slot used for two purposes: one variable reused, or two variables with fewer
+  uses each. All slots right except a swap of the two most used ones: give the
+  inner loop its own variable (`pChoiceColour` beside `pColour`,
+  FrontendMenu_DrawAdvancedGraphicsOptions), or drop the second one
+  (`pSubColour`, InRaceMenu_DrawCarSetupChoices).
+- In floating-point code a reused variable keeps fewer values on the x87 stack:
+  give each result its own (`dx`, `dy`, `dist`,
+  StageObject_UpdateProjectedDistanceFade). `d.x = (int)FTOI(..) - a.x` for x, y
+  and z is a vector loaded first and subtracted after: `b.x = ..; b.y = ..;
+  b.z = ..; d.x = b.x - a.x; ...` (CarDamage_PickRandomTriangleEdgePoint, 63%).
+  Three fields read before three stores are three assignments to a local vector
+  (`pos.x = m.position.x; ...`), not a struct copy (CarEffect_SpawnExhaustParticle,
+  66%); reads through a pointer to the source (`mov edx, edi; mov eax, [edx]`)
+  are a struct copy (Fireworks_Update).
+- A result whose value goes to a register before other work and to its slot later
+  is a temporary: `n = f(a); start = f(b); a = n;` (Fireworks_Init, 82%).
+- `lea edi, [idx*4 + table]` kept in a register: `int *pSin = &g_sinTable[..];`.
+- An instruction that computes a value nobody reads (`add cx, di` at a loop end)
+  is a dead statement of the original: `rect[0] += cellW;` before the loop that
+  assigns rect[0] again (StageUI_DrawStageGrid, 71%).
+- `add eax, edx; inc eax; push eax` where ours has `lea eax, [eax + edx + 1]`: the
+  `+ 1` is in the argument, the sum in a local (InRaceMenu_DrawHeaderBar).
+- A shared epilogue: one `return best;` at the end, not a return per branch. MSVC6
+  copies it, and an early path then returns the register that still holds the
+  initial value (StageObject_FindClosestMeshVertex).
+- A jump table with 4 bytes per entry where ours has a byte table in front: each
+  `case` has its own body, `case 5: x = 8; break; case 7: x = 8; break;`. The
+  order of the cases also decides which of the equal bodies survives; a hill
+  climb over the order found it (WheelSpray_GetEffect, 81%).
+- Two values computed by one call each, and only the final fields stored, can be
+  written `pTime = &f(0)->t[r][i].time; pRecord = &f(0)->t[r][i].header;`
+  (FrontendMenu_DrawProfileBestStageTimes, 70%; see also round 6).
+- A BYTE global read as `mov ecx, dword ptr [g]; and ecx, 0xff` for an index is
+  defined in the same TU and aligned; `extern` gives the byte load
+  (Collision_ClassifyFaceVertices).
+- Loads of a pointer parameter ahead of stores into an address-taken local: the
+  code sat in an inline helper (View_UpdateTracksideZoomAndShake, as round 2).
+- `memset(&a[i], ...)` first and `p = &a[i];` after it, not the other way
+  (OptionPreview_RebuildMeshRecord).
+- Inside CGraphics methods the constants are written `m_65536` without the class
+  name: use the literals there too (CGraphics::SetProjection, 85% to 98%).
+- `-(a * b) / c` divides first and negates after; `(-(a * b)) / c` keeps
+  `fchs; fdiv`.
 
 ## Reading MSVC6 output
 
@@ -222,6 +417,16 @@ nothing.
   the shared tail mean two calls in the source). Two calls of one function
   with different arguments in an if/else are often one call with the
   differing arguments computed into locals first.
+- The reverse of that: when only a branch's register rotation is shifted, write
+  the whole common tail INTO the first branch and end it with `return`. MSVC6
+  still cross-jumps the shared target, but the register numbering changes
+  (RallyData_FillEventSlotSelections, GameMenu_DrawStageWinner).
+- `CGraphics::m_65536`, `m_oneOver65536` and the `g_netOne` / `g_float*` /
+  `g_minus65536` / `g_fixedDegreesToAngle12` constants are really compiler
+  literals (0x5112e0 sits in `.rdata`): use the literal (`65536.0`,
+  `1.0 / 65536.0`, `X87S_MUL(x, 65536.0)`) instead of the global, which changes
+  C2's register choices (StageTiming_AdvanceTimedLapCheckpoint,
+  CarDamage_BuildPartVertexBuffer, StageTiming_PerturbComputerSplitDeltas).
 - `push ebx/edi` inside a branch instead of in the prologue (or the reverse)
   is MSVC6 placing callee-saved pushes: decompiled `if (!flag) return;`
   before a shared tail often matches as `if (flag) tail;` with no return.
@@ -319,6 +524,80 @@ nothing.
 - A call repeated in the original (`call GetConfiguredPlayerCount` in each
   loop test and index) was cached in a local by the decompiler; call it
   again where the original does (FrontendChampionship_RestoreStageTimes).
+- A parameter passed by address as an out-value (`GetLevels(car, &param,
+  &param)`) where the original keeps the parameter in a register from the
+  start is a separate local of the original (`int light; Get(&light);`): it
+  lands in the dead parameter slot and frees the parameter
+  (StageObject_PositionSplitViewNodes, StageObject_PositionRearViewLightNodes).
+- `pop edi` (or another epilogue pop) scheduled one store later than ours
+  after a run of stores through a cached `pController`: those stores went
+  through the array again (`m_controllerInfo[index].mask = ...`)
+  (CInput::InitDetectedControllerSlot).
+- A child chain re-read from the global (`g_sky->pFirstChild->pNext`) whose
+  `pObject` load the original keeps ahead of the `visible` store was written
+  through the whole chain each time, no cached `node` (StageObjects_LoadSkyAndGround).
+- `|a| - |b|` tested and then negated in the other branch is
+  `FIX_ABS(FIX_ABS(x) - FIX_ABS(z))` on the fields directly
+  (CarPhysics_UpdateWheelSlipAndVelocityDamping).
+- `Car_Get(Car_GetOrder()[slot])` whose result is reloaded one register
+  earlier in the original: `int driver = Car_GetOrder()[slot];` first
+  (CarInput_UpdateRaceOrderSlot, as StageObject_ResetCarStartControls).
+- A constant store placed between a test's computation and its jump
+  (`call f; ...; mov [g], 0; jne skip; mov [g], 1`), with `g = 1` shared by
+  an outer branch, is one `if (A && f() % 4 != 0) g = 0; else g = 1;`,
+  not `g = 0; if (...) g = 1;` nested in an else (OptionMenu_EnterStartState).
+  Putting the value in a local instead leaves a dead store to its stack slot.
+- Two halves of one array copied into each other (`a[i] = a[i + 4]` field by
+  field) whose original loads three fields before storing them are two
+  globals (OptionMenu_LoadCarSetups: g_optionEnteredCarSetups).
+- FixMul arguments homed in swapped slots around a block-scoped temporary:
+  the original reused one function-level variable for several values
+  (Car_UpdateWheelLoads: maxHeightOffset doubles as the height term).
+- A strength-reduced loop whose pointer starts at a middle field
+  (`mov eax, &rec[0].field_8`, stores at `[eax-8]`..`[eax+4]`) under a
+  signed `jl` end test is an `int` loop with a per-iteration pointer:
+  `for (i...) { p = &arr[i]; p->a = 0; ... }` (RallyData_LoadSelectedRouteNodes);
+  plain `arr[i].a` and a walking pointer pick other biases. A biased pointer
+  with its own down-counter (`dec edi; jne`) is an index stepped by hand,
+  `j += 6` in a `do ... while (--remaining)` (Particle_BuildTriangleStripIndices).
+- A device field read through a pointer stepped by 20 next to a loop index is
+  the array indexed: `pDev->joystick.bindings[axis].present`
+  (FrontendControls_EnterCalibration).
+- A register holds 0 (`xor ecx, ecx`, used by stores) but the compares beside
+  it still `test eax, eax`: the zero stores are an unrolled loop
+  (`for (i = 17; i < 21; i++) t[i] = 0;`), whose constant C2 does not share
+  (RallyData_PickUnexcludedGroupEvent).
+- A whole function with two registers swapped can come from a duplicated
+  tail far below: `if (c) { a = 1; n++; return; } n++; b++;` as
+  `if (c) a = 1; else b++; n++;` fixed every register of
+  StageObject_QueueTimedEventDraw.
+- A switch without `default` whose default path loads a pointer from a stack
+  slot (`mov esi, [esp+8]`): the original leaves the pointer unset there and
+  the per-case arrays are separate initialised locals
+  (`char *region0[5] = { ... };`), SurfaceText_LoadRegionalStringTable.
+- A small array copied from a global and then re-read from the stack slots
+  (`movsx ecx, word ptr [esp+4]`) is `memcpy(rect, g_rect, sizeof(rect))`,
+  not dword-cast copies (RallyData_EnterSelectedOptionPanel).
+- An expression computed early and kept in a slot (`mov ecx, ebx; neg ecx;
+  ... sub ecx, eax; mov [ebp-0xc], ecx` before a call) is its own statement
+  before the call (`high = -low - high; r = rand();`), and it only matched
+  together with the literal constants (StageTiming_RandomizeAndSortDriverTimeTuning).
+  Likewise a call result homed in a slot before an unrelated FixDiv is
+  `t = f(); FixMul(FixDiv(..), t)` (StageTiming_EstimateElapsedStageTime).
+- `abs` before the signed-mod sequence (`neg` ahead of `and 0x800003ff;
+  dec; or; inc`) is `FIX_ABS(x) % 1024`, not `x %= 1024; x = FIX_ABS(x)`
+  (CarPart_UpdateVibrationAngle).
+- `mov ecx, eax; and ecx, ebp; test cl, 0x1f` next to `and edx, 0x1f; test
+  al, dl`: the second form's term was cast to BYTE
+  (`bitMask & (BYTE)(field >> 5 & 0x1f)`), CGameInfo::ApplyStageOptionUnlockFlags.
+- `push a; push 1; push 0x10000; jmp call` / `push 0; push 0; push 0` with
+  one shared call: two calls of the same function in an if/else, not locals
+  set per branch and one call (StageObject_SetupWeatherRamps). A call result
+  the original compares as a 16-bit temporary (`mov di, ax`) came straight
+  from the call inside the comparison; a `short` local gives `mov edi, eax`.
+- `cmp al, 0xff` after a call with no jump following: an if/else on
+  `f() == -1` whose two branches are identical; MSVC6 merges them and keeps
+  the compare (StageObject_FormatAnimatedLapTime).
 
 ## Missing code
 
@@ -327,6 +606,10 @@ A function far from the original with more original instructions than ours
 statements in decompilation: StageObject_TestHeadlightGlowsAgainstCarBox had
 dropped `dir.y += 0x6666; FixVecScale(&dir, &dir, 0x60000);`. Read the
 original disassembly and restore them; that fixes behaviour as well.
+A missing brace is a related bug: a decompiled `if (c) x = ...; x -= 1;` may
+have been one statement, so a store runs unconditionally where the original did
+it only inside the clamp. Check unbraced `if` bodies when a store looks
+over-eager (Sprite_FillRect: `h = (short)g_pGraphics->resX - y - 1;`).
 
 zlib (Zlib*.cpp) is compiled as C (`/TC`, as in the original's Rich header),
 except ZlibZutil.cpp, which needs a C++ static member and uses extern "C".

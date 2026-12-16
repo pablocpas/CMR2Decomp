@@ -1297,10 +1297,166 @@ def memset_loop_forms(body):
     return out
 
 
+_LINE_IF = re.compile(r"^(\s*)if \((.*)\) \{\s*$")
+
+
+def _joined_ifs(lines):
+    """(first, last, indent, condition) of every `if (...) {`, conditions over several lines too."""
+    for i, line in enumerate(lines):
+        m = re.match(r"^(\s*)if \(", line)
+        if not m:
+            continue
+        text = line
+        j = i
+        while text.count("(") != text.count(")") and j + 1 < len(lines) and j - i < 12:
+            j += 1
+            text += "\n" + lines[j]
+        m = re.match(r"(?s)^(\s*)if \((.*)\) \{\s*$", text)
+        if m:
+            yield i, j, m.group(1), m.group(2)
+
+
+def cond_flag_forms(body):
+    """Compute an if's condition as a value before testing it (flag or (c) == 0).
+
+    MSVC6 threads the jumps again but keeps the other order of the two blocks
+    (CarDamage_StepClimbingCarRecords, Knockout_ApplyCarGroundMaterials).
+    """
+    lines = body.split("\n")
+    out = []
+    for i, j, indent, cond in _joined_ifs(lines):
+        end = P._block_end([lines[j]] + lines[j + 1:], 0)
+        if end is None:
+            continue
+        end += j
+        then_body = lines[j + 1:end]
+        heads = []
+        if "&&" in cond or "||" in cond:
+            heads.append(("value", [], f"({cond}) != 0", f"({cond}) == 0"))
+        heads.append(("flag", [f"{indent}int condition{i} = {cond};"], f"condition{i}", f"!condition{i}"))
+        for name, before, yes, no in heads:
+            out.append(("cond-flag", f"{name}@{i}", "\n".join(
+                lines[:i] + before + [f"{indent}if ({yes}) {{"] + lines[j + 1:])))
+            if lines[end] == indent + "} else {":
+                end2 = P._block_end(lines, end)
+                if end2 is None or lines[end2] != indent + "}":
+                    continue
+                out.append(("cond-flag", f"{name}-swap@{i}", "\n".join(
+                    lines[:i] + before + [f"{indent}if ({no}) {{"] + lines[end + 1:end2]
+                    + [lines[end]] + then_body + lines[end2:])))
+    return out
+
+
+def split_assign_forms(body):
+    """v = FixMul(e, k) -> v = e; v = FixMul(v, k), and v = a + b -> v = a; v += b."""
+    lines = body.split("\n")
+    out = []
+    for n, line in enumerate(lines):
+        m = re.match(r"^(\s*)(\w+) = (.+);\s*$", line)
+        if not m or (n and re.match(r"^\s*(?:if|else|for|while)\b.*[^{;]$", lines[n - 1])):
+            continue
+        indent, v, e = m.groups()
+        if not re.search(rf"\bint (?:\w+, )*{re.escape(v)}\b", body) or re.search(rf"\b{re.escape(v)}\b", e):
+            continue
+        spots = [(0, len(e), e)] if re.match(r"Fix(?:Mul|Div|MulShift32)\(", e) else []
+        for _, _, call in spots:
+            name = call[:call.index("(")]
+            end, args = P._call_args(call, call.index("("))
+            if end is None or len(args) != 2:
+                continue
+            rest = call[end:]
+            for k in (0, 1):
+                if re.fullmatch(r"\s*(?:\w+|-?0x\w+)\s*", args[k]):
+                    continue
+                new = [a.strip() for a in args]
+                first, new[k] = new[k], v
+                out.append(("split-assign", f"{name}{k}@{n}", "\n".join(
+                    lines[:n] + [f"{indent}{v} = {first};", f"{indent}{v} = {name}({new[0]}, {new[1]}){rest};"] + lines[n + 1:])))
+        depth = 0
+        for pos, ch in enumerate(e):
+            if ch in "([":
+                depth += 1
+            elif ch in ")]":
+                depth -= 1
+            elif depth == 0 and ch in "+-" and pos > 1 and e[pos - 1] == " " and e[pos + 1:pos + 2] == " ":
+                a, b = e[:pos].strip(), e[pos + 1:].strip()
+                if re.search(r"<<|>>|[&|^?]", e) or ("(" in a and "(" in b):
+                    continue
+                flip = {"+": "-", "-": "+"}
+                tail = b if ch == "+" or not re.search(r" [+-] ", b) else None
+                if tail is not None:
+                    out.append(("split-assign", f"{ch}@{n}:{pos}", "\n".join(
+                        lines[:n] + [f"{indent}{v} = {a};", f"{indent}{v} {ch}= {tail};"] + lines[n + 1:])))
+                if ch == "+" and not re.search(r" [+-] ", e[:pos] + e[pos + 1:]):
+                    out.append(("split-assign", f"+r@{n}:{pos}", "\n".join(
+                        lines[:n] + [f"{indent}{v} = {b};", f"{indent}{v} += {a};"] + lines[n + 1:])))
+    return out
+
+
+def abs_forms(body):
+    """v = e; if (v < 0) v = -v;  ->  v = FIX_ABS(e) (Car_SmoothForceFeedback)."""
+    out = []
+    pattern = re.compile(r"(?m)^(\s*)(\w+) = ([^;()]+);\n\s*if \(\2 < 0\)\s*\2 = -\2;")
+    for m in pattern.finditer(body):
+        for name in ("FIX_ABS", "abs"):
+            out.append(("abs", f"{name}@{m.start()}", body[:m.start()]
+                        + f"{m.group(1)}{m.group(2)} = {name}({m.group(3)});" + body[m.end():]))
+    for m in re.finditer(r"(?m)^([ \t]*)if \((\w+) < 0\)\s*\2 = -\2;", body):
+        out.append(("abs", f"own@{m.start()}", body[:m.start()] + f"{m.group(1)}{m.group(2)} = FIX_ABS({m.group(2)});" + body[m.end():]))
+    return out
+
+
+def call_branch_forms(body):
+    """if (c) v = a; else v = b; f(v);  ->  if (c) f(a); else f(b); (CarInterior_AnimateWipers)."""
+    out = []
+    pattern = re.compile(r"(?m)^([ \t]*)if \((.+)\)\n\s*(\w+) = (.+);\n\s*else\n\s*\3 = (.+);\n([ \t]*[^;{}\n]*\([^;{}]*\);)")
+    for m in pattern.finditer(body):
+        indent, cond, v, a, b, call = m.groups()
+        if len(re.findall(rf"\b{re.escape(v)}\b", call)) != 1:
+            continue
+        put = lambda e: re.sub(rf"\b{re.escape(v)}\b", lambda _: e, call.strip())
+        out.append(("call-branch", f"if@{m.start()}", body[:m.start()]
+                    + f"{indent}if ({cond})\n{indent}    {put(a)}\n{indent}else\n{indent}    {put(b)}" + body[m.end():]))
+        out.append(("call-branch", f"ternary@{m.start()}", body[:m.start()]
+                    + f"{indent}{put('(' + cond + ' ? ' + a + ' : ' + b + ')')}" + body[m.end():]))
+    return out
+
+
+def do_for_forms(body):
+    """i = a; ... do { ...; i++; } while (i < n);  ->  for (i = a; i < n; i++) { ... }."""
+    lines = body.split("\n")
+    out = []
+    for n, line in enumerate(lines):
+        if not re.match(r"^\s*do \{\s*$", line):
+            continue
+        end = P._block_end(lines, n)
+        if end is None:
+            continue
+        m = re.match(r"^\s*\} while \((\w+) (<|<=|!=|>|>=) (.+)\);\s*$", lines[end])
+        if not m:
+            continue
+        v = re.escape(m.group(1))
+        steps = [k for k in range(max(n + 1, end - 4), end) if re.match(rf"^\s*{v}(?:\+\+|--| [+-]= \w+);\s*$", lines[k])]
+        inits = [k for k in range(max(0, n - 6), n) if re.match(rf"^\s*{v} = [^;]+;\s*$", lines[k])]
+        if len(steps) != 1 or not inits:
+            continue
+        s, i = steps[0], inits[-1]
+        indent = re.match(r"\s*", line).group(0)
+        head = f"{indent}for ({lines[i].strip()} {m.group(1)} {m.group(2)} {m.group(3)}; {lines[s].strip()[:-1]}) {{"
+        out.append(("do-for", str(n), "\n".join(
+            lines[:i] + lines[i + 1:n] + [head] + lines[n + 1:s] + lines[s + 1:end] + [indent + "}"] + lines[end + 1:])))
+        guard = re.match(r"^\s*if \((.+)\) \{\s*$", lines[n - 1]) if n and i < n - 1 else None
+        if guard and lines[end + 1:end + 2] and lines[end + 1].strip() == "}":
+            out.append(("do-for", f"guard@{n}", "\n".join(
+                lines[:i] + lines[i + 1:n - 1] + [head] + lines[n + 1:s] + lines[s + 1:end] + [indent + "}"] + lines[end + 2:])))
+    return out
+
+
 def candidate_forms(body, signature=""):
     return (mutations(body, signature) + forms(body) + layout_forms(body) + inline_forms(body, signature)
         + case_split_forms(body) + hoist_forms(body) + store_move_forms(body)
-        + local_type_forms(body) + clamp_forms(body) + reroll_forms(body) + unwalk_forms(body) + memset_loop_forms(body) + downcount_forms(body) + scope_forms(body))
+        + local_type_forms(body) + clamp_forms(body) + reroll_forms(body) + unwalk_forms(body) + memset_loop_forms(body) + downcount_forms(body) + scope_forms(body)
+        + cond_flag_forms(body) + split_assign_forms(body) + abs_forms(body) + call_branch_forms(body) + do_for_forms(body))
 
 
 def packed_plan(variants):
@@ -1695,7 +1851,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     enabled_kinds = set(args.mutation_kinds.split(",")) if args.mutation_kinds else set()
-    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move", "local-type", "clamp", "reroll", "unwalk", "memset-loop", "downcount", "scope"}
+    known_kinds = {"idiom", "move", "swap", "flip", "ifswap", "obo", "unnest", "init", "loop-init", "selector", "ifswap-multiline", "local-layout", "inline", "case-split", "hoist", "store-move", "local-type", "clamp", "reroll", "unwalk", "memset-loop", "downcount", "scope", "cond-flag", "split-assign", "abs", "call-branch", "do-for"}
     if enabled_kinds - known_kinds:
         parser.error("Unknown mutation families: " + str(enabled_kinds - known_kinds))
     if (
