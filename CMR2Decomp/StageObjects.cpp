@@ -819,7 +819,7 @@ char g_approachingCarFlags[16];
 // per-car scans of AI_SelectCarsWithinOvertakeWindow and of the car draw
 // helpers). What [1] means (player count? single-race flag?) is still open.
 // GLOBAL: CMR2 0x0058e0b0
-BYTE g_unk0x0058e0b0[8];
+BYTE g_unk0x0058e0b0[2];
 struct StageObjectValue { int value; BYTE rest[0x2c]; };
 // Output rows of the AI network being evaluated: 0xc ints (16.16) per layer,
 // up to four layers. StageTiming_CollectDescriptorCarValues fills the input row,
@@ -3579,9 +3579,8 @@ unsigned int AI_SelectCarsWithinOvertakeWindow(int index, BYTE *pOut, int *pCoun
     int referenceTime;
     int heading;
 
-    for (i = 0; i < 6; i++)
-        active[i] = 1;
     for (i = 0; i < 6; i++) {
+        active[i] = 1;
         *pFlag = 0;
         cars[i] = Car_Get(i);
     }
@@ -10748,6 +10747,7 @@ void Collision_BuildObjectPointBounds(FixVector *pBasis, FixVector *pCorners, Se
     int axisLength;
     FixVector *pCorner;
     int remainingCorners;
+    int i;
 
     pProjection->bottom = 0;
     pProjection->top = 0;
@@ -10765,6 +10765,9 @@ void Collision_BuildObjectPointBounds(FixVector *pBasis, FixVector *pCorners, Se
         } else {
             FixVecScaleRecip(&axisA, &axisA, axisLength);
         }
+        axisB.x = axisA.z;
+        axisB.y = 0;
+        axisB.z = -axisA.x;
     } else {
         axisA = pBasis[0];
         axisA.y = 0;
@@ -10776,10 +10779,10 @@ void Collision_BuildObjectPointBounds(FixVector *pBasis, FixVector *pCorners, Se
         } else {
             FixVecScaleRecip(&axisA, &axisA, axisLength);
         }
+        axisB.x = axisA.z;
+        axisB.y = 0;
+        axisB.z = -axisA.x;
     }
-    axisB.x = axisA.z;
-    axisB.y = 0;
-    axisB.z = -axisA.x;
 
     pCorner = pCorners;
     remainingCorners = 8;
@@ -10788,7 +10791,7 @@ void Collision_BuildObjectPointBounds(FixVector *pBasis, FixVector *pCorners, Se
         point.y = pCorner->y;
         point.z = pCorner->z;
         alongA = FixVecDot(&point, &axisA);
-        alongB = FixVecDot(&axisB, &point);
+        alongB = FixVecDot(&point, &axisB);
         if (alongA > 0 && alongA > halfWidth)
             halfWidth = alongA;
         if (alongB > 0 && alongB > halfLength)
@@ -10950,9 +10953,10 @@ int AI_FindClosestCarInAngleWindow(int car, int *pMode, int routeNode, int *pDri
     int ahead;
 
     *pMode = 0;
-    memset(flags, 0, sizeof(flags));
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < 6; i++) {
+        flags[i] = 0;
         cars[i] = Car_Get(i);
+    }
     wrap = RallyData_GetRouteAvailabilityState();
     refX = cars[car]->position.z;
     refZ = cars[car]->position.x;
@@ -14105,6 +14109,7 @@ BYTE *AI_LoadStageRouteTables(void)
     DWORD size;
     BYTE *pData;
     BYTE *pEnd;
+    BYTE *pFile;
     BYTE level;
     BYTE *p;
     AINetwork *pEntry;
@@ -14130,23 +14135,23 @@ BYTE *AI_LoadStageRouteTables(void)
     if ((char)RallyData_GetFlag24() == 0)
         return pData;
     level = CGameInfo::GetConfiguredDifficulty();
-    if (pData == NULL) {
+    if (pData != NULL) {
+        pFile = pData;
+    } else {
         for (i = 0; i < 3; i++) {
             if (files[i] != NULL) {
-                pData = files[i];
+                pFile = files[i];
                 break;
             }
         }
-        if (i == 3)
-            pData = pEnd;
     }
-    if (pData != files[level])
-        memcpy(pData, files[level], sizes[level]);
-    pEnd = pData + sizes[level];
-    if (pData == NULL)
+    if (pFile != files[level])
+        memcpy(pFile, files[level], sizes[level]);
+    pEnd = pFile + sizes[level];
+    if (pFile == NULL)
         return pEnd;
-    g_stageAiData = pData;
-    p = pData;
+    g_stageAiData = pFile;
+    p = pFile;
     for (i = 0; i < 6; i++) {
         g_aiCarRouteEntries[i] = (int *)p;
         p += 4;

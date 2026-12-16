@@ -7397,34 +7397,22 @@ void OptionPreview_SetTargetModelAngles(int param1, FixAngles *param2, int param
         g_previewRotationAngles[param1] = g_previewRotationTargets[param1];
         g_previewRotationStartAngles[param1] = g_previewRotationTargets[param1];
     }
-    d[0] = g_previewRotationTargets[param1].x - g_previewRotationStartAngles[param1].x;
-    d[1] = g_previewRotationTargets[param1].y - g_previewRotationStartAngles[param1].y;
-    d[2] = g_previewRotationTargets[param1].z - g_previewRotationStartAngles[param1].z;
-    a[0] = d[0] * 0x1680;
-    a[1] = d[1] * 0x1680;
-    a[2] = d[2] * 0x1680;
-    abs = a[0];
-    if (a[0] < 0)
-        abs = -a[0];
-    if (abs > 0xb40000) {
-        if (a[0] >= 1)
+    a[0] = (g_previewRotationTargets[param1].x - g_previewRotationStartAngles[param1].x) * 0x1680;
+    a[1] = (g_previewRotationTargets[param1].y - g_previewRotationStartAngles[param1].y) * 0x1680;
+    a[2] = (g_previewRotationTargets[param1].z - g_previewRotationStartAngles[param1].z) * 0x1680;
+    if (FIX_ABS(a[0]) > 0xb40000) {
+        if (a[0] > 0)
             a[0] = 0x1680000 - a[0];
         else
             a[0] += 0x1680000;
     }
-    abs = a[1];
-    if (a[1] < 0)
-        abs = -a[1];
-    if (abs > 0xb40000) {
+    if (FIX_ABS(a[1]) > 0xb40000) {
         if (a[1] > 0)
             a[1] = 0x1680000 - a[1];
         else
             a[1] += 0x1680000;
     }
-    abs = a[2];
-    if (a[2] < 0)
-        abs = -a[2];
-    if (abs > 0xb40000) {
+    if (FIX_ABS(a[2]) > 0xb40000) {
         if (a[2] > 0)
             a[2] = 0x1680000 - a[2];
         else
@@ -9180,7 +9168,6 @@ void OptionMenu_DrawSeparators(int param1)
 void OptionMenu_AnimateSelectedPanel(void)
 {
     FixInterp *pEntry;
-    unsigned int now;
     int ratio;
     int index;
 
@@ -9189,8 +9176,7 @@ void OptionMenu_AnimateSelectedPanel(void)
     index = (signed char)g_selectedOptionPreviewPanel;
     pEntry = g_optionPreviewPanels + index;
     if (pEntry->active != 0) {
-        now = CMain::GetFrameDelta();
-        ratio = FixDiv((int)(now - pEntry->startTime) << 16, pEntry->distance);
+        ratio = FixDiv((int)(CMain::GetFrameDelta() - pEntry->startTime) << 16, pEntry->distance);
         ratio = FixSqrt(ratio);
         if (ratio >= 0x10000) {
             pEntry->active = 0;
@@ -9206,10 +9192,8 @@ void OptionMenu_AnimateSelectedPanel(void)
         pEntry->phase1 = 0;
         pEntry->phase2 = 0;
     } else if (pEntry->current == 0x10000) {
-        pEntry->dstX1 = g_optionPreviewExpandedRect[0];
-        pEntry->dstY1 = g_optionPreviewExpandedRect[1];
-        pEntry->dstX2 = g_optionPreviewExpandedRect[2];
-        pEntry->dstY2 = g_optionPreviewExpandedRect[3];
+        *(int *)&pEntry->dstX1 = *(int *)&g_optionPreviewExpandedRect[0];
+        *(int *)&pEntry->dstX2 = *(int *)&g_optionPreviewExpandedRect[2];
         if (pEntry->active == 0) {
             if (pEntry->phase1 != 0x10000) {
                 pEntry->phase1 =
@@ -10620,9 +10604,9 @@ void OptionMenu_RevertRallyRecordGroup(int slot, int group)
         return;
     case 6:
         {
-            int any = 0;
+            BYTE any = 0;
             BYTE changed = 0;
-            int has104 = 0;
+            BYTE has104 = 0;
 
             if (pDest->damage.intensity[17] != 0 || pDest->damage.intensity[18] != 0 || pDest->damage.intensity[19] != 0 ||
                 pDest->damage.intensity[20] != 0 || pDest->damage.intensity[21] != 0 || pDest->damage.intensity[22] != 0 ||
@@ -10653,13 +10637,10 @@ void OptionMenu_RevertRallyRecordGroup(int slot, int group)
                 pDest->damage.intensity[31] = 0;
                 pDest->damage.intensity[32] = 0;
                 pDest->damage.intensity[33] = 0;
-                pDest->damage.lineGrounded[0] = 0;
-                pDest->damage.lineGrounded[1] = 0;
-                pDest->damage.lineGrounded[2] = 0;
-                pDest->damage.partHidden[0] = 0;
-                pDest->damage.partHidden[1] = 0;
-                pDest->damage.partHidden[2] = 0;
-                pDest->damage.partHidden[3] = 0;
+                for (i = 0; i < 3; i++)
+                    pDest->damage.lineGrounded[i] = 0;
+                for (i = 0; i < 4; i++)
+                    pDest->damage.partHidden[i] = 0;
                 pDest->impacts.count = 0;
                 pDest->impacts.firstLink = 0;
                 for (i = 0; i < 20; i++) {

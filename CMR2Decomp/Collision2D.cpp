@@ -138,13 +138,13 @@ void Collision_SplitBoxSeparationMovement(CollisionBox *pA, CollisionBox *pB, Fi
     g_collisionContactNormal.z = pDir->z;
     if (amount > 0) {
         t = FixMul(amount, scale);
-        rest = amount - t;
+        amount -= t;
         if (scale != 0) {
             FixVecScale(&v, pDir, t);
             // the original accumulates y, z and x in this order
+            g_collisionPushB.x += v.x;
             g_collisionPushB.y += v.y;
             g_collisionPushB.z += v.z;
-            g_collisionPushB.x += v.x;
             if (pB->pVertex != NULL && pB->pArray != 0) {
                 pB->pVertex->x += v.x;
                 pB->pVertex->y += v.y;
@@ -164,10 +164,10 @@ void Collision_SplitBoxSeparationMovement(CollisionBox *pA, CollisionBox *pB, Fi
             }
         }
         if (scale != 0x10000) {
-            FixVecScale(&v, pDir, -rest);
+            FixVecScale(&v, pDir, -amount);
+            g_collisionPush.x += v.x;
             g_collisionPush.y += v.y;
             g_collisionPush.z += v.z;
-            g_collisionPush.x += v.x;
             if (pA->pVertex != NULL && pA->pArray != 0) {
                 pA->pVertex->x += v.x;
                 pA->pVertex->y += v.y;
@@ -646,7 +646,7 @@ int Collision_SeparateCarBoxes(Car *pCarA, Car *pCarB)
     FixVector sum;
     FixVector delta;
     FixVector tmp;
-    unsigned short result;
+    int result;
     int countA;
     int countB;
     int total;
@@ -666,7 +666,7 @@ int Collision_SeparateCarBoxes(Car *pCarA, Car *pCarB)
     normal.y = 0;
     normal.z = 0;
     countA = 0;
-    if (g_boxAContactCornerCount >= 1) {
+    if (g_boxAContactCornerCount > 0) {
         for (i = 0; i < g_boxAContactCornerCount; i++) {
             delta.x = pCarA->corners[g_boxAContactCornerIndices[i]].x -
                       pCarA->position.x;
@@ -701,7 +701,6 @@ int Collision_SeparateCarBoxes(Car *pCarA, Car *pCarB)
         }
         countA = g_boxAContactCornerCount;
     }
-    countB = 0;
     if (g_boxBContactCornerCount > 0) {
         for (i = 0; i < g_boxBContactCornerCount; i++) {
             delta.x = pCarB->corners[g_boxBContactCornerIndices[i]].x -
@@ -735,9 +734,9 @@ int Collision_SeparateCarBoxes(Car *pCarA, Car *pCarB)
                 }
             }
         }
-        countB = g_boxBContactCornerCount;
+        countA += g_boxBContactCornerCount;
     }
-    total = (countA + countB) << 16;
+    total = countA << 16;
     FixVecScaleRecip(&sum, &sum, total);
     len = FixVecLength(&normal);
     if (len == 0) {
@@ -748,7 +747,8 @@ int Collision_SeparateCarBoxes(Car *pCarA, Car *pCarB)
         FixVecScaleRecip(&normal, &normal, len);
     }
     if (g_boxAContactCornerCount == 0 || g_boxBContactCornerCount == 0) {
-        FixVecScale(&delta, &normal, FixVecDot(&g_collisionPush, &normal));
+        len = FixVecDot(&g_collisionPush, &normal);
+        FixVecScale(&delta, &normal, len);
         dx = delta.x - g_collisionPush.x;
         dy = delta.y - g_collisionPush.y;
         dz = delta.z - g_collisionPush.z;
@@ -769,7 +769,8 @@ int Collision_SeparateCarBoxes(Car *pCarA, Car *pCarB)
             }
         }
         StageObject_ApplyRecursiveFrameDelta(pCarA->index, pCarB->index, (int *)&delta, 1);
-        FixVecScale(&delta, &normal, FixVecDot(&g_collisionPushB, &normal));
+        len = FixVecDot(&g_collisionPushB, &normal);
+        FixVecScale(&delta, &normal, len);
         dx = delta.x - g_collisionPushB.x;
         dy = delta.y - g_collisionPushB.y;
         dz = delta.z - g_collisionPushB.z;

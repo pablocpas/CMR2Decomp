@@ -1650,9 +1650,9 @@
   },
   "0x4894b0": {
     "n": "Collision_SplitBoxSeparationMovement",
-    "s": 0.7493917274939172,
+    "s": 0.9804878048780488,
     "x": false,
-    "fz": 0.9391727493917275,
+    "fz": 0.9999,
     "unknown": [],
     "f": "Collision2D.cpp",
     "symbol_name": "Collision_SplitBoxSeparationMovement"
@@ -1704,9 +1704,9 @@
   },
   "0x48a5f0": {
     "n": "Collision_SeparateCarBoxes",
-    "s": 0.9104151493080845,
-    "x": false,
-    "fz": 0.9803350327749454,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Collision2D.cpp",
     "symbol_name": "Collision_SeparateCarBoxes"
@@ -7482,9 +7482,9 @@
   },
   "0x4ee170": {
     "n": "FrontendMenu_UpdateNetworkCarSetup",
-    "s": 0.7003891050583657,
+    "s": 0.99609375,
     "x": false,
-    "fz": 0.9416342412451362,
+    "fz": 0.99609375,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_UpdateNetworkCarSetup"
@@ -12450,9 +12450,9 @@
   },
   "0x506930": {
     "n": "OptionPreview_SetTargetModelAngles",
-    "s": 0.5892857142857143,
-    "x": false,
-    "fz": 0.8125,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionPreview_SetTargetModelAngles"
@@ -12756,9 +12756,9 @@
   },
   "0x505b40": {
     "n": "OptionMenu_AnimateSelectedPanel",
-    "s": 0.7295597484276729,
+    "s": 0.8758169934640523,
     "x": false,
-    "fz": 0.9308176100628931,
+    "fz": 0.9891067538126361,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionMenu_AnimateSelectedPanel"
@@ -12954,9 +12954,9 @@
   },
   "0x503010": {
     "n": "OptionMenu_RevertRallyRecordGroup",
-    "s": 0.7802690582959642,
-    "x": false,
-    "fz": 0.9207772795216741,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "GameInfo.cpp",
     "symbol_name": "OptionMenu_RevertRallyRecordGroup"
@@ -18983,9 +18983,9 @@
   },
   "0x41db10": {
     "n": "Race_UpdateDriverReadyAndRecordState",
-    "s": 0.8215919487648673,
+    "s": 0.8226691042047533,
     "x": false,
-    "fz": 0.9441903019213175,
+    "fz": 0.9488117001828154,
     "unknown": [],
     "f": "Race.cpp",
     "symbol_name": "Race_UpdateDriverReadyAndRecordState"
@@ -21503,9 +21503,9 @@
   },
   "0x4201d0": {
     "n": "RallyRoute_GetNodeDirection",
-    "s": 0.7173100871731009,
+    "s": 0.8411910669975186,
     "x": false,
-    "fz": 0.8542963885429639,
+    "fz": 0.8858560794044665,
     "unknown": [],
     "f": "RallyRoute.cpp",
     "symbol_name": "RallyRoute_GetNodeDirection"
@@ -24521,9 +24521,9 @@
   },
   "0x47d0e0": {
     "n": "AI_SelectCarsWithinOvertakeWindow",
-    "s": 0.8144329896907216,
-    "x": false,
-    "fz": 0.9587628865979382,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "AI_SelectCarsWithinOvertakeWindow"
@@ -26042,9 +26042,9 @@
   },
   "0x4873f0": {
     "n": "Collision_BuildObjectPointBounds",
-    "s": 0.8166915052160953,
-    "x": false,
-    "fz": 0.9478390461997019,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Collision_BuildObjectPointBounds"
@@ -26060,9 +26060,9 @@
   },
   "0x47cd10": {
     "n": "AI_FindClosestCarInAngleWindow",
-    "s": 0.8024316109422492,
+    "s": 0.9451219512195121,
     "x": false,
-    "fz": 0.9361702127659575,
+    "fz": 0.9451219512195121,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "AI_FindClosestCarInAngleWindow"
@@ -26384,9 +26384,9 @@
   },
   "0x47c2f0": {
     "n": "AI_LoadStageRouteTables",
-    "s": 0.756152125279642,
-    "x": false,
-    "fz": 0.9530201342281879,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "AI_LoadStageRouteTables"

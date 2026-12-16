@@ -8363,25 +8363,16 @@ void FrontendMenu_UpdateNetworkCarSetup(Menu *pMenu)
     } else {
         count = 10;
     }
-    i = 0;
-    if (count > 0) {
-        pDest = g_stageNumberTexts;
-        do {
-            i++;
-            sprintf(pDest, g_stageNumberFormat, i);
-            pDest += 3;
-        } while (i < count);
-    }
+    for (i = 0; i < count; i++)
+        sprintf(&g_stageNumberTexts[i * 3], g_stageNumberFormat, i + 1);
     sprintf(&g_stageNumberTexts[i * 3], g_strFlagSS);
     if (!(CGameInfo::IsRecordFlagSet(0xd) == 0)) {
         count = (max % 2 != 0) + 10;
     } else {
         if (max % 2 != 0) {
-            mask = 1 << ((max + 1) / 2 - 1);
-            bits = (BYTE)mask;
-            if ((pFlags[1] & mask & 0x1f) != 0 ||
-                ((BYTE)(pFlags[1] >> 5 & 0x1f) & bits) != 0 ||
-                ((BYTE)(pFlags[1] >> 10 & 0x1f) & bits) != 0)
+            if (((1 << ((max + 1) / 2 - 1)) & pFlags[1] & 0x1f) != 0 ||
+                ((BYTE)(pFlags[1] >> 5 & 0x1f) & (1 << ((max + 1) / 2 - 1))) != 0 ||
+                ((BYTE)(pFlags[1] >> 10 & 0x1f) & (1 << ((max + 1) / 2 - 1))) != 0)
                 count++;
         }
     }
@@ -8402,20 +8393,17 @@ void FrontendMenu_UpdateNetworkCarSetup(Menu *pMenu)
     g_setupSelectedRouteIds[0] = -1;
     if (n <= 3) {
         Menu_GetItem(pMenu, 2)->min = (char)n + 1;
-        if (0 < n) {
-            for (i = 1; i <= n; i++) {
-                g_setupRouteTextIds[i] = pList[i - 1] + 0x157;
-                g_setupSelectedRouteIds[i] = pList[i - 1];
-            }
-            FrontendNetwork_DrainMessageQueue();
-            return;
+        for (i = 0; i < n; i++) {
+            g_setupRouteTextIds[i + 1] = pList[i] + 0x157;
+            g_setupSelectedRouteIds[i + 1] = pList[i];
         }
     } else {
         Menu_GetItem(pMenu, 2)->min = 4;
+        i = n / 2;
         g_setupRouteTextIds[1] = pList[0] + 0x157;
         g_setupSelectedRouteIds[1] = pList[0];
-        g_setupRouteTextIds[2] = pList[n / 2] + 0x157;
-        g_setupSelectedRouteIds[2] = pList[n / 2];
+        g_setupRouteTextIds[2] = pList[i] + 0x157;
+        g_setupSelectedRouteIds[2] = pList[i];
         g_setupRouteTextIds[3] = pList[n - 1] + 0x157;
         g_setupSelectedRouteIds[3] = pList[n - 1];
     }
