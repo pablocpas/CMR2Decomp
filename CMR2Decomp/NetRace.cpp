@@ -1238,8 +1238,8 @@ int NetRace_DecodeReceivedCarState(CarNetRecord *pRec, int *pOut)
         pRec->angularVelocity.z = NetRace_FloatToFix(X87S_MUL(X87S_MUL((float)(signed char)g_localCarPacket.angVelZ, g_float0_2), g_floatOneOver127));
         pRec->flag_0xcc = g_localCarPacket.flagB35;
         pRec->useUpperCollisionCorners = g_localCarPacket.flagC00;
-        offX = X87S_MUL(X87S_MUL((float)(short)g_localCarPacket.posX, g_float128), g_floatOneOver32765);
-        offZ = X87S_MUL(X87S_MUL((float)(short)g_localCarPacket.posZ, g_float128), g_floatOneOver32765);
+        offX = X87S_MUL(X87S_MUL((float)(short)g_localCarPacket.posX, 128.0f), g_floatOneOver32765);
+        offZ = X87S_MUL(X87S_MUL((float)(short)g_localCarPacket.posZ, 128.0f), g_floatOneOver32765);
         pRec->position.x = NetRace_FloatToFix(offX);
         pRec->position.y = 0;
         pRec->position.z = NetRace_FloatToFix(offZ);

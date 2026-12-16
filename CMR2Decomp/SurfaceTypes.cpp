@@ -235,11 +235,14 @@ void Car_UpdateSurfaceParams(Car *pCar, int blend)
         diff = g_surfaceGrip2[s1][1] - g_surfaceGrip2[s0][1];
         grip2B = FixMul(diff, blend) + g_surfaceGrip2[s0][1];
         diff = g_surface0x51e2b8[s1] - g_surface0x51e2b8[s0];
-        v2b8 = FixMul(diff, blend) + g_surface0x51e2b8[s0];
+        v2b8 = FixMul(diff, blend);
+        v2b8 += g_surface0x51e2b8[s0];
         diff = g_surface0x51e4f8[s1] - g_surface0x51e4f8[s0];
-        v4f8 = FixMul(diff, blend) + g_surface0x51e4f8[s0];
+        v4f8 = FixMul(diff, blend);
+        v4f8 += g_surface0x51e4f8[s0];
         diff = g_surface0x51e5b8[s1] - g_surface0x51e5b8[s0];
-        v5b8 = FixMul(diff, blend) + g_surface0x51e5b8[s0];
+        v5b8 = FixMul(diff, blend);
+        v5b8 += g_surface0x51e5b8[s0];
         diff = g_surface0x51e738[s1] - g_surface0x51e738[s0];
         v738 = FixMul(diff, blend) + g_surface0x51e738[s0];
         diff = g_surfaceSoftness[s1][0] - g_surfaceSoftness[s0][0];
@@ -1259,6 +1262,7 @@ void SurfaceSound_UpdatePlayerLoops(int player, int listener)
     Car *pCar;
     int pitch;
     int speed;
+    int load;
     int clampedPitch;
     int state[7];
 
@@ -1316,10 +1320,14 @@ void SurfaceSound_UpdatePlayerLoops(int player, int listener)
         speed = 0;
     else if (speed > 0x104)
         speed = 0x104;
-    state[4] = (FixDiv(FixMul(pCar->throttleTorque, 0x640000), pCar->maxThrottleTorque) < 0x50000 ? 0 : 0x640000) >> 16;
+    if (!(FixDiv(FixMul(pCar->throttleTorque, 0x640000), pCar->maxThrottleTorque) < 0x50000))
+        load = 0x640000;
+    else
+        load = 0;
     state[0] = pitch;
     state[2] = speed;
     state[3] = pCar->gear;
+    state[4] = load >> 16;
     state[5] = 0;
     state[6] = 0;
     Surface_UpdatePlayerEngineSounds(state, player, listener);

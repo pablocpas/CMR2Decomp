@@ -3829,16 +3829,18 @@ void RallyData_ApplyPlayerFlagsToObjects(int car)
     if ((BYTE)RallyDataState() > 1) {
         mask = 1 << car;
         for (i = 0; i < (int)g_movingSectorEntryCount; i++) {
-            if ((g_sectorEntryCarFlags[i] & mask) > 0 && g_sectorEntryRaised[i] == 0) {
-                pObject = g_movingSectorEntries[i].pObject;
-                pObject->position.y += 0x3e80000;
-                g_movingSectorEntries[i].pObject->visible = 0xff;
-                g_sectorEntryRaised[i] = 1;
-            } else if ((g_sectorEntryCarFlags[i] & mask) == 0 && g_sectorEntryRaised[i] != 0) {
+            if (((g_sectorEntryCarFlags[i] & mask) > 0 && g_sectorEntryRaised[i] == 0) == 0) {
+                if ((g_sectorEntryCarFlags[i] & mask) == 0 && g_sectorEntryRaised[i] != 0) {
                 pObject = g_movingSectorEntries[i].pObject;
                 pObject->position.y -= 0x3e80000;
                 g_movingSectorEntries[i].pObject->visible = 0;
                 g_sectorEntryRaised[i] = 0;
+                }
+            } else {
+                pObject = g_movingSectorEntries[i].pObject;
+                pObject->position.y += 0x3e80000;
+                g_movingSectorEntries[i].pObject->visible = 0xff;
+                g_sectorEntryRaised[i] = 1;
             }
         }
     } else {
@@ -4381,7 +4383,7 @@ void RallyData_UpdateCarRoute(Car *pCar)
     ROUTE_NORMALIZE(point);
     RallyRoute_GetNodeDirection(&routeDir, node);
 
-    if (FixVecDot(&point, &routeDir) < 0) {
+    if (FixVecDot(&routeDir, &point) < 0) {
         if (g_routeIsClosedLoop == 0) {
             if ((unsigned int)node >= (unsigned int)(g_routeFileNodeCount - 1)) {
                 record->field_0x14++;
@@ -6352,8 +6354,8 @@ void RallyData_UpdateViewFrameAndDebugOverlay(CallbackStateMachine *param1, int 
             unsigned int textureKilobytes = CGraphics::GetTextureMemoryKilobytes();
             vramMB = X87S_MUL(X87S_FILD(float, textureKilobytes), g_kilobytesToMegabytes);
         }
-        resX = g_pGraphics->resX;
         resY = g_pGraphics->resY;
+        resX = g_pGraphics->resX;
         resZ = g_pGraphics->depth;
         pixels = resX * resY * resZ;
         buffersMB = X87S_MUL(X87S_MUL(X87S_MUL((float)resX, X87S_LOAD(resY)), X87S_LOAD(resZ)), g_frameBufferBytesToMegabytes);

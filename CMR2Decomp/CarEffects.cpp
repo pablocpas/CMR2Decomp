@@ -246,7 +246,7 @@ void Car_ShatterWindow(FixVector *pQuad, FixVector *pDir, int window, Car *pCar)
                 len = 0xcccc;
             r = FixMul(EFFECT_RAND(), 0x10000 - len);
             a = FixMul(facing, 0x1999);
-            a = FixMul(r, a);
+            a = FixMul(a, r);
             b = FixMul(0x10000 - r, FixMul(facing, 0x1999));
             FixVecScale(&t, &t, b);
             FixVecScale(&vel, &n, a);
@@ -799,12 +799,16 @@ int WheelSpray_GetEffect(int surface)
         case 2:
             switch (surface) {
             case 0x1a:
-            case 0x22:
                 g_sprayEffect = 0;
                 break;
             case 0x1c:
+                g_sprayEffect = 1;
+                break;
             case 0x1d:
                 g_sprayEffect = 1;
+                break;
+            case 0x22:
+                g_sprayEffect = 0;
                 break;
             }
             break;
@@ -813,10 +817,15 @@ int WheelSpray_GetEffect(int surface)
             case 3:
                 g_sprayEffect = 6;
                 break;
-            case 6:
+            case 4:
                 g_sprayEffect = 7;
                 break;
             case 5:
+                g_sprayEffect = 8;
+                break;
+            case 6:
+                g_sprayEffect = 7;
+                break;
             case 7:
                 g_sprayEffect = 8;
                 break;
@@ -824,18 +833,19 @@ int WheelSpray_GetEffect(int surface)
                 g_sprayEffect = 2;
                 break;
             case 9:
-            case 0xb:
                 g_sprayEffect = 9;
                 break;
             case 10:
+                g_sprayEffect = 10;
+                break;
+            case 0xb:
+                g_sprayEffect = 9;
+                break;
             case 0xc:
                 g_sprayEffect = 10;
                 break;
             case 0x1b:
                 g_sprayEffect = 1;
-                break;
-            case 4:
-                g_sprayEffect = 7;
                 break;
             }
             break;
@@ -856,14 +866,18 @@ int WheelSpray_GetEffect(int surface)
             break;
         case 7:
             switch (surface) {
-            case 0xf:
-                g_sprayEffect = 9;
-                break;
             case 0x13:
+                g_sprayEffect = 0xb;
+                break;
             case 0x14:
                 g_sprayEffect = 0xb;
                 break;
+            case 0xf:
+                g_sprayEffect = 9;
+                break;
             case 0x1a:
+                g_sprayEffect = 0xc;
+                break;
             case 0x1f:
                 g_sprayEffect = 0xc;
                 break;
@@ -1180,10 +1194,7 @@ void CarEffect_SpawnExhaustParticle(Particle *p, ParticleType *pType, SceneNode 
 {
     int car = p->field0x64;
     Car *pCar;
-    FixMatrix *pM;
-    int x;
-    int y;
-    int z;
+    FixVector pos;
 
     if (car < 8) {
         if (g_carExhaustPoints[car][1] != 0)
@@ -1192,16 +1203,15 @@ void CarEffect_SpawnExhaustParticle(Particle *p, ParticleType *pType, SceneNode 
             g_exhaustParticleSide = 0;
         pCar = Car_Get(car);
         FixMatrix_RotateVector(&g_carExhaustWorldPositions[car], &g_carExhaustPoints[car][g_exhaustParticleSide]->pos, pCar->pBodyMatrix);
-        pM = pCar->pBodyMatrix;
-        x = p->vector0x28.x + pM->position.x;
-        p->vector0x28.x = x;
-        y = p->vector0x28.y + pM->position.y;
-        z = p->vector0x28.z + pM->position.z;
-        p->vector0x28.y = y;
-        p->vector0x28.z = z;
-        p->vector0x28.x = g_carExhaustWorldPositions[car].x + x;
-        p->vector0x28.y = g_carExhaustWorldPositions[car].y + y;
-        p->vector0x28.z = g_carExhaustWorldPositions[car].z + z;
+        pos.x = pCar->pBodyMatrix->position.x;
+        pos.y = pCar->pBodyMatrix->position.y;
+        pos.z = pCar->pBodyMatrix->position.z;
+        p->vector0x28.x += pos.x;
+        p->vector0x28.y += pos.y;
+        p->vector0x28.z += pos.z;
+        p->vector0x28.x += g_carExhaustWorldPositions[car].x;
+        p->vector0x28.y += g_carExhaustWorldPositions[car].y;
+        p->vector0x28.z += g_carExhaustWorldPositions[car].z;
     }
 }
 

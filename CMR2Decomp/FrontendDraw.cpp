@@ -380,7 +380,6 @@ void FrontendDraw_MenuList(Menu *pMenu, char *title, int y, int xOffset, int fir
     int curFirst;
 
     dst.x = (int)(g_pGraphics->resX * 100) / 640;
-    curFirst = first;
     count = 0;
     hasTitle = 0;
     dst.y = 0;
@@ -401,9 +400,9 @@ void FrontendDraw_MenuList(Menu *pMenu, char *title, int y, int xOffset, int fir
     if (y == -1)
         y = ((int)(g_pGraphics->resY * 8) / 480 + (int)(g_pGraphics->resY * 38) / 480 +
              (int)(g_pGraphics->resY * 384) / 480) / 2;
-    hasTitle = count - curFirst + hasTitle;
+    hasTitle = count - first + hasTitle;
     top = y - ROW_H() * hasTitle / 2;
-    if (pMenu->cursor == curFirst) {
+    if (pMenu->cursor == first) {
         pColour = g_colourWhite0x00524968;
         pShadow = g_colourShadowWhite0x00524974;
     } else {
@@ -422,6 +421,7 @@ void FrontendDraw_MenuList(Menu *pMenu, char *title, int y, int xOffset, int fir
     Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, pShadow, 1);
     g_frontendDrawRect[1]++;
     Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, pColour, 1);
+    curFirst = first;
     for (row = 0; row < hasTitle; row++) {
         while (!pMenu->items[curFirst].visible)
             curFirst++;
@@ -461,13 +461,13 @@ void FrontendDraw_MenuList(Menu *pMenu, char *title, int y, int xOffset, int fir
             }
             curFirst++;
         } else {
-            g_frontendDrawRect[3] = ROW_H();
             g_frontendDrawRect[1] = top;
+            g_frontendDrawRect[3] = ROW_H();
             Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, g_colourShadowText0x00524978, 4);
             Font_DrawText(1, title, x, (short)((int)(g_pGraphics->resY * 24) / 480 + g_frontendDrawRect[1]),
                           (int *)g_colourTitle0x00524984, 0x11);
-            g_frontendDrawRect[3] = 1;
             g_frontendDrawRect[1] = ROW_H() + top;
+            g_frontendDrawRect[3] = 1;
         }
     }
 }
@@ -493,11 +493,11 @@ void FrontendDraw_RallyEntryList(BYTE *pList, char *pTitle, int index, char **pp
     BYTE *pLine;
     BYTE *pLineShadow;
 
-    rect[1] = 0;
+    hasTitle = 0;
     rect[0] = (int)(g_pGraphics->resX * 0x50) / 640 - (int)(g_pGraphics->resX * 0x14) / 640;
+    rect[1] = 0;
     rect[2] = CFrontend::m_pAr640ATexture->width;
     rect[3] = CFrontend::m_pAr640ATexture->height;
-    hasTitle = 0;
     if (pTitle != NULL)
         hasTitle = 1;
     if (index == -1)
@@ -514,8 +514,8 @@ void FrontendDraw_RallyEntryList(BYTE *pList, char *pTitle, int index, char **pp
         else
             pShadow = g_colourShadowText0x00524978;
     }
-    g_frontendDrawRect[1] = top;
     g_frontendDrawRect[0] = (int)(g_pGraphics->resX * 0x2d) / 640;
+    g_frontendDrawRect[1] = top;
     g_frontendDrawRect[2] = (int)(g_pGraphics->resX * 0xe6) / 640;
 
     g_frontendDrawRect[3] = 1;
@@ -535,8 +535,8 @@ void FrontendDraw_RallyEntryList(BYTE *pList, char *pTitle, int index, char **pp
             Font_DrawText(1, pTitle, (int)(g_pGraphics->resX * 0x50) / 640,
                           g_frontendDrawRect[1] + (int)(g_pGraphics->resY * 0x14) / 480,
                           (int *)g_colourTitle0x00524984, 0x11);
-            g_frontendDrawRect[3] = 1;
             g_frontendDrawRect[1] = top + (int)(g_pGraphics->resY * 0x1a) / 480;
+            g_frontendDrawRect[3] = 1;
             continue;
         }
         u = i - hasTitle;
@@ -616,10 +616,10 @@ void FrontendDraw_ScrollerRow(MenuScroller *p, char active)
 
     x = p->widths[pMenu->cursor] + x0 + p->spacing;
     if (active != 0) {
-        pSep = g_colourText0x0052496c;
+        pColour = g_colourText0x0052496c;
         pShadow = g_colourShadowText0x00524978;
     } else {
-        pSep = g_colourDim0x00524970;
+        pColour = g_colourDim0x00524970;
         pShadow = g_colourShadowDim0x0052497c;
     }
     i = pMenu->cursor;
@@ -631,11 +631,11 @@ void FrontendDraw_ScrollerRow(MenuScroller *p, char active)
         if (!pMenu->items[i].enabled) {
             Font_DrawText(2, CFrontend::m_stringDest, x, CAROUSEL_Y(), (int *)g_colourDim0x00524970, 0x11);
         } else {
-            Font_DrawText(2, CFrontend::m_stringDest, x, CAROUSEL_Y(), (int *)pSep, 0x11);
+            Font_DrawText(2, CFrontend::m_stringDest, x, CAROUSEL_Y(), (int *)pColour, 0x11);
         }
         if (pMenu->items[i].enabled) {
             g_frontendDrawRect[0] = p->spacing / 2 + p->widths[i] + x;
-            Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, pSep, 1);
+            Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, pColour, 1);
             g_frontendDrawRect[0]++;
             Sprite_FillRect(&g_pGraphics->field309_0x150, g_frontendDrawRect, pShadow, 1);
         } else {

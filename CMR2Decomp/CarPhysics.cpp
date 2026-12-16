@@ -605,36 +605,31 @@ void CarShadow_OffsetPointsTowardsCamera(int view, CarContact *pContact)
 
     FixMatrix_GetPosition(&cam, &g_viewNodes[view]->current);
     for (i = 0; i < pContact->pointCount; i++) {
-        p = &pContact->points[i];
-        d.x = cam.x - p->x;
-        d.y = cam.y - p->y;
-        d.z = cam.z - p->z;
+        d.x = cam.x - pContact->points[i].x;
+        d.y = cam.y - pContact->points[i].y;
+        d.z = cam.z - pContact->points[i].z;
         len = FixVecLength(&d);
         if (len > 0x20000 && len != 0) {
             FixVecScaleRecip(&d, &d, len);
             FixVecScale(&d, &d, 0x10000);
-            // The original adds the components out of order here (it picks the
-            // base register of the point from the component touched last).
-            p->x += d.x;
-            p->z += d.z;
-            p->y += d.y;
+            pContact->points[i].x += d.x;
+            pContact->points[i].y += d.y;
+            pContact->points[i].z += d.z;
         }
     }
     if (pContact->wheelPatchesEnabled != 0) {
-        p = pContact->wheelCorners[0];
-        for (i = 16; i != 0; i--) {
-            d.x = cam.x - p->x;
-            d.y = cam.y - p->y;
-            d.z = cam.z - p->z;
+        for (i = 0; i < 16; i++) {
+            d.x = cam.x - pContact->wheelCorners[0][i].x;
+            d.y = cam.y - pContact->wheelCorners[0][i].y;
+            d.z = cam.z - pContact->wheelCorners[0][i].z;
             len = FixVecLength(&d);
             if (len > 0x20000 && len != 0) {
                 FixVecScaleRecip(&d, &d, len);
                 FixVecScale(&d, &d, 0x10000);
-                p->x += d.x;
-                p->y += d.y;
-                p->z += d.z;
+                pContact->wheelCorners[0][i].x += d.x;
+                pContact->wheelCorners[0][i].y += d.y;
+                pContact->wheelCorners[0][i].z += d.z;
             }
-            p++;
         }
     }
 }

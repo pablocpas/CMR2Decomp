@@ -824,39 +824,35 @@ void FrontendControls_EnterDeviceConfiguration(Menu *pMenu, int param)
 // FUNCTION: CMR2 0x004fc9f0
 void FrontendControls_UpdateDeviceConfiguration(Menu *pMenu)
 {
-    unsigned int dev;
-
     if (Input_GetAssignedController() == 0) {
         Menu_SetNextAction(FrontendMenu_GetOptions());
         return;
     }
-    if (CGame::IsActive() == 0) {
-        if (g_controlsRereadDevices != 0) {
-            CInput::RebuildAvailableInputDevices();
-            CInput::RefreshControllerConfigurations();
-            FrontendControls_EnterDeviceConfiguration(pMenu, 0);
-            Input_GetAssignedController();
-            g_controlsRereadDevices = 0;
-        }
+    if (CGame::IsActive() != 0) {
+        if (g_controlsRereadDevices != 0)
+            return;
     } else if (g_controlsRereadDevices != 0) {
-        return;
+        CInput::RebuildAvailableInputDevices();
+        CInput::RefreshControllerConfigurations();
+        FrontendControls_EnterDeviceConfiguration(pMenu, 0);
+        Input_GetAssignedController();
+        g_controlsRereadDevices = 0;
     }
-    if (pMenu->items[0].max == g_controlsDeviceSelection.lastDevice) {
-        dev = CONTROLS_SEL;
-        g_controlsCopy[dev].analogSteering = pMenu->items[1].max;
-        g_controlsCopy[dev].analogPedals = pMenu->items[2].max;
-        g_controlsCopy[dev].forceFeedback = 1 - pMenu->items[3].max;
-        g_controlsCopy[dev].throttleOnPositive = 1 - pMenu->items[4].max;
-        g_controlsCopy[dev].smoothSteering = 1 - pMenu->items[5].max;
-        return;
+    if (pMenu->items[0].max != g_controlsDeviceSelection.lastDevice) {
+        if (pMenu->items[0].max == 0 && (short)g_controlsSelectedSlot == 1)
+            pMenu->items[0].max = (char)g_controlsSelectedSlot;
+        if (pMenu->items[0].max == 1 && (short)g_controlsSelectedSlot == 0)
+            pMenu->items[0].max = g_controlsDeviceSelection.lastDevice == 0 ? 2 : 0;
+        CONTROLS_SEL = pMenu->items[0].max;
+        FrontendControls_FillDeviceConfiguration();
+        g_controlsDeviceSelection.lastDevice = pMenu->items[0].max;
+    } else {
+        g_controlsCopy[CONTROLS_SEL].analogSteering = pMenu->items[1].max;
+        g_controlsCopy[CONTROLS_SEL].analogPedals = pMenu->items[2].max;
+        g_controlsCopy[CONTROLS_SEL].forceFeedback = 1 - pMenu->items[3].max;
+        g_controlsCopy[CONTROLS_SEL].throttleOnPositive = 1 - pMenu->items[4].max;
+        g_controlsCopy[CONTROLS_SEL].smoothSteering = 1 - pMenu->items[5].max;
     }
-    if (pMenu->items[0].max == 0 && (short)g_controlsSelectedSlot == 1)
-        pMenu->items[0].max = (char)g_controlsSelectedSlot;
-    if (pMenu->items[0].max == 1 && (short)g_controlsSelectedSlot == 0)
-        pMenu->items[0].max = g_controlsDeviceSelection.lastDevice != 0 ? 0 : 2;
-    CONTROLS_SEL = pMenu->items[0].max;
-    FrontendControls_FillDeviceConfiguration();
-    g_controlsDeviceSelection.lastDevice = pMenu->items[0].max;
 }
 
 // Starts calibrating: freezes the menu and waits for the keys to be released.

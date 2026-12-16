@@ -898,6 +898,7 @@ void StageUI_DrawStageGrid(int unused, int set)
             }
             rect[1] += cellH;
         }
+        rect[0] += cellW;
     }
 }
 

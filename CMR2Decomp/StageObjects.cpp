@@ -3459,14 +3459,12 @@ int StageObject_FindClosestMeshVertex(void)
     FixVector d;
     int dist;
     int limit;
-    int none;
     int best;
     int i;
     int v;
 
     limit = 0x640000;
-    none = -1;
-    best = none;
+    best = -1;
     if (g_stageMesh2Count > 0) {
         // The point is taken into the space of the object that owns mesh 2.
         StageObject_GetCloudNodes(&object, &unused);
@@ -3490,11 +3488,9 @@ int StageObject_FindClosestMeshVertex(void)
             g_objectReferencePointX = (int)FTOI(__int64, X87S_MUL(((DeformFloatVertex *)g_stageMesh2Copy->pVertexData)[best].pos[0], CGraphics::m_65536));
             g_objectReferencePointY = (int)FTOI(__int64, X87S_MUL(((DeformFloatVertex *)g_stageMesh2Copy->pVertexData)[best].pos[1], CGraphics::m_65536));
             g_objectReferencePointZ = (int)FTOI(__int64, X87S_MUL(((DeformFloatVertex *)g_stageMesh2Copy->pVertexData)[best].pos[2], CGraphics::m_65536));
-            return best;
         }
-        return best;
     }
-    return none;
+    return best;
 }
 
 // FUNCTION: CMR2 0x00492bb0
@@ -3793,7 +3789,9 @@ void StageObject_UpdateProjectedDistanceFade(int view)
     int screen[2];
     float f2;
     float f4;
-    float f1;
+    float dx;
+    float dy;
+    float dist;
     int alpha;
 
     pCar = Car_Get(1);
@@ -3810,19 +3808,19 @@ void StageObject_UpdateProjectedDistanceFade(int view)
         dir.z = dir.z + pos.z;
         FixMatrix_ProjectWorldPointToView(screen, &dir, pView);
         if (screen[0] != -0x640000 || screen[1] != -0x640000) {
-            f1 = X87S_DIV(((float)(X87S_MUL(screen[0], CGraphics::m_oneOver65536)) - f2) * g_float640, X87S_FILD(float, g_pGraphics->resX));
-            f2 = X87S_DIV(((float)(X87S_MUL(screen[1], CGraphics::m_oneOver65536)) - f4) * g_float480, X87S_FILD(float, g_pGraphics->resY));
-            f1 = (float)X87S_SQRT(f1 * f1 + f2 * f2);
-            if (f1 <= g_float5)
+            dx = X87S_DIV(((float)(X87S_MUL(screen[0], CGraphics::m_oneOver65536)) - f2) * g_float640, X87S_FILD(float, g_pGraphics->resX));
+            dy = X87S_DIV(((float)(X87S_MUL(screen[1], CGraphics::m_oneOver65536)) - f4) * g_float480, X87S_FILD(float, g_pGraphics->resY));
+            dist = (float)X87S_SQRT(dx * dx + dy * dy);
+            if (dist <= g_float5)
                 return;
-            f1 = g_netOne - (f1 - g_float5) * g_floatOneOver45;
-            if (f1 >= g_netOne) {
+            dist = g_netOne - (dist - g_float5) * g_floatOneOver45;
+            if (dist >= g_netOne) {
                 alpha = 0xff;
             } else {
-                if (f1 <= g_netZero)
+                if (dist <= g_netZero)
                     alpha = 0;
                 else
-                    alpha = (int)FTOI(__int64, f1 * g_netByteScale);
+                    alpha = (int)FTOI(__int64, dist * 255.0f);
             }
             if (View_GetActiveCameraMode(view) == 7)
                 alpha = 0x80;
@@ -5292,7 +5290,6 @@ void StageObject_UpdateSkidTrails(int carIndex)
     char previous;
     BYTE material;
     BYTE previousMaterial;
-    FixVector *pDelta;
 
     if (carIndex >= 8 || CGameInfo::GetGraphicsOptionBits25To26() == 2)
         return;
@@ -5342,8 +5339,7 @@ void StageObject_UpdateSkidTrails(int carIndex)
             } else if (slip <= 0) {
                 continue;
             }
-            pDelta = &g_trailDelta[carIndex][wheel];
-            if ((pDelta->x == 0 && pDelta->z == 0) || g_trailReset[carIndex][wheel] != 0)
+            if ((g_trailDelta[carIndex][wheel].x == 0 && g_trailDelta[carIndex][wheel].z == 0) || g_trailReset[carIndex][wheel] != 0)
                 continue;
             material = g_stageSurfaceMap[surface];
             previousMaterial = g_stageSurfaceMap[previous];
@@ -5351,7 +5347,7 @@ void StageObject_UpdateSkidTrails(int carIndex)
             g_trailPointAdded[carIndex][wheel] = 1;
             trailIndex = g_trailWriteIndices[carIndex][wheel];
             pPoint = &g_trailPoints[carIndex][wheel][trailIndex];
-            FixVecCross(&side, pDelta, &up);
+            FixVecCross(&side, &g_trailDelta[carIndex][wheel], &up);
             FIX_NORMALIZE_INTO(side, side);
             FixVecScale(&side, &side, 0x1eb8);
             if (CGameInfo::IsActiveCheatEnabled(6) != 0) {
@@ -11481,13 +11477,13 @@ void Replay_EncodeCarPoseSample(Car *pCar, ReplaySample *pSample)
     else if (fX <= g_netMinusOne)
         pSample->x = -0x7ffd;
     else
-        pSample->x = (int)FTOI(__int64, fX * g_netSignedShortScale);
+        pSample->x = (int)FTOI(__int64, fX * 32765.0f);
     if (fZ >= g_netOne)
         pSample->z = 0x7ffd;
     else if (fZ <= g_netMinusOne)
         pSample->z = -0x7ffd;
     else
-        pSample->z = (int)FTOI(__int64, fZ * g_netSignedShortScale);
+        pSample->z = (int)FTOI(__int64, fZ * 32765.0f);
 
     FixMatrix_GetRight(&basis[0], pCar->pWorld);
     FixMatrix_GetForward(&basis[1], pCar->pWorld);
@@ -11601,7 +11597,7 @@ void Replay_DecodeCarPoseSample(unsigned int *pFlag24, unsigned int *pFlag27, un
     pitch[1] = (float)(WORD)((BYTE *)pSample)[0xd];
     for (i = 0; i < 2; i++) {
         float vh = (heading[i] *= g_float24Over17);
-        float vp = (pitch[i] *= g_float12Over17);
+        float vp = (pitch[i] *= 0.7058824f);
         yaw[i] = (short)FTOI(__int64, X87S_MUL((double)FloatToFix(vh), g_fixedDegreesToAngle12));
         tilt[i] = (short)FTOI(__int64, X87S_MUL((double)FloatToFix(vp), g_fixedDegreesToAngle12));
         a = yaw[i];
@@ -12401,25 +12397,21 @@ void SurfaceSound_UpdateNearestLocalCarEngines(void)
     int scale;
     int pitch;
     slots = 2;
-    count = (int)RallyDataState();
-    count = (int)Car_GetOrderCount() - count;
+    count = Car_GetOrderCount() - (BYTE)RallyDataState();
     if (count == 0)
         return;
     if (count < slots)
         slots = count;
-    if (0 < count) {
-        for (i = 0; i < count; i++)
-            used[i] = 1;
-        for (i = 0; i < count; i++) {
-            Car *pCar = Car_Get((int)(RallyDataState() & 0xff) + i);
-            FixMatrix_CopyRotationFrom(&rot, pCar->pWorld);
-            FixMatrix_GetPosition(&pos, &rot);
-            FixMatrix_GetPosition(&viewPos, &g_viewStates[0].matrix);
-            delta.x = pos.x - viewPos.x;
-            delta.y = pos.y - viewPos.y;
-            delta.z = pos.z - viewPos.z;
-            distances[i] = (int)FixVec_Length(&delta);
-        }
+    for (i = 0; i < count; i++) {
+        used[i] = 1;
+        Car *pCar = Car_Get((int)(RallyDataState() & 0xff) + i);
+        FixMatrix_CopyRotationFrom(&rot, pCar->pWorld);
+        FixMatrix_GetPosition(&pos, &rot);
+        FixMatrix_GetPosition(&viewPos, &g_viewStates[0].matrix);
+        delta.x = pos.x - viewPos.x;
+        delta.y = pos.y - viewPos.y;
+        delta.z = pos.z - viewPos.z;
+        distances[i] = (int)FixVec_Length(&delta);
     }
     if (slots <= 0)
         return;
@@ -12428,12 +12420,10 @@ void SurfaceSound_UpdateNearestLocalCarEngines(void)
     do {
         chosen = 0;
         bestDist = 0x42400000;
-        if (0 < count) {
-            for (i = 0; i < count; i++) {
-                if (distances[i] < bestDist && used[i] != 0) {
-                    bestDist = distances[i];
-                    chosen = (unsigned int)(i + 1);
-                }
+        for (i = 0; i < count; i++) {
+            if (distances[i] < bestDist && used[i] != 0) {
+                bestDist = distances[i];
+                chosen = (unsigned int)(i + 1);
             }
         }
         used[chosen - 1] = 0;
@@ -12496,21 +12486,22 @@ void SurfaceSound_UpdateNearestNetworkCarEngines(void)
     int dist;
     int scale;
     int pitch;
+    slots = 2;
     count = 0;
     for (i = 0; i < 7; i++) {
-        if ((BYTE)NetPlayers_IsPlayerPresent(i) != 0)
-            carIds[count++] = NetPlayers_GetPlayerField8(i);
+        if ((BYTE)NetPlayers_IsPlayerPresent(i) != 0) {
+            carIds[count] = NetPlayers_GetPlayerField8(i);
+            count++;
+        }
     }
     if (count == 0)
         return;
-    slots = 2;
-    if (count < 2)
+    if (count < slots)
         slots = count;
     for (i = 0; i < 8; i++)
         used[i] = 0;
-    for (i = 0; i < count; i++)
-        used[i] = 1;
     for (i = 0; i < count; i++) {
+        used[i] = 1;
         Car *pCar = Car_Get(carIds[i]);
         FixMatrix_CopyRotationFrom(&rot, pCar->pWorld);
         FixMatrix_GetPosition(&pos, &rot);
@@ -12522,11 +12513,9 @@ void SurfaceSound_UpdateNearestNetworkCarEngines(void)
     }
     if (slots <= 0)
         return;
-    pHandle = g_nearestEngineSoundHandles;
     limit = slots;
+    pHandle = g_nearestEngineSoundHandles;
     do {
-        chosen = 0;
-        bestDist = 0x42400000;
         for (i = 0; i < count; i++) {
             if (i == 0) {
                 bestDist = distances[0];
@@ -12542,8 +12531,8 @@ void SurfaceSound_UpdateNearestNetworkCarEngines(void)
         dist = FixMul(0x10000, dist);
         {
             Car *pCar = Car_Get(chosen);
-            int car798 = pCar->inverseEngineSpeedLimit;
-            scale = FixMul(car798, pCar->engineSoundSpeed);
+            int car7ac = pCar->engineSoundSpeed;
+            scale = FixMul(car7ac, pCar->inverseEngineSpeedLimit);
             pitch = FixMulShift32(scale, 0x19640000);
             if (pitch < 2000)
                 pitch = 2000;
@@ -13492,35 +13481,14 @@ void View_PlaceTracksideCameraAtSpot(CameraRecord *pRecord, FixMatrix *pRef, int
     }
 }
 
-// Per-frame update of a trackside camera: once the car is in range, eases the
-// aim, zoom and dolly steps towards the spot's values and moves the aim, the
-// zoom and the dolly by them.
-// FUNCTION: CMR2 0x0048cc30
-void View_UpdateTracksideZoomAndShake(CameraRecord *pRecord, FixMatrix *pRef)
+inline void View_FollowCarFromSpot(CameraRecord *pRecord, FixMatrix *pRef, CameraSpot *pSpot, BYTE index)
 {
-    CameraSpot *pSpot;
-    Car *pCar;
-    BYTE index;
-    short heading;
     FixVector position;
     FixVector d;
     int distance;
     int aimStep;
     int zoomStep;
 
-    index = pRecord->index;
-    heading = g_unk0x00591750[g_viewCameraSpot[index]].heading;
-    pSpot = SPOT(index);
-    if (heading > 0x3f4 && heading < 0x40b) {
-        pCar = Car_Get(pRecord->car);
-        StageObject_InterpolateReferenceMatrix(pRecord, (int *)pRef, (pCar->field_0xc04[0] == 0 && pCar->standingStill == 0) ? 0 : 1);
-        return;
-    }
-    if (heading < -0x3f4 && heading > -0x40b) {
-        pCar = Car_Get(pRecord->car);
-        StageObject_InterpolateReferenceMatrix(pRecord, (int *)pRef, (pCar->field_0xc04[0] == 0 && pCar->standingStill == 0) ? 0 : 1);
-        return;
-    }
     FixMatrix_GetPosition(&position, pRef);
     d.x = pSpot->position.x - position.x;
     d.y = pSpot->position.y - position.y;
@@ -13541,11 +13509,35 @@ void View_UpdateTracksideZoomAndShake(CameraRecord *pRecord, FixMatrix *pRef)
         View_StepTracksideAim(pRecord, g_tracksideAimSpeeds[index]);
         View_StepTracksideZoom(pRecord, g_tracksideZoomSpeeds[index]);
         View_AdvanceTracksideDolly(pRecord, g_tracksideDollySpeeds[index]);
-        View_BuildTracksideCameraMatrix(pRecord, pRef);
+    } else if (distance < pSpot->range)
+        g_tracksideFollowing[index] = 1;
+}
+
+// Per-frame update of a trackside camera: once the car is in range, eases the
+// aim, zoom and dolly steps towards the spot's values and moves the aim, the
+// zoom and the dolly by them.
+// FUNCTION: CMR2 0x0048cc30
+void View_UpdateTracksideZoomAndShake(CameraRecord *pRecord, FixMatrix *pRef)
+{
+    CameraSpot *pSpot;
+    Car *pCar;
+    BYTE index;
+    short heading;
+
+    index = pRecord->index;
+    heading = g_unk0x00591750[g_viewCameraSpot[index]].heading;
+    pSpot = SPOT(index);
+    if (heading > 0x3f4 && heading < 0x40b) {
+        pCar = Car_Get(pRecord->car);
+        StageObject_InterpolateReferenceMatrix(pRecord, (int *)pRef, (pCar->field_0xc04[0] == 0 && pCar->standingStill == 0) ? 0 : 1);
         return;
     }
-    if (distance < pSpot->range)
-        g_tracksideFollowing[index] = 1;
+    if (heading < -0x3f4 && heading > -0x40b) {
+        pCar = Car_Get(pRecord->car);
+        StageObject_InterpolateReferenceMatrix(pRecord, (int *)pRef, (pCar->field_0xc04[0] == 0 && pCar->standingStill == 0) ? 0 : 1);
+        return;
+    }
+    View_FollowCarFromSpot(pRecord, pRef, pSpot, index);
     View_BuildTracksideCameraMatrix(pRecord, pRef);
 }
 
@@ -13746,8 +13738,7 @@ void StageObject_LoadAndAttachCarInterior(BYTE record, BYTE car)
 {
     Car *pCar;
     int ok;
-    CarInteriorNodes *pRow;
-    FixVector *pOffset;
+    SceneNode *pNode;
 
     ok = 1;
     if (CGameInfo::GetGameModeOptionBit19() && car > 0)
@@ -13761,8 +13752,7 @@ void StageObject_LoadAndAttachCarInterior(BYTE record, BYTE car)
     }
     if (car >= 2)
         return;
-    pRow = &g_carInteriorNodeRows[car];
-    if (pRow->driverPoseNode != 0)
+    if (g_carInteriorNodeRows[car].driverPoseNode != 0)
         return;
     if ((char)RallyData_GetFlag24() || ok == 0)
         return;
@@ -13786,27 +13776,27 @@ void StageObject_LoadAndAttachCarInterior(BYTE record, BYTE car)
     g_carInteriorRoots[car] = Sector_BuildC3DModelScene(g_carInteriorModelBuffers[car],
                                                 pCar->pBodyNode,
                                                 g_carInteriorArchives);
-    pRow->steeringReferenceNode = SceneNode_Create(g_carInteriorRoots[car]);
-    pRow->steeringRestNode = SceneNode_FindByType(g_carInteriorRoots[car], 0x1a);
-    pRow->steeringBlendNode = SceneNode_FindByType(g_carInteriorRoots[car], 0x1c);
-    pRow->driverPoseNode = SceneNode_Create(pCar->pBodyNode);
-    pRow->steeringWheelNode = SceneNode_FindByType(g_carInteriorRoots[car], 0x1b);
-    pRow->wiperNodes[0] = SceneNode_FindByType(g_carInteriorRoots[car], 0x16);
-    pRow->wiperNodes[1] = SceneNode_FindByType(g_carInteriorRoots[car], 0x17);
-    memcpy(&pRow->steeringReferenceNode->current, &pRow->steeringBlendNode->current, sizeof(FixMatrix));
-    pRow->steeringReferenceNode->pObject = NULL;
-    pRow->steeringReferenceNode->type = 3;
-    pRow->steeringReferenceNode->flags = pRow->steeringBlendNode->flags;
-    SceneNode_Reparent((SceneNode *)pRow->steeringBlendNode, g_carInteriorRoots[car]);
-    pOffset = g_carInteriorProfilePointers[car].driverPoseOffset;
-    pRow->driverPoseNode->current.position.x = pRow->steeringWheelNode->current.position.x + pOffset->x;
-    pRow->driverPoseNode->current.position.y = pRow->steeringWheelNode->current.position.y + pOffset->y;
-    pRow->driverPoseNode->current.position.z = pRow->steeringWheelNode->current.position.z + pOffset->z;
+    g_carInteriorNodeRows[car].steeringReferenceNode = SceneNode_Create(g_carInteriorRoots[car]);
+    g_carInteriorNodeRows[car].steeringRestNode = SceneNode_FindByType(g_carInteriorRoots[car], 0x1a);
+    g_carInteriorNodeRows[car].steeringBlendNode = SceneNode_FindByType(g_carInteriorRoots[car], 0x1c);
+    g_carInteriorNodeRows[car].driverPoseNode = SceneNode_Create(pCar->pBodyNode);
+    g_carInteriorNodeRows[car].steeringWheelNode = SceneNode_FindByType(g_carInteriorRoots[car], 0x1b);
+    g_carInteriorNodeRows[car].wiperNodes[0] = SceneNode_FindByType(g_carInteriorRoots[car], 0x16);
+    g_carInteriorNodeRows[car].wiperNodes[1] = SceneNode_FindByType(g_carInteriorRoots[car], 0x17);
+    memcpy(&g_carInteriorNodeRows[car].steeringReferenceNode->current, &g_carInteriorNodeRows[car].steeringBlendNode->current, sizeof(FixMatrix));
+    g_carInteriorNodeRows[car].steeringReferenceNode->pObject = NULL;
+    g_carInteriorNodeRows[car].steeringReferenceNode->type = 3;
+    g_carInteriorNodeRows[car].steeringReferenceNode->flags = g_carInteriorNodeRows[car].steeringBlendNode->flags;
+    SceneNode_Reparent((SceneNode *)g_carInteriorNodeRows[car].steeringBlendNode, g_carInteriorRoots[car]);
+    g_carInteriorNodeRows[car].driverPoseNode->current.position.x = g_carInteriorNodeRows[car].steeringWheelNode->current.position.x + g_carInteriorProfilePointers[car].driverPoseOffset->x;
+    g_carInteriorNodeRows[car].driverPoseNode->current.position.y = g_carInteriorNodeRows[car].steeringWheelNode->current.position.y + g_carInteriorProfilePointers[car].driverPoseOffset->y;
+    g_carInteriorNodeRows[car].driverPoseNode->current.position.z = g_carInteriorNodeRows[car].steeringWheelNode->current.position.z + g_carInteriorProfilePointers[car].driverPoseOffset->z;
     g_carInteriorLoaded[car] = 1;
     g_carInteriorModelClasses[(BYTE)record] = (BYTE)pCar->type;
-    g_carDriverRestPositions[car].x = pRow->driverPoseNode->current.position.x;
-    g_carDriverRestPositions[car].y = pRow->driverPoseNode->current.position.y;
-    g_carDriverRestPositions[car].z = pRow->driverPoseNode->current.position.z;
+    pNode = g_carInteriorNodeRows[car].driverPoseNode;
+    g_carDriverRestPositions[car].x = pNode->current.position.x;
+    g_carDriverRestPositions[car].y = pNode->current.position.y;
+    g_carDriverRestPositions[car].z = pNode->current.position.z;
     StageObject_FindPlayerRevTextures(car);
 }
 
@@ -14364,12 +14354,14 @@ int CarDamage_PickRandomTriangleEdgePoint(FixVector *pOut, CarPartSet *pParts, i
 {
     MeshTriangle *pTri;
     int triangleIndex;
+    int count;
     float *pA;
     float *pB;
     DeformFloatVertex *pVerts;
     int t;
     int edge;
     FixVector a;
+    FixVector b;
     FixVector d;
 
     if (pParts->geometry.meshes[index] == 0) {
@@ -14378,7 +14370,8 @@ int CarDamage_PickRandomTriangleEdgePoint(FixVector *pOut, CarPartSet *pParts, i
         pOut->z = 0;
         return 0;
     }
-    triangleIndex = rand() % pParts->geometry.meshes[index]->triangleCount;
+    count = pParts->geometry.meshes[index]->triangleCount;
+    triangleIndex = rand() % count;
     edge = rand() % 3;
     t = (int)FTOI(__int64, X87S_MUL(X87S_MUL(X87S_FILD(float, rand()), g_oneOverRandMax), CGraphics::m_65536));
     pTri = pParts->geometry.meshes[index]->pTriangles + triangleIndex;
@@ -14402,9 +14395,12 @@ int CarDamage_PickRandomTriangleEdgePoint(FixVector *pOut, CarPartSet *pParts, i
     a.x = (int)FTOI(__int64, X87S_MUL(pA[0], CGraphics::m_65536));
     a.y = (int)FTOI(__int64, X87S_MUL(pA[1], CGraphics::m_65536));
     a.z = (int)FTOI(__int64, X87S_MUL(pA[2], CGraphics::m_65536));
-    d.x = (int)FTOI(__int64, X87S_MUL(pB[0], CGraphics::m_65536)) - a.x;
-    d.y = (int)FTOI(__int64, X87S_MUL(pB[1], CGraphics::m_65536)) - a.y;
-    d.z = (int)FTOI(__int64, X87S_MUL(pB[2], CGraphics::m_65536)) - a.z;
+    b.x = (int)FTOI(__int64, X87S_MUL(pB[0], CGraphics::m_65536));
+    b.y = (int)FTOI(__int64, X87S_MUL(pB[1], CGraphics::m_65536));
+    b.z = (int)FTOI(__int64, X87S_MUL(pB[2], CGraphics::m_65536));
+    d.x = b.x - a.x;
+    d.y = b.y - a.y;
+    d.z = b.z - a.z;
     FixVecScale(&d, &d, t);
     pOut->x = d.x + a.x;
     pOut->y = d.y + a.y;
@@ -15136,11 +15132,11 @@ void Fireworks_Init(BYTE count)
     int *pSinB;
     FixVector *p;
     char *pDir;
-    int sinA;
-    short cosA;
+    int *pSinA;
+    int *pCosA;
 
     g_particleSlotCount = count;
-    if (count != 0) {
+    if (g_particleSlotCount > 0) {
         g_particleSlots = CFileBuffer::AllocateLockedBuffer(count * 0x938);
         g_pRocketBillboard = CFileBuffer::AllocateLockedBuffer(0x28);
         g_pSparkBillboard = CFileBuffer::AllocateLockedBuffer(0x28);
@@ -15148,8 +15144,9 @@ void Fireworks_Init(BYTE count)
         for (i = 0; i < 3; i++)
             g_pBurstDirections[i] = CFileBuffer::AllocateLockedBuffer(0x24);
         for (i = 0; i < g_particleSlotCount; i++) {
-            ((FireworkRocket *)g_particleSlots)[i].state = 0;
-            ((FireworkRocket *)g_particleSlots)[i].trailLen = 0;
+            FireworkRocket *pRocket = (FireworkRocket *)g_particleSlots + i;
+            pRocket->state = 0;
+            pRocket->trailLen = 0;
         }
         ((BillboardDef *)g_pRocketBillboard)->top = -0x8000;
         ((BillboardDef *)g_pRocketBillboard)->left = 0x8000;
@@ -15165,21 +15162,22 @@ void Fireworks_Init(BYTE count)
         ((BillboardDef *)g_pSparkBillboard)->right = -0x6000;
         step = FixDiv(0x5a0000, 0x30000);
         k = FixDiv(0x5a0000, 0x30000);
-        a = FixMul(step, 0x8000);
+        n = FixMul(step, 0x8000);
         start = FixMul(k, 0x8000);
+        a = n;
         b = start;
         for (i = 0; i < 3; i++) {
-            sinA = (unsigned short)(int)FTOI(__int64, X87S_MUL(X87S_FILD(float, a), g_fixedDegreesToAngle12)) & 0xfff;
-            cosA = (0x400 - (unsigned short)(int)FTOI(__int64, X87S_MUL(X87S_FILD(float, a), g_minusFixedDegreesToAngle12))) & 0xfff;
+            pSinA = &g_sinTable[(unsigned short)(int)FTOI(__int64, X87S_MUL(X87S_FILD(float, a), 0.00017361111111111112)) & 0xfff];
+            pCosA = &g_sinTable[(0x400 - (unsigned short)(int)FTOI(__int64, X87S_MUL(X87S_FILD(float, a), (-0.00017361111111111112)))) & 0xfff];
             for (n = 0; n < 3; n++) {
                 ((FixVector *)g_pBurstDirections[i])[n].x =
-                    FixMul(g_sinTable[sinA],
-                           g_sinTable[(unsigned short)(int)FTOI(__int64, X87S_MUL(X87S_FILD(float, b), g_fixedDegreesToAngle12)) & 0xfff]);
+                    FixMul(*pSinA,
+                           g_sinTable[(unsigned short)(int)FTOI(__int64, X87S_MUL(X87S_FILD(float, b), 0.00017361111111111112)) & 0xfff]);
                 ((FixVector *)g_pBurstDirections[i])[n].y =
-                    g_sinTable[(0x400 - (unsigned short)(int)FTOI(__int64, X87S_MUL(X87S_FILD(float, b), g_minusFixedDegreesToAngle12))) & 0xfff];
+                    g_sinTable[(0x400 - (unsigned short)(int)FTOI(__int64, X87S_MUL(X87S_FILD(float, b), (-0.00017361111111111112)))) & 0xfff];
                 ((FixVector *)g_pBurstDirections[i])[n].z =
-                    FixMul(g_sinTable[cosA],
-                           g_sinTable[(unsigned short)(int)FTOI(__int64, X87S_MUL(X87S_FILD(float, b), g_fixedDegreesToAngle12)) & 0xfff]);
+                    FixMul(*pCosA,
+                           g_sinTable[(unsigned short)(int)FTOI(__int64, X87S_MUL(X87S_FILD(float, b), 0.00017361111111111112)) & 0xfff]);
                 b += k;
             }
             a += step;
@@ -15199,10 +15197,10 @@ void Fireworks_Init(BYTE count)
     g_debrisSpawnPositions[1].z = 0xce0000;
     g_debrisSpawnPositions[2].z = 0xda0000;
     g_debrisSpawnPositions[3].z = 0xe60000;
-    for (p = g_debrisSpawnPositions; p < g_debrisSpawnPositions + 4; p++) {
-        p->x += g_fireworksOrigin.x;
-        p->y += g_fireworksOrigin.y;
-        p->z += g_fireworksOrigin.z;
+    for (i = 0; i < 4; i++) {
+        g_debrisSpawnPositions[i].x += g_fireworksOrigin.x;
+        g_debrisSpawnPositions[i].y += g_fireworksOrigin.y;
+        g_debrisSpawnPositions[i].z += g_fireworksOrigin.z;
     }
     pDir = CInstallInfo::GetSoundsDir();
     StageObject_SetVehicleEffectState(Sound_GetSampleCount());
@@ -15446,9 +15444,7 @@ void Fireworks_Update(void)
     int speed;
     int projection;
     FixVector *pBurstDirection;
-    int previousX;
-    int previousY;
-    int previousZ;
+    FixVector previous;
     FixVector displacement;
     FixVector trailDirection;
     FixVector scaledVector;
@@ -15466,15 +15462,13 @@ void Fireworks_Update(void)
         switch (pRocket->state) {
         case 1:
             pRocket->vel.y -= pRocket->rise;
-            previousX = pRocket->pos.x;
-            previousY = pRocket->pos.y;
-            previousZ = pRocket->pos.z;
-            pRocket->pos.z += pRocket->vel.z;
+            previous = pRocket->pos;
             pRocket->pos.x += pRocket->vel.x;
             pRocket->pos.y += pRocket->vel.y;
-            displacement.x = previousX - pRocket->pos.x;
-            displacement.y = previousY - pRocket->pos.y;
-            displacement.z = previousZ - pRocket->pos.z;
+            pRocket->pos.z += pRocket->vel.z;
+            displacement.x = previous.x - pRocket->pos.x;
+            displacement.y = previous.y - pRocket->pos.y;
+            displacement.z = previous.z - pRocket->pos.z;
             FIX_NORMALIZE_INTO(trailDirection, displacement);
             for (k = 4; k != 0; k--) {
                 FixVecScale(&scaledVector, &displacement, RAND_FIX());
@@ -15552,8 +15546,8 @@ void Fireworks_Update(void)
             break;
         case 2:
             if (pRocket->trailLen > 0) {
-                pRocket->trailLen -= 4;
                 pRocket->trailHead += 4;
+                pRocket->trailLen -= 4;
                 if (pRocket->trailHead >= 20)
                     pRocket->trailHead -= 20;
             }

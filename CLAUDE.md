@@ -286,6 +286,74 @@ list, and C2's choices can depend on the place (m_unk0x005a02c0: one place
 out of ~260 passes). Patching a same-length name into C1's output changes
 nothing.
 
+## Loops, branches and fresh variables (round 7)
+
+Read the side-by-side diff of one function and undo what the decompiler did;
+the permuter found none of these. Each entry names functions that went from
+the given score to exact.
+
+- Write list loops as `for (i = 0; i < pMenu->itemCount; i++)` over
+  `pMenu->items[i].field`, with no `pItem` pointer, no `i = 0; if (n > 0) { do
+  ... while }` and no hand-stepped counters: `index = 0x1b3; ... index--` is
+  `0x1b3 - j`. The same in other arrays: `pContact->points[i].x`
+  (CarShadow_OffsetPointsTowardsCamera), `pMesh->pParts[count - 1]->f` instead of
+  `ppPart` (Mesh_BuildParts, 85%). Where the original does step a pointer, it is
+  set per iteration: `pItem = &pMenu->items[i];` (InRaceMenu_DrawMenuRows, 79%).
+- Code after a choice belongs in both branches: `if (single == 0) { draw(sub[j]);
+  strcpy(dest, sub[j]); } else { draw(sub[1 - j]); strcpy(dest, sub[1 - j]); }`.
+  C2 merges the tails again, but the variables count twice, which changes the
+  registers of the whole function (InRaceMenu_DrawNetworkPlayerList, 88%;
+  InRaceMenu_DrawLabelAndValueRows, 78%). A constant argument that differs is two
+  calls, `if (max == 0) f(.., pColour); else f(.., &g_dim);`
+  (InRaceMenu_DrawSliderRows 64%, InRaceMenu_DrawCarSetupChoices 70%).
+- Assign every variable in every branch. `pUnselected = pColour;` after the `if`
+  gave other stack slots than one assignment per branch
+  (FrontendMenu_DrawGraphicsOptions).
+- `c = x == j ? a : b` (or `if/else`) is not `c = a; if (x != j) c = b;`.
+- A slot used for two purposes: one variable reused, or two variables with fewer
+  uses each. All slots right except a swap of the two most used ones: give the
+  inner loop its own variable (`pChoiceColour` beside `pColour`,
+  FrontendMenu_DrawAdvancedGraphicsOptions), or drop the second one
+  (`pSubColour`, InRaceMenu_DrawCarSetupChoices).
+- In floating-point code a reused variable keeps fewer values on the x87 stack:
+  give each result its own (`dx`, `dy`, `dist`,
+  StageObject_UpdateProjectedDistanceFade). `d.x = (int)FTOI(..) - a.x` for x, y
+  and z is a vector loaded first and subtracted after: `b.x = ..; b.y = ..;
+  b.z = ..; d.x = b.x - a.x; ...` (CarDamage_PickRandomTriangleEdgePoint, 63%).
+  Three fields read before three stores are three assignments to a local vector
+  (`pos.x = m.position.x; ...`), not a struct copy (CarEffect_SpawnExhaustParticle,
+  66%); reads through a pointer to the source (`mov edx, edi; mov eax, [edx]`)
+  are a struct copy (Fireworks_Update).
+- A result whose value goes to a register before other work and to its slot later
+  is a temporary: `n = f(a); start = f(b); a = n;` (Fireworks_Init, 82%).
+- `lea edi, [idx*4 + table]` kept in a register: `int *pSin = &g_sinTable[..];`.
+- An instruction that computes a value nobody reads (`add cx, di` at a loop end)
+  is a dead statement of the original: `rect[0] += cellW;` before the loop that
+  assigns rect[0] again (StageUI_DrawStageGrid, 71%).
+- `add eax, edx; inc eax; push eax` where ours has `lea eax, [eax + edx + 1]`: the
+  `+ 1` is in the argument, the sum in a local (InRaceMenu_DrawHeaderBar).
+- A shared epilogue: one `return best;` at the end, not a return per branch. MSVC6
+  copies it, and an early path then returns the register that still holds the
+  initial value (StageObject_FindClosestMeshVertex).
+- A jump table with 4 bytes per entry where ours has a byte table in front: each
+  `case` has its own body, `case 5: x = 8; break; case 7: x = 8; break;`. The
+  order of the cases also decides which of the equal bodies survives; a hill
+  climb over the order found it (WheelSpray_GetEffect, 81%).
+- Two values computed by one call each, and only the final fields stored, can be
+  written `pTime = &f(0)->t[r][i].time; pRecord = &f(0)->t[r][i].header;`
+  (FrontendMenu_DrawProfileBestStageTimes, 70%; see also round 6).
+- A BYTE global read as `mov ecx, dword ptr [g]; and ecx, 0xff` for an index is
+  defined in the same TU and aligned; `extern` gives the byte load
+  (Collision_ClassifyFaceVertices).
+- Loads of a pointer parameter ahead of stores into an address-taken local: the
+  code sat in an inline helper (View_UpdateTracksideZoomAndShake, as round 2).
+- `memset(&a[i], ...)` first and `p = &a[i];` after it, not the other way
+  (OptionPreview_RebuildMeshRecord).
+- Inside CGraphics methods the constants are written `m_65536` without the class
+  name: use the literals there too (CGraphics::SetProjection, 85% to 98%).
+- `-(a * b) / c` divides first and negates after; `(-(a * b)) / c` keeps
+  `fchs; fdiv`.
+
 ## Reading MSVC6 output
 
 - Stack slots: ordered by reference count, most-referenced nearest the frame

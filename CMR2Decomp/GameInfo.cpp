@@ -4886,24 +4886,23 @@ void InRaceMenu_DrawHeaderBar(void)
 {
     short rect[4];
     int x;
-    int y;
     int count;
 
     x = (int)(g_pGraphics->resX * 0x1f) / 0x280;
-    count = (StageUI_GetRaceEndEventCount() & 0xff) + (*(int *)g_unk0x0052af58 & 0xff) + 1;
-    sprintf(CFrontend::m_stringDest, CFrontend::GetTextString(0x98), count);
+    count = (StageUI_GetRaceEndEventCount() & 0xff) + (*(int *)g_unk0x0052af58 & 0xff);
+    sprintf(CFrontend::m_stringDest, CFrontend::GetTextString(0x98), count + 1);
     Font_DrawText(2, CFrontend::m_stringDest, x, (int)(g_pGraphics->resY * 0x45) / 0x1e0,
                   &g_inRaceMenuSelectedColour, 0x11);
-    y = (int)(g_pGraphics->resY * 10) / 0x1e0 + x
-        + Font_GetTextWidth(2, (BYTE *)CFrontend::m_stringDest);
-    rect[0] = (short)y;
-    rect[2] = 1;
+    x += (int)(g_pGraphics->resY * 10) / 0x1e0 + Font_GetTextWidth(2, (BYTE *)CFrontend::m_stringDest);
+    rect[0] = (short)x;
     rect[1] = (short)((int)(g_pGraphics->resY * 0x25) / 0x1e0);
+    rect[2] = 1;
     rect[3] = (short)((int)(g_pGraphics->resY * 0x2d) / 0x1e0);
     Sprite_FillRect(&g_pGraphics->field309_0x150, rect, (BYTE *)&g_inRaceMenuSelectedColour, 2);
     rect[0] = rect[0] + 1;
     Sprite_FillRect(&g_pGraphics->field309_0x150, rect, (BYTE *)&g_inRaceMenuTranslucentColour, 2);
-    Font_DrawText(2, CFrontend::GetTextString(0x18), y + (int)(g_pGraphics->resY * 10) / 0x1e0,
+    x += (int)(g_pGraphics->resY * 10) / 0x1e0;
+    Font_DrawText(2, CFrontend::GetTextString(0x18), x,
                   (int)(g_pGraphics->resY * 0x45) / 0x1e0, &g_inRaceMenuSelectedColour, 0x11);
 }
 
@@ -4989,12 +4988,13 @@ void InRaceMenu_DrawMenuRows(Menu *pMenu)
     rect[2] = g_inRaceMenuUpArrowTexture->width;
     rect[3] = g_inRaceMenuUpArrowTexture->height;
     y = (int)(g_pGraphics->resY * 0xaa) / 0x1e0;
-    pItem = pMenu->items;
-    for (i = 0; i < pMenu->itemCount; i++, pItem++) {
+    for (i = 0; i < pMenu->itemCount; i++) {
+        pItem = &pMenu->items[i];
         rect[1] = (short)(y - (int)(g_pGraphics->resY * 0xd) / 0x1e0);
-        string1 = pItem->text;
-        string2 = string1;
-        if (string1 == 0) {
+        if (pItem->text != 0) {
+            string1 = pItem->text;
+            string2 = string1;
+        } else {
             string1 = CFrontend::GetTextString(pItem->id);
             string2 = CFrontend::GetTextString(pItem->id + 1);
         }
@@ -5031,9 +5031,6 @@ void InRaceMenu_DrawNetworkPlayerList(Menu *pMenu)
     char *str1;
     char *str2;
     char *sub[3];
-    char *text;
-    char **pA;
-    char **pB;
     char single;
     bool twoLines;
     int *pColour;
@@ -5087,23 +5084,21 @@ void InRaceMenu_DrawNetworkPlayerList(Menu *pMenu)
                                   + (int)(g_pGraphics->resY * 0xaa) / 0x1e0
                                   + ((int)(g_pGraphics->resY * 0x36) / 0x1e0) * i,
                               pColour, 0x11);
-            pB = sub + 1;
-            pA = sub;
             for (j = 0; j < (int)(BYTE)pItem->min; j++) {
-                text = single == 0 ? *pA : *pB;
+                pColour = pItem->max == j ? &g_inRaceMenuSelectedColour : &g_inRaceMenuUnselectedColour;
                 x = (int)(g_pGraphics->resX * 10) / 0x280 + x
                     + Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
-                if (pItem->max != j)
-                    Font_DrawText(1, text, x,
+                if (single != 0) {
+                    Font_DrawText(1, sub[1 - j], x,
                                   (int)(g_pGraphics->resY * 0xaa) / 0x1e0
-                                      + ((int)(g_pGraphics->resY * 0x36) / 0x1e0) * i, &g_inRaceMenuUnselectedColour, 0x11);
-                else
-                    Font_DrawText(1, text, x,
+                                          + ((int)(g_pGraphics->resY * 0x36) / 0x1e0) * i, pColour, 0x11);
+                    strcpy(CFrontend::m_stringDest, sub[1 - j]);
+                } else {
+                    Font_DrawText(1, sub[j], x,
                                   (int)(g_pGraphics->resY * 0xaa) / 0x1e0
-                                      + ((int)(g_pGraphics->resY * 0x36) / 0x1e0) * i, &g_inRaceMenuSelectedColour, 0x11);
-                strcpy(CFrontend::m_stringDest, text);
-                pB--;
-                pA++;
+                                          + ((int)(g_pGraphics->resY * 0x36) / 0x1e0) * i, pColour, 0x11);
+                    strcpy(CFrontend::m_stringDest, sub[j]);
+                }
             }
         }
     }
@@ -6894,8 +6889,8 @@ void OptionPreview_RebuildMeshRecord(int index)
     int j;
     int moved;
 
+    memset(&g_previewMeshRecords[index], 0, sizeof(OptionPreviewMeshRecord));
     pRecord = &g_previewMeshRecords[index];
-    memset(pRecord, 0, sizeof(OptionPreviewMeshRecord));
     pEntry = &g_previewSceneRecords[index];
     pRecord->meshCount = 0;
     if (pEntry->bodyNode == 0)
@@ -8403,7 +8398,6 @@ void OptionMenu_DrawClampedStageTime(void)
     int value = OptionMenu_GetSlotSelector(CGameInfo::GetActiveOptionSlot());
     int target = OptionMenu_GetSharedValue();
     int shown;
-    int width;
     int x;
 
     if (target > value) {
@@ -8418,28 +8412,26 @@ void OptionMenu_DrawClampedStageTime(void)
         shown = value;
     }
     OptionMenu_DrawTransitionTextShortCoords(4, 0, 0, CFrontend::GetTextString(0x90),
-                 g_optionLayoutXScale * (int)g_pGraphics->resX / 0x280,
+                 (int)(g_pGraphics->resX * g_optionLayoutXScale) / 0x280,
                  (int)g_pGraphics->resY * 0x5d / 0x1e0, g_optionTextColours, g_optionTextBrightColours, 0x11);
     sprintf(CFrontend::m_stringDest, CFrontend::GetTextString(0x91),
             OptionMenu_GetSlotBaseSelector(CGameInfo::GetActiveOptionSlot()));
     OptionMenu_DrawTransitionTextShortCoords(4, 1, 0, CFrontend::m_stringDest,
-                 g_optionLayoutXScale * (int)g_pGraphics->resX / 0x280,
+                 (int)(g_pGraphics->resX * g_optionLayoutXScale) / 0x280,
                  (int)g_pGraphics->resY * 0x6d / 0x1e0, g_optionTextColours, g_optionTextBrightColours, 0x11);
     OptionMenu_SetSharedValue(shown);
     sprintf(CFrontend::m_stringDest, g_str0x0051a904, (shown / 100) / 0x3c, (shown / 100) % 0x3c);
     if (CGameInfo::IsOptionMenuTimeoutPulseOn() != 0)
         OptionMenu_DrawTransitionTextShortCoords(4, 3, 3, CFrontend::m_stringDest,
-                     g_optionLayoutXScale * (int)g_pGraphics->resX / 0x280,
+                     (int)(g_pGraphics->resX * g_optionLayoutXScale) / 0x280,
                      (int)g_pGraphics->resY * 0x96 / 0x1e0,
                      &g_optionPulseColour, &g_optionPulseColour, 0x11);
     else
         OptionMenu_DrawTransitionTextShortCoords(4, 3, 3, CFrontend::m_stringDest,
-                     g_optionLayoutXScale * (int)g_pGraphics->resX / 0x280,
+                     (int)(g_pGraphics->resX * g_optionLayoutXScale) / 0x280,
                      (int)g_pGraphics->resY * 0x96 / 0x1e0,
                      &g_optionDefaultTextColour, &g_optionTextBrightColours[1], 0x11);
-    width = Font_GetTextWidth(3, (BYTE *)CFrontend::m_stringDest);
-    x = width;
-    x += g_optionLayoutXScale * (int)g_pGraphics->resX / 0x280;
+    x = (int)(g_pGraphics->resX * g_optionLayoutXScale) / 0x280 + Font_GetTextWidth(3, (BYTE *)CFrontend::m_stringDest);
     sprintf(CFrontend::m_stringDest, g_str0x005295f0);
     if (CGameInfo::IsOptionMenuTimeoutPulseOn() != 0)
         OptionMenu_DrawTransitionTextShortCoords(4, 0, 0, CFrontend::m_stringDest, x,
@@ -8693,7 +8685,6 @@ void OptionMenu_DrawWeatherChoices(void)
 // FUNCTION: CMR2 0x00402000
 void InRaceMenu_DrawLabelAndValueRows(Menu *pMenu)
 {
-    MenuItem *pItem;
     int i;
     int j;
     int x;
@@ -8701,18 +8692,15 @@ void InRaceMenu_DrawLabelAndValueRows(Menu *pMenu)
     char *str1;
     char *str2;
     char *sub[3];
-    char *text;
-    char **pA;
-    char **pB;
     char single;
     bool twoLines;
     int *pColour;
     Texture *texture;
 
+    y = (int)(g_pGraphics->resY * 0xaa) / 0x1e0;
     g_inRaceMenuScratchRect[0] = 0;
     g_inRaceMenuScratchRect[1] = 0;
     g_inRaceMenuScratchRect[2] = (short)g_pGraphics->resX;
-    y = (int)(g_pGraphics->resY * 0xaa) / 0x1e0;
     g_inRaceMenuScratchRect[3] = (short)g_pGraphics->resY;
     Font_SetBlendMode(2);
     Sprite_FillRect(&g_pGraphics->field309_0x150, g_inRaceMenuScratchRect, (BYTE *)&g_inRaceMenuBackdropColour, 2);
@@ -8723,10 +8711,9 @@ void InRaceMenu_DrawLabelAndValueRows(Menu *pMenu)
     g_inRaceMenuScratchRect[1] = (short)((int)(g_pGraphics->resY * 0xaa) / 0x1e0
                                  - (int)(g_pGraphics->resY * 0xd) / 0x1e0);
     for (i = 0; i < pMenu->itemCount; i++) {
-        pItem = &pMenu->items[i];
-        if (pItem->visible) {
-            str1 = CFrontend::GetTextString(pItem->id);
-            str2 = CFrontend::GetTextString(pItem->id + 1);
+        if (pMenu->items[i].visible) {
+            str1 = CFrontend::GetTextString(pMenu->items[i].id);
+            str2 = CFrontend::GetTextString(pMenu->items[i].id + 1);
             if (pMenu->cursor == i) {
                 pColour = &g_inRaceMenuSelectedColour;
                 texture = g_inRaceMenuUpArrowTexture;
@@ -8737,50 +8724,48 @@ void InRaceMenu_DrawLabelAndValueRows(Menu *pMenu)
             Sprite_Queue((SpriteRect *)&texture->field_0x11c, (SpriteRect *)g_inRaceMenuScratchRect,
                          texture, 2, 0, NULL, NULL, (BYTE *)pColour, 8);
             twoLines = true;
-            switch (pItem->value) {
+            switch (pMenu->items[i].value) {
             case 1:
-                sub[0] = CFrontend::GetTextString(pItem->id);
-                sub[1] = CFrontend::GetTextString(pItem->id + 1);
+                sub[0] = CFrontend::GetTextString(pMenu->items[i].id);
+                sub[1] = CFrontend::GetTextString(pMenu->items[i].id + 1);
                 single = 0;
                 break;
             case 2:
-                for (j = 0; j < (int)(BYTE)pItem->min; j++)
+                for (j = 0; j < (int)(BYTE)pMenu->items[i].min; j++)
                     sub[j] = CFrontend::GetTextString(j + 0xa0);
                 single = 0;
                 break;
             case 4:
-                for (j = 0; j < (int)(BYTE)pItem->min; j++)
+                for (j = 0; j < (int)(BYTE)pMenu->items[i].min; j++)
                     sub[j] = CFrontend::GetTextString(j + 0x9e);
                 /* the original falls through into the case below */
             case 0:
                 single = 0;
                 break;
             default:
-                sub[0] = CFrontend::GetTextString(pItem->id);
+                sub[0] = CFrontend::GetTextString(pMenu->items[i].id);
                 twoLines = false;
                 break;
             }
             {
-                char *pLabel = CFrontend::GetTextString(pItem->id);
+                char *pLabel = CFrontend::GetTextString(pMenu->items[i].id);
                 strcpy(CFrontend::m_stringDest, pLabel);
             }
             x = (int)(g_pGraphics->resX * 0x86) / 0x280;
             Font_DrawText(1, str1, x, y, pColour, 0x11);
             if (twoLines)
                 Font_DrawText(0, str2, x, (int)(g_pGraphics->resY * 0xf) / 0x1e0 + y, pColour, 0x11);
-            pB = sub + 1;
-            pA = sub;
-            for (j = 0; j < (int)(BYTE)pItem->min; j++) {
-                text = *pB;
-                if (single == 0)
-                    text = *pA;
+            for (j = 0; j < (int)(BYTE)pMenu->items[i].min; j++) {
+                pColour = pMenu->items[i].max == j ? &g_inRaceMenuSelectedColour : &g_inRaceMenuUnselectedColour;
                 x = (int)(g_pGraphics->resX * 10) / 0x280 + x
                     + Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
-                Font_DrawText(1, text, x, y,
-                              pItem->max != j ? &g_inRaceMenuUnselectedColour : &g_inRaceMenuSelectedColour, 0x11);
-                strcpy(CFrontend::m_stringDest, text);
-                pA++;
-                pB--;
+                if (single != 0) {
+                    Font_DrawText(1, sub[1 - j], x, y, pColour, 0x11);
+                    strcpy(CFrontend::m_stringDest, sub[1 - j]);
+                } else {
+                    Font_DrawText(1, sub[j], x, y, pColour, 0x11);
+                    strcpy(CFrontend::m_stringDest, sub[j]);
+                }
             }
             g_inRaceMenuScratchRect[1] = (short)(g_inRaceMenuScratchRect[1] + (int)(g_pGraphics->resY * 0x36) / 0x1e0);
             y = y + (int)(g_pGraphics->resY * 0x36) / 0x1e0;
@@ -8802,7 +8787,6 @@ int g_inRaceMenuTranslucentSubColour = 0x80dbaca7;
 // FUNCTION: CMR2 0x00403890
 void InRaceMenu_DrawSliderRows(Menu *pMenu)
 {
-    MenuItem *pItem;
     short rect[4];
     short bar[4];
     int i;
@@ -8838,66 +8822,67 @@ void InRaceMenu_DrawSliderRows(Menu *pMenu)
             maxWidth = Font_GetTextWidth(1, (BYTE *)text);
         }
     }
-    i = 0;
-    if (pMenu->itemCount > 0) {
-        pItem = pMenu->items;
-        do {
-            pColour = pMenu->cursor == i ? &g_inRaceMenuSelectedColour : &g_inRaceMenuUnselectedColour;
-            switch (pItem->value) {
-            case 4:
-                y = (int)(g_pGraphics->resY * 0xaa) / 0x1e0
-                    + ((int)(g_pGraphics->resY * 0x2a) / 0x1e0) * i;
+    for (i = 0; i < pMenu->itemCount; i++) {
+        pColour = pMenu->cursor == i ? &g_inRaceMenuSelectedColour : &g_inRaceMenuUnselectedColour;
+        switch (pMenu->items[i].value) {
+        case 4:
+            if (pMenu->items[i].max == 0)
                 Font_DrawText(1, CFrontend::GetTextString(0x62),
-                              (int)(g_pGraphics->resX * 0x86) / 0x280, y,
-                              pItem->max != 0 ? &g_inRaceMenuTranslucentSubColour : pColour, 0x11);
-                break;
-            case 0:
-            case 1:
-            case 2:
-            case 3:
-                y = (int)(g_pGraphics->resY * 0xaa) / 0x1e0
-                    + ((int)(g_pGraphics->resY * 0x2a) / 0x1e0) * i;
-                Font_DrawText(1, CFrontend::GetTextString(pItem->id),
-                              (int)(g_pGraphics->resX * 0x86) / 0x280, y, pColour, 0x11);
-                bar[0] = (short)((int)(g_pGraphics->resX * 5) / 0x280 + maxWidth
-                                 + (int)(g_pGraphics->resX * 0x86) / 0x280);
-                bar[1] = (short)((int)(g_pGraphics->resY * 0xaa) / 0x1e0
-                                 + ((int)(g_pGraphics->resY * 0x2a) / 0x1e0) * i
-                                 - (int)(g_pGraphics->resY * 0xe) / 0x1e0);
-                bar[2] = (short)((int)(g_pGraphics->resX * 0xe) / 0x280
-                                 + (int)(pItem->min * g_pGraphics->resX * 10) / 0x280);
-                bar[3] = (short)((int)(g_pGraphics->resY * 0x10) / 0x1e0);
-                DrawRectOutline(bar, (BYTE *)pColour);
-                bar[0] = (short)((int)(g_pGraphics->resX * 2) / 0x280
-                                 + (int)(g_pGraphics->resX * 5) / 0x280 + maxWidth
-                                 + (int)(g_pGraphics->resX * 0x86) / 0x280
-                                 + (int)(pItem->max * g_pGraphics->resX * 10) / 0x280);
-                bar[1] = (short)((int)(g_pGraphics->resY * 0xaa) / 0x1e0
-                                 + ((int)(g_pGraphics->resY * 0x2a) / 0x1e0) * i
-                                 - (int)(g_pGraphics->resY * 0xc) / 0x1e0);
-                bar[2] = (short)((int)(g_pGraphics->resX * 0x17) / 0x280);
-                bar[3] = (short)((int)(g_pGraphics->resY * 0xe) / 0x1e0);
-                Sprite_FillRect(&g_pGraphics->field309_0x150, bar, (BYTE *)pColour, 2);
-                break;
-            default:
-                y = (int)(g_pGraphics->resY * 0xaa) / 0x1e0
-                    + ((int)(g_pGraphics->resY * 0x2a) / 0x1e0) * i;
-                Font_DrawText(1, CFrontend::GetTextString(pItem->id),
-                              (int)(g_pGraphics->resX * 0x86) / 0x280, y, pColour, 0x11);
-                break;
-            }
-            rect[1] = (short)((int)(g_pGraphics->resY * 0xaa) / 0x1e0
-                              + ((int)(g_pGraphics->resY * 0x2a) / 0x1e0) * i
-                              - (int)(g_pGraphics->resY * 0xd) / 0x1e0);
-            if (pMenu->cursor == i)
-                Sprite_Queue((SpriteRect *)&g_inRaceMenuUpArrowTexture->field_0x11c, (SpriteRect *)rect,
-                             g_inRaceMenuUpArrowTexture, 2, 0, NULL, NULL, (BYTE *)&g_inRaceMenuSelectedColour, 8);
+                          (int)(g_pGraphics->resX * 0x86) / 0x280,
+                (int)(g_pGraphics->resY * 0xaa) / 0x1e0
+                    + ((int)(g_pGraphics->resY * 0x2a) / 0x1e0) * i,
+                          pColour, 0x11);
             else
-                Sprite_Queue((SpriteRect *)&g_inRaceMenuDownArrowTexture->field_0x11c, (SpriteRect *)rect,
-                             g_inRaceMenuDownArrowTexture, 2, 0, NULL, NULL, (BYTE *)&g_inRaceMenuUnselectedColour, 8);
-            i++;
-            pItem++;
-        } while (i < pMenu->itemCount);
+                Font_DrawText(1, CFrontend::GetTextString(0x62),
+                          (int)(g_pGraphics->resX * 0x86) / 0x280,
+                (int)(g_pGraphics->resY * 0xaa) / 0x1e0
+                    + ((int)(g_pGraphics->resY * 0x2a) / 0x1e0) * i,
+                          &g_inRaceMenuTranslucentSubColour, 0x11);
+            break;
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            Font_DrawText(1, CFrontend::GetTextString(pMenu->items[i].id),
+                          (int)(g_pGraphics->resX * 0x86) / 0x280,
+                (int)(g_pGraphics->resY * 0xaa) / 0x1e0
+                    + ((int)(g_pGraphics->resY * 0x2a) / 0x1e0) * i, pColour, 0x11);
+            bar[0] = (short)((int)(g_pGraphics->resX * 5) / 0x280 + maxWidth
+                             + (int)(g_pGraphics->resX * 0x86) / 0x280);
+            bar[1] = (short)((int)(g_pGraphics->resY * 0xaa) / 0x1e0
+                             + ((int)(g_pGraphics->resY * 0x2a) / 0x1e0) * i
+                             - (int)(g_pGraphics->resY * 0xe) / 0x1e0);
+            bar[2] = (short)((int)(g_pGraphics->resX * 0xe) / 0x280
+                             + (int)(pMenu->items[i].min * g_pGraphics->resX * 10) / 0x280);
+            bar[3] = (short)((int)(g_pGraphics->resY * 0x10) / 0x1e0);
+            DrawRectOutline(bar, (BYTE *)pColour);
+            bar[0] = (short)((int)(g_pGraphics->resX * 2) / 0x280
+                             + (int)(g_pGraphics->resX * 5) / 0x280 + maxWidth
+                             + (int)(g_pGraphics->resX * 0x86) / 0x280
+                             + (int)(pMenu->items[i].max * g_pGraphics->resX * 10) / 0x280);
+            bar[1] = (short)((int)(g_pGraphics->resY * 0xaa) / 0x1e0
+                             + ((int)(g_pGraphics->resY * 0x2a) / 0x1e0) * i
+                             - (int)(g_pGraphics->resY * 0xc) / 0x1e0);
+            bar[2] = (short)((int)(g_pGraphics->resX * 0x17) / 0x280);
+            bar[3] = (short)((int)(g_pGraphics->resY * 0xe) / 0x1e0);
+            Sprite_FillRect(&g_pGraphics->field309_0x150, bar, (BYTE *)pColour, 2);
+            break;
+        default:
+            Font_DrawText(1, CFrontend::GetTextString(pMenu->items[i].id),
+                          (int)(g_pGraphics->resX * 0x86) / 0x280,
+                (int)(g_pGraphics->resY * 0xaa) / 0x1e0
+                    + ((int)(g_pGraphics->resY * 0x2a) / 0x1e0) * i, pColour, 0x11);
+            break;
+        }
+        rect[1] = (short)((int)(g_pGraphics->resY * 0xaa) / 0x1e0
+                          + ((int)(g_pGraphics->resY * 0x2a) / 0x1e0) * i
+                          - (int)(g_pGraphics->resY * 0xd) / 0x1e0);
+        if (pMenu->cursor == i)
+            Sprite_Queue((SpriteRect *)&g_inRaceMenuUpArrowTexture->field_0x11c, (SpriteRect *)rect,
+                         g_inRaceMenuUpArrowTexture, 2, 0, NULL, NULL, (BYTE *)&g_inRaceMenuSelectedColour, 8);
+        else
+            Sprite_Queue((SpriteRect *)&g_inRaceMenuDownArrowTexture->field_0x11c, (SpriteRect *)rect,
+                         g_inRaceMenuDownArrowTexture, 2, 0, NULL, NULL, (BYTE *)&g_inRaceMenuUnselectedColour, 8);
     }
     Font_SetBlendMode(2);
 }
@@ -8913,17 +8898,12 @@ void InRaceMenu_DrawSliderRows(Menu *pMenu)
 // FUNCTION: CMR2 0x004041e0
 void InRaceMenu_DrawCarSetupChoices(Menu *pMenu)
 {
-    MenuItem *pItem;
     short rect[4];
     int i;
     int j;
-    int k;
     int x;
-    int width;
     int index;
     int *pColour;
-    int *pSubColour;
-    Texture *texture;
 
     rect[0] = 0;
     rect[1] = 0;
@@ -8934,105 +8914,82 @@ void InRaceMenu_DrawCarSetupChoices(Menu *pMenu)
     rect[0] = (short)((int)(g_pGraphics->resX * 0x70) / 0x280);
     rect[2] = g_inRaceMenuUpArrowTexture->width;
     rect[3] = g_inRaceMenuUpArrowTexture->height;
-    i = 0;
-    if (pMenu->itemCount > 0) {
-        pItem = pMenu->items;
-        do {
-            pColour = pMenu->cursor == i ? &g_inRaceMenuSelectedColour : &g_inRaceMenuUnselectedColour;
-            switch (pItem->value) {
-            case 0:
-            case 1:
-            case 3:
-                strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(pItem->id));
-                x = (int)(g_pGraphics->resX * 0x86) / 0x280;
-                Font_DrawText(1, CFrontend::m_stringDest, x, MENU_ITEM_Y(i), pColour, 0x11);
-                j = 0;
-                if (pItem->min != 0) {
-                    do {
-                        width = Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
-                        x = (int)(g_pGraphics->resX * 10) / 0x280 + x + width;
-                        pSubColour = pItem->max == j ? &g_inRaceMenuSelectedColour : &g_inRaceMenuUnselectedColour;
-                        Font_DrawText(1, CFrontend::GetTextString(j + 0x9c), x, MENU_ITEM_Y(i),
-                                      pSubColour, 0x11);
-                        strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(j + 0x9c));
-                        j++;
-                    } while (j < pItem->min);
-                }
-                break;
-            case 2:
-                strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(pItem->id));
-                x = (int)(g_pGraphics->resX * 0x86) / 0x280;
-                Font_DrawText(1, CFrontend::m_stringDest, x, MENU_ITEM_Y(i), pColour, 0x11);
-                j = 0;
-                if (pItem->min == 2) {
-                    do {
-                        width = Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
-                        x = (int)(g_pGraphics->resX * 10) / 0x280 + x + width;
-                        pSubColour = pItem->max == j ? &g_inRaceMenuSelectedColour : &g_inRaceMenuUnselectedColour;
-                        Font_DrawText(1, CFrontend::GetTextString(j + 0x9c), x, MENU_ITEM_Y(i),
-                                      pSubColour, 0x11);
-                        strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(j + 0x9c));
-                        j++;
-                    } while (j < pItem->min);
-                } else if (pItem->min != 0) {
-                    do {
-                        width = Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
-                        x = (int)(g_pGraphics->resX * 10) / 0x280 + x + width;
-                        pSubColour = pItem->max == j ? &g_inRaceMenuSelectedColour : &g_inRaceMenuUnselectedColour;
-                        index = j == 0 ? 0x9c : j + 0xef;
-                        Font_DrawText(1, CFrontend::GetTextString(index), x, MENU_ITEM_Y(i),
-                                      pSubColour, 0x11);
-                        strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(index));
-                        j++;
-                    } while (j < pItem->min);
-                }
-                break;
-            case 4:
-                strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(pItem->id));
-                x = (int)(g_pGraphics->resX * 0x86) / 0x280;
-                Font_DrawText(1, CFrontend::m_stringDest, x, MENU_ITEM_Y(i), pColour, 0x11);
-                j = 0;
-                if (pItem->min != 0) {
-                    k = 0xa4;
-                    do {
-                        width = Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
-                        pSubColour = pItem->max == j ? &g_inRaceMenuSelectedColour : &g_inRaceMenuUnselectedColour;
-                        x = (int)(g_pGraphics->resX * 10) / 0x280 + x + width;
-                        if (RallyData_IsHeadToHeadRaceMode() != 0)
-                            strcpy(CFrontend::m_stringDest,
-                                   CFrontend::GetTextString(j + 0x9c));
-                        else
-                            strcpy(CFrontend::m_stringDest,
-                                   CFrontend::GetTextString(k));
-                        Font_DrawText(1, CFrontend::m_stringDest, x, MENU_ITEM_Y(i), pSubColour, 0x11);
-                        j++;
-                        k--;
-                    } while (j < pItem->min);
-                }
-                break;
-            case 5:
-                pSubColour = pItem->max != 0 ? &g_inRaceMenuTranslucentSubColour : pColour;
-                Font_DrawText(1, CFrontend::GetTextString(0x62),
-                              (int)(g_pGraphics->resX * 0x86) / 0x280, MENU_ITEM_Y(i), pSubColour, 0x11);
-                break;
-            default:
-                Font_DrawText(1, CFrontend::GetTextString(pItem->id),
-                              (int)(g_pGraphics->resX * 0x86) / 0x280, MENU_ITEM_Y(i), pColour, 0x11);
-                break;
+    for (i = 0; i < pMenu->itemCount; i++) {
+        pColour = pMenu->cursor == i ? &g_inRaceMenuSelectedColour : &g_inRaceMenuUnselectedColour;
+        switch (pMenu->items[i].value) {
+        case 0:
+        case 1:
+        case 3:
+            strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(pMenu->items[i].id));
+            x = (int)(g_pGraphics->resX * 0x86) / 0x280;
+            Font_DrawText(1, CFrontend::m_stringDest, x, MENU_ITEM_Y(i), pColour, 0x11);
+            for (j = 0; j < (int)(BYTE)pMenu->items[i].min; j++) {
+                x = (int)(g_pGraphics->resX * 10) / 0x280 + x + Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
+                pColour = pMenu->items[i].max == j ? &g_inRaceMenuSelectedColour : &g_inRaceMenuUnselectedColour;
+                Font_DrawText(1, CFrontend::GetTextString(j + 0x9c), x, MENU_ITEM_Y(i),
+                              pColour, 0x11);
+                strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(j + 0x9c));
             }
-            rect[1] = (short)(MENU_ITEM_Y(i) - (int)(g_pGraphics->resY * 0xd) / 0x1e0);
-            if (pMenu->cursor == i) {
-                pColour = &g_inRaceMenuSelectedColour;
-                texture = g_inRaceMenuUpArrowTexture;
+            break;
+        case 2:
+            strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(pMenu->items[i].id));
+            x = (int)(g_pGraphics->resX * 0x86) / 0x280;
+            Font_DrawText(1, CFrontend::m_stringDest, x, MENU_ITEM_Y(i), pColour, 0x11);
+            if (pMenu->items[i].min == 2) {
+                for (j = 0; j < (int)(BYTE)pMenu->items[i].min; j++) {
+                    x = (int)(g_pGraphics->resX * 10) / 0x280 + x + Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
+                    pColour = pMenu->items[i].max == j ? &g_inRaceMenuSelectedColour : &g_inRaceMenuUnselectedColour;
+                    Font_DrawText(1, CFrontend::GetTextString(j + 0x9c), x, MENU_ITEM_Y(i),
+                                  pColour, 0x11);
+                    strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(j + 0x9c));
+                }
             } else {
-                pColour = &g_inRaceMenuUnselectedColour;
-                texture = g_inRaceMenuDownArrowTexture;
+                for (j = 0; j < (int)(BYTE)pMenu->items[i].min; j++) {
+                    x = (int)(g_pGraphics->resX * 10) / 0x280 + x + Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
+                    pColour = pMenu->items[i].max == j ? &g_inRaceMenuSelectedColour : &g_inRaceMenuUnselectedColour;
+                    index = j == 0 ? 0x9c : j + 0xef;
+                    Font_DrawText(1, CFrontend::GetTextString(index), x, MENU_ITEM_Y(i),
+                                  pColour, 0x11);
+                    strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(index));
+                }
             }
-            Sprite_Queue((SpriteRect *)&texture->field_0x11c, (SpriteRect *)rect,
-                         texture, 2, 0, NULL, NULL, (BYTE *)pColour, 8);
-            i++;
-            pItem++;
-        } while (i < pMenu->itemCount);
+            break;
+        case 4:
+            strcpy(CFrontend::m_stringDest, CFrontend::GetTextString(pMenu->items[i].id));
+            x = (int)(g_pGraphics->resX * 0x86) / 0x280;
+            Font_DrawText(1, CFrontend::m_stringDest, x, MENU_ITEM_Y(i), pColour, 0x11);
+            for (j = 0; j < (int)(BYTE)pMenu->items[i].min; j++) {
+                x = (int)(g_pGraphics->resX * 10) / 0x280 + x + Font_GetTextWidth(1, (BYTE *)CFrontend::m_stringDest);
+                pColour = pMenu->items[i].max == j ? &g_inRaceMenuSelectedColour : &g_inRaceMenuUnselectedColour;
+                if (RallyData_IsHeadToHeadRaceMode() != 0)
+                    strcpy(CFrontend::m_stringDest,
+                           CFrontend::GetTextString(j + 0x9c));
+                else
+                    strcpy(CFrontend::m_stringDest,
+                           CFrontend::GetTextString(0xa4 - j));
+                Font_DrawText(1, CFrontend::m_stringDest, x, MENU_ITEM_Y(i), pColour, 0x11);
+            }
+            break;
+        case 5:
+            if (pMenu->items[i].max == 0)
+                Font_DrawText(1, CFrontend::GetTextString(0x62),
+                          (int)(g_pGraphics->resX * 0x86) / 0x280, MENU_ITEM_Y(i), pColour, 0x11);
+            else
+                Font_DrawText(1, CFrontend::GetTextString(0x62),
+                          (int)(g_pGraphics->resX * 0x86) / 0x280, MENU_ITEM_Y(i), &g_inRaceMenuTranslucentSubColour, 0x11);
+            break;
+        default:
+            Font_DrawText(1, CFrontend::GetTextString(pMenu->items[i].id),
+                          (int)(g_pGraphics->resX * 0x86) / 0x280, MENU_ITEM_Y(i), pColour, 0x11);
+            break;
+        }
+        rect[1] = (short)(MENU_ITEM_Y(i) - (int)(g_pGraphics->resY * 0xd) / 0x1e0);
+        if (pMenu->cursor == i)
+            Sprite_Queue((SpriteRect *)&g_inRaceMenuUpArrowTexture->field_0x11c, (SpriteRect *)rect,
+                         g_inRaceMenuUpArrowTexture, 2, 0, NULL, NULL, (BYTE *)&g_inRaceMenuSelectedColour, 8);
+        else
+            Sprite_Queue((SpriteRect *)&g_inRaceMenuDownArrowTexture->field_0x11c, (SpriteRect *)rect,
+                         g_inRaceMenuDownArrowTexture, 2, 0, NULL, NULL, (BYTE *)&g_inRaceMenuUnselectedColour, 8);
     }
     Font_SetBlendMode(2);
 }
@@ -9215,17 +9172,15 @@ void OptionMenu_AnimateSelectedPanel(void)
     } else {
         pEntry->dstX1 = (short)((FixMul((g_optionPreviewExpandedRect[0] - pEntry->srcX1) << 16, pEntry->current) >> 16) + pEntry->srcX1);
         pEntry->dstY1 = (short)((FixMul((g_optionPreviewExpandedRect[1] - pEntry->srcY1) << 16, pEntry->current) >> 16) + pEntry->srcY1);
-        pEntry->dstX2 = (short)(FixMulShift32((g_optionPreviewExpandedRect[2] - pEntry->srcX2) << 16,
-                                              pEntry->current) + pEntry->srcX2);
-        pEntry->dstY2 = (short)(FixMulShift32((g_optionPreviewExpandedRect[3] - pEntry->srcY2) << 16,
-                                              pEntry->current) + pEntry->srcY2);
+        pEntry->dstX2 = (short)((FixMul((g_optionPreviewExpandedRect[2] - pEntry->srcX2) << 16, pEntry->current) >> 16) + pEntry->srcX2);
+        pEntry->dstY2 = (short)((FixMul((g_optionPreviewExpandedRect[3] - pEntry->srcY2) << 16, pEntry->current) >> 16) + pEntry->srcY2);
         pEntry->phase1 = 0;
         pEntry->phase2 = 0;
     }
     // Sawtooth highlight pulse, restarted when the panel changed (75 frames).
     {
-        int t = FixDiv((int)(CMain::GetFrameDelta() - g_optionPreviewFadeStartTime) << 16, 0x4b0000);
-        g_optionPreviewFadeFraction = t - (t & 0xffff0000);
+        ratio = FixDiv((int)(CMain::GetFrameDelta() - g_optionPreviewFadeStartTime) << 16, 0x4b0000);
+        g_optionPreviewFadeFraction = ratio - (ratio & 0xffff0000);
     }
 }
 
@@ -10222,11 +10177,10 @@ void OptionMenu_DrawStageSummaryPanel(int country, int stage)
     int w;
     int w2;
     int column;
-    BYTE v0;
-    BYTE v1;
+    BYTE len[2];
 
-    bar[2] = 1;
     x = (int)g_pGraphics->resX * 0x1c2 / 0x280;
+    bar[2] = 1;
     bar[3] = (short)((int)g_pGraphics->resY * 0x18 / 0x1e0);
     bar[1] = (short)((int)g_pGraphics->resY * 0xac / 0x1e0);
     OptionMenu_EaseRecordBar(0, bar, 0, 1);
@@ -10285,24 +10239,24 @@ void OptionMenu_DrawStageSummaryPanel(int country, int stage)
             RallyData_GetIndexedStageScoreScale(country, stage, 0) / 100);
     OptionMenu_DrawTransitionTextShortCoords(3, 1, 1, CFrontend::m_stringDest, x, (int)g_pGraphics->resY * 0xe0 / 0x1e0,
                  g_resultTextColours, g_resultTextColours + 2, 0x11);
-    v0 = FrontendRecords_GetStageEntry(country, stage)->lengthKm;
-    v1 = FrontendRecords_GetStageEntry(country, stage)->lengthTenths;
-    if (v1 == 0)
-        sprintf(CFrontend::m_stringDest, g_str0x00524d2c, CFrontend::GetTextString(0xfc), v0);
+    len[0] = FrontendRecords_GetStageEntry(country, stage)->lengthKm;
+    len[1] = FrontendRecords_GetStageEntry(country, stage)->lengthTenths;
+    if (len[1] == 0)
+        sprintf(CFrontend::m_stringDest, g_str0x00524d2c, CFrontend::GetTextString(0xfc), len[0]);
     else
-        sprintf(CFrontend::m_stringDest, g_str0x00524d20, CFrontend::GetTextString(0xfc), v0, v1);
+        sprintf(CFrontend::m_stringDest, g_str0x00524d20, CFrontend::GetTextString(0xfc), len[0], len[1]);
     strcat(CFrontend::m_stringDest, g_str0x00524d1c);
     OptionMenu_DrawTransitionTextShortCoords(3, 1, 1, CFrontend::m_stringDest, x, (int)g_pGraphics->resY * 0xee / 0x1e0,
                  g_resultTextColours, g_resultTextColours + 2, 0x11);
     sprintf(CFrontend::m_stringDest, g_str0x00524d14, CFrontend::GetTextString(0xfd));
     OptionMenu_DrawTransitionTextShortCoords(3, 1, 1, CFrontend::m_stringDest, x, (int)g_pGraphics->resY * 0xfc / 0x1e0,
                  g_resultTextColours, g_resultTextColours + 2, 0x11);
+    y = 0x10a;
+    w = 0;
     count = FrontendRecords_GetStageEntryPayload(&table, country, stage) & 0xff;
     limit = count;
-    if (limit > 1)
+    if (limit >= 2)
         limit = 2;
-    w = 0;
-    y = 0x10a;
     for (i = 0; i < limit; i++) {
         sprintf(CFrontend::m_stringDest, g_str0x00524d0c, table[i].percent,
                 CFrontend::GetTextString(table[i].surface + 0xd4));
@@ -11061,12 +11015,11 @@ SceneNode *OptionMenu_GetBackgroundRoot(void);
 // FUNCTION: CMR2 0x005062d0
 int OptionPreview_LoadStageGeometryRecord(int index)
 {
-    OptionPreviewSceneRecord *pEntry;
     BYTE *hC3D;
     BYTE *hL;
     BYTE *hS;
     SceneNode *stage;
-    unsigned char model;
+    int model;
     unsigned char variant;
     GenericFile *pRecord;
     SceneNode *root;
@@ -11085,7 +11038,7 @@ int OptionPreview_LoadStageGeometryRecord(int index)
             g_previewCarFileRecords[i].fileSize = 0;
         }
     }
-    model = (BYTE)(int)RallyData_GetDriverRecordSelectionValue(index);
+    model = (BYTE)RallyData_GetDriverRecordSelectionValue(index);
     variant = (BYTE)CFrontend::GetArchivePrimaryIDEntry(model);
     sprintf(CFrontend::m_stringDest, "%s.c3d", Car_GetTextureSetPath(model, 0, 0));
     if (CGameInfo::GetPreviewMode() == 0) {
@@ -11116,60 +11069,56 @@ int OptionPreview_LoadStageGeometryRecord(int index)
     if (CGameInfo::GetPreviewMode() == 0)
         strncpy(CFrontend::m_stringDest + strlen(CFrontend::m_stringDest) - 6, "A1.bfl", 6);
 
-    pEntry = &g_previewSceneRecords[index];
     // the .bfl and the geometry relocations go to the 12-byte loader record of
-    // this entry (0x831088, cleared on the first call above), not to pEntry
+    // this entry (0x831088, cleared on the first call above), not to the scene record
     pRecord = &g_previewCarFileRecords[index];
     CGenericFileLoader::LoadIntoFileRecord(pRecord, CFrontend::m_stringDest);
-    if (hC3D == NULL)
-        return 0;
-
-    nodeL = NULL;
-    nodeS = NULL;
-    root = Sector_BuildC3DModelScene(hC3D, stage, pRecord);
-    if (CGameInfo::GetPreviewMode() == 0) {
-        Mesh **p = &pEntry->normalWheelMeshes[0];
-        for (i = 1; i <= 4; i++)
-            *p++ = (Mesh *)SceneNode_FindByType(root, (unsigned int)i)->pObject;
-        if (hL != NULL) {
-            Mesh **q = &pEntry->lowWheelMeshes[0];
-            nodeL = Sector_BuildC3DModelScene(hL, stage, pRecord);
-            for (i = 1; i <= 4; i++)
-                *q++ = (Mesh *)SceneNode_FindByType(nodeL, (unsigned int)i)->pObject;
-            SceneNode_SetViewMaskTree(nodeL, 0);
+    if (hC3D != NULL) {
+        nodeL = NULL;
+        nodeS = NULL;
+        root = Sector_BuildC3DModelScene(hC3D, stage, pRecord);
+        if (CGameInfo::GetPreviewMode() == 0) {
+            for (i = 0; i < 4; i++)
+                g_previewSceneRecords[index].normalWheelMeshes[i] = (Mesh *)SceneNode_FindByType(root, i + 1)->pObject;
+            if (hL != NULL) {
+                nodeL = Sector_BuildC3DModelScene(hL, stage, pRecord);
+                for (i = 0; i < 4; i++)
+                    g_previewSceneRecords[index].lowWheelMeshes[i] = (Mesh *)SceneNode_FindByType(nodeL, i + 1)->pObject;
+                SceneNode_SetViewMaskTree(nodeL, 0);
+            }
+            if (hS != NULL) {
+                nodeS = Sector_BuildC3DModelScene(hS, stage, pRecord);
+                for (i = 0; i < 4; i++)
+                    g_previewSceneRecords[index].sixWheelMeshes[i] = (Mesh *)SceneNode_FindByType(nodeS, i + 1)->pObject;
+                SceneNode_SetViewMaskTree(nodeS, 0);
+            }
         }
-        if (hS != NULL) {
-            Mesh **q = &pEntry->sixWheelMeshes[0];
-            nodeS = Sector_BuildC3DModelScene(hS, stage, pRecord);
-            for (i = 1; i <= 4; i++)
-                *q++ = (Mesh *)SceneNode_FindByType(nodeS, (unsigned int)i)->pObject;
-            SceneNode_SetViewMaskTree(nodeS, 0);
+        g_previewSceneRecords[index].wheelNodes[0] = SceneNode_FindByType(root, (unsigned int)1);
+        g_previewSceneRecords[index].wheelNodes[1] = SceneNode_FindByType(root, (unsigned int)2);
+        g_previewSceneRecords[index].wheelNodes[2] = SceneNode_FindByType(root, (unsigned int)3);
+        g_previewSceneRecords[index].wheelNodes[3] = SceneNode_FindByType(root, (unsigned int)4);
+        g_previewSceneRecords[index].modelClass = variant;
+        g_previewSceneRecords[index].bodyNode = SceneNode_FindByType(root, (unsigned int)5);
+        g_previewSceneRecords[index].rootNode = root;
+        g_previewSceneRecords[index].lowWheelRoot = nodeL;
+        g_previewSceneRecords[index].sixWheelRoot = nodeS;
+        OptionPreview_RebuildMeshRecord(index);
+        OptionPreview_BuildDeformGeometry(&g_previewMeshRecords[index], index);
+        {
+            SceneNode *h = SceneNode_FindByType(root, (unsigned int)0xe);
+            if (h != NULL) {
+                Texture *tex = CGraphics::m_pTextureManager->textureBuffer[((Mesh *)h->pObject)->pTriangles->textures[0]];
+                CGraphics::RemapTextureAlpha(tex, 0xbf, 0, 0x40, 0, 0x80, 0, index);
+                CGraphics::RemapTextureAlpha(tex, 0xe0, 0, 0xe0, 0, 0xe0, 0, index);
+            }
         }
+        g_previewPreviousAnimationTime = 0;
+        OptionPreview_ApplyStoredDamage(index);
+        g_previewWheelVariant[index] = -1;
+        OptionPreview_ProjectReferencePartQuads(variant);
+        return 1;
     }
-    pEntry->wheelNodes[0] = SceneNode_FindByType(root, (unsigned int)1);
-    pEntry->wheelNodes[1] = SceneNode_FindByType(root, (unsigned int)2);
-    pEntry->wheelNodes[2] = SceneNode_FindByType(root, (unsigned int)3);
-    pEntry->wheelNodes[3] = SceneNode_FindByType(root, (unsigned int)4);
-    pEntry->modelClass = variant;
-    pEntry->rootNode = root;
-    pEntry->bodyNode = SceneNode_FindByType(root, (unsigned int)5);
-    pEntry->lowWheelRoot = nodeL;
-    pEntry->sixWheelRoot = nodeS;
-    OptionPreview_RebuildMeshRecord(index);
-    OptionPreview_BuildDeformGeometry(&g_previewMeshRecords[index], index);
-    {
-        SceneNode *h = SceneNode_FindByType(root, (unsigned int)0xe);
-        if (h != NULL) {
-            Texture *tex = CGraphics::m_pTextureManager->textureBuffer[((Mesh *)h->pObject)->pTriangles->textures[0]];
-            CGraphics::RemapTextureAlpha(tex, 0xbf, 0, 0x40, 0, 0x80, 0, index);
-            CGraphics::RemapTextureAlpha(tex, 0xe0, 0, 0xe0, 0, 0xe0, 0, index);
-        }
-    }
-    g_previewPreviousAnimationTime = 0;
-    OptionPreview_ApplyStoredDamage(index);
-    g_previewWheelVariant[index] = -1;
-    OptionPreview_ProjectReferencePartQuads(variant);
-    return 1;
+    return 0;
 }
 
 // ---------------------------------------------------------------------------

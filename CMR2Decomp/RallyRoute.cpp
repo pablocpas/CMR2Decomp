@@ -95,8 +95,8 @@ void RallyRoute_GetNodeDirection(FixVector *pOut, unsigned int nodeIndex)
         FixVecScaleRecip(&sum, &sum, len);
     }
 
-    g_routeDirKey[g_routeDirCount] = (short)nodeIndex;
     g_routeDir[g_routeDirCount] = sum;
+    g_routeDirKey[g_routeDirCount] = (short)nodeIndex;
     g_routeDirCount++;
     if (g_routeDirCount > 2) {
         g_routeDirCount = (short)(g_routeDirCount - 3);

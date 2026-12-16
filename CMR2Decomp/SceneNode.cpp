@@ -2712,7 +2712,7 @@ void Scene_EmitProjectedShadowMesh(ShadowPart *pPart, int intensity)
                             if (lightDot < g_netZero)
                                 colour[3] = 0;
                             else if (lightDot < g_float0_1)
-                                colour[3] = (BYTE)FTOI(__int64, lightDot * g_float10 * alphaScale);
+                                colour[3] = (BYTE)FTOI(__int64, lightDot * 1e+01f * alphaScale);
                         }
                         pVertex->diffuseColour =
                             ((((DWORD)colour[3] << 8 | colour[0]) << 8 | colour[1]) << 8) | colour[2];

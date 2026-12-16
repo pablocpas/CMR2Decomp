@@ -25,7 +25,8 @@ int g_collisionSelectBackSide;
 BYTE g_collisionNegativeVertexCount;
 // GLOBAL: CMR2 0x00591935
 BYTE g_collisionPositiveVertexCount;
-extern BYTE g_collisionNegativeCandidateCount;
+// GLOBAL: CMR2 0x00591944
+BYTE g_collisionNegativeCandidateCount;
 extern BYTE g_collisionPositiveCandidateCount;
 // GLOBAL: CMR2 0x00591984
 CollisionBox *g_collisionFace;
@@ -299,8 +300,7 @@ void Collision_ClassifyFaceVertices(void)
         directionLength = Collision_FixSqrt(FixMul(newDirection.x, newDirection.x) +
                                    FixMul(newDirection.z, newDirection.z));
         if (FixVecDot(&newDirection, &g_collisionDirection) <= 0) {
-            directionLength = -directionLength;
-            FixVecScaleRecip(&newDirection, &newDirection, directionLength);
+            FixVecScaleRecip(&newDirection, &newDirection, -directionLength);
         } else {
             FixVecScaleRecip(&newDirection, &newDirection, directionLength);
         }

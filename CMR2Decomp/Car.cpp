@@ -4995,14 +4995,13 @@ void Car_UpdateSteering(void)
     t.y = right.y - g_pCurrentCar->rearWheelDir.y;
     t.z = right.z - g_pCurrentCar->rearWheelDir.z;
     w = FixVecLength(&t);
-    w = FixMul(w, 0x13333);
-    s = FixMul(0xcccd, g_pCurrentCar->throttleTorque) + 0x3333;
-    s = FixMul(s, g_physicsTimeStep);
-    w = FixMul(s, w);
-    if (w >= 0x10000) {
+    s = FixMul(w, 0x13333);
+    w = FixMul(0xcccd, g_pCurrentCar->throttleTorque) + 0x3333;
+    s = FixMul(s, FixMul(w, g_physicsTimeStep));
+    if (s >= 0x10000) {
         g_pCurrentCar->rearWheelDir = right;
     } else {
-        FixVecScale(&t, &t, w);
+        FixVecScale(&t, &t, s);
         g_pCurrentCar->rearWheelDir.x += t.x;
         g_pCurrentCar->rearWheelDir.y += t.y;
         g_pCurrentCar->rearWheelDir.z += t.z;
@@ -8273,9 +8272,10 @@ void View_UpdateCamera(BYTE view)
                 nextFree = 1;
             else
                 nextFree = 0;
-            nextTracked = 0;
             if (typeB == 1 || typeB == 2)
                 nextTracked = 1;
+            else
+                nextTracked = 0;
             t = 0x10000 - FixMul(VIEW_EASE(*pTimer), VIEW_EASE(*pTimer));
             CameraState_Interpolate(VIEW_STATE(index), pActive, pNext, t);
             if ((activeFree && nextTracked) || (activeTracked && nextFree))

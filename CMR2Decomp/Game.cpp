@@ -1446,65 +1446,74 @@ BOOL CGame::UpdateInRaceCallbackMachine(void)
     if (c == 4) {
         switch ((int)((*pState >> 3) & 7) - 1) {
         case 0:
-            if (RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 0x16] & 0x1f) == -1 &&
-                RallyData_GetUsableRecordCategory((pState[((*pState >> 0xc) & 0xf) * 3 + 0x16] >> 5) & 0x1f) == -1)
-                goto fail;
-            level = 2;
-            goto state1;
+            if (RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 0x16] & 0x1f) != -1 ||
+                RallyData_GetUsableRecordCategory((pState[((*pState >> 0xc) & 0xf) * 3 + 0x16] >> 5) & 0x1f) != -1) {
+                level = 2;
+                state = 1;
+            } else {
+                level = 3;
+                state = 2;
+            }
+            break;
         case 1:
-            if (RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 10] & 0x1f) == -1 &&
-                RallyData_GetUsableRecordCategory((pState[((*pState >> 0xc) & 0xf) * 3 + 10] >> 5) & 0x1f) == -1)
-                goto fail;
-            level = 2;
-            goto state1;
+            if (RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 10] & 0x1f) != -1 ||
+                RallyData_GetUsableRecordCategory((pState[((*pState >> 0xc) & 0xf) * 3 + 10] >> 5) & 0x1f) != -1) {
+                level = 2;
+                state = 1;
+            } else {
+                level = 3;
+                state = 2;
+            }
+            break;
         case 2:
-            if (RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 4] & 0x1f) == -1 &&
-                RallyData_GetUsableRecordCategory((pState[((*pState >> 0xc) & 0xf) * 3 + 4] >> 5) & 0x1f) == -1)
-                goto fail;
-            level = 2;
-            goto state1;
+            if (RallyData_GetUsableRecordCategory((BYTE)pState[((*pState >> 0xc) & 0xf) * 3 + 4] & 0x1f) != -1 ||
+                RallyData_GetUsableRecordCategory((pState[((*pState >> 0xc) & 0xf) * 3 + 4] >> 5) & 0x1f) != -1) {
+                level = 2;
+                state = 1;
+            } else {
+                level = 3;
+                state = 2;
+            }
+            break;
         case 3:
-            if (RallyData_GetUsableRecordCategory((BYTE)pState[1] & 0x1f) == -1 &&
-                RallyData_GetUsableRecordCategory((pState[1] >> 5) & 0x1f) == -1)
-                goto fail;
-            level = 2;
-            goto state1;
+            if (RallyData_GetUsableRecordCategory((BYTE)pState[1] & 0x1f) != -1 ||
+                RallyData_GetUsableRecordCategory((pState[1] >> 5) & 0x1f) != -1) {
+                level = 2;
+                state = 1;
+            } else {
+                level = 3;
+                state = 2;
+            }
+            break;
         default:
-fail:
             level = 3;
             state = 2;
-            goto done;
+            break;
+        }
+    } else if ((BYTE)RallyData_IsChampionshipFinalStage() == 0 && state > 1) {
+        if (CGameInfo::GetConfiguredGameMode() != 3 && 2 >= state && CGameInfo::IsConfiguredMultiplayer() == 0) {
+            level = 1;
+            state = 2;
+        } else {
+            level = 4;
+            state = 1;
         }
     } else {
-        if ((BYTE)RallyData_IsChampionshipFinalStage() == 0 && state > 1) {
-            if (CGameInfo::GetConfiguredGameMode() != 3 && 2 >= state && CGameInfo::IsConfiguredMultiplayer() == 0) {
-                level = 1;
-                state = 2;
-                goto done;
-            }
-            level = 4;
-        } else {
-            level = 0;
-        }
+        level = 0;
+        state = 1;
     }
-state1:
-    state = 1;
-done:
     RallyData_SetSelectionBits14To15(state);
     g_raceResultLevel = level;
-    if (state > 0) {
-        pSlot = g_raceCallbackStorage.records;
-        i = state;
-        do {
-            if (g_raceEndPending != 0) {
-                g_raceEndState = 1;
-                InitializeCallbackStateRecord(pSlot, 5, level);
-            } else {
-                InitializeCallbackStateRecord(pSlot, 0, level);
-            }
-            pSlot++;
-            i--;
-        } while (i != 0);
+    pSlot = g_raceCallbackStorage.records;
+    for (i = 0; i < state; i++, pSlot++) {
+        if (g_raceEndPending != 0) {
+            g_raceEndState = 1;
+            InitializeCallbackStateRecord(pSlot, 5, level);
+        } else if (g_raceEndLatch == 0) {
+            InitializeCallbackStateRecord(pSlot, 0, level);
+        } else {
+            InitializeCallbackStateRecord(pSlot, 0, level);
+        }
     }
     InitializeCallbackStateMachine(&g_raceCallbackStorage.machine, state, g_raceCallbackStorage.records,
                  g_raceStateCallbacks, g_raceStateRules);

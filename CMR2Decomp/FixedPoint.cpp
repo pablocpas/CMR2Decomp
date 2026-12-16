@@ -1443,7 +1443,6 @@ void StageObject_UpdateMovingTransforms(void)
     FixVector pos;
     FixVector step;
     FixVector grav;
-    FixVector v;
     FixAngles angles;
     FixMatrix *pMatrix;
     MovingObject *pObj;
@@ -1476,9 +1475,9 @@ void StageObject_UpdateMovingTransforms(void)
             FixMatrix_GetUp(&basis.up, pMatrix);
             FixMatrix_GetForward(&basis.forward, pMatrix);
 
-            angles.x = FIX_ANGLE(FixMul(g_physicsTimeStep, vecE0.x));
-            angles.y = FIX_ANGLE(FixMul(g_physicsTimeStep, vecE0.y));
-            angles.z = FIX_ANGLE(FixMul(g_physicsTimeStep, vecE0.z));
+            angles.x = FIX_ANGLE(FixMul(vecE0.x, g_physicsTimeStep));
+            angles.y = FIX_ANGLE(FixMul(vecE0.y, g_physicsTimeStep));
+            angles.z = FIX_ANGLE(FixMul(vecE0.z, g_physicsTimeStep));
             FixBasis_Rotate(&basis, (unsigned short *)&angles);
 
             // Rebuilds an orthonormal basis out of up/right unless the object is
@@ -1555,9 +1554,9 @@ void StageObject_UpdateMovingTransforms(void)
 
             FILL_PROBE_TABLE(pObj)
             vecE0 = pObj->spin;
-            angles.x = FIX_ANGLE(FixMul(g_physicsTimeStep, vecE0.x));
-            angles.y = FIX_ANGLE(FixMul(g_physicsTimeStep, vecE0.y));
-            angles.z = FIX_ANGLE(FixMul(g_physicsTimeStep, vecE0.z));
+            angles.x = FIX_ANGLE(FixMul(vecE0.x, g_physicsTimeStep));
+            angles.y = FIX_ANGLE(FixMul(vecE0.y, g_physicsTimeStep));
+            angles.z = FIX_ANGLE(FixMul(vecE0.z, g_physicsTimeStep));
             FixBasis_Rotate(&basis, (unsigned short *)&angles);
 
             // Gravity of the object (zeroed while its "on the ground" flag at
@@ -1594,6 +1593,7 @@ void StageObject_UpdateMovingTransforms(void)
                 len2 = FixVecLength(&vecE0);
 
                 if (len < 0x28f && len2 < 0x28f) {
+                    FixVector v;
                     pObj->spin.x = 0;
                     pObj->spin.y = 0;
                     pObj->spin.z = 0;
