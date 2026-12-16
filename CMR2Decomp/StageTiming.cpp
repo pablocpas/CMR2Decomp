@@ -6851,8 +6851,8 @@ void CarPart_InitMovingSlot(int slot)
     FixVector pivotOffset;
 
     pivotOffset.x = 0;
-    pivotOffset.z = 0;
     pivotOffset.y = 0;
+    pivotOffset.z = 0;
 
     g_partState =
         g_carPartStateTables.parts[slot] + g_partCar->index;
@@ -6914,16 +6914,17 @@ void CarPart_InitMovingSlot(int slot)
         g_partState->flags |= 2;
         if (g_partCar->type == 8) {
             pivotOffset.x = 0;
-            pivotOffset.z = 0;
             pivotOffset.y = g_partSet->halfExtents[modelIndex].y;
+            pivotOffset.z = 0;
         } else {
-            pivotOffset.x = 0;
             if (g_partSet->damageValues[2] > g_partSet->damageValues[3]) {
+                pivotOffset.x = 0;
+                pivotOffset.y = -g_partSet->halfExtents[modelIndex].y;
                 pivotOffset.z = g_partSet->halfExtents[modelIndex].z;
-                pivotOffset.y = -g_partSet->halfExtents[modelIndex].y;
             } else {
-                pivotOffset.z = -g_partSet->halfExtents[modelIndex].z;
+                pivotOffset.x = 0;
                 pivotOffset.y = -g_partSet->halfExtents[modelIndex].y;
+                pivotOffset.z = -g_partSet->halfExtents[modelIndex].z;
             }
         }
         g_partState->angle = 0;

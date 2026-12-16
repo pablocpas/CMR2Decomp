@@ -1480,6 +1480,8 @@ void Race_AssignSlotsFromCallRecord(unsigned int id)
     case 14:
         Race_AssignUnusedSlot(g_coDriverFirstSample + 0x16);
         break;
+    default:
+        break;
     }
 
 

@@ -778,7 +778,6 @@ void Car_ApplyViewTransforms(int viewIndex)
 void Car_UpdateViewNodes(int viewIndex)
 {
     int len;
-    short *pOrder;
     int nearDist;
     int n;
     int s;
@@ -795,12 +794,9 @@ void Car_UpdateViewNodes(int viewIndex)
     nearDist = 0x1999;
     farDist = 0x8000;
     FixMatrix_GetPosition(&pos, &g_viewNodes[viewIndex]->current);
-    i = g_carOrderCount - 1;
-    if (i >= 0) {
-        n = i + 1;
-        pOrder = &g_carOrder[i];
-        do {
-            pCar = Car_Get(*pOrder);
+    for (i = g_carOrderCount - 1; i >= 0; i--) {
+            int car = g_carOrder[i];
+            pCar = Car_Get(car);
             if (pCar->pViewNodeNear != NULL || pCar->pViewNodeFar != NULL) {
                 FixMatrix_GetPosition(&carPos, &pCar->pBodyNode->current);
                 delta.x = carPos.x - pos.x;
@@ -809,7 +805,7 @@ void Car_UpdateViewNodes(int viewIndex)
                 if (FIX_ABS(delta.x) <= 0x800000 && FIX_ABS(delta.y) <= 0x800000 && FIX_ABS(delta.z) <= 0x800000) {
                     len = FixVecLength(&delta);
                     if (len == 0)
-                        goto next;
+                        continue;
                     FixVecScaleRecip(&delta, &delta, len);
                 } else {
                     delta.x /= 128;
@@ -817,7 +813,7 @@ void Car_UpdateViewNodes(int viewIndex)
                     delta.z /= 128;
                     len = FixVecLength(&delta);
                     FixVecScaleRecip(&delta, &delta, len);
-                    len <<= 7;
+                    len *= 128;
                 }
                 if (len != 0) {
                     FixMatrix_InverseRotateVector(&local, &delta, &pCar->pBodyNode->current);
@@ -835,10 +831,6 @@ void Car_UpdateViewNodes(int viewIndex)
                     }
                 }
             }
-next:
-            n--;
-            pOrder--;
-        } while (n != 0);
     }
 }
 
@@ -1502,11 +1494,10 @@ void Car_UpdateGroundContact(void)
         }
         g_pCurrentCar->groundRightDot = FixVecDot(&g_pCurrentCar->right, &g_pCurrentCar->groundNormal);
         g_pCurrentCar->groundUpDot = FixVecDot(&g_pCurrentCar->up, &g_pCurrentCar->groundNormal);
-        dot = FixVecDot(&g_pCurrentCar->forward, &g_pCurrentCar->groundNormal);
+        g_pCurrentCar->groundForwardDot = FixVecDot(&g_pCurrentCar->forward, &g_pCurrentCar->groundNormal);
     } else {
         for (i = 0; i < 8; i++) {
-            d = g_pCurrentCar->corners[i].y - g_pCurrentCar->cornerHeight[i];
-            if (FIX_ABS(d) < 0x3333) {
+            if (FIX_ABS(g_pCurrentCar->corners[i].y - g_pCurrentCar->cornerHeight[i]) < 0x3333) {
                 Car_UpdateGroundNormal();
                 Car_SolveUpright();
                 flag = 1;
@@ -1515,9 +1506,8 @@ void Car_UpdateGroundContact(void)
         }
         g_pCurrentCar->groundRightDot = FixVecDot(&g_pCurrentCar->right, &g_pCurrentCar->groundNormal);
         g_pCurrentCar->groundUpDot = FixVecDot(&g_pCurrentCar->up, &g_pCurrentCar->groundNormal);
-        dot = FixVecDot(&g_pCurrentCar->forward, &g_pCurrentCar->groundNormal);
+        g_pCurrentCar->groundForwardDot = FixVecDot(&g_pCurrentCar->forward, &g_pCurrentCar->groundNormal);
     }
-    g_pCurrentCar->groundForwardDot = dot;
 
     if (flag == 0) {
         g_pCurrentCar->flipActive[2] = 0;
@@ -1557,8 +1547,8 @@ void Car_UpdateGroundContact(void)
     if (g_pCurrentCar->deepestCorner != -1 && g_pCurrentCar->deepestCorner != prevDeepest) {
         FixMatrix_InverseRotateVector(&g_carContactWork, &g_pCurrentCar->groundNormal,
                                       g_pCurrentCar->pWorld);
-        dot = FixVecDot(&g_carContactWork, &g_pCurrentCar->angularVelocity);
-        FixVecScale(&g_carContactWork, &g_carContactWork, dot);
+        d = FixVecDot(&g_carContactWork, &g_pCurrentCar->angularVelocity);
+        FixVecScale(&g_carContactWork, &g_carContactWork, d);
         g_carContactWork.x = g_pCurrentCar->angularVelocity.x - g_carContactWork.x;
         g_carContactWork.y = g_pCurrentCar->angularVelocity.y - g_carContactWork.y;
         g_carContactWork.z = g_pCurrentCar->angularVelocity.z - g_carContactWork.z;
@@ -1588,7 +1578,7 @@ void Car_UpdateGroundContact(void)
         if (FIX_ABS(g_pCurrentCar->angularVelocity.z) >= 0x28f)
             return;
     }
-    if (g_pCurrentCar->wheelsOnGround != 0) {
+    if (g_pCurrentCar->wheelsOnGround > 0) {
         g_pCurrentCar->useUpperCollisionCorners = 0;
         g_pCurrentCar->upperCornerHoldTimer = 0;
         g_pCurrentCar->field_0xc04[0] = 0;
@@ -4763,11 +4753,11 @@ void Car_StepAll(Car *pCars, short *pOrder, short count)
 
     Car_BalanceTwoPlayerRideHeight(pCars, pOrder, count);
     for (orderIndex = count - 1; orderIndex >= 0; orderIndex--) {
-        g_slopeGripFactor = 0;
         g_pCurrentCar = pCars + pOrder[orderIndex];
         g_carStepAccel.x = 0;
         g_carStepAccel.y = 0;
         g_carStepAccel.z = 0;
+        g_slopeGripFactor = 0;
         Car_ScaleRatesByTimeStep(g_pCurrentCar);
         for (cornerIndex = 0; cornerIndex < 4; cornerIndex++) {
             g_pCurrentCar->cornerPrev2[cornerIndex] = g_pCurrentCar->cornerPrev[cornerIndex];
@@ -4800,14 +4790,14 @@ void Car_StepAll(Car *pCars, short *pOrder, short count)
         g_pCurrentCar = pCars + pOrder[orderIndex];
         g_pCurrentCar->contactUpright = 1;
         FixMatrix_InverseRotateVector(&bodyGroundNormal, &g_pCurrentCar->groundNormal, g_pCurrentCar->pWorld);
-        if (bodyGroundNormal.y <= 0x106 || FIX_ABS(bodyGroundNormal.x) > FixMul(abs(bodyGroundNormal.y), 0x93cd) ||
+        if (bodyGroundNormal.y <= 0x106 || FIX_ABS(bodyGroundNormal.x) > FixMul(FIX_ABS(bodyGroundNormal.y), 0x93cd) ||
             FIX_ABS(bodyGroundNormal.z) > FixMul(FIX_ABS(bodyGroundNormal.y), 0x10000))
             g_pCurrentCar->contactUpright = 0;
     }
     for (orderIndex = count - 1; orderIndex >= 0; orderIndex--) {
         g_pCurrentCar = pCars + pOrder[orderIndex];
         g_physicsPartSet = CarPart_GetSet((int)g_pCurrentCar->index);
-        if (g_physicsPartSet->glassDebrisEmitted == 0 && g_physicsPartSet->glassCooldown != 0)
+        if (g_physicsPartSet->glassDebrisEmitted == 0 && g_physicsPartSet->glassCooldown > 0)
             g_physicsPartSet->glassCooldown -= 1;
         g_physicsPartSet->glassDebrisEmitted = 0;
         Car_UpdateCornerVelocities();

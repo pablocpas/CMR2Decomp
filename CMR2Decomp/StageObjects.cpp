@@ -8926,43 +8926,37 @@ void Firework_InterpolateRocketColours(FireworkRocket *p, BYTE *pOut, BYTE *pFro
     int v, r, g, b;
 
     if (t > 0xa0000) {
-        if (p->blinking != 0) {
-            v = t - p->blinkTime;
-            if (v > 0x50000) {
-                *(DWORD *)pOut = *(DWORD *)pFrom;
-                return;
-            }
-            if (v < -0x50000) {
-                *(DWORD *)pOut = *(DWORD *)pTo;
-                return;
-            }
-            v = FixMul(v, 0x1999) + 0x8000;
-            c.x = (pFrom[0] << 16) - (pTo[0] << 16);
-            c.y = (pFrom[1] << 16) - (pTo[1] << 16);
-            c.z = (pFrom[2] << 16) - (pTo[2] << 16);
-            FixVecScale(&c, &c, v);
-            c.x += pTo[0] << 16;
-            c.y += pTo[1] << 16;
-            c.z += pTo[2] << 16;
-            r = c.x;
-            g = c.y;
-            b = c.z;
-            if (r > 0xff0000)
-                r = 0xff0000;
-            if (g > 0xff0000)
-                g = 0xff0000;
-            if (b > 0xff0000)
-                b = 0xff0000;
-            pOut[0] = (BYTE)(r >> 16);
-            pOut[1] = (BYTE)(g >> 16);
-            pOut[2] = (BYTE)(b >> 16);
-            pOut[3] = 0xff;
+        BYTE steady = p->blinking == 0 || (v = t - p->blinkTime) > 0x50000;
+        if (steady) {
+            *(DWORD *)pOut = *(DWORD *)pFrom;
             return;
         }
-        *(DWORD *)pOut = *(DWORD *)pFrom;
+        if (v < -0x50000) {
+            *(DWORD *)pOut = *(DWORD *)pTo;
+            return;
+        }
+        v = FixMul(v, 0x1999) + 0x8000;
+        c.x = (pFrom[0] << 16) - (pTo[0] << 16);
+        c.y = (pFrom[1] << 16) - (pTo[1] << 16);
+        c.z = (pFrom[2] << 16) - (pTo[2] << 16);
+        FixVecScale(&c, &c, v);
+        c.x += pTo[0] << 16;
+        c.y += pTo[1] << 16;
+        c.z += pTo[2] << 16;
+        if (c.x > 0xff0000)
+            c.x = 0xff0000;
+        if (c.y > 0xff0000)
+            c.y = 0xff0000;
+        if (c.z > 0xff0000)
+            c.z = 0xff0000;
+        pOut[0] = (BYTE)(c.x >> 16);
+        pOut[1] = (BYTE)(c.y >> 16);
+        pOut[2] = (BYTE)(c.z >> 16);
+        pOut[3] = 0xff;
         return;
     }
-    v = FixMul(t, 0x1999);
+    v = t;
+    v = FixMul(v, 0x1999);
     if (v > 0x10000)
         v = 0x10000;
     else if (v < 0)

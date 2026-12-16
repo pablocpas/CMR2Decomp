@@ -8371,8 +8371,8 @@ char g_strAdr[] = "ADR";
 void RallyData_DrawSplitStandingsPanel(int car, short *pRect)
 {
     short panel[4];
-    char positionText[4];
     int *pPosition;
+    int *p;
     int textY;
     int rows;
     int time;
@@ -8381,30 +8381,30 @@ void RallyData_DrawSplitStandingsPanel(int car, short *pRect)
     pPosition = g_splitNearbyRankRows[car];
     if (*pPosition == -1 && InRaceMenu_IsPlayerEditingCarSetup(car) == 0 && CGameInfo::IsInRaceMenuOpen() == 0)
         return;
+    char positionText[4];
     if (RallyData_IsHeadToHeadRaceMode() && CGameInfo::IsSplitBarEnabled() == 0) {
         panel[1] = (short)((int)(g_pGraphics->resY << 12) >> 16) + pRect[1];
         textY = ((int)(g_pGraphics->resY * 0x1b32) >> 16) + pRect[1] - 2;
-        rows = 3;
-        do {
+        for (rows = 0; rows < 3; rows++) {
             panel[0] = (short)((int)(g_pGraphics->resX * 0xc00) >> 16) + pRect[0];
             panel[2] = (short)((int)(g_pGraphics->resX * 0x3333) >> 16);
             panel[3] = (short)((int)(g_pGraphics->resY * 0xccc) >> 16) - 2;
-            if (*pPosition == g_stageSplitData[car].position)
+            if (pPosition[rows] == g_stageSplitData[car].position)
                 Sprite_FillRect(&g_pGraphics->field309_0x150, panel, (BYTE *)&g_networkStandingsPanelColour, 2);
             else
                 Sprite_FillRect(&g_pGraphics->field309_0x150, panel, (BYTE *)&g_stageResultPanelColour, 2);
-            if (*pPosition != -1 &&
+            if (pPosition[rows] != -1 &&
                 (StageTiming_GetSplitDisplayState() == 0 ||
-                 StageTiming_GetSplitDriverIDForPosition(*pPosition, g_stageSplitData[car].split) != -1)) {
-                sprintf(positionText, g_strOneDigit, *pPosition + 1);
+                 StageTiming_GetSplitDriverIDForPosition(pPosition[rows], g_stageSplitData[car].split) != -1)) {
+                sprintf(positionText, g_strOneDigit, pPosition[rows] + 1);
                 Font_DrawText(0, positionText, (short)(((int)(g_pGraphics->resX * 0xf95) >> 16) + pRect[0]), textY,
                               (int *)&g_stageResultTextColour, 0x22);
                 if (StageTiming_GetSplitDisplayState() != 0) {
-                    RallyData_FormatResultDriverName(*pPosition, g_stageSplitData[car].split, 1, 1);
+                    RallyData_FormatResultDriverName(pPosition[rows], g_stageSplitData[car].split, 1, 1);
                     Font_DrawText(0, CFrontend::m_stringDest,
                                   (short)(((int)(g_pGraphics->resX * 0x132a) >> 16) + pRect[0]), textY,
                                   (int *)&g_stageResultTextColour, 0x21);
-                    time = StageTiming_GetSplitTimeForPosition(*pPosition, g_stageSplitData[car].split);
+                    time = StageTiming_GetSplitTimeForPosition(pPosition[rows], g_stageSplitData[car].split);
                 } else {
                     Font_DrawText(0, g_strAdr, (short)(((int)(g_pGraphics->resX * 0x132a) >> 16) + pRect[0]), textY,
                                   (int *)&g_stageResultTextColour, 0x21);
@@ -8416,37 +8416,34 @@ void RallyData_DrawSplitStandingsPanel(int car, short *pRect)
                                       0x3d69,
                                   FixDiv(textY - 1, g_pGraphics->resY), &g_stageResultTextColour, 0x24, NULL, 0);
             }
-            pPosition++;
             panel[1] += panel[3];
             textY += panel[3];
-        } while (--rows);
+        }
         return;
     }
     panel[1] = (short)((int)(g_pGraphics->resY << 12) >> 16) + pRect[1];
     textY = ((int)(g_pGraphics->resY * 0x1b32) >> 16) + pRect[1] - 2;
-    rows = 3;
-    do {
+    for (rows = 0; rows < 3; rows++) {
         panel[0] = (short)((int)(g_pGraphics->resX * 0xc00) >> 16) + pRect[0];
         panel[2] = (short)((int)(g_pGraphics->resX * 0x47ae) >> 16);
         panel[3] = (short)((int)(g_pGraphics->resY * 0xccc) >> 16) - 2;
-        if (*pPosition == g_stageSplitData[car].position)
+        if (pPosition[rows] == g_stageSplitData[car].position)
             Sprite_FillRect(&g_pGraphics->field309_0x150, panel, (BYTE *)&g_networkStandingsPanelColour, 2);
         else
             Sprite_FillRect(&g_pGraphics->field309_0x150, panel, (BYTE *)&g_stageResultPanelColour, 2);
-        if (*pPosition != -1) {
+        if (pPosition[rows] != -1) {
             if (StageTiming_GetSplitDisplayState())
-                StageTiming_GetSplitDriverIDForPosition(*pPosition, g_stageSplitData[car].split);
-            sprintf(positionText, g_strOneDigit, *pPosition + 1);
+                StageTiming_GetSplitDriverIDForPosition(pPosition[rows], g_stageSplitData[car].split);
+            sprintf(positionText, g_strOneDigit, pPosition[rows] + 1);
             Font_DrawText(0, positionText, (short)(((int)(g_pGraphics->resX * 0xf95) >> 16) + pRect[0]), textY,
                           (int *)&g_stageResultTextColour, 0x22);
-            RallyData_FormatResultDriverName(*pPosition, g_stageSplitData[car].split, 0, 1);
-            width = Font_GetTextWidth(0, (BYTE *)CFrontend::m_stringDest);
-            if (width > (int)(g_pGraphics->resX * 0x59) / 640)
-                RallyData_FormatResultDriverName(*pPosition, g_stageSplitData[car].split, 1, 1);
+            RallyData_FormatResultDriverName(pPosition[rows], g_stageSplitData[car].split, 0, 1);
+            if (Font_GetTextWidth(0, (BYTE *)CFrontend::m_stringDest) > (int)(g_pGraphics->resX * 0x59) / 640)
+                RallyData_FormatResultDriverName(pPosition[rows], g_stageSplitData[car].split, 1, 1);
             if (StageTiming_GetSplitDisplayState() != 0) {
                 Font_DrawText(0, CFrontend::m_stringDest, (short)(((int)(g_pGraphics->resX * 0x132a) >> 16) + pRect[0]),
                               textY, (int *)&g_stageResultTextColour, 0x21);
-                time = StageTiming_GetSplitTimeForPosition(*pPosition, g_stageSplitData[car].split);
+                time = StageTiming_GetSplitTimeForPosition(pPosition[rows], g_stageSplitData[car].split);
             } else {
                 Font_DrawText(0, g_strADriver, (short)(((int)(g_pGraphics->resX * 0x132a) >> 16) + pRect[0]), textY,
                               (int *)&g_stageResultTextColour, 0x21);
@@ -8458,10 +8455,9 @@ void RallyData_DrawSplitStandingsPanel(int car, short *pRect)
                                   0x51e4,
                               FixDiv(textY - 1, g_pGraphics->resY), &g_stageResultTextColour, 0x24, NULL, 0);
         }
-        pPosition++;
         panel[1] += panel[3];
         textY += panel[3];
-    } while (--rows);
+    }
 }
 
 // 0x50-byte entry of the table at 0x82c6c8 as seen by the panel enter helper:

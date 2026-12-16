@@ -190,9 +190,9 @@
   },
   "0x429810": {
     "n": "Car_UpdateViewNodes",
-    "s": 0.8923933209647495,
-    "x": false,
-    "fz": 0.9777365491651205,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_UpdateViewNodes"
@@ -271,9 +271,9 @@
   },
   "0x42eae0": {
     "n": "Car_UpdateGroundContact",
-    "s": 0.8787366046249295,
-    "x": false,
-    "fz": 0.9858996051889453,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_UpdateGroundContact"
@@ -757,9 +757,9 @@
   },
   "0x433890": {
     "n": "Car_StepAll",
-    "s": 0.9290780141843972,
-    "x": false,
-    "fz": 0.983451536643026,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Car.cpp",
     "symbol_name": "Car_StepAll"
@@ -7599,9 +7599,9 @@
   },
   "0x4e7120": {
     "n": "FrontendMenu_DrawProfileChampionshipRecords",
-    "s": 0.9013282732447818,
-    "x": false,
-    "fz": 0.9563567362428842,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "FrontendScreens.cpp",
     "symbol_name": "FrontendMenu_DrawProfileChampionshipRecords"
@@ -18695,9 +18695,9 @@
   },
   "0x418000": {
     "n": "Race_AssignSlotsFromCallRecord",
-    "s": 0.8267326732673267,
-    "x": false,
-    "fz": 0.9826732673267327,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "Race.cpp",
     "symbol_name": "Race_AssignSlotsFromCallRecord"
@@ -21458,9 +21458,9 @@
   },
   "0x414ed0": {
     "n": "RallyData_DrawSplitStandingsPanel",
-    "s": 0.86875,
+    "s": 0.9896049896049897,
     "x": false,
-    "fz": 0.9375,
+    "fz": 0.9999,
     "unknown": [],
     "f": "RallyData.cpp",
     "symbol_name": "RallyData_DrawSplitStandingsPanel"
@@ -22088,9 +22088,9 @@
   },
   "0x4b45d0": {
     "n": "Scene_AddShadowCaster",
-    "s": 0.6081871345029239,
+    "s": 0.69140625,
     "x": false,
-    "fz": 0.935672514619883,
+    "fz": 0.95703125,
     "unknown": [],
     "f": "SceneNode.cpp",
     "symbol_name": "Scene_AddShadowCaster"
@@ -25736,9 +25736,9 @@
   },
   "0x47f510": {
     "n": "Firework_InterpolateRocketColours",
-    "s": 0.7188264058679706,
+    "s": 0.9789473684210527,
     "x": false,
-    "fz": 0.9046454767726161,
+    "fz": 0.9789473684210527,
     "unknown": [],
     "f": "StageObjects.cpp",
     "symbol_name": "Firework_InterpolateRocketColours"
@@ -28640,9 +28640,9 @@
   },
   "0x480e50": {
     "n": "CarPart_InitMovingSlot",
-    "s": 0.8632218844984803,
-    "x": false,
-    "fz": 0.9787234042553191,
+    "s": 1.0,
+    "x": true,
+    "fz": 1.0,
     "unknown": [],
     "f": "StageTiming.cpp",
     "symbol_name": "CarPart_InitMovingSlot"
@@ -29335,9 +29335,9 @@
   },
   "0x4786b0": {
     "n": "Surface_BlendWheelContactParameters",
-    "s": 0.8662131519274376,
+    "s": 0.9638009049773756,
     "x": false,
-    "fz": 0.9297052154195011,
+    "fz": 0.9728506787330317,
     "unknown": [],
     "f": "SurfaceTypes.cpp",
     "symbol_name": "Surface_BlendWheelContactParameters"

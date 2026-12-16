@@ -1544,6 +1544,7 @@ void Surface_BlendWheelContactParameters(Car *pWheel, int unused)
     BYTE *pOut2;
     int id;
     int blend;
+    int scale;
 
     pMix = &pWheel->surfaceCompressionWords[(offsetof(Car, wheelSpinForBodyLean) + 3 * sizeof(int) - offsetof(Car, surfaceCompressionWords)) / sizeof(int)];
     pId = &pWheel->wheelSurface[3];
@@ -1594,6 +1595,7 @@ void Surface_BlendWheelContactParameters(Car *pWheel, int unused)
         pId -= 2;
     } while (--i);
 
+    scale = 0x51e;
     pId = &pWheel->wheelSurface[3];
     pOut2 = &pWheel->surfaceOutputBytes[offsetof(Car, wheelSurfaceFx) + 3 * sizeof(CarWheelSurface) + offsetof(CarWheelSurface, effect) + 1];
     i = 2;
@@ -1602,7 +1604,7 @@ void Surface_BlendWheelContactParameters(Car *pWheel, int unused)
         CarSurfacePairedWheelOutput(pOut2)->effect[0] = g_surfaceEffect[id][0];
         CarSurfacePairedWheelOutput(pOut2)->effect[1] = g_surfaceEffect[id][1];
         CarSurfacePairedWheelOutput(pOut2)->drag =
-            FixMul(0x51e, g_surfaceDrag[g_surfaceDragIndex[id] + pWheel->surfaceDragLevel * 9]);
+            FixMul(g_surfaceDrag[g_surfaceDragIndex[id] + pWheel->surfaceDragLevel * 9], scale);
         CarSurfacePairedWheelOutput(pOut2)->extraGrip = 0;
         total += g_surfaceNoise[id] * 2;
         CarSurfacePairedWheelOutput(pOut2)[-1].effect[0] = CarSurfacePairedWheelOutput(pOut2)->effect[0];
@@ -1613,9 +1615,8 @@ void Surface_BlendWheelContactParameters(Car *pWheel, int unused)
         pOut2 -= 2 * sizeof(CarWheelSurface);
     } while (--i);
 
-    total = (total & 0xfffffffc) << 14;
-    pWheel->surfaceNoiseTarget = total;
-    v = FixMul(total, 0x28f);
+    pWheel->surfaceNoiseTarget = (total >> 2) << 16;
+    v = FixMul(pWheel->surfaceNoiseTarget, 0x28f);
     blend = pWheel->surfaceNoise;
     pWheel->surfaceNoiseTarget = v;
     i = v - blend;

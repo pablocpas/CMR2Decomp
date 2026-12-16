@@ -9340,8 +9340,7 @@ void FrontendMenu_DrawChampionshipRecords(Menu *pMenu)
 // FUNCTION: CMR2 0x004e7120
 void FrontendMenu_DrawProfileChampionshipRecords(Menu *pMenu)
 {
-    int order[8] = {6, 3, 1, 4, 0, 2, 5, 7};
-    CategoryBestResults *pBase;
+    unsigned int *pTime;
     unsigned int *pFlags;
     unsigned int time;
     int i;
@@ -9350,6 +9349,7 @@ void FrontendMenu_DrawProfileChampionshipRecords(Menu *pMenu)
     int y;
 
     FrontendRecords_GetTableMode();
+    int order[8] = {6, 3, 1, 4, 0, 2, 5, 7};
     FrontendDraw_PlayTime();
     FrontendDraw_MenuTitle(pMenu);
     g_frontendDrawRect[0] = (short)((int)(g_pGraphics->resX * 0x1e) / 0x280);
@@ -9380,9 +9380,8 @@ void FrontendMenu_DrawProfileChampionshipRecords(Menu *pMenu)
     for (i = 0; i < 8; i++) {
         y = (int)(g_pGraphics->resY * 0x13) / 0x1e0 + (int)(g_pGraphics->resY * 0xa0) / 0x1e0 +
             ((int)(g_pGraphics->resY * 0x19) / 0x1e0) * i;
-        n = (i / 3) * 3 + i % 3; // [group][stage] as one index
-        pBase = RallyData_GetDriverBestResults(0);
-        pFlags = &RallyData_GetDriverBestResults(0)->arcadeStageTimes[0][n].header;
+        pTime = &RallyData_GetDriverBestResults(0)->arcadeStageTimes[i / 3][i % 3].time;
+        pFlags = &RallyData_GetDriverBestResults(0)->arcadeStageTimes[i / 3][i % 3].header;
         Font_DrawText(1, CFrontend::GetTextString(order[i] + 0x27), (int)(g_pGraphics->resX * 100) / 0x280,
                       y, (int *)g_colourText0x0052496c, 0x12);
         if ((*pFlags & 0x80) != 0) {
@@ -9394,9 +9393,8 @@ void FrontendMenu_DrawProfileChampionshipRecords(Menu *pMenu)
             else
                 Font_DrawText(1, g_strGearboxManual, (int)(g_pGraphics->resX * 0x181) / 0x280, y,
                               (int *)g_colourWhite0x00524968, 0x12);
-            time = pBase->arcadeStageTimes[0][n].time;
-            sprintf(CFrontend::m_stringDest, g_loadRecordTimeFormat, time / 6000,
-                    (int)((time / 100) % 0x3c), time % 100);
+            sprintf(CFrontend::m_stringDest, g_loadRecordTimeFormat, *pTime / 6000,
+                    (int)((*pTime / 100) % 0x3c), *pTime % 100);
             Font_DrawText(3, CFrontend::m_stringDest, (int)(g_pGraphics->resX * 0x1b8) / 0x280, y,
                           (int *)g_colourWhite0x00524968, 0x12);
             Font_DrawText(0, (char *)FrontendRecords_GetChampionshipRecordText(i), (int)(g_pGraphics->resX * 0x21c) / 0x280, y,
